@@ -6,7 +6,8 @@
 (function () {
   try {
     var a = JSON.parse(localStorage.getItem('livness-account') || 'null');
-    if (!a || a.fuori) localStorage.setItem('livness-account', JSON.stringify({ nome: 'Nik', dob: '1996-03-14', age: 30, sesso: 'M', alt: 180, peso: 76.4, obi: 'definire', rit: 'abb', demo: true }));
+    if (a && a.demo && !a.tag) { a.tag = 'nik'; localStorage.setItem('livness-account', JSON.stringify(a)); }
+    if (!a || a.fuori) localStorage.setItem('livness-account', JSON.stringify({ nome: 'Nik', tag: 'nik', dob: '1996-03-14', age: 30, sesso: 'M', alt: 180, peso: 76.4, obi: 'definire', rit: 'abb', demo: true }));
   } catch (e) {}
   location.replace('home.html');
 })();

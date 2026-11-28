@@ -21,14 +21,16 @@
 .day-empty { position: relative; flex: 0 0 calc(100% - 76px); height: 92px; margin: 0 38px; }
 .de-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--s3); }
 .de-slot { position: absolute; top: 50%; left: var(--x); width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; color: var(--c); }
-.de-slot svg { position: absolute; inset: 0; overflow: visible; }
+.de-slot > svg { position: absolute; inset: 0; overflow: visible; }
+.de-slot circle { transform-box: fill-box; }
 .de-slot circle { fill: color-mix(in srgb, var(--c) 10%, var(--bg)); stroke: color-mix(in srgb, var(--c) 70%, transparent); stroke-width: 1.5; stroke-dasharray: 4 5; transform-origin: center; animation: deTurn 24s linear infinite; }
 .de-slot > span { position: relative; display: grid; place-items: center; }
 @keyframes deTurn { to { transform: rotate(360deg); } }
 .meal.empty { background: var(--s1); color: var(--tx); }
 .meal.empty .eyebrow { color: var(--tx2); }
 .meal.empty .meal-name { color: var(--tx); }
-.de-acts { display: flex; flex-direction: column; gap: 8px; }
+.meal.empty .meal-acts .btn { flex: 1; }
+.meal.empty .ib.on-c { background: var(--s2); color: var(--tx); }
 </style>
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -170,7 +172,7 @@ const S = {
 // Chi ha appena iniziato: la giornata è vuota. I pasti arrivano dalla dieta che crea (MIA_DIETA),
 // gli allenamenti li aggiunge lui dal + (dalle sue schede), i task li scrive lui.
 if (NUOVO) {
-  S.meals = (MIA_DIETA?.slots || []).map((x) => ({ slot: x.slot, kind: x.slot, label: { colazione: 'Colazione', pranzo: 'Pranzo', spuntino: 'Spuntino', cena: 'Cena' }[x.slot], time: x.time, dish: x.name, min: null, status: null }));
+  S.meals = (MIA_DIETA?.slots || []).map((x) => ({ slot: x.slot, kind: baseSlot(x.slot), label: { colazione: 'Colazione', pranzo: 'Pranzo', spuntino: 'Spuntino', cena: 'Cena' }[baseSlot(x.slot)], time: x.time, dish: x.name, min: null, status: null }));
   S.tasks = []; S.workouts = [];
   if (!localStorage.getItem('livness-acqua')) S.water = 0;
 }
@@ -386,8 +388,8 @@ function renderMeal(dir = 0) {
     const card = $('#meal'); card.style.setProperty('--mc', 'var(--s1)'); card.classList.add('empty');
     card.innerHTML = `<div class="meal-in"><span class="eyebrow">Oggi</span>
       <h3 class="meal-name" style="margin-bottom:18px">La tua giornata è tutta da costruire.</h3>
-      <div class="de-acts"><button type="button" class="btn green block tap" data-r="20" data-act="goDieta">${ic('leaf', 18, 2)}Crea la tua dieta</button>
-        <button type="button" class="btn ghost block tap" data-r="20" data-act="topAdd">${ic('plus', 18, 2.2)}Aggiungi un pasto o un allenamento</button></div></div>`;
+      <div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="goDieta">${ic('leaf', 18, 2)}Crea la tua dieta</button>
+        <button type="button" class="ib on-c tap" data-r="20" data-act="topAdd" aria-label="Aggiungi un pasto o un allenamento">${ic('plus', 22, 2)}</button></div></div>`;
     sqScan(card); return;
   }
   $('#meal').classList.remove('empty');
@@ -786,7 +788,7 @@ function sheetImpItem() {
 const ALT = {
   colazione: ['Porridge con latte', 'Bowl di yogurt greco', 'Colazione salata', 'Pane tostato, ricotta e miele'],
   pranzo: ['Pasta mista con lenticchie e zucca', 'Riso con tofu saltato e verza', 'Pasta con ragù di soia', 'Insalata di pasta con ceci, finocchio e arancia', 'Panino integrale con tonno, pomodoro e rucola'],
-  spuntino: ['Herboxa in acqua', 'Yogurt greco e una banana', 'Frutta e una manciata di mandorle'],
+  spuntino: ['Yogurt greco e una banana', 'Frutta e una manciata di mandorle', 'Pane e pomodoro', 'Crackers integrali e parmigiano'],
   cena: ['Hamburger di legumi con patate o pane', 'Seitan alla piastra, patate e pane', 'Salmone, riso basmati e zucchine', 'Uova strapazzate, verdure al vapore e pane'],
 };
 function sheetChange(m) {

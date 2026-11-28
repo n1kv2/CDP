@@ -251,8 +251,7 @@ function renderProfilo() {
     <section class="me-all rise" style="--d:2" data-r="30">
       <div class="me">
         <label class="me-ph tap" aria-label="Cambia la foto">${ME.photo ? `<img src="${ME.photo}" alt="">` : `<span>${esc(ME.name.charAt(0))}</span>`}<i>${ic('camera', 14, 2.2)}</i><input type="file" accept="image/*" id="me-file" hidden></label>
-        <span class="grow"><b class="me-n">${esc(ME.name)}</b><small>Con LIVnESS dal ${dLabel(ME.since)}</small>
-          <button type="button" class="me-code tap" data-act="copyCode" aria-label="Copia il tuo codice">${ic('copy', 14, 2)}<span class="num">${ME.code}</span></button></span>
+        <span class="grow"><b class="me-n">${esc(ME.name)}</b><small><span style="color:var(--g);font-weight:600">@${esc(accUser())}</span></small></span>
         <button type="button" class="ib tap" data-r="16" data-act="editName" aria-label="Cambia il nome">${ic('pencil', 18, 2)}</button>
       </div>
       <div class="me-part">
@@ -360,19 +359,22 @@ function openSettings() {
       ${row('bell', 'Notifiche', 'Pasti, acqua, allenamento, sera', 'notif')}
       ${row('copy', 'Il tuo codice', ME.code, 'invite')}</div></section>
     <section class="mr-sec" data-r="28"><div class="plist">
-      ${row('user', 'Account', 'Nome, email, password, esci', 'account')}</div></section></div>`;
+      ${row('user', 'Account', 'Nome, email, password, esci', 'account')}</div></section>
+    <section class="mr-sec" data-r="28"><div class="plist">
+      <div class="prow"><span class="pico">${ic('bulb', 19, 2)}</span><span class="grow"><b>Dati di prova</b><small>Solo nel prototipo: riempie l'app con dieta, schede e storico d'esempio</small></span>${switchHTML(!ACC?.nuovo, 'data-act="demoData" aria-label="Dati di prova"')}</div></div></section></div>`;
   showMreel([{ ic: 'sun', label: 'Aspetto', act: 'theme0' }, { ic: 'user', label: 'Account', act: 'account' }]);
 }
 // ---- l'account: righe semplici (come Aspetto), niente riquadri nei riquadri -----------------
 const ACCX = {};
 const reopenS = (fn) => { const was = $('#sheet').classList.contains('on'); closeSheet(); setTimeout(fn, was ? 280 : 0); };
-const accUser = () => ACC?.utente || (ACC?.nome || ME.name || 'utente').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+// il Livtag (scelto al primo avvio); per gli account di prima, il vecchio nome utente
+const accUser = () => ACC?.tag || ACC?.utente || (ACC?.nome || ME.name || 'utente').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 function accSave(patch) { Object.assign(ACC || {}, patch); try { localStorage.setItem('livness-account', JSON.stringify({ ...(ACC || {}), ...patch })); } catch {} }
 function sheetAccount() {
   const via = ACC?.via && ACC.via !== 'email' ? ACC.via : null;
   const r = (i, t, v, act) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="${act}"><span class="ico">${ic(i, 20)}</span><span class="grow"><b>${t}</b></span><span class="v">${esc(v)}</span>${ic('chevR', 16, 2.2)}</button>`;
   openSheet({ title: 'Account', sub: via ? `Entri con ${via}` : 'Entri con email e password',
-    body: `<div class="acc-rows">${r('pencil', 'Nome', ME.name, 'accName')}${r('user', 'Nome utente', `@${accUser()}`, 'accUser')}${r('send', 'Email', ACC?.email || '–', 'accMail')}${r('eye', 'Password', via && !ACC?.conPassword ? 'Nessuna' : '••••••••', 'accPw')}${r('down', 'Scarica i tuoi dati', '', 'accData')}</div>
+    body: `<div class="acc-rows">${r('pencil', 'Nome', ME.name, 'accName')}${r('user', 'Livtag', `@${accUser()}`, 'accUser')}${r('send', 'Email', ACC?.email || '–', 'accMail')}${r('eye', 'Password', via && !ACC?.conPassword ? 'Nessuna' : '••••••••', 'accPw')}${r('down', 'Scarica i tuoi dati', '', 'accData')}</div>
       <button type="button" class="btn ghost block tap acc-out" data-r="20" data-act="logout">Esci</button>
       <button type="button" class="acc-del tap" data-act="accDel">Elimina l'account</button>` });
 }
@@ -386,7 +388,7 @@ function showMreel(acts) {
 function closeSettings() { if (!$('#mreel').classList.contains('on')) return false; navDrop((f) => f === closeSettingsV); return closeSettingsV(); }
 function closeSettingsV() { const el = $('#mreel'); if (!el.classList.contains('on')) return false; el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); setTopActions(TOP[part](), false); renderProfilo(); return true; }
 // il tuo profilo come lo vedono gli altri (senza codice)
-const openPublic = () => openPerson(ME.name, { n: ME.name, since: dLabel(ME.since), photo: ME.photo, gallery: ME.gallery.length ? ME.gallery : null, c: 'var(--g-soft)', posts: myPosts().map((p) => [p.t, p.s, p.href.replace(location.search, '')]) });
+const openPublic = () => openPerson(ME.name, { n: ME.name, tag: accUser(), since: dLabel(ME.since), photo: ME.photo, gallery: ME.gallery.length ? ME.gallery : null, c: 'var(--g-soft)', posts: myPosts().map((p) => [p.t, p.s, p.href.replace(location.search, '')]) });
 
 // =============================================================================
 // CHAT — con chi ti segue (nutrizionista, trainer) e con le persone che segui. Una riga per
@@ -394,6 +396,8 @@ const openPublic = () => openPerson(ME.name, { n: ME.name, since: dLabel(ME.sinc
 // =============================================================================
 function renderChat() {
   const list = Object.entries(CH);
+  // nessuna chat: niente riquadro vuoto, un invito
+  if (!list.length) { $('#v-chat').innerHTML = `<div class="pempty rise" style="--d:2;margin-top:16px;padding:30px 22px" data-r="30"><span class="pi" style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--g-soft);color:var(--g);margin-bottom:6px">${ic('chat', 24, 2)}</span><b>Ancora nessuna chat</b><p>Qui scrivi al tuo nutrizionista, al tuo trainer e alle persone che segui.</p><button type="button" class="btn green tap" data-r="20" data-act="newChat">${ic('plus', 16, 2.2)}Scrivi a qualcuno</button></div>`; sqScan($('#v-chat')); return; }
   $('#v-chat').innerHTML = `<section class="mr-sec rise" style="--d:2;margin-top:16px" data-r="28"><div class="plist">${list.map(([n, c]) => { const m = c.msgs.at(-1);
       return `<button type="button" class="prow chrow tap tap-soft" data-act="openChat" data-n="${esc(n)}">${avHTML(n, c.c, 44)}<span class="grow"><b>${esc(n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : esc(c.role || '')}</small></span><span class="ch-r"><small>${m?.at || ''}</small>${c.unread ? '<i class="udot"></i>' : ''}</span></button>`; }).join('')}</div></section>
     <button type="button" class="btn ghost tap rise" style="--d:3;margin:14px auto 0;display:flex" data-act="newChat">${ic('plus', 16, 2)}Scrivi a qualcuno</button>`;
@@ -586,6 +590,7 @@ document.addEventListener('click', (e) => {
     case 'medal': openMedal(d.k); break;
     case 'promoOk': { const p = $('.promo'); p.classList.remove('on'); setTimeout(() => p.remove(), 400); break; }
     case 'settings': openSettings(); break;
+    case 'demoData': { const on = Boolean(ACC?.nuovo); accSave({ nuovo: !on }); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); toast(on ? 'Dati di prova accesi' : 'Dati di prova spenti: l\'app torna vuota'); setTimeout(() => location.reload(), 900); break; }
     case 'pub': openPublic(); break;
     case 'wEdit': setWEdit(true); break;
     case 'wDone': setWEdit(false); break;
@@ -616,8 +621,8 @@ document.addEventListener('click', (e) => {
     case 'account': sheetAccount(); break;
     case 'accName': reopenS(() => openSheet({ title: 'Il tuo nome', sub: 'Lo vedono chi ti segue e la community', body: `<input class="input" id="acc-n" maxlength="30" value="${esc(ME.name)}" autocomplete="given-name" aria-label="Il tuo nome"><button type="button" class="btn green block tap" data-r="20" data-act="accNameOk" style="margin-top:12px">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-n')?.focus(), 360) })); break;
     case 'accNameOk': { const v = $('#acc-n').value.trim(); if (v.length < 2) { toast('Scrivi il tuo nome'); break; } ME.name = v; saveMe(); accSave({ nome: v }); reopenS(sheetAccount); renderProfilo(); toast('Nome cambiato'); break; }
-    case 'accUser': reopenS(() => openSheet({ title: 'Nome utente', sub: 'Ti trovano così nella community', body: `<label class="fld" data-r="18"><span>Nome utente</span><input id="acc-u" maxlength="24" value="${esc(accUser())}" autocomplete="username" autocapitalize="off" aria-label="Nome utente"></label><p class="sub" style="margin:8px 4px 0">Lettere, numeri e punto. Senza spazi.</p><button type="button" class="btn green block tap" data-r="20" data-act="accUserOk" style="margin-top:12px">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-u')?.focus(), 360) })); break;
-    case 'accUserOk': { const v = $('#acc-u').value.trim().replace(/^@/, '').toLowerCase(); if (!/^[a-z0-9.]{3,24}$/.test(v)) { toast('Da 3 a 24 caratteri: lettere, numeri e punto'); break; } accSave({ utente: v }); reopenS(sheetAccount); toast(`Ora sei @${v}`); break; }
+    case 'accUser': reopenS(() => openSheet({ title: 'Il tuo Livtag', sub: 'Ti trovano così nella community', body: `<label class="fld" data-r="18"><span>Livtag</span><input id="acc-u" maxlength="24" value="${esc(accUser())}" autocomplete="username" autocapitalize="off" aria-label="Nome utente"></label><p class="sub" style="margin:8px 4px 0">Da 3 a 20: lettere minuscole, numeri, punto e trattino basso. Deve essere solo tuo.</p><button type="button" class="btn green block tap" data-r="20" data-act="accUserOk" style="margin-top:12px">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-u')?.focus(), 360) })); break;
+    case 'accUserOk': { const raw = $('#acc-u').value.trim().replace(/^@/, '').toLowerCase(); const v = tagClean(raw); if (v !== raw || !tagOk(v)) { toast('Da 3 a 20: lettere minuscole, numeri, punto e trattino basso'); break; } if (v !== ACC?.tag && tagTaken(v)) { toast(`@${v} è già preso`); break; } accSave({ tag: v, utente: v }); reopenS(sheetAccount); toast(`Ora sei @${v}`); break; }
     case 'accMail': reopenS(() => openSheet({ title: 'Cambia email', sub: `Adesso è ${esc(ACC?.email || '–')}`, body: `<label class="fld" data-r="18"><span>Email nuova</span><input id="acc-m" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@email.it" aria-label="Email nuova"></label><p class="sub" style="margin:8px 4px 0">Ti mandiamo un codice per confermarla: finché non lo scrivi resta quella di prima.</p><button type="button" class="btn green block tap" data-r="20" data-act="accMailGo" style="margin-top:12px">Mandami il codice</button>`, onOpen: () => setTimeout(() => $('#acc-m')?.focus(), 360) })); break;
     case 'accMailGo': { const v = $('#acc-m').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast('Controlla l\'email'); break; } ACCX.mail = v;
       reopenS(() => openSheet({ title: 'Il codice', sub: `L'abbiamo scritto a ${esc(v)}`, body: `<label class="fld" data-r="18"><span>Codice di 8 cifre</span><input id="acc-c" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••••" aria-label="Codice"></label><button type="button" class="btn green block tap" data-r="20" data-act="accMailOk" style="margin-top:12px">${ic('check', 18, 2.4)}Conferma</button>`, onOpen: () => setTimeout(() => $('#acc-c')?.focus(), 360) })); break; }

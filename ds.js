@@ -88,6 +88,8 @@ const SPRING_SOFT = css.getPropertyValue('--spring-soft').trim() || 'ease-out';
 // costruisce da sé, con i suggerimenti dell'app (oppure glieli prepara un professionista).
 // ?demo apre l'app d'esempio di Nik, piena.
 const ACCOUNT = (() => { try { return JSON.parse(localStorage.getItem('livness-account') || 'null'); } catch { return null; } })();
+// i pasti in più dello stesso tipo (spuntino2, spuntino3…): il tipo è lo stesso, senza il numero
+const baseSlot = (s) => String(s || '').replace(/\d+$/, '');
 const NUOVO = Boolean(ACCOUNT?.nuovo) && !/[?&]demo/.test(location.search);
 // la dieta creata dall'utente: { slots: [{ slot, time, dish, name, kcal, prot }], kcal, prot, acqua, creata }
 const MIA_DIETA = NUOVO ? (() => { try { return JSON.parse(localStorage.getItem('livness-dieta-mia') || 'null'); } catch { return null; } })() : null;
@@ -344,7 +346,8 @@ function segsIn(root) { $$('.seg[data-seg]', root).forEach((seg) => { if (segBus
 document.addEventListener('click', (e) => {
   const c = e.target.closest('.chip[data-act], .cat[data-act]'); if (!c) return;
   const row = c.closest('.chips, .cats'); const sl = row ? row.scrollLeft : 0;
-  const key = `[data-act="${c.dataset.act}"]${c.dataset.v != null ? `[data-v="${CSS.escape(c.dataset.v)}"]` : ''}`;
+  // il chip si ritrova per quello che rappresenta (data-v o data-n): se la pagina lo ridisegna, molleggia lui e non il primo della fila
+  const key = `[data-act="${c.dataset.act}"]${c.dataset.v != null ? `[data-v="${CSS.escape(c.dataset.v)}"]` : ''}${c.dataset.n != null ? `[data-n="${CSS.escape(c.dataset.n)}"]` : ''}`;
   requestAnimationFrame(() => {
     const n = document.contains(c) ? c : $(`.chips ${key}, .cats ${key}`); if (!n) return;
     const r = n.closest('.chips, .cats');
@@ -372,6 +375,18 @@ function peekAt(el, rows) {
 }
 function closePeekAt() { const pk = $('#peek'); if (!pk || pk.classList.contains('drop')) return; pk.classList.remove('on'); $('#peek-scrim')?.classList.remove('on'); }
 document.addEventListener('click', (e) => { if (e.target.closest('#peek:not(.drop) [data-act]') || e.target.closest('#peek-scrim')) setTimeout(closePeekAt, 0); });
+setTimeout(() => {
+  holdMenu('#sheet .ntf-row', (el) => [{ i: 'trash', t: 'Elimina', s: 'Solo questo avviso', act: 'hNtfDel', data: { k: el.dataset.nk } }, { i: 'trash', t: 'Elimina tutti', act: 'hNtfAll', danger: true }]);
+  const c = $('#ntf-n'); if (c && typeof notifRows === 'function') { const n = ntfRows().length; c.textContent = n; if (!n) c.classList.add('off'); }
+}, 0);
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#peek [data-act="hNtfDel"], #peek [data-act="hNtfAll"]'); if (!el) return;
+  if (el.dataset.act === 'hNtfAll') { ntfDrop($$('#sheet .ntf-row').map((r) => r.dataset.nk)); closeSheet(); toast('Avvisi eliminati'); return; }
+  const row = $(`#sheet .ntf-row[data-nk="${CSS.escape(el.dataset.k)}"]`); ntfDrop([el.dataset.k]);
+  const done = () => { row?.remove(); if (!$('#sheet .ntf-row')) closeSheet(); };
+  if (row && !reduce) row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-40px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = done; else done();
+  toast('Avviso eliminato');
+});
 function holdMenu(sel, rowsOf) {
   let h = null; let swallow = false;
   document.addEventListener('pointerdown', (e) => {
@@ -589,9 +604,15 @@ function sheetImprevisto() {
   openSheet({ title: 'Un imprevisto?', sub: 'Tocca quello che è successo: la giornata si riorganizza da sola.',
     body: IMPREVISTI.map((x) => { const on = on0.has(x.key); return `<button type="button" class="opt tap tap-soft ${on ? 'on' : ''}" data-r="20" data-act="imp" data-k="${x.key}" aria-pressed="${on}"><span class="grow"><b>${x.label}</b></span><span class="radio"></span></button>`; }).join('') });
 }
+// gli avvisi eliminati restano eliminati (per testo); tenendo premuto un avviso: elimina questo, o tutti
+const NTF_DEL = 'livness-avvisi-tolti';
+const ntfGone = () => { try { return new Set(JSON.parse(localStorage.getItem(NTF_DEL) || '[]')); } catch { return new Set(); } };
+const ntfKey = (r) => `${r.t}|${r.s}`;
+const ntfRows = () => (typeof notifRows === 'function' ? notifRows() : []).filter(Boolean).filter((r) => !ntfGone().has(ntfKey(r)));
+function ntfDrop(keys) { const g = ntfGone(); keys.forEach((k) => g.add(k)); try { localStorage.setItem(NTF_DEL, JSON.stringify([...g])); } catch {} const n = ntfRows().length; const c = $('#ntf-n'); if (c) { c.textContent = n; c.classList.toggle('off', !n); } }
 function sheetNotifiche() {
-  const rows = (typeof notifRows === 'function' ? notifRows() : []).filter(Boolean);
-  openSheet({ title: 'Avvisi', body: rows.map((r) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="soon"><span class="ico">${ic(r.i, 20)}</span><span class="grow"><b>${r.t}</b><small>${r.s}</small></span>${ic('chevR', 18, 2)}</button>`).join('') || '<p class="sub">Niente di nuovo.</p>' });
+  const rows = ntfRows();
+  openSheet({ title: 'Avvisi', sub: rows.length ? 'Tieni premuto un avviso per eliminarlo' : '', body: rows.map((r) => `<button type="button" class="opt tap tap-soft ntf-row" data-r="20" data-act="soon" data-nk="${esc(ntfKey(r))}"><span class="ico">${ic(r.i, 20)}</span><span class="grow"><b>${r.t}</b><small>${r.s}</small></span>${ic('chevR', 18, 2)}</button>`).join('') || '<p class="sub" style="margin:0 2px">Niente di nuovo.</p>' });
   try { sessionStorage.setItem(NTF_KEY, '1'); } catch {}
   $('#ntf-n')?.classList.add('off'); $('#b-ntf')?.setAttribute('aria-label', 'Avvisi');
 }
@@ -650,24 +671,39 @@ document.addEventListener('click', (e) => {
 // follower. Chi segui finisce in cima ai «Per te» delle community.
 // =============================================================================
 const PEOPLE = [
-  { n: 'Sara L.', since: '3 febbraio', c: 'var(--sc-2)', posts: [['Sentiero degli Dei', 'Allenamento', 'allenamento.html#post=t1']] },
-  { n: 'Giulia M.', since: '18 marzo', c: 'var(--sc-6)', posts: [['Gambe in 25 minuti, senza attrezzi', 'Allenamento', 'allenamento.html#post=t2']] },
-  { n: 'Marco, personal trainer', since: '2 gennaio', c: 'var(--sc-4)', posts: [['Stacco rumeno: la schiena giusta', 'Allenamento', 'allenamento.html#post=t3']] },
-  { n: 'Luca P.', since: '9 aprile', c: 'var(--sc-1)', posts: [['Anello di Monte Morello', 'Allenamento', 'allenamento.html#post=t4'], ['Pasta integrale con ragù di lenticchie', 'Dieta', 'dieta.html#post=c-2']] },
-  { n: 'Andrea B.', since: '21 maggio', c: 'var(--sc-5)', posts: [['Salite brevi per correre più forte', 'Allenamento', 'allenamento.html#post=t5']] },
-  { n: 'Elena R.', since: '30 giugno', c: 'var(--sc-3)', posts: [['Dalla prima alla decima trazione', 'Allenamento', 'allenamento.html#post=t6']] },
-  { n: 'Davide C.', since: '14 luglio', c: 'var(--sc-3)', posts: [["Lungotevere all'alba", 'Allenamento', 'allenamento.html#post=t7']] },
-  { n: 'Chiara F.', since: '2 agosto', c: 'var(--sc-3)', posts: [['Piramide in vasca da 1.500 m', 'Allenamento', 'allenamento.html#post=t8']] },
-  { n: 'Martina R.', since: '11 marzo', c: 'var(--m-colazione)', posts: [['Bowl di yogurt greco, mirtilli e granola', 'Dieta', 'dieta.html#post=c-1']] },
-  { n: 'Sofia B.', since: '5 maggio', c: 'var(--m-cena)', posts: [['Frittata al forno con spinaci', 'Dieta', 'dieta.html#post=c-3']] },
-  { n: 'Andrea C.', since: '17 aprile', c: 'var(--m-colazione)', posts: [['Toast di pane integrale, avocado e uovo', 'Dieta', 'dieta.html#post=c-4']] },
-  { n: 'Giorgia T.', since: '28 febbraio', c: 'var(--m-cena)', posts: [['Salmone, riso basmati e zucchine', 'Dieta', 'dieta.html#post=c-5']] },
-  { n: 'Paolo M.', since: '8 giugno', c: 'var(--m-spuntino)', posts: [["Shake banana e burro d'arachidi", 'Dieta', 'dieta.html#post=c-6']] },
-  { n: 'Elisa F.', since: '22 gennaio', c: 'var(--m-pranzo)', posts: [['Insalata di ceci, pomodorini e feta', 'Dieta', 'dieta.html#post=c-7']] },
+  { n: 'Sara L.', tag: 'sara.lupi', since: '3 febbraio', c: 'var(--sc-2)', posts: [['Sentiero degli Dei', 'Allenamento', 'allenamento.html#post=t1']] },
+  { n: 'Giulia M.', tag: 'giuliamove', since: '18 marzo', c: 'var(--sc-6)', posts: [['Gambe in 25 minuti, senza attrezzi', 'Allenamento', 'allenamento.html#post=t2']] },
+  { n: 'Marco, personal trainer', tag: 'marco.pt', since: '2 gennaio', c: 'var(--sc-4)', posts: [['Stacco rumeno: la schiena giusta', 'Allenamento', 'allenamento.html#post=t3']] },
+  { n: 'Luca P.', tag: 'luca.trail', since: '9 aprile', c: 'var(--sc-1)', posts: [['Anello di Monte Morello', 'Allenamento', 'allenamento.html#post=t4'], ['Pasta integrale con ragù di lenticchie', 'Dieta', 'dieta.html#post=c-2']] },
+  { n: 'Andrea B.', tag: 'andrea.runs', since: '21 maggio', c: 'var(--sc-5)', posts: [['Salite brevi per correre più forte', 'Allenamento', 'allenamento.html#post=t5']] },
+  { n: 'Elena R.', tag: 'elena.pullup', since: '30 giugno', c: 'var(--sc-3)', posts: [['Dalla prima alla decima trazione', 'Allenamento', 'allenamento.html#post=t6']] },
+  { n: 'Davide C.', tag: 'davide.c', since: '14 luglio', c: 'var(--sc-3)', posts: [["Lungotevere all'alba", 'Allenamento', 'allenamento.html#post=t7']] },
+  { n: 'Chiara F.', tag: 'chiara.swim', since: '2 agosto', c: 'var(--sc-3)', posts: [['Piramide in vasca da 1.500 m', 'Allenamento', 'allenamento.html#post=t8']] },
+  { n: 'Martina R.', tag: 'martina.eats', since: '11 marzo', c: 'var(--m-colazione)', posts: [['Bowl di yogurt greco, mirtilli e granola', 'Dieta', 'dieta.html#post=c-1']] },
+  { n: 'Sofia B.', tag: 'sofiab', since: '5 maggio', c: 'var(--m-cena)', posts: [['Frittata al forno con spinaci', 'Dieta', 'dieta.html#post=c-3']] },
+  { n: 'Andrea C.', tag: 'andrea.cook', since: '17 aprile', c: 'var(--m-colazione)', posts: [['Toast di pane integrale, avocado e uovo', 'Dieta', 'dieta.html#post=c-4']] },
+  { n: 'Giorgia T.', tag: 'giorgia.t', since: '28 febbraio', c: 'var(--m-cena)', posts: [['Salmone, riso basmati e zucchine', 'Dieta', 'dieta.html#post=c-5']] },
+  { n: 'Paolo M.', tag: 'paolo.shake', since: '8 giugno', c: 'var(--m-spuntino)', posts: [["Shake banana e burro d'arachidi", 'Dieta', 'dieta.html#post=c-6']] },
+  { n: 'Elisa F.', tag: 'elisa.green', since: '22 gennaio', c: 'var(--m-pranzo)', posts: [['Insalata di ceci, pomodorini e feta', 'Dieta', 'dieta.html#post=c-7']] },
 ];
 const person = (n) => PEOPLE.find((p) => p.n === n);
+// ---- il Livtag: il nome unico di ognuno (si sceglie al primo avvio), per trovarsi nelle community.
+// Si scrive con o senza @; solo lettere minuscole, numeri, punto e trattino basso, da 3 a 20.
+const tagClean = (v) => String(v || '').toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9._]/g, '').slice(0, 20);
+const tagOk = (t) => /^[a-z0-9](?:[a-z0-9._]{1,18})[a-z0-9]$/.test(t) && !/[._]{2}/.test(t);
+const tagTaken = (t) => PEOPLE.some((p) => p.tag === t) || ['livness', 'admin', 'supporto', 'help', 'staff'].includes(t);
+// le persone che corrispondono a una ricerca: per Livtag (anche con la @) o per nome
+function peopleHits(q) {
+  const v = String(q || '').trim().toLowerCase(); if (!v) return [];
+  const t = tagClean(v); const at = v.startsWith('@');
+  return PEOPLE.filter((p) => (t && p.tag?.includes(t)) || (!at && p.n.toLowerCase().includes(v)))
+    .sort((a, b) => (b.tag === t) - (a.tag === t) || (b.tag?.startsWith(t)) - (a.tag?.startsWith(t))).slice(0, 6);
+}
+// il blocco «Persone» in cima ai risultati di ricerca delle community
+const peopleResHTML = (q) => { const hits = peopleHits(q); return hits.length ? `<section class="ppl-res" data-r="26"><p class="ppl-t">Persone</p>${hits.map((p) => `<button type="button" class="ppl-r tap tap-soft" data-act="person" data-n="${esc(p.n)}">${avHTML(p.n, p.c, 40)}<span class="grow"><b>${esc(p.n)}</b><small>@${esc(p.tag)}</small></span>${isFollowing(p.n) ? '<span class="ppl-f">Segui già</span>' : ''}${ic('chevR', 16, 2.2)}</button>`).join('')}</section>` : ''; };
 const FOLLOW_KEY = 'livness-seguiti';
-const following = () => { try { return JSON.parse(localStorage.getItem(FOLLOW_KEY) || 'null') ?? ['Marco, personal trainer', 'Luca P.']; } catch { return ['Marco, personal trainer', 'Luca P.']; } };
+const FOLLOW0 = () => (NUOVO ? [] : ['Marco, personal trainer', 'Luca P.']);
+const following = () => { try { return JSON.parse(localStorage.getItem(FOLLOW_KEY) || 'null') ?? FOLLOW0(); } catch { return FOLLOW0(); } };
 const isFollowing = (n) => following().includes(n);
 function setFollow(n, on) { const f = following().filter((x) => x !== n); if (on) f.push(n); try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(f)); } catch {} document.dispatchEvent(new CustomEvent('follow', { detail: { n, on } })); }
 const avHTML = (n, c, size = 40) => `<span class="pav" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px;background:${c || 'var(--g-soft)'}">${esc(n.charAt(0))}</span>`;
@@ -679,7 +715,7 @@ function openPerson(n, me = null) {
   const gal = (p.gallery || Array.from({ length: 6 }, (_, k) => ({ c: [p.c, 'var(--s2)', 'var(--sc-3)', 'var(--sc-1)', 'var(--sc-2)', 'var(--sc-4)'][k % 6] }))).slice(0, 9);
   v.innerHTML = `<div class="pp-in">
     <button type="button" class="back on glassbox tap pp-x" data-r="17" data-act="ppClose" aria-label="Chiudi">${ic('back', 22, 2)}</button>
-    <header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}<h2 class="display">${esc(p.n)}</h2>${p.since ? `<p class="sub">Con LIVnESS dal ${esc(p.since)}</p>` : ''}
+    <header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}<h2 class="display">${esc(p.n)}</h2>${p.tag ? `<p class="pp-tag">@${esc(p.tag)}</p>` : ''}${p.since ? `<p class="sub">Con LIVnESS dal ${esc(p.since)}</p>` : ''}
       ${me ? '<p class="pp-note">Così ti vedono gli altri</p>' : `<div class="pp-b"><button type="button" class="btn ${on ? 'tonal' : 'green'} tap" data-r="20" data-act="ppFollow" data-n="${esc(p.n)}">${on ? `${ic('check', 18, 2.4)}Segui già` : `${ic('plus', 18, 2.4)}Segui`}</button><a class="btn tonal tap" data-r="20" href="profilo.html${location.search}#chat=${encodeURIComponent(p.n)}">${ic('chat', 18, 2)}Scrivi</a></div>`}</header>
     <section class="pp-sec"><div class="pp-gal">${gal.map((g) => (g.src ? `<span class="pp-ph" style="background-image:url(${g.src})"></span>` : `<span class="pp-ph" style="background:${g.c}"></span>`)).join('')}</div></section>
     <section class="pp-sec"><h3 class="title">Pubblicati</h3>${p.posts?.length ? p.posts.map(([t, w, href]) => `<a class="prow tap tap-soft" href="${href.replace('#', `${location.search}#`)}"><span class="pico">${ic(w === 'Dieta' ? 'leaf' : 'pulse', 19, 2)}</span><span class="grow"><b>${esc(t)}</b><small>Community · ${w}</small></span>${ic('chevR', 16, 2.2)}</a>`).join('') : '<p class="sub">Ancora niente.</p>'}</section></div>`;

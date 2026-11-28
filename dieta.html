@@ -17,7 +17,28 @@ html.mia #pasti-seg { display: none; }
 .dv-day { position: relative; height: 56px; margin: 4px 26px 26px; }
 .dv-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--s3); }
 .dv-slot { position: absolute; top: 50%; left: var(--x); width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; color: var(--c); }
-.dv-slot svg { position: absolute; inset: 0; overflow: visible; }
+.dv-slot > svg { position: absolute; inset: 0; overflow: visible; }
+.dv-slot circle { transform-box: fill-box; }
+.dv-row.extra .dv-tg { display: flex; align-items: center; gap: 10px; }
+.dv-del { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--tx2); margin-right: 4px; }
+.dv-add { margin: 10px auto 0; display: flex; }
+.dvb-list { display: flex; flex-direction: column; gap: 8px; }
+.dvb { background: var(--s2); }
+.dvb-h { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; color: var(--tx); }
+.dvb-h img { flex: none; }
+.dvb-h .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dvb-h small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.dvb-h b { font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dvb-h .chev { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--tx2); transition: transform .4s var(--spring); }
+.dvb.open .dvb-h .chev { transform: rotate(180deg); }
+.dvb-b { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 12px; }
+.dvb-b .opt { background: var(--s1); }
+.dvb-new { align-self: center; margin-top: 4px; }
+.dv-more { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.dv-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 150px; padding: 18px; background: var(--s1); text-align: left; color: var(--tx); }
+.dv-tile .pi { width: 44px; height: 44px; margin-bottom: auto; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+.dv-tile b { margin-top: 14px; font: 400 21px/1.15 var(--f-title); font-variation-settings: var(--f-title-var); }
+.dv-tile small { font-size: 13px; line-height: 1.35; color: var(--tx2); }
 .dv-slot circle { fill: color-mix(in srgb, var(--c) 10%, var(--s1)); stroke: color-mix(in srgb, var(--c) 70%, transparent); stroke-width: 1.5; stroke-dasharray: 4 5; transform-origin: center; animation: dvTurn 24s linear infinite; }
 .dv-slot > span { position: relative; display: grid; place-items: center; }
 @keyframes dvTurn { to { transform: rotate(360deg); } }
@@ -156,6 +177,8 @@ const q = new URLSearchParams(location.search);
 const load = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? f; } catch { return f; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const RECIPES = [{"id": "col-a","slot": "colazione","name": "Porridge con latte","kcal": 727,"prot": 28,"min": 4,"ing": ["90 g di fiocchi d'avena","300 ml di latte (parzialmente scremato o intero)","20 g di burro d'arachidi (un cucchiaio raso)","1 mela o pera (150 g), a pezzi","10 g di cioccolato fondente (un quadratino), cannella a piacere"],"how": "Avena e latte in una ciotola grande, 2 minuti al microonde, mescoli, poi un altro minuto. Aggiungi il resto.","why": "","note": "Versione notte: avena e latte freddi in un barattolo la sera, in frigo. Al mattino la mangi fredda o la scaldi un minuto.","fruit": false},{"id": "col-b","slot": "colazione","name": "Bowl di yogurt greco","kcal": 704,"prot": 38,"min": 2,"ing": ["250 g di yogurt greco bianco (0–2% di grassi; l'intero va bene)","80 g di fiocchi d'avena (crudi o tostati 2 minuti in padella)","1 banana (o un frutto di stagione)","15 g di noci (circa 3)","1 cucchiaino di miele"],"how": "","why": "La più veloce: 2 minuti.","note": "","fruit": false},{"id": "col-c","slot": "colazione","name": "Colazione salata","kcal": 701,"prot": 33,"min": 10,"ing": ["3 uova strapazzate o all'occhio, con un cucchiaino d'olio","100 g di pane","1 frutto","10 mandorle"],"how": "","why": "Per quando hai voglia di salato o nel weekend.","note": "","fruit": false},{"id": "pr-1","slot": "pranzo","name": "Pasta, ceci e broccoli","kcal": 1010,"prot": 44,"min": 20,"ing": ["150 g di pasta","1 barattolo di ceci (240 g sgocciolati)","200 g di broccoli","1 cucchiaio di olio extravergine (non si pesa)","Aglio e peperoncino","1 cucchiaio di parmigiano (10 g)"],"how": "Cimette di broccoli bollite con la pasta, gli ultimi 5 minuti. In padella aglio e olio, poi ceci sgocciolati 3 minuti, poi pasta e broccoli. Parmigiano.","why": "","note": "","fruit": true},{"id": "pr-2","slot": "pranzo","name": "Pasta con ragù di soia","kcal": 953,"prot": 50,"min": 10,"ing": ["170 g di pasta","1 porzione di ragù di soia (40 g di soia granulare pesata secca, 150 g di passata, 150 g di carota, sedano e cipolla)","1 cucchiaio di olio extravergine (non si pesa)","1 cucchiaio di parmigiano (10 g)"],"how": "Il ragù lo fai la domenica, 4 porzioni insieme. La mattina condisci la pasta con una porzione.","why": "","note": "","fruit": true},{"id": "pr-3","slot": "pranzo","name": "Pasta mista con lenticchie e zucca","kcal": 947,"prot": 44,"min": 20,"ing": ["100 g di pasta di lenticchie rosse","120 g di pasta normale","200 g di zucca a cubetti","1 cucchiaio di olio extravergine (non si pesa)","Rosmarino","1 cucchiaio di parmigiano (10 g)"],"how": "Zucca in padella con olio, un dito d'acqua e rosmarino, 12–15 minuti, poi la schiacci un po' per farne una crema. Le due paste cotte insieme: prima quella normale e 2–3 minuti dopo quella di lenticchie, che va scolata 1–2 minuti prima di quanto dice la confezione.","why": "","note": "Zucca fino a gennaio, poi spinaci o cavolo nero.","fruit": true},{"id": "pr-4","slot": "pranzo","name": "Pasta con cavolfiore, ceci e pangrattato","kcal": 1024,"prot": 42,"min": 20,"ing": ["150 g di pasta","1 barattolo di ceci","200 g di cavolfiore","15 g di pangrattato","1 cucchiaio di olio extravergine (non si pesa)","Aglio"],"how": "Cavolfiore bollito con la pasta. In padella pangrattato tostato con un filo d'olio fino a che diventa dorato, e lo tieni da parte. Aglio, olio, ceci e cavolfiore schiacciato, poi pasta. Pangrattato croccante sopra.","why": "","note": "","fruit": true},{"id": "pr-5","slot": "pranzo","name": "Riso con tofu saltato e verza","kcal": 950,"prot": 42,"min": 20,"ing": ["150 g di riso","200 g di tofu","200 g di verza a striscioline","1 cucchiaio di olio extravergine (non si pesa)","Salsa di soia, zenzero o aglio"],"how": "Tofu tamponato con carta, a cubetti, in padella con l'olio finché è dorato (8 minuti), poi la verza, poi 1–2 cucchiai di salsa di soia. Unisci il riso.","why": "","note": "","fruit": true},{"id": "pr-6","slot": "pranzo","name": "Insalata di pasta con ceci, finocchio e arancia","kcal": 1066,"prot": 42,"min": 15,"ing": ["150 g di pasta corta","1 barattolo di ceci","1 finocchio a fettine sottili","1 arancia a pezzi","1 cucchiaio di olio extravergine (non si pesa)","Sale e pepe","Parmigiano a scaglie"],"how": "","why": "La più buona da fredda.","note": "","fruit": true},{"id": "pr-7","slot": "pranzo","name": "Panino d'emergenza","kcal": 716,"prot": 37,"min": 10,"ing": ["150 g di pane","3 uova sode a fette oppure 3–4 cucchiai di hummus","Verdura cotta o cruda","Un filo d'olio"],"how": "","why": "","note": "Aggiungi un frutto e 10 mandorle per arrivare a circa 870 kcal.","fruit": true},{"id": "sp-herboxa","slot": "spuntino","name": "Herboxa in acqua","kcal": 373,"prot": 36,"min": 1,"ing": ["90 g di Herboxa Complete Food","400–500 ml di acqua"],"how": "La polvere già pesata dentro lo shaker asciutto, la borraccia d'acqua a parte. Aggiungi l'acqua e agiti per 20–30 secondi.","why": "","note": "Nei giorni di fame: in 250 ml di latte (488 kcal, 44 g di proteine).","fruit": false},{"id": "sp-herboxa-latte","slot": "spuntino","name": "Herboxa nel latte","kcal": 488,"prot": 44,"min": 1,"ing": ["90 g di Herboxa Complete Food","250 ml di latte"],"how": "","why": "Per i giorni di fame.","note": "","fruit": false},{"id": "ce-tofu","slot": "cena","name": "Tofu in padella, patate e pane","kcal": 884,"prot": 44,"min": 20,"ing": ["200 g di tofu","300 g di patate al microonde","50 g di pane","300 g di verdura di stagione","1 cucchiaio di olio extravergine (non si pesa)","1 frutto di stagione"],"how": "Patate: lavale, bucherellale, 7–9 minuti al microonde girandole a metà. Tofu croccante: tamponalo, a cubetti, in un cucchiaio di amido o pangrattato, in padella con l'olio 8–10 minuti. Alla fine un goccio di salsa di soia.","why": "","note": "","fruit": false},{"id": "ce-uova","slot": "cena","name": "Frittata di 4 uova, patate e pane","kcal": 939,"prot": 46,"min": 20,"ing": ["4 uova (frittata di verdure in padella)","300 g di patate al microonde","50 g di pane","300 g di verdura di stagione","1 cucchiaio di olio extravergine (non si pesa)","1 frutto di stagione"],"how": "","why": "","note": "","fruit": false},{"id": "ce-ceci","slot": "cena","name": "Ceci saltati con spinaci, due uova e pane","kcal": 919,"prot": 46,"min": 15,"ing": ["1 barattolo di ceci in padella con spezie","Spinaci","2 uova","80 g di pane","1 cucchiaio di olio extravergine (non si pesa)","1 frutto di stagione"],"how": "","why": "","note": "","fruit": false},{"id": "ce-fiocchi","slot": "cena","name": "Fiocchi di latte, uovo e pane","kcal": 851,"prot": 50,"min": 10,"ing": ["200 g di fiocchi di latte","1 uovo","120 g di pane","300 g di verdura di stagione","1 cucchiaio di olio extravergine (non si pesa)","1 frutto di stagione"],"how": "","why": "","note": "","fruit": false},{"id": "ce-dal","slot": "cena","name": "Dal di lenticchie rosse con riso","kcal": 818,"prot": 33,"min": 20,"ing": ["80 g di lenticchie rosse secche","80 g di riso","Curcuma, cumino, zenzero, un po' di passata","300 g di verdura di stagione","1 cucchiaio di olio extravergine (non si pesa)","1 frutto di stagione"],"how": "Lenticchie rosse con curcuma, cumino, zenzero e un po' di passata, 15 minuti, con il riso. Speziato e cremoso.","why": "","note": "","fruit": false},{"id": "ce-seitan","slot": "cena","name": "Seitan alla piastra, patate e pane","kcal": 804,"prot": 51,"min": 15,"ing": ["150 g di seitan alla piastra","300 g di patate al microonde","50 g di pane","300 g di verdura di stagione","1 cucchiaio di olio extravergine (non si pesa)","1 frutto di stagione"],"how": "","why": "","note": "Quando è in offerta.","fruit": false},{"id": "ce-stracchino","slot": "cena","name": "Stracchino e pane","kcal": 828,"prot": 35,"min": 5,"ing": ["100 g di stracchino","100 g di pane","300 g di verdura di stagione","1 cucchiaio di olio extravergine (non si pesa)","1 frutto di stagione"],"how": "","why": "","note": "Massimo 1–2 volte a settimana.","fruit": false},{"id": "ce-burger","slot": "cena","name": "Hamburger di legumi con patate o pane","kcal": 850,"prot": 30,"min": 15,"ing": ["2 hamburger di ceci o di lenticchie, dal freezer","Patate o pane","300 g di verdura di stagione","1 cucchiaio di olio extravergine (non si pesa)","1 frutto di stagione"],"how": "In padella con un filo d'olio, 4 minuti per lato.","why": "","note": "Valori \"circa\" nel piano.","fruit": false}];
+// chi ha appena iniziato: niente piatti di un altro piano. Quattro piatti per pasto, semplici e mediterranei
+if (NUOVO) RECIPES.splice(0, RECIPES.length, ...[{"id": "g-col-1", "slot": "colazione", "name": "Yogurt greco, frutta e miele", "kcal": 320, "prot": 20, "min": 3, "ing": ["170 g di yogurt greco", "1 frutto di stagione", "1 cucchiaino di miele", "15 g di frutta secca"], "how": "Lo yogurt in una ciotola, sopra la frutta a pezzi, il miele e la frutta secca.", "why": "", "note": "", "fruit": false}, {"id": "g-col-2", "slot": "colazione", "name": "Pane integrale, ricotta e marmellata", "kcal": 380, "prot": 16, "min": 4, "ing": ["70 g di pane integrale", "80 g di ricotta", "1 cucchiaio di marmellata", "1 caffè o un tè"], "how": "Tosti il pane, spalmi la ricotta e un velo di marmellata.", "why": "", "note": "", "fruit": false}, {"id": "g-col-3", "slot": "colazione", "name": "Latte, fette biscottate e frutta", "kcal": 350, "prot": 14, "min": 2, "ing": ["250 ml di latte", "4 fette biscottate integrali", "1 frutto"], "how": "", "why": "", "note": "", "fruit": false}, {"id": "g-col-4", "slot": "colazione", "name": "Porridge d'avena con frutta", "kcal": 400, "prot": 15, "min": 5, "ing": ["50 g di fiocchi d'avena", "250 ml di latte", "1 frutto", "cannella a piacere"], "how": "Avena e latte in un pentolino per 4-5 minuti, mescolando. Sopra la frutta.", "why": "", "note": "", "fruit": false}, {"id": "g-pr-1", "slot": "pranzo", "name": "Pasta al pomodoro e basilico", "kcal": 560, "prot": 20, "min": 15, "ing": ["90 g di pasta", "200 g di passata di pomodoro", "1 cucchiaio di olio extravergine", "10 g di parmigiano", "basilico"], "how": "Il sugo in padella con olio e basilico mentre cuoce la pasta. Scoli, mescoli, parmigiano sopra.", "why": "", "note": "", "fruit": false}, {"id": "g-pr-2", "slot": "pranzo", "name": "Riso con zucchine e gamberi", "kcal": 540, "prot": 28, "min": 20, "ing": ["80 g di riso", "150 g di gamberi", "1 zucchina", "1 cucchiaio di olio extravergine", "prezzemolo"], "how": "Zucchine e gamberi in padella con olio, poi il riso lessato. Prezzemolo alla fine.", "why": "", "note": "", "fruit": false}, {"id": "g-pr-3", "slot": "pranzo", "name": "Pasta e fagioli", "kcal": 590, "prot": 26, "min": 20, "ing": ["70 g di pasta corta", "1 barattolo di fagioli (240 g sgocciolati)", "100 g di passata", "1 cucchiaio di olio extravergine", "rosmarino"], "how": "Fagioli e passata in pentola con poca acqua, poi la pasta direttamente dentro.", "why": "", "note": "", "fruit": false}, {"id": "g-pr-4", "slot": "pranzo", "name": "Insalata di farro, pomodorini e mozzarella", "kcal": 560, "prot": 25, "min": 25, "ing": ["80 g di farro", "125 g di mozzarella", "150 g di pomodorini", "1 cucchiaio di olio extravergine", "basilico"], "how": "Il farro lessato e freddo, poi pomodorini, mozzarella a cubetti, olio e basilico.", "why": "", "note": "", "fruit": false}, {"id": "g-sp-1", "slot": "spuntino", "name": "Frutta di stagione e mandorle", "kcal": 220, "prot": 6, "min": 1, "ing": ["1 frutto di stagione", "20 g di mandorle"], "how": "", "why": "", "note": "", "fruit": false}, {"id": "g-sp-2", "slot": "spuntino", "name": "Yogurt bianco e noci", "kcal": 230, "prot": 12, "min": 1, "ing": ["150 g di yogurt bianco", "15 g di noci"], "how": "", "why": "", "note": "", "fruit": false}, {"id": "g-sp-3", "slot": "spuntino", "name": "Pane e pomodoro", "kcal": 210, "prot": 6, "min": 3, "ing": ["50 g di pane", "1 pomodoro", "1 cucchiaino di olio extravergine", "origano"], "how": "", "why": "", "note": "", "fruit": false}, {"id": "g-sp-4", "slot": "spuntino", "name": "Crackers integrali e parmigiano", "kcal": 230, "prot": 11, "min": 1, "ing": ["30 g di crackers integrali", "20 g di parmigiano"], "how": "", "why": "", "note": "", "fruit": false}, {"id": "g-ce-1", "slot": "cena", "name": "Pesce al forno, patate e insalata", "kcal": 520, "prot": 34, "min": 35, "ing": ["180 g di pesce bianco", "200 g di patate", "insalata", "1 cucchiaio di olio extravergine", "limone"], "how": "Pesce e patate a spicchi in teglia, 25-30 minuti a 200°. Insalata a parte.", "why": "", "note": "", "fruit": false}, {"id": "g-ce-2", "slot": "cena", "name": "Pollo alla griglia, verdure e pane", "kcal": 540, "prot": 40, "min": 20, "ing": ["150 g di petto di pollo", "250 g di verdure di stagione", "50 g di pane", "1 cucchiaio di olio extravergine"], "how": "Pollo sulla piastra ben calda, verdure in padella o al forno.", "why": "", "note": "", "fruit": false}, {"id": "g-ce-3", "slot": "cena", "name": "Frittata di verdure e pane", "kcal": 480, "prot": 26, "min": 15, "ing": ["3 uova", "200 g di verdure (zucchine, spinaci…)", "50 g di pane", "1 cucchiaino di olio extravergine"], "how": "Le verdure in padella, poi le uova sbattute sopra. Coperchio e fuoco basso.", "why": "", "note": "", "fruit": false}, {"id": "g-ce-4", "slot": "cena", "name": "Zuppa di legumi e crostini", "kcal": 500, "prot": 25, "min": 15, "ing": ["1 barattolo di legumi misti (240 g)", "150 g di passata o verdure", "50 g di pane per i crostini", "1 cucchiaio di olio extravergine"], "how": "I legumi con passata e un po' d'acqua per 10 minuti. Il pane tostato a parte.", "why": "", "note": "", "fruit": false}]);
 const R = Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 const FOODS = [{"n":"Latte parzialmente scremato","g":"latticini","k":46,"p":3.3,"a":["latte"]},{"n":"Yogurt greco bianco","g":"latticini","k":70,"p":9.5,"a":["yogurt greco","yogurt"]},{"n":"Fiocchi d'avena","g":"cereali","k":372,"p":13,"a":["avena","fiocchi d'avena"]},{"n":"Burro d'arachidi","g":"grassi","k":590,"p":25,"a":["burro d'arachidi","burro di arachidi"]},{"n":"Fette biscottate","g":"cereali","k":410,"p":11,"pz":8,"a":["fette biscottate","fetta biscottata"]},{"n":"Miele","g":"grassi","k":304,"p":0.3,"a":["miele"]},{"n":"Cioccolato fondente","g":"grassi","k":550,"p":7,"a":["cioccolato"]},{"n":"Biscotti secchi","g":"cereali","k":440,"p":7,"pz":8,"a":["biscotti"]},{"n":"Cornetto","g":"cereali","k":410,"p":7,"pz":60,"a":["cornetto","brioche"]},{"n":"Pane","g":"cereali","k":270,"p":8.5,"pz":30,"a":["pane","fetta di pane"]},{"n":"Pangrattato","g":"cereali","k":395,"p":13,"a":["pangrattato"]},{"n":"Cracker","g":"cereali","k":430,"p":10,"pz":25,"a":["cracker"]},{"n":"Pasta","g":"cereali","k":360,"p":13,"a":["pasta","pasta corta","pasta normale"]},{"n":"Pasta di lenticchie rosse","g":"cereali","k":340,"p":25,"a":["pasta di lenticchie"]},{"n":"Riso","g":"cereali","k":360,"p":7,"a":["riso"]},{"n":"Patate","g":"cereali","k":77,"p":2,"a":["patate","patata"]},{"n":"Uova","g":"proteine","k":143,"p":12.6,"pz":55,"a":["uova","uovo"]},{"n":"Ceci in barattolo (sgocciolati)","g":"proteine","k":120,"p":7,"a":["ceci"]},{"n":"Lenticchie rosse secche","g":"proteine","k":340,"p":25,"a":["lenticchie rosse","lenticchie"]},{"n":"Soia granulare (secca)","g":"proteine","k":340,"p":50,"a":["soia granulare","ragù di soia"]},{"n":"Tofu","g":"proteine","k":120,"p":13,"a":["tofu"]},{"n":"Seitan","g":"proteine","k":140,"p":25,"a":["seitan"]},{"n":"Hummus","g":"proteine","k":170,"p":8,"a":["hummus"]},{"n":"Hamburger di legumi","g":"proteine","k":200,"p":8,"pz":100,"a":["hamburger di ceci","hamburger di lenticchie","hamburger"]},{"n":"Fiocchi di latte","g":"latticini","k":98,"p":11,"a":["fiocchi di latte"]},{"n":"Stracchino","g":"latticini","k":300,"p":18,"a":["stracchino"]},{"n":"Parmigiano","g":"latticini","k":392,"p":33,"a":["parmigiano","grana"]},{"n":"Mozzarella","g":"latticini","k":250,"p":18,"pz":125,"a":["mozzarella"]},{"n":"Ricotta","g":"latticini","k":150,"p":9,"a":["ricotta"]},{"n":"Petto di pollo","g":"proteine","k":110,"p":23,"a":["pollo"]},{"n":"Tonno al naturale","g":"proteine","k":103,"p":25,"a":["tonno"]},{"n":"Salmone","g":"proteine","k":200,"p":20,"a":["salmone"]},{"n":"Prosciutto crudo","g":"proteine","k":270,"p":26,"a":["prosciutto"]},{"n":"Bresaola","g":"proteine","k":150,"p":32,"a":["bresaola"]},{"n":"Noci","g":"grassi","k":654,"p":15,"pz":5,"a":["noci"]},{"n":"Mandorle","g":"grassi","k":600,"p":21,"pz":1.2,"a":["mandorle"]},{"n":"Olio extravergine","g":"grassi","k":899,"p":0,"a":["olio"]},{"n":"Mela","g":"frutta","k":52,"p":0.3,"pz":150,"a":["mela","pera","frutto"]},{"n":"Banana","g":"frutta","k":89,"p":1.1,"pz":120,"a":["banana"]},{"n":"Arancia","g":"frutta","k":47,"p":0.9,"pz":150,"a":["arancia"]},{"n":"Broccoli","g":"verdura","k":34,"p":2.8,"a":["broccoli"]},{"n":"Cavolfiore","g":"verdura","k":25,"p":2,"a":["cavolfiore"]},{"n":"Verza","g":"verdura","k":25,"p":2,"a":["verza"]},{"n":"Zucca","g":"verdura","k":26,"p":1,"a":["zucca"]},{"n":"Finocchio","g":"verdura","k":31,"p":1.2,"pz":250,"a":["finocchio"]},{"n":"Spinaci","g":"verdura","k":23,"p":2.9,"a":["spinaci"]},{"n":"Carota","g":"verdura","k":41,"p":0.9,"a":["carota","carote"]},{"n":"Passata di pomodoro","g":"verdura","k":30,"p":1.3,"a":["passata"]},{"n":"Verdura di stagione","g":"verdura","k":25,"p":1.5,"a":["verdura"]},{"n":"Pizza margherita","g":"fuori","k":270,"p":11,"pz":330,"a":["pizza"]},{"n":"Gelato","g":"fuori","k":200,"p":4,"a":["gelato"]},{"n":"Birra","g":"fuori","k":43,"p":0.5,"a":["birra"]},{"n":"Vino","g":"fuori","k":85,"p":0,"a":["vino"]},{"n":"Panino con prosciutto","g":"fuori","k":260,"p":13,"pz":150,"a":["panino"]},{"n":"Piadina con prosciutto e formaggio","g":"fuori","k":290,"p":13,"pz":200,"a":["piadina"]},{"n":"Kebab","g":"fuori","k":215,"p":12,"pz":350,"a":["kebab"]},{"n":"Hamburger da fast food","g":"fuori","k":250,"p":13,"pz":220,"a":["hamburger fast food","big mac"]},{"n":"Patatine fritte","g":"fuori","k":310,"p":3.4,"pz":110,"a":["patatine"]},{"n":"Sushi (pezzo)","g":"fuori","k":150,"p":6,"pz":30,"a":["sushi"]},{"n":"Barretta proteica","g":"fuori","k":360,"p":33,"pz":60,"a":["barretta"]},{"n":"Patatine in busta","g":"fuori","k":540,"p":6,"pz":30,"a":["chips"]},{"n":"Gallette di riso","g":"cereali","k":380,"p":8,"pz":8,"a":["gallette","galletta","gallette di mais"]},{"n":"Grissini","g":"cereali","k":410,"p":12,"pz":5,"a":["grissini"]},{"n":"Fette di pane integrale","g":"cereali","k":250,"p":10,"pz":30,"a":["pane integrale"]},{"n":"Yogurt alla frutta","g":"latticini","k":95,"p":3.5,"pz":125,"a":["yogurt alla frutta","yogurt fragola"]},{"n":"Succo di frutta","g":"fuori","k":50,"p":0.3,"pz":200,"a":["succo"]},{"n":"Brioche al cioccolato","g":"fuori","k":420,"p":7,"pz":50,"a":["merendina","brioche"]}];
 const CAMBI = [{"code":"CE","label":"Cereali, pane e patate","base":"Pasta","grams":100,"by":"kcal","foods":[{"c":"CE-01","n":"Pasta","g":100,"k":360,"p":13},{"c":"CE-02","n":"Biscotti secchi","g":80,"k":352,"p":5.6},{"c":"CE-03","n":"Cornetto","g":90,"k":369,"p":6.3},{"c":"CE-04","n":"Cracker","g":85,"k":366,"p":8.5},{"c":"CE-05","n":"Fette biscottate","g":90,"k":369,"p":9.9},{"c":"CE-06","n":"Fette di pane integrale","g":145,"k":363,"p":14.5},{"c":"CE-07","n":"Fiocchi d'avena","g":95,"k":353,"p":12.4},{"c":"CE-08","n":"Gallette di riso","g":95,"k":361,"p":7.6},{"c":"CE-09","n":"Grissini","g":90,"k":369,"p":10.8},{"c":"CE-10","n":"Pane","g":135,"k":365,"p":11.5},{"c":"CE-11","n":"Pangrattato","g":90,"k":356,"p":11.7},{"c":"CE-12","n":"Pasta di lenticchie rosse","g":105,"k":357,"p":26.3},{"c":"CE-13","n":"Patate","g":470,"k":362,"p":9.4},{"c":"CE-14","n":"Riso","g":100,"k":360,"p":7}]},{"code":"PR","label":"Proteine: legumi, uova, carne, pesce","base":"Ceci in barattolo (sgocciolati)","grams":240,"by":"prot","foods":[{"c":"PR-01","n":"Ceci in barattolo (sgocciolati)","g":240,"k":288,"p":16.8},{"c":"PR-02","n":"Bresaola","g":55,"k":83,"p":17.6},{"c":"PR-03","n":"Hamburger di legumi","g":210,"k":420,"p":16.8},{"c":"PR-04","n":"Hummus","g":210,"k":357,"p":16.8},{"c":"PR-05","n":"Lenticchie rosse secche","g":65,"k":221,"p":16.3},{"c":"PR-06","n":"Petto di pollo","g":75,"k":83,"p":17.3},{"c":"PR-07","n":"Prosciutto crudo","g":65,"k":176,"p":16.9},{"c":"PR-08","n":"Salmone","g":85,"k":170,"p":17},{"c":"PR-09","n":"Seitan","g":65,"k":91,"p":16.3},{"c":"PR-10","n":"Soia granulare (secca)","g":35,"k":119,"p":17.5},{"c":"PR-11","n":"Tofu","g":130,"k":156,"p":16.9},{"c":"PR-12","n":"Tonno al naturale","g":65,"k":67,"p":16.3},{"c":"PR-13","n":"Uova","g":135,"k":193,"p":17}]},{"code":"LA","label":"Latte e latticini","base":"Yogurt greco bianco","grams":170,"by":"prot","foods":[{"c":"LA-01","n":"Yogurt greco bianco","g":170,"k":119,"p":16.2},{"c":"LA-02","n":"Fiocchi di latte","g":145,"k":142,"p":16},{"c":"LA-03","n":"Latte parzialmente scremato","g":490,"k":225,"p":16.2},{"c":"LA-04","n":"Mozzarella","g":90,"k":225,"p":16.2},{"c":"LA-05","n":"Parmigiano","g":50,"k":196,"p":16.5},{"c":"LA-06","n":"Ricotta","g":180,"k":270,"p":16.2},{"c":"LA-07","n":"Stracchino","g":90,"k":270,"p":16.2},{"c":"LA-08","n":"Yogurt alla frutta","g":460,"k":437,"p":16.1}]},{"code":"GR","label":"Grassi e frutta secca","base":"Olio extravergine","grams":10,"by":"kcal","foods":[{"c":"GR-01","n":"Olio extravergine","g":10,"k":90,"p":0},{"c":"GR-02","n":"Burro d'arachidi","g":15,"k":89,"p":3.8},{"c":"GR-03","n":"Cioccolato fondente","g":15,"k":83,"p":1.1},{"c":"GR-04","n":"Mandorle","g":15,"k":90,"p":3.2},{"c":"GR-05","n":"Miele","g":30,"k":91,"p":0.1},{"c":"GR-06","n":"Noci","g":15,"k":98,"p":2.3}]},{"code":"FR","label":"Frutta","base":"Mela","grams":150,"by":"kcal","foods":[{"c":"FR-01","n":"Mela","g":150,"k":78,"p":0.5},{"c":"FR-02","n":"Arancia","g":165,"k":78,"p":1.5},{"c":"FR-03","n":"Banana","g":90,"k":80,"p":1}]},{"code":"VE","label":"Verdura","base":"Verdura di stagione","grams":200,"by":"kcal","foods":[{"c":"VE-01","n":"Verdura di stagione","g":200,"k":50,"p":3},{"c":"VE-02","n":"Broccoli","g":145,"k":49,"p":4.1},{"c":"VE-03","n":"Carota","g":120,"k":49,"p":1.1},{"c":"VE-04","n":"Cavolfiore","g":200,"k":50,"p":4},{"c":"VE-05","n":"Finocchio","g":160,"k":50,"p":1.9},{"c":"VE-06","n":"Passata di pomodoro","g":165,"k":50,"p":2.1},{"c":"VE-07","n":"Spinaci","g":215,"k":49,"p":6.2},{"c":"VE-08","n":"Verza","g":200,"k":50,"p":4},{"c":"VE-09","n":"Zucca","g":190,"k":49,"p":1.9}]}];
@@ -187,7 +210,7 @@ const S = {
 const VUOTA = NUOVO && !MIA_DIETA;
 const SLOT_N = { colazione: 'Colazione', pranzo: 'Pranzo', spuntino: 'Spuntino', cena: 'Cena' };
 if (MIA_DIETA) {
-  S.meals = MIA_DIETA.slots.map((x) => ({ slot: x.slot, kind: x.slot, img: 0, label: SLOT_N[x.slot], dish: x.dish, status: null }));
+  S.meals = MIA_DIETA.slots.map((x, n) => ({ slot: x.slot, kind: baseSlot(x.slot), img: baseSlot(x.slot) === 'spuntino' ? n : 0, label: SLOT_N[baseSlot(x.slot)], dish: x.dish, status: null }));
   MIA_DIETA.slots.forEach((x) => { TIMES0[x.slot] = x.time; });
   for (let d = 0; d < 7; d++) WEEK[d] = Object.fromEntries(MIA_DIETA.slots.map((x) => [x.slot, x.dish]));
   S.goal = { kcal: MIA_DIETA.kcal, prot: MIA_DIETA.prot };
@@ -211,7 +234,7 @@ const GOALS = [
   { t: 'Acqua', s: 'Solo acqua e tisane', v: '2–2,5 L' },
 ];
 const SNACK_IMGS = ['spuntino_01_intreccio', 'spuntino_02_nastro', 'spuntino_03_avvolgente', 'spuntino_04_petali'];
-const plateFor = (slot, i = 0) => `immagini/piatti/${slot === 'spuntino' ? SNACK_IMGS[i % 4] : slot}.png`;
+const plateFor = (slot, i = 0) => { slot = baseSlot(slot); return `immagini/piatti/${slot === 'spuntino' ? SNACK_IMGS[i % 4] : slot}.png`; };
 const plateSrc = (m) => plateFor(m.kind, m.img || 0);
 const mealColor = (m) => `var(--m-${m.kind})`;
 // 3.000 e 1.066 col punto delle migliaia (in italiano il browser lo mette solo da 10.000)
@@ -423,7 +446,7 @@ function renderDay(dir = 0) {
 function dayDetail(wd, slot) {
   const list = dayPlan(wd); const m = list.find((x) => x.slot === slot); const r = dsh(m.dish);
   const i = list.indexOf(m); const next = list[i + 1];
-  const alts = RECIPES.filter((x) => x.slot === slot && x.id !== m.dish);
+  const alts = RECIPES.filter((x) => x.slot === baseSlot(slot) && x.id !== m.dish);
   return `<article class="meal mr-card" data-r="32" style="--mc:${mealColor(m)}"><div class="meal-in">
         <div class="meal-top"><span class="eyebrow">${WD[wd]} · ${m.label} · ${m.time}</span></div>
         ${plateImg(plateSrc(m))}<h2 class="meal-name">${esc(r.name)}</h2>${chipsHTML(r)}</div></article>${photoBox(`dish:${r.id}`)}
@@ -469,7 +492,7 @@ function mealDetail(m) {
   const r = dish(m); const i = S.meals.indexOf(m); const next = S.meals[i + 1];
   const pct = Math.round((r.kcal / S.goal.kcal) * 100);
   const why = [r.why, `${fmtK(r.kcal)} kcal e ${r.prot} g di proteine: il ${pct}% della giornata, con la proteina che il piano chiede in ogni pasto.`, r.fruit ? 'Dopo, un frutto di stagione (contato a parte).' : '', r.note].filter(Boolean).join(' ');
-  const alts = myDishes().filter((x) => x.slot === m.slot && x.id !== m.dish && !x.mine);
+  const alts = myDishes().filter((x) => x.slot === m.kind && x.id !== m.dish && !x.mine);
   const on = m.status === 'eaten';
   return `<article class="meal mr-card ${m.status === 'skipped' ? 'skipped' : ''}" data-r="32" style="--mc:${mealColor(m)}"><div class="meal-in">
         <div class="meal-top"><span class="eyebrow">${mrState(m)}</span></div>
@@ -745,7 +768,7 @@ function sDelete(id) {
 // trascinare da destra verso sinistra un alimento (in modifica): si scopre «Elimina»; se vai fino in fondo, si elimina
 (function swipeDel() {
   let st = null;
-  document.addEventListener('pointerdown', (e) => { const sw = e.target.closest('.swipe'); if (!sw || e.button) return; const row = $('.stile', sw); st = { sw, row, x: e.clientX, y: e.clientY, base: sw.classList.contains('open') ? -96 : 0, moved: false }; });
+  document.addEventListener('pointerdown', (e) => { const sw = e.target.closest('.swipe'); if (!sw || e.button) return; const row = $('.stile, .dmeal', sw); st = { sw, row, x: e.clientX, y: e.clientY, base: sw.classList.contains('open') ? -96 : 0, moved: false }; });
   document.addEventListener('pointermove', (e) => {
     if (!st) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
     if (!st.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { st.moved = true; st.row.style.transition = 'none'; }
@@ -756,7 +779,7 @@ function sDelete(id) {
     if (!st) return; const s2 = st; st = null; if (!s2.moved) return;
     const x = Math.min(0, s2.base + (e.clientX - s2.x)); s2.row.style.transition = ''; e.preventDefault();
     document.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
-    if (x < -s2.sw.offsetWidth * 0.55) { s2.row.style.transform = `translateX(${-s2.sw.offsetWidth}px)`; sDelete(s2.sw.dataset.sid); return; }
+    if (x < -s2.sw.offsetWidth * 0.55) { s2.row.style.transform = `translateX(${-s2.sw.offsetWidth}px)`; if (s2.sw.dataset.did) setTimeout(() => dishDelete(s2.sw.dataset.did), 220); else sDelete(s2.sw.dataset.sid); return; }
     const open = x < -48; s2.sw.classList.toggle('open', open); s2.row.style.transform = open ? 'translateX(-96px)' : '';
     $$('.swipe.open').forEach((o) => { if (o !== s2.sw) { o.classList.remove('open'); $('.stile', o).style.transform = ''; } });
   };
@@ -831,7 +854,15 @@ const slotNow = () => { const h = S.now / 60; return h < 10.5 ? 'colazione' : h 
 const PL = load('livness-piatti', null) || { mine: [], saved: [], posts: [], fav: [] };
 PL.fav ||= [];
 const savePL = () => save('livness-piatti', PL);
-const myDishes = () => [...PL.mine.map((r) => ({ ...r, mine: true })), ...RECIPES];
+// i piatti che hai eliminato (anche quelli già pronti) non tornano
+const HIDD = new Set((() => { try { return JSON.parse(localStorage.getItem('livness-piatti-tolti') || '[]'); } catch { return []; } })());
+const myDishes = () => [...PL.mine.map((r) => ({ ...r, mine: true })), ...RECIPES].filter((r) => !HIDD.has(r.id));
+function dishDelete(id) {
+  const mine = PL.mine.find((x) => x.id === id); const name = (mine || R[id])?.name || 'Piatto';
+  if (mine) { PL.mine = PL.mine.filter((x) => x.id !== id); PL.posts = PL.posts.filter((p) => p.from !== id); savePL(); }
+  else { HIDD.add(id); try { localStorage.setItem('livness-piatti-tolti', JSON.stringify([...HIDD])); } catch {} }
+  renderPiatti(); toast(`${name}: eliminato`);
+}
 const dishById = (id) => myDishes().find((r) => r.id === id);
 const VOGLIE = [['leggero', 'Leggero'], ['saziante', 'Che sazia'], ['proteico', 'Proteico'], ['dolce', 'Dolce'], ['caldo', 'Caldo'], ['veloce', 'Veloce']];
 const median = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
@@ -853,7 +884,7 @@ const dishRow = (r, i = 0) => `<button type="button" class="dmeal tap tap-soft" 
     <span class="tx"><small>${SLOT_L[r.slot]}${r.min ? ` · ${r.min} min` : ''}</small><b>${esc(r.name)}</b>${r.mine ? '<span class="tags"><span class="tag g">Creato da te</span></span>' : ''}</span>
     <span class="kc"><span class="num">${fmtK(r.kcal)}</span><small>kcal</small></span></button>`;
 function craveHTML() {
-  const slot = ui.crave || nextMeal()?.slot || slotNow(); const v = ui.voglia;
+  const slot = baseSlot(ui.crave || nextMeal()?.slot || slotNow()); const v = ui.voglia;
   const pool = myDishes().filter((r) => r.slot === slot);
   const res = v ? pool.filter((d) => voglia(d, v, pool)).sort(simple).slice(0, 8) : [];
   return `<div class="meal-in"><div class="crave-top"><img src="${plateFor(slot)}" alt="" width="56" height="56"><span class="grow"><h2 class="crave-t">${SLOT_Q[slot]}</h2><small>${CRAVE_SUB}</small></span><button type="button" class="chev-c up tap" data-act="craveClose" aria-label="Richiudi">${ic('chevD', 18, 2.2)}</button></div>
@@ -862,7 +893,7 @@ function craveHTML() {
     <div class="crave-out">${craveOut(slot, v)}</div></div>`;
 }
 function craveOut(slot, v) {
-  const pool = myDishes().filter((r) => r.slot === slot);
+  slot = baseSlot(slot); const pool = myDishes().filter((r) => r.slot === slot);
   const res = v ? pool.filter((d) => voglia(d, v, pool)).sort(simple).slice(0, 8) : [];
   return v ? (res.length ? `<div class="crave-res">${res.map((d, i) => `<button type="button" class="cr tap tap-soft" data-r="20" data-act="dish" data-id="${d.id}"><img src="${plateFor(d.slot, i)}" alt="" width="40" height="40"><b>${esc(d.name)}</b><small>${fmtK(d.kcal)} kcal · ${d.prot} g${d.min ? ` · ${d.min} min` : ''}</small></button>`).join('')}</div>` : '<p class="hint">Niente con questa voglia: prova un\'altra.</p>') : '';
 }
@@ -885,11 +916,11 @@ function renderPiatti() {
     ? `<div class="pempty" data-r="26"><b>Ancora nessun piatto tuo</b><p>Lo componi dai gruppi del pasto, con le grammature giuste per te.</p><button type="button" class="btn green tap" data-r="20" data-act="create">${ic('plus', 18, 2.2)}Crea un piatto</button></div>`
     : ui.pcat === 'preferiti' && !q ? '<div class="pempty" data-r="26"><b>Ancora nessun preferito</b><p>Apri un piatto e tocca la stellina in alto.</p></div>'
       : `<div class="pempty" data-r="26"><p>Nessun piatto${q ? ` con «${esc(ui.q.piatti.trim())}»` : ''}.</p></div>`;
-  const slot = ui.crave || nextMeal()?.slot || slotNow();
+  const slot = baseSlot(ui.crave || nextMeal()?.slot || slotNow());
   $('#v-piatti').innerHTML = `${catCards(PCATS2, all, ui.pcat, 'pCat')}
     ${q ? '' : `<article class="meal crave ${ui.craveOpen ? 'open' : ''}" data-r="32" id="crave" style="--mc:var(--m-${slot})">${ui.craveOpen ? craveHTML() : craveClosed()}</article>`}
     <div class="dsec-h"><h2 class="title">${ui.pcat ? cat[1] : q ? 'Risultati' : 'I tuoi piatti'}</h2><span class="n">${list.length}</span></div>
-    <div class="dmeals">${list.length ? list.map((r, i) => dishRow(r, i)).join('') : empty}</div>`;
+    <div class="dmeals">${list.length ? list.map((r, i) => `<div class="swipe dsw" data-r="24" data-did="${r.id}"><button type="button" class="sw-del" data-act="dishDel" data-id="${r.id}" tabindex="-1">${ic('trash', 20, 2)}Elimina</button>${dishRow(r, i)}</div>`).join('') : empty}</div>`;
   sqScan($('#v-piatti')); refreshSegs($('#v-piatti')); catsRestore('#v-piatti', keep);
 }
 function refreshCrave(slotChanged) {
@@ -940,6 +971,7 @@ function refreshCreate(openG) { ui.cr.name = $('#cr-n')?.value ?? ui.cr.name; ui
 // tua dieta, poi i più salvati. Si pubblicano solo i piatti creati da te.
 // =============================================================================
 const SEED = [{"id": "c-1", "author": "Martina R.", "name": "Bowl di yogurt greco, mirtilli e granola", "ing": ["170 g di yogurt greco", "80 g di mirtilli", "30 g di fiocchi d'avena", "10 g di miele"], "how": "Yogurt nella ciotola. Sopra i mirtilli e l'avena. Un filo di miele.", "min": 3, "slot": "colazione", "saves": 128}, {"id": "c-2", "author": "Luca P.", "name": "Pasta integrale con ragù di lenticchie", "ing": ["90 g di pasta integrale", "120 g di lenticchie", "150 g di passata di pomodoro", "10 g di olio extravergine"], "how": "Lenticchie in padella con la passata per 10 minuti. Pasta al dente. Olio a crudo.", "min": 15, "slot": "pranzo", "saves": 342}, {"id": "c-3", "author": "Sofia B.", "name": "Frittata al forno con spinaci", "ing": ["3 uova", "150 g di spinaci", "10 g di parmigiano"], "how": "Sbatti le uova con il parmigiano. Unisci gli spinaci. 20 minuti in forno a 180°.", "min": 25, "slot": "cena", "saves": 87}, {"id": "c-4", "author": "Andrea C.", "name": "Toast di pane integrale, avocado e uovo", "ing": ["60 g di pane integrale", "50 g di avocado", "1 uovo"], "how": "Tosta il pane. Schiaccia l'avocado con sale e limone. Sopra l'uovo in camicia.", "min": 8, "slot": "colazione", "saves": 211}, {"id": "c-5", "author": "Giorgia T.", "name": "Salmone, riso basmati e zucchine", "ing": ["150 g di salmone", "80 g di riso", "200 g di zucchine", "10 g di olio extravergine"], "how": "Riso bollito. Salmone in padella 4 minuti per lato. Zucchine a rondelle saltate.", "min": 20, "slot": "cena", "saves": 156}, {"id": "c-6", "author": "Paolo M.", "name": "Shake banana e burro d'arachidi", "ing": ["250 ml di latte", "1 banana", "10 g di burro d'arachidi"], "how": "Tutto nel frullatore per 30 secondi.", "min": 2, "slot": "spuntino", "saves": 95}, {"id": "c-7", "author": "Elisa F.", "name": "Insalata di ceci, pomodorini e feta", "ing": ["150 g di ceci", "150 g di pomodorini", "40 g di feta", "10 g di olio extravergine"], "how": "Sciacqua i ceci. Taglia i pomodorini. Unisci la feta sbriciolata e condisci.", "min": 5, "slot": "pranzo", "saves": 64}];
+// (i chip dei gruppi nel «Crea un piatto»: bordo e fondo che si vedono)
 const PLAN_FOODS = new Set(RECIPES.flatMap((r) => r.ing.map((t) => findFood(t)?.n)).filter(Boolean));
 const withNumbers = (p) => { if (p.kcal != null && p.foods) return p; const rows = p.ing.map(parseIng).filter(Boolean); return { ...p, kcal: p.kcal ?? Math.round(rows.reduce((a, x) => a + (x.f.k * x.g) / 100, 0)), prot: p.prot ?? Math.round(rows.reduce((a, x) => a + (x.f.p * x.g) / 100, 0)), foods: rows.map((x) => x.f.n) }; };
 const allPosts = () => [...PL.posts.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...SEED].map(withNumbers);
@@ -958,6 +990,7 @@ function renderCommunity() {
   const mine = all.filter((p) => p.mine);
   $('#v-community').innerHTML = `${catCards(CCATS2, all, ui.ccat, 'cCat')}
     ${!ui.ccat && !q && best.length ? fanHTML(best.map((p) => { const m = mediaOf(`post:${p.id}`)[0]; return { c: `var(--m-${p.slot})`, inner: m && m.t !== 'video' ? `<img src="${m.src}" alt="" style="object-fit:cover">` : `<img src="${plateFor(p.slot)}" alt="">` }; }), 'cTop') : ''}
+    ${q ? peopleResHTML(ui.q.community) : ''}
     <div class="dsec-h"><h2 class="title">${top ? 'Le migliori della settimana' : ui.ccat ? cat[1] : q ? 'Risultati' : 'Consigliati per te'}</h2><span class="n">${others.length}</span></div>
     <div class="feed">${others.map((p, i) => postCard(p, i, top ? i + 1 : 0)).join('') || `<div class="pempty" data-r="26"><p>${ui.ccat === 'salvati' && !q ? 'Ancora nessun preferito: tocca la stellina sui piatti che ti piacciono.' : 'Niente trovato.'}</p></div>`}</div>`;
   sqScan($('#v-community')); watchCards(); catsRestore('#v-community', keep);
@@ -1372,8 +1405,9 @@ function createPage() {
     <datalist id="foods">${FOODS.filter((f) => f.g !== 'fuori').map((f) => `<option value="${esc(f.n)}">`).join('')}</datalist>`;
 }
 // ridisegna la pagina senza perdere lo scorrimento (e senza rifare le entrate)
-function crRender() {
+function crRender(anchorG = null) {
   const el = $('#mreel'); const y = el.scrollTop; const mr = $('.mr', el); const card = mr && $('.mr-card', mr);
+  const ancSel = anchorG ? `.pg-h[data-g="${CSS.escape(anchorG)}"]` : '.pg.open .pg-h'; const a0 = mr && $(ancSel, mr)?.getBoundingClientRect().top;
   if (!card || DET?.kind !== 'create') { renderDetail(); el.scrollTop = y; return; }
   const tmp = document.createElement('div'); tmp.innerHTML = detailHTML(); const nc = $('.mr-card', tmp);
   card.style.setProperty('--mc', `var(--m-${ui.cr.slot})`);
@@ -1382,6 +1416,7 @@ function crRender() {
   const pl = $('.mr-plate', card); if (pl && pl.tagName === 'IMG') pl.src = plateFor(ui.cr.slot);
   keepSegs(mr, () => { [...mr.children].slice(1).forEach((c) => c.remove()); [...tmp.children].slice(1).forEach((c) => mr.appendChild(c)); });
   sqScan(mr); refreshSegs(mr); el.scrollTop = y;
+  const a1 = $(ancSel, mr)?.getBoundingClientRect().top; if (a0 != null && a1 != null) el.scrollTop += a1 - a0;
 }
 // quando cambiano le foto la card va ridisegnata (con la foto al posto del piatto)
 function fullRender() { const el = $('#mreel'); const y = el.scrollTop; renderDetail(); el.scrollTop = y; }
@@ -1430,7 +1465,7 @@ function onP7(el, d) {
     }
     case 'crDel': ui.cr.name = $('#cr-n').value; ui.cr.rows.splice(Number(d.i), 1); crRender(); return true;
     case 'crPick': { ui.cr.name = $('#cr-n').value; const i = ui.cr.rows.findIndex((r) => r.name === d.n); if (i >= 0) ui.cr.rows.splice(i, 1); else ui.cr.rows.push({ name: d.n, g: Number(d.g), q: '' }); crRender(); return true; }
-    case 'crG': ui.cr.name = $('#cr-n').value; ui.cr.open = ui.cr.open === d.g ? null : d.g; crRender(); { const b = ui.cr.open && $('#mreel .pg.open .pg-b'); if (b && !reduce) [...b.children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: k * 16, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); } return true;
+    case 'crG': ui.cr.name = $('#cr-n').value; ui.cr.open = ui.cr.open === d.g ? null : d.g; crRender(d.g); { const b = ui.cr.open && $('#mreel .pg.open .pg-b'); if (b && !reduce) [...b.children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: k * 16, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); } return true;
     case 'crStep': { const v = $('#cr-s').value.trim(); if (!v) { $('#cr-s').focus(); return true; } ui.cr.name = $('#cr-n').value; ui.cr.steps.push(v.endsWith('.') ? v : `${v}.`); crRender(); setTimeout(() => $('#cr-s')?.focus({ preventScroll: true }), 30); return true; }
     case 'crStepDel': ui.cr.name = $('#cr-n').value; ui.cr.steps.splice(Number(d.i), 1); crRender(); return true;
     case 'crSave': crSave(); return true;
@@ -1569,6 +1604,7 @@ const SNACKS_X = [
   { id: 'sx-pane', slot: 'spuntino', name: "Pane e burro d'arachidi, con una banana", kcal: 441, prot: 13, min: 2, ing: ['80 g di pane', "20 g di burro d'arachidi", '1 banana'], how: '', why: '', note: '', fruit: false },
   { id: 'sx-frullato', slot: 'spuntino', name: 'Frullato di latte, avena e banana', kcal: 431, prot: 18, min: 3, ing: ['300 ml di latte', "50 g di fiocchi d'avena", '1 banana'], how: 'Tutto nel frullatore per 30 secondi.', why: '', note: '', fruit: false },
 ];
+if (NUOVO) SNACKS_X.length = 0;
 SNACKS_X.forEach((r) => { R[r.id] = r; });
 const SNACK_TIMES = { 'sp-herboxa': 31, 'sx-yogurt': 9, 'sp-herboxa-latte': 6, 'sx-pane': 4, 'sx-frullato': 2 };
 const fold = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -1876,7 +1912,8 @@ document.addEventListener('click', (e) => { if (!e.target.closest('.mc-stack')) 
 addEventListener('resize', () => placeStack());
 
 // tenendo premuto un piatto creato da te (Piatti): modificalo o eliminalo
-holdMenu('#v-piatti .dmeal[data-act="dish"]', (el) => { const r = PL.mine.find((x) => x.id === el.dataset.id); return r ? [{ i: 'pencil', t: 'Modifica', act: 'hDishEdit', data: { id: r.id } }, { i: 'trash', t: 'Elimina il piatto', s: r.name, act: 'hDishDel', danger: true, data: { id: r.id } }] : null; });
+holdMenu('#v-piatti .dmeal[data-act="dish"]', (el) => { const id = el.dataset.id; const r = PL.mine.find((x) => x.id === id); const any = r || R[id]; return any ? [...(r ? [{ i: 'pencil', t: 'Modifica', act: 'hDishEdit', data: { id } }] : []), { i: 'trash', t: 'Elimina il piatto', s: any.name, act: 'hDishDel', danger: true, data: { id } }] : null; });
+document.addEventListener('click', (e) => { const el = e.target.closest('#v-piatti [data-act="dishDel"]'); if (!el) return; e.stopPropagation(); dishDelete(el.dataset.id); }, true);
 document.addEventListener('click', (e) => {
   const el = e.target.closest('#peek [data-act="hDishEdit"], #peek [data-act="hDishDel"]'); if (!el) return; const id = el.dataset.id;
   if (el.dataset.act === 'hDishEdit') { openCreate(id); return; }
@@ -1900,23 +1937,36 @@ function renderVuota() {
       <button type="button" class="btn green block tap" data-r="20" data-act="dvCrea">${ic('plus', 18, 2.4)}Crea la tua dieta</button>
     </section>
     ${dir ? `<div class="dv-dir rise" style="--d:3" data-r="24"><span class="pi">${ic('target', 19, 2)}</span><span class="grow"><b>La tua direzione: ${dir}</b><small>Ne teniamo conto nei suggerimenti</small></span></div>` : ''}
-    <section class="block rise" style="--d:4" data-r="30"><div class="block-in" style="padding:12px">
-      <button type="button" class="opt tap tap-soft" data-r="20" data-act="part" data-v="piatti"><span class="ico">${ic('bowl', 20)}</span><span class="grow"><b>Intanto, guarda i piatti</b><small>Ricette con calorie e proteine già fatte</small></span>${ic('chevR', 18, 2)}</button>
-      <button type="button" class="opt tap tap-soft" data-r="20" data-act="dvPro"><span class="ico">${ic('users', 20)}</span><span class="grow"><b>Preferisci un nutrizionista?</b><small>Ti prepara il piano su misura e ti segue passo passo</small></span>${ic('chevR', 18, 2)}</button>
-    </div></section>`;
+    <div class="dv-more rise" style="--d:4">
+      <button type="button" class="dv-tile tap" data-r="26" data-act="part" data-v="piatti" style="--c:var(--m-pranzo)"><span class="pi">${ic('bowl', 22, 2)}</span><b>I piatti</b><small>Ricette con calorie e proteine</small></button>
+      <button type="button" class="dv-tile tap" data-r="26" data-act="dvPro" style="--c:var(--m-cena)"><span class="pi">${ic('users', 22, 2)}</span><b>Un nutrizionista</b><small>Ti prepara il piano e ti segue</small></button>
+    </div>`;
   sqScan($('#v-dieta'));
 }
 // i tre passi, in una finestra dal basso che cambia contenuto
-const DV = { on: { colazione: true, pranzo: true, spuntino: true, cena: true }, time: { colazione: '7:30', pranzo: '13:00', spuntino: '16:30', cena: '20:00' }, sug: null, kcal: 0, prot: 0, dish: {} };
+const DV = { on: { colazione: true, pranzo: true, spuntino: true, cena: true }, time: { colazione: '7:30', pranzo: '13:00', spuntino: '16:30', cena: '20:00' }, extra: [], sug: null, kcal: 0, prot: 0, dish: {} };
 const SHARE = { colazione: 0.25, pranzo: 0.35, spuntino: 0.1, cena: 0.3 };
-const dvSlots = () => DV_SLOTS.map(([k]) => k).filter((k) => DV.on[k]);
+// i pasti scelti, in ordine d'orario (con gli spuntini in più)
+const dvAll = () => [...DV_SLOTS.map(([k]) => k), ...DV.extra];
+const dvSlots = () => dvAll().filter((k) => DV.on[k]).sort((a, b) => DV.time[a].padStart(5, '0').localeCompare(DV.time[b].padStart(5, '0')));
+const dvIcon = (k) => DV_SLOTS.find(([x]) => x === baseSlot(k))[1];
+function dvRowHTML(k) {
+  const extra = DV.extra.includes(k); const lbl = SLOT_N[baseSlot(k)];
+  return `<div class="opt dv-row ${DV.on[k] ? 'on' : ''} ${extra ? 'extra' : ''}" data-r="20">${extra
+    ? `<span class="dv-tg"><span class="ico" style="color:var(--m-spuntino)">${ic('apple', 20)}</span><b>${lbl}</b></span><button type="button" class="dv-del tap" data-act="dvSnackDel" data-k="${k}" aria-label="Togli questo spuntino">${ic('x', 15, 2.6)}</button>`
+    : `<button type="button" class="dv-tg tap" data-act="dvOn" data-k="${k}" aria-pressed="${DV.on[k]}"><span class="check sm ${DV.on[k] ? 'on' : ''}">${checkSvg(13)}</span><span class="ico" style="color:var(--m-${k})">${ic(dvIcon(k), 20)}</span><b>${lbl}</b></button>`}
+    <input type="time" class="time-in" data-k="${k}" value="${DV.time[k].padStart(5, '0')}" step="300" aria-label="Ora: ${lbl}"></div>`;
+}
 function dvStep1() {
   openSheet({ title: 'I tuoi pasti', sub: 'Passo 1 di 3 · quali fai di solito, e a che ora',
-    body: `${DV_SLOTS.map(([k, i]) => `<div class="opt dv-row ${DV.on[k] ? 'on' : ''}" data-r="20"><button type="button" class="dv-tg tap" data-act="dvOn" data-k="${k}" aria-pressed="${DV.on[k]}"><span class="check sm ${DV.on[k] ? 'on' : ''}">${checkSvg(13)}</span><span class="ico" style="color:var(--m-${k})">${ic(i, 20)}</span><b>${SLOT_N[k]}</b></button>
-        <input type="time" class="time-in" data-k="${k}" value="${DV.time[k].padStart(5, '0')}" step="300" aria-label="Ora: ${SLOT_N[k]}"></div>`).join('')}
-      <p class="sub" style="margin:8px 4px 0">Altri spuntini li aggiungi quando vuoi, anche solo per un giorno.</p>
+    body: `<div id="dv-rows">${dvSlotsAllHTML()}</div>
+      ${DV.on.spuntino + DV.extra.length < 3 ? `<button type="button" class="btn ghost tap dv-add" data-r="20" data-act="dvSnackAdd">${ic('plus', 16, 2.4)}Aggiungi uno spuntino</button>` : ''}
+      <p class="sub" style="margin:10px 4px 0">Tocca l'orario per cambiarlo. Gli spuntini li puoi avere fino a tre.</p>
       <button type="button" class="btn green block tap" data-r="20" data-act="dvGo" data-n="2" style="margin-top:14px">Avanti</button>` });
 }
+// i pasti nel primo passo, in ordine d'orario
+const dvSlotsAllHTML = () => dvAll().slice().sort((a, b) => DV.time[a].padStart(5, '0').localeCompare(DV.time[b].padStart(5, '0'))).map(dvRowHTML).join('');
+const dvReadTimes = () => $$('#sheet .time-in[data-k]').forEach((x) => { if (x.value) DV.time[x.dataset.k] = x.value.replace(/^0(\d)/, '$1'); });
 function dvStep2() {
   if (!DV.sug) { DV.sug = suggerimento(); DV.kcal = DV.sug.kcal; DV.prot = DV.sug.prot; }
   const a = ACCOUNT || {}; const why = [a.age && `${a.age} anni`, a.alt && `${a.alt} cm`, a.peso && `${String(a.peso).replace('.', ',')} kg`, { poco: 'ti muovi poco', unpo: 'ti muovi un po\'', abb: 'ti muovi abbastanza', tanto: 'ti muovi tanto' }[a.rit], DIR_L[a.obi] && `direzione: ${DIR_L[a.obi]}`].filter(Boolean).join(' · ');
@@ -1931,20 +1981,29 @@ function dvStep2() {
       <button type="button" class="btn green block tap" data-r="20" data-act="dvGo" data-n="3">Avanti</button>` });
 }
 function dvChoices(slot) {
-  const want = DV.kcal * SHARE[slot];
-  return RECIPES.filter((r) => r.slot === slot).sort((x, y) => Math.abs(x.kcal - want) - Math.abs(y.kcal - want)).slice(0, 4);
+  const b = baseSlot(slot); const nSn = dvSlots().filter((k) => baseSlot(k) === 'spuntino').length || 1;
+  const want = DV.kcal * SHARE[b] / (b === 'spuntino' ? nSn : 1);
+  return myDishes().filter((r) => r.slot === b).sort((x, y) => Math.abs(x.kcal - want) - Math.abs(y.kcal - want));
 }
 function dvStep3() {
   dvSlots().forEach((k) => { if (!DV.dish[k]) DV.dish[k] = dvChoices(k)[0]?.id; });
   openSheet({ title: 'I tuoi piatti', sub: 'Passo 3 di 3 · uno per pasto, poi li cambi giorno per giorno',
-    body: `${dvSlots().map((k) => `<p class="form-l" style="margin:14px 4px 8px">${SLOT_N[k]} · ${DV.time[k]}</p>${dvChoices(k).map((r, n) => `<button type="button" class="opt tap tap-soft ${DV.dish[k] === r.id ? 'on' : ''}" data-r="20" data-act="dvDish" data-k="${k}" data-id="${r.id}" aria-pressed="${DV.dish[k] === r.id}"><span class="grow"><b>${esc(r.name)}</b><small>${fmtK(r.kcal)} kcal · ${r.prot} g di proteine${n === 0 ? ' · consigliato' : ''}</small></span><span class="radio"></span></button>`).join('')}`).join('')}
+    body: `<div class="dvb-list">${dvSlots().map((k) => dvBoxHTML(k)).join('')}</div>
       <p class="dv-tot" id="dv-tot"></p>
       <button type="button" class="btn green block tap" data-r="20" data-act="dvSave">${ic('check', 18, 2.4)}Crea la dieta</button>` });
   dvTot();
 }
-function dvTot() { const k = dvSlots().reduce((n, s2) => n + (R[DV.dish[s2]]?.kcal || 0), 0); const el = $('#dv-tot'); if (el) el.innerHTML = `In tutto <b>${fmtK(k)} kcal</b> su ${fmtK(DV.kcal)} che hai scelto`; }
+// un box per pasto: chiuso mostra il piatto scelto; aperto, tutti i piatti di quel pasto (i tuoi in cima) e «Crea un piatto»
+function dvBoxHTML(k) {
+  const b = baseSlot(k); const ch = dvChoices(k); const sel = dsh(DV.dish[k]); const open = ui.dvOpen === k;
+  const list = [...ch.filter((r) => r.mine), ...ch.filter((r) => !r.mine)];
+  return `<section class="dvb ${open ? 'open' : ''}" data-r="24" style="--c:var(--m-${b})"><button type="button" class="dvb-h tap" data-act="dvBox" data-k="${k}" aria-expanded="${open}"><img src="${plateFor(b)}" alt="" width="44" height="44"><span class="grow"><small>${SLOT_N[b]} · ${DV.time[k]}</small><b>${sel ? esc(sel.name) : 'Scegli un piatto'}</b></span><span class="chev">${ic('chevD', 18, 2)}</span></button>
+    ${open ? `<div class="dvb-b">${list.map((r) => `<button type="button" class="opt tap tap-soft ${DV.dish[k] === r.id ? 'on' : ''}" data-r="20" data-act="dvDish" data-k="${k}" data-id="${r.id}" aria-pressed="${DV.dish[k] === r.id}"><span class="grow"><b>${esc(r.name)}</b><small>${r.mine ? 'Creato da te · ' : ''}${fmtK(r.kcal)} kcal · ${r.prot} g di proteine${r.id === ch.find((x) => !x.mine)?.id ? ' · consigliato' : ''}</small></span><span class="radio"></span></button>`).join('') || '<p class="sub" style="margin:4px">Nessun piatto per questo pasto.</p>'}
+      <button type="button" class="btn ghost tap dvb-new" data-r="20" data-act="dvNew" data-k="${b}">${ic('plus', 16, 2.4)}Crea un piatto</button></div>` : ''}</section>`;
+}
+function dvTot() { const k = dvSlots().reduce((n, s2) => n + (dsh(DV.dish[s2])?.kcal || 0), 0); const el = $('#dv-tot'); if (el) el.innerHTML = `In tutto <b>${fmtK(k)} kcal</b> su ${fmtK(DV.kcal)} che hai scelto`; }
 function dvSave() {
-  const slots = dvSlots().map((k) => ({ slot: k, time: DV.time[k], dish: DV.dish[k], name: R[DV.dish[k]].name, kcal: R[DV.dish[k]].kcal, prot: R[DV.dish[k]].prot }));
+  const slots = dvSlots().map((k) => ({ slot: k, time: DV.time[k], dish: DV.dish[k], name: dsh(DV.dish[k]).name, kcal: dsh(DV.dish[k]).kcal, prot: dsh(DV.dish[k]).prot }));
   try { localStorage.setItem('livness-dieta-mia', JSON.stringify({ slots, kcal: DV.kcal, prot: DV.prot, acqua: (DV.sug || suggerimento()).acqua, creata: new Date().toISOString().slice(0, 10) })); sessionStorage.setItem('livness-toast', 'La tua dieta è pronta'); } catch {}
   closeSheet(); setTimeout(() => location.reload(), 280);
 }
@@ -1953,11 +2012,20 @@ document.addEventListener('click', (e) => {
   switch (d.act) {
     case 'dvCrea': dvStep1(); break;
     case 'dvPro': toast('Dal Profilo: «Collega un professionista»'); break;
+    case 'dvSnackAdd': {
+      dvReadTimes();
+      if (DV.on.spuntino + DV.extra.length >= 3) { toast('Al massimo tre spuntini'); break; }
+      if (!DV.on.spuntino) { DV.on.spuntino = true; } else { const k = ['spuntino2', 'spuntino3'].find((x) => !DV.extra.includes(x)); DV.extra.push(k); DV.on[k] = true; DV.time[k] = DV.extra.length === 1 ? '10:30' : '22:00'; }
+      dvStep1(); break;
+    }
+    case 'dvSnackDel': { dvReadTimes(); DV.extra = DV.extra.filter((x) => x !== d.k); delete DV.on[d.k]; delete DV.dish[d.k]; dvStep1(); break; }
     case 'dvOn': { const k = d.k; if (DV.on[k] && dvSlots().length === 1) { toast('Almeno un pasto'); break; } DV.on[k] = !DV.on[k]; const row = el.closest('.dv-row'); row.classList.toggle('on', DV.on[k]); $('.check', el).classList.toggle('on', DV.on[k]); el.setAttribute('aria-pressed', String(DV.on[k])); break; }
     case 'dvGo': $$('#sheet .time-in[data-k]').forEach((t) => { if (t.value) DV.time[t.dataset.k] = t.value.replace(/^0(\d)/, '$1'); }); reopen(d.n === '2' ? dvStep2 : dvStep3); break;
     case 'dvK': DV.kcal = Math.max(1200, Math.min(5000, DV.kcal + Number(d.d))); $('#dv-k').textContent = fmtK(DV.kcal); $('#dv-kn').textContent = DV.kcal === DV.sug.kcal ? 'Il nostro suggerimento' : `Suggerite: ${fmtK(DV.sug.kcal)}`; Object.keys(DV.dish).forEach((k) => delete DV.dish[k]); break;
     case 'dvP': DV.prot = Math.max(40, Math.min(300, DV.prot + Number(d.d))); $('#dv-p').textContent = `${DV.prot} g`; $('#dv-pn').textContent = DV.prot === DV.sug.prot ? 'Il nostro suggerimento' : `Suggerite: ${DV.sug.prot} g`; break;
-    case 'dvDish': DV.dish[d.k] = d.id; $$(`#sheet [data-act="dvDish"][data-k="${d.k}"]`).forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); dvTot(); break;
+    case 'dvDish': { DV.dish[d.k] = d.id; ui.dvOpen = null; const y = $('#sheet').scrollTop; $('#sheet .dvb-list').innerHTML = dvSlots().map(dvBoxHTML).join(''); sqScan($('#sheet')); $('#sheet').scrollTop = y; dvTot(); break; }
+    case 'dvBox': { ui.dvOpen = ui.dvOpen === d.k ? null : d.k; const y = $('#sheet').scrollTop; $('#sheet .dvb-list').innerHTML = dvSlots().map(dvBoxHTML).join(''); sqScan($('#sheet')); $('#sheet').scrollTop = y; break; }
+    case 'dvNew': closeSheet(); toast('Crea il piatto: poi riapri «Crea la tua dieta», le scelte restano'); setTimeout(() => openCreate(null, d.k), 300); break;
     case 'dvSave': dvSave(); break;
     default: break;
   }
