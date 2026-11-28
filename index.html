@@ -1,4 +1,14 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><title>LIVnESS</title>
-<meta http-equiv="refresh" content="0; url=home.html"><link rel="canonical" href="home.html"></head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// ACCESSO SALTATO (provvisorio): entra direttamente con l'account d'esempio. Da togliere quando sistemiamo il login.
+(function () {
+  try {
+    var a = JSON.parse(localStorage.getItem('livness-account') || 'null');
+    if (!a || a.fuori) localStorage.setItem('livness-account', JSON.stringify({ nome: 'Nik', dob: '1996-03-14', age: 30, sesso: 'M', alt: 180, peso: 76.4, obi: 'definire', rit: 'abb', demo: true }));
+  } catch (e) {}
+  location.replace('home.html');
+})();
+</script></head>
 <body><a href="home.html">Apri LIVnESS</a></body></html>
