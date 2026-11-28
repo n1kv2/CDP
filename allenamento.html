@@ -17,6 +17,83 @@
 .av-t { margin: 18px 0 0; font: 400 30px/1.12 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.015em; }
 .av-s { margin: 10px 0 20px; font-size: 15px; line-height: 1.45; }
 .av0 ~ .deck, .av0 ~ .deck-ctl { display: none; }
+/* ---- allenamento in corso: aggiunte ---- */
+html.live-on #b-ntf { display: none; }
+.lv-card { touch-action: pan-y; }
+.lv-card .meal-name { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.set .cell input::placeholder { color: var(--tx3); opacity: 1; }
+.set .cell.odd { box-shadow: inset 0 0 0 2px var(--m-colazione); }
+.lv-note { display: block; width: 100%; min-height: 50px; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--s1); color: var(--tx); font: 400 15px/1.4 var(--f-body); resize: none; }
+.lv-note:focus { outline: none; background: var(--field-on); }
+.lv-xnote { margin: -6px 0 2px; font-size: 13px; line-height: 1.35; text-align: center; opacity: .75; }
+.restf, .tmr, .focus { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: calc(env(safe-area-inset-top) + 40px) 28px calc(env(safe-area-inset-bottom) + 40px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease-out), background .4s; }
+.restf.on, .tmr.on, .focus.on { opacity: 1; pointer-events: auto; }
+.restf .ring, .tmr .ring { position: relative; width: min(64vw, 260px); aspect-ratio: 1; }
+.restf .ring svg, .tmr .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.restf .ring b, .tmr .ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 400 64px/1 var(--f-title); font-variation-settings: var(--f-title-var); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.restf small, .tmr small { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.restf .row, .tmr .row { display: flex; gap: 10px; min-height: 52px; }
+.restf .hint, .tmr .hint { margin: 0; font-size: 13px; opacity: .6; }
+/* la pausa: i primi 6 secondi riempie lo schermo, poi torna piccola in basso */
+.restf { background: var(--bg); color: var(--tx); }
+.restf .ring .t { fill: none; stroke: var(--s3); stroke-width: 3; }
+.restf .ring .p { fill: none; stroke: var(--g); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; }
+.restf .rb { height: 52px; min-width: 64px; padding: 0 16px; border-radius: 18px; background: var(--s2); color: var(--tx); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.restf .rb.go { background: var(--g); color: var(--g-ink); }
+.restf.over { background: var(--g); color: var(--g-ink); }
+.restf.over .ring .t { stroke: rgba(0, 0, 0, .12); }
+.restf.over .ring .p { stroke: var(--g-ink); }
+.restf.over .rb { background: rgba(0, 0, 0, .1); color: var(--g-ink); }
+.nextp { display: flex; flex-direction: column; gap: 3px; min-width: 220px; max-width: 320px; padding: 14px 20px; border-radius: 20px; background: var(--s1); color: var(--tx); }
+.nextp i { font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--tx3); }
+.nextp b { font-size: 17px; font-weight: 600; }
+.nextp span { font-size: 14px; color: var(--tx2); }
+/* una serie a tempo: lo schermo prende il colore della scheda; finita, si tocca per la pausa */
+.tmr { background: var(--sc, var(--sc-1)); color: var(--ink); }
+.tmr h3 { margin: 0; font: 400 28px/1.15 var(--f-title); font-variation-settings: var(--f-title-var); }
+.tmr .ring .t { fill: none; stroke: rgba(18, 19, 15, .14); stroke-width: 3; }
+.tmr .ring .p { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; }
+.tmr .rb { height: 52px; padding: 0 20px; border-radius: 18px; background: rgba(18, 19, 15, .12); color: var(--ink); font-size: 16px; font-weight: 600; }
+.tmr.over .ring b { font-size: 48px; }
+.tmr.over .hint { font-size: 17px; font-weight: 600; opacity: 1; }
+/* modalità focus: tutto nero, solo quello che serve */
+.focus { background: #000; color: #fff; z-index: 46; justify-content: space-between; -webkit-user-select: none; user-select: none; }
+.focus .f-x { align-self: flex-end; padding: 8px 4px; font-size: 14px; color: rgba(255, 255, 255, .45); }
+.focus .f-mid { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.focus .f-n { font-size: 14px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+.focus .f-big { font: 300 128px/.95 var(--f-title); font-variation-settings: var(--f-title-var); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.focus .f-big.sm { font-size: 56px; letter-spacing: -.02em; }
+.focus .f-big em { margin-left: 8px; font-style: normal; font-size: .28em; letter-spacing: 0; color: rgba(255, 255, 255, .5); }
+.focus .f-sub { font-size: 18px; color: rgba(255, 255, 255, .7); }
+.focus .f-bot { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 64px; font-size: 13px; color: rgba(255, 255, 255, .4); }
+.focus .f-bot button { padding: 8px 14px; font-size: 14px; color: rgba(255, 255, 255, .7); }
+.focus.resting .f-big { color: var(--g); }
+/* cambiare l'ordine durante l'allenamento: i punti in alto diventano posti */
+.lv-road.slots { height: 46px; gap: 6px; }
+.lv-road.slots button, .lv-road.slots button.on { height: 46px; border-radius: 14px; background: var(--s2); }
+.lv-road.slots button i { display: none; }
+.lv-road.slots button::after { content: attr(data-n); position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--tx2); }
+.lv-road.slots button.on { box-shadow: inset 0 0 0 2px var(--tx3); }
+.lv-road.slots button.hov { background: var(--g); }
+.lv-road.slots button.hov::after { color: var(--g-ink); }
+.lv-ghost { position: fixed; z-index: 60; pointer-events: none; padding: 12px 18px; border-radius: 18px; background: var(--sc); color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap; box-shadow: 0 14px 34px rgba(0, 0, 0, .4); transform: translate(-50%, -130%) rotate(-2deg); }
+/* lo storico: cosa hai fatto, esercizio per esercizio */
+.hx { padding: 12px 2px; }
+.hx + .hx { border-top: 1px solid var(--hair); }
+.hx-h { display: flex; align-items: center; gap: 8px; }
+.hx-h b { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.hx-sets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.hx-sets span { padding: 5px 9px; border-radius: 10px; background: var(--s2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.hx-sets span.sk { opacity: .45; text-decoration: line-through; }
+.hx-cmp { margin: 7px 0 0; font-size: 13px; color: var(--tx2); }
+.hx-note { margin: 6px 0 0; font-size: 13px; font-style: italic; color: var(--tx2); }
+.vids { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vids figure { margin: 0; }
+.vids video, .vids img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; background: #000; }
+.vids figcaption { margin-top: 4px; font-size: 12px; color: var(--tx3); }
+.vid-g + .vid-g { margin-top: 18px; }
+.vid-g > p { margin: 0 2px 8px; font-size: 15px; font-weight: 600; }
+.vid-g > p small { font-weight: 400; color: var(--tx3); }
 </style>
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -65,6 +142,9 @@
 <!-- l'allenamento in corso -->
 <div class="live" id="live" role="dialog" aria-modal="true" aria-label="Allenamento in corso"></div>
 <div class="rest" id="rest" role="timer" aria-live="polite"></div>
+<div class="restf" id="restf" role="timer" aria-live="polite"></div>
+<div class="tmr" id="tmr" role="timer" aria-live="polite"></div>
+<div class="focus" id="focus" role="dialog" aria-label="Modalità focus"></div>
 <div class="cdown" id="cdown" aria-live="assertive"></div>
 
 <nav class="tabbar" data-r="26" id="tabbar" aria-label="Sezioni">
@@ -133,6 +213,8 @@ const ESERCIZI = [
   ['Plank', 'Addome'], ['Crunch', 'Addome'], ['Crunch ai cavi', 'Addome'], ['Dead bug', 'Addome'], ['Sollevamento gambe', 'Addome'],
   ['Cyclette', 'Cardio'], ['Tapis roulant in salita', 'Cardio'], ['Vogatore', 'Cardio'],
 ].map(([name, group]) => ({ name, group }));
+// gli esercizi che hai creato tu (quando nell'archivio non c'è quello che cerchi)
+load('livness-esercizi-miei', []).forEach((e) => { if (e?.name && !ESERCIZI.some((y) => y.name === e.name)) ESERCIZI.push({ name: e.name, group: e.group || 'Creati da te' }); });
 const GROUP = Object.fromEntries(ESERCIZI.map((e) => [e.name, e.group]));
 const KP = {
   'Leg press': ['Schiena e testa sempre appoggiate allo schienale', 'Piedi alla larghezza delle spalle, a metà pedana', 'Scendi fino a circa 90° senza staccare il bacino'],
@@ -465,21 +547,80 @@ function skDetail(s) {
 // sport = quanta strada (o vasche), altrimenti uguale. ↑ meglio, ↓ peggio, = più o meno uguale
 function trendOf(h) {
   const prev = ST.slice(ST.indexOf(h) + 1).find((x) => x.sk && x.sk === h.sk); if (!prev) return null;
+  // con il dettaglio degli esercizi: quanti sono andati meglio e quanti peggio (niente «volume»)
+  if (h.ex?.length && prev.ex?.length) { const n = h.ex.reduce((m, e) => { const t = exCmp(h, e).t; return m + (t === 'up' ? 1 : t === 'down' ? -1 : 0); }, 0); return n > 0 ? 'up' : n < 0 ? 'down' : 'equal'; }
   const key = h.vol && prev.vol ? 'vol' : h.dist && prev.dist ? 'dist' : h.metri && prev.metri ? 'metri' : null; if (!key) return 'equal';
   const r = h[key] / prev[key]; return r > 1.02 ? 'up' : r < 0.98 ? 'down' : 'equal';
 }
 const TREND_L = { up: 'meglio della volta prima', down: 'meno della volta prima', equal: 'come la volta prima' };
 const histRow = (h) => { const t = trendOf(h); return `<button type="button" class="hrow hbtn tap tap-soft" data-act="hist" data-id="${h.id}"><span class="ico" style="background:${scol(h.c)}">${ic((SPORTS[h.sport] || SPORTS.altro).ic, 18, 1.9)}</span><span class="grow"><b>${esc(h.d)}</b><small>${esc(h.name)}${h.done === false ? ' · non completo' : ''}</small></span><span class="v">${h.min} min</span>${t ? `<span class="trend ${t}" title="${TREND_L[t]}" aria-label="${TREND_L[t]}">${ic(t, 15, 2.6)}</span>` : '<span class="trend none"></span>'}</button>`; };
 const FEEL = ['', 'Male', 'Così così', 'Normale', 'Bene', 'Benissimo'];
+// cosa resta di ogni esercizio nello storico: le serie (kg, ripetizioni o tempo), saltato o no, la nota
+const exOf = (L) => L.items.filter((x) => !x.warm).map((x) => ({ name: x.name, kind: x.kind, unit: x.unit || '', done: doneOf(x) && !x.skipped, skipped: Boolean(x.skipped), note: (x.note || '').trim(),
+  sets: x.sets.map((o) => ({ kg: o.kg, reps: o.reps, done: Boolean(o.done), skip: Boolean(o.skip), lap: o.lap ?? null })) }));
+const exDone = (e) => e.sets.filter((o) => o.done);
+const exBest = (e) => Math.max(0, ...exDone(e).map((o) => Number(o.kg) || 0));
+const exTot = (e) => exDone(e).reduce((n, o) => n + (parseFloat(String(o.reps).replace(',', '.')) || 0), 0);
+// la volta prima in cui hai fatto lo stesso esercizio (in qualsiasi scheda)
+function exPrev(h, name) { for (const p of ST.slice(ST.indexOf(h) + 1)) { const e = p.ex?.find((y) => y.name === name && exDone(y).length); if (e) return { p, e }; } return null; }
+// meglio o peggio: prima il peso più alto, se è uguale quante ripetizioni (o secondi) in tutto
+function exCmp(h, e) {
+  if (e.skipped) return { t: null, txt: 'Saltato' };
+  if (!e.sets.length) return { t: null, txt: e.done ? 'Fatto' : 'Non fatto' };
+  if (!exDone(e).length) return { t: null, txt: 'Non fatto' };
+  const pv = exPrev(h, e.name); if (!pv) return { t: null, txt: 'La prima volta che lo registri' };
+  const b1 = exBest(e); const b0 = exBest(pv.e); const r1 = exTot(e); const r0 = exTot(pv.e);
+  const u = e.unit === 's' ? ' secondi' : e.unit === 'm' ? ' minuti' : ' ripetizioni';
+  if (b1 && b0 && b1 !== b0) return { t: b1 > b0 ? 'up' : 'down', txt: `${b1 > b0 ? '+' : '−'}${fmtN(Math.abs(b1 - b0))} kg rispetto alla volta prima (${fmtN(b0)} kg)` };
+  if (r1 !== r0) return { t: r1 > r0 ? 'up' : 'down', txt: `${r1 > r0 ? '+' : '−'}${fmtN(Math.abs(r1 - r0))}${u} in tutto rispetto alla volta prima` };
+  return { t: 'equal', txt: 'Come la volta prima' };
+}
+const setTxt = (e, o) => (e.kind === 'gym' ? `${o.kg !== '' && o.kg != null ? `${fmtN(o.kg)} kg × ` : ''}${esc(o.reps || '–')}${e.unit ? ` ${e.unit}` : ''}` : o.lap != null ? mmss(o.lap) : 'fatto');
+const exHTML = (h) => h.ex.map((e) => { const c = exCmp(h, e); const sets = e.sets.filter((o) => o.done || o.skip);
+  return `<div class="hx"><div class="hx-h"><b>${esc(e.name)}</b>${c.t ? `<span class="trend ${c.t}" aria-label="${esc(c.txt)}">${ic(c.t, 15, 2.6)}</span>` : ''}</div>
+    ${sets.length ? `<div class="hx-sets">${sets.map((o) => `<span class="${o.skip ? 'sk' : ''}">${setTxt(e, o)}</span>`).join('')}</div>` : ''}
+    <p class="hx-cmp">${esc(c.txt)}</p>${e.note ? `<p class="hx-note">«${esc(e.note)}»</p>` : ''}</div>`; }).join('');
+// le ultime volte di un esercizio (nel «Come si fa»)
+function exLogHTML(name) {
+  const log = ST.map((h) => ({ h, e: h.ex?.find((y) => y.name === name && exDone(y).length) })).filter((r) => r.e).slice(0, 4);
+  if (!log.length) return '';
+  return pbox('Le ultime volte', log.map(({ h, e }) => { const c = exCmp(h, e); return `<div class="hx"><div class="hx-h"><b>${esc(h.d)} · ${esc(h.name)}</b>${c.t ? `<span class="trend ${c.t}">${ic(c.t, 15, 2.6)}</span>` : ''}</div><div class="hx-sets">${exDone(e).map((o) => `<span>${setTxt(e, o)}</span>`).join('')}</div>${e.note ? `<p class="hx-note">«${esc(e.note)}»</p>` : ''}</div>`; }).join(''));
+}
+// ---- i video che ti fai durante l'allenamento: restano nel telefono (IndexedDB), non solo per oggi
+const VDB = (() => {
+  let p = null;
+  const db = () => (p ||= new Promise((ok, ko) => { const r = indexedDB.open('livness-video', 1); r.onupgradeneeded = () => r.result.createObjectStore('v', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }));
+  const run = async (mode, fn) => { const d = await db(); return new Promise((ok, ko) => { const t = d.transaction('v', mode); const q = fn(t.objectStore('v')); t.oncomplete = () => ok(q?.result); t.onerror = () => ko(t.error); }); };
+  return { add: (v) => run('readwrite', (st) => st.put(v)), all: () => run('readonly', (st) => st.getAll()).then((a) => a || []), del: (id) => run('readwrite', (st) => st.delete(id)) };
+})();
+const VURL = new Map();
+const vDate = (t) => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
+function vidTag(v) {
+  let u = VURL.get(v.id); if (!u) { u = URL.createObjectURL(v.blob); VURL.set(v.id, u); }
+  return `<figure>${v.video ? `<video src="${u}" controls playsinline preload="metadata"></video>` : `<img src="${u}" alt="">`}<figcaption>${vDate(v.at)}${v.sk ? ` · ${esc(v.sk)}` : ''}</figcaption></figure>`;
+}
+async function sheetVideos() {
+  openSheet({ title: 'I miei video', sub: 'Quelli che ti fai durante gli allenamenti, divisi per esercizio', body: '<div id="vids-b"><p class="sub" style="margin:0 2px">Un attimo…</p></div>' });
+  let all = []; try { all = await VDB.all(); } catch {}
+  const b = $('#vids-b'); if (!b) return;
+  if (!all.length) { b.innerHTML = '<p class="sub" style="margin:0 2px">Ancora nessun video. Durante un allenamento tocca la fotocamera sul box colorato dell\'esercizio: il video finisce qui, nello storico di quel giorno e in «Come si fa».</p>'; return; }
+  const by = {}; all.sort((a, z) => z.at - a.at).forEach((v) => { (by[v.name] ||= []).push(v); });
+  b.innerHTML = Object.entries(by).map(([n, vs]) => `<div class="vid-g"><p>${esc(n)} <small>· ${vs.length}</small></p><div class="vids">${vs.map(vidTag).join('')}</div></div>`).join('');
+}
+function histVideos(h) { if (!h.sid) return; VDB.all().then((all) => { const vs = all.filter((v) => v.sid === h.sid); const b = $('#hist-v'); if (vs.length && b) b.innerHTML = pbox('I video', `<div class="vids">${vs.map(vidTag).join('')}</div>`); }).catch(() => {}); }
+function infoVideos(name) { VDB.all().then((all) => { const vs = all.filter((v) => v.name === name).sort((a, z) => z.at - a.at).slice(0, 6); const b = $('#info-v'); if (vs.length && b) b.innerHTML = pbox('I tuoi video', `<div class="vids">${vs.map(vidTag).join('')}</div>`); }).catch(() => {}); }
 function sheetHist(id) {
   const h = ST.find((x) => x.id === id); if (!h) return; const t = trendOf(h);
-  const st = [['Durata', `${h.min}<em>min</em>`], h.sets ? ['Serie', h.sets] : null, h.vol ? ['Volume', `${fmtK(h.vol)}<em>kg</em>`] : null, h.dist ? ['Distanza', `${fmtN(h.dist)}<em>km</em>`] : null, h.metri ? ['Metri', fmtK(h.metri)] : null, h.dplus ? ['Dislivello', `${fmtK(h.dplus)}<em>m</em>`] : null].filter(Boolean);
+  const st = [['Durata', `${h.min}<em>min</em>`], h.sets ? ['Serie', h.sets] : null, h.ex?.length ? ['Esercizi', `${h.ex.filter((e) => e.done).length}<em>di ${h.ex.length}</em>`] : null, h.dist ? ['Distanza', `${fmtN(h.dist)}<em>km</em>`] : null, h.metri ? ['Metri', fmtK(h.metri)] : null, h.dplus ? ['Dislivello', `${fmtK(h.dplus)}<em>m</em>`] : null].filter(Boolean);
   openSheet({ title: esc(h.name), sub: `${esc(h.d)}${h.done === false ? ' · non completo' : ''}`,
     body: `<div class="stats">${st.map(([k, v]) => `<div class="stat s2" data-r="22"><small>${k}</small><b class="num">${v}</b></div>`).join('')}</div>
-      ${t ? `<div class="advice" data-r="18">${ic(t, 18, 2.4)}<span>${TREND_L[t][0].toUpperCase()}${TREND_L[t].slice(1)}${h.vol ? ' (il peso sollevato in tutto)' : h.dist ? ' (la strada fatta)' : ''}.</span></div>` : ''}
+      ${t ? `<div class="advice" data-r="18">${ic(t, 18, 2.4)}<span>${TREND_L[t][0].toUpperCase()}${TREND_L[t].slice(1)}${h.ex?.length ? ', esercizio per esercizio' : h.vol ? ' (il peso sollevato in tutto)' : h.dist ? ' (la strada fatta)' : ''}.</span></div>` : ''}
+      ${h.ex?.length ? pbox('Gli esercizi', exHTML(h)) : h.sk && isGym({ sport: h.sport }) ? '<p class="sub" style="margin:0 4px">Il dettaglio degli esercizi c\'è per gli allenamenti fatti da qui in avanti.</p>' : ''}
+      <div id="hist-v"></div>
       ${h.feel || h.energy || h.note ? pbox('Com\'è andata', `${h.feel ? `<div class="kv"><span class="k"><b>Com'è andata</b></span><span class="v">${FEEL[h.feel]}</span></div>` : ''}${h.energy ? `<div class="kv"><span class="k"><b>Energia dopo</b></span><span class="v">${h.energy} di 5</span></div>` : ''}${h.note ? `<p class="ptxt">«${esc(h.note)}»</p>` : ''}`) : ''}
       ${h.sk && sk(h.sk) ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="histSk" data-id="${h.sk}">${ic('list', 18, 2)}Apri la scheda</button>` : ''}
       <button type="button" class="btn danger block tap" data-r="20" data-act="histDel" data-id="${h.id}">${ic('trash', 18, 2)}Elimina dallo storico</button>` });
+  histVideos(h);
 }
 const TASKS = new Set(load('livness-all-task', []));
 
@@ -558,23 +699,26 @@ function sheetInfo(s, x) {
       ${x.warm ? '' : pbox('Il video', `<a class="vid tap" data-r="18" href="${ytUrl(x.name)}" target="_blank" rel="noopener"><span class="vid-p">${ic('play', 22)}</span><span class="grow"><b>Guarda come si fa</b><small>Video di spiegazione</small></span>${ic('chevR', 18, 2)}</a>
         ${mine.length ? `<div class="myv">${mine.map((v) => (v.video ? `<video src="${v.src}" controls playsinline></video>` : `<img src="${v.src}" alt="">`)).join('')}</div>` : ''}`)}
       ${x.warm ? '' : pbox(gym ? 'Come si esegue' : 'Come si fa', `<div class="keyp">${kpOf(x).map((t, k) => `<div data-r="16"><i>${k + 1}</i><span>${esc(t)}</span></div>`).join('')}</div>`)}
-      ${kg ? pbox('Il peso, le ultime sei volte', `<div class="bars">${kg.map((v) => `<span><i style="height:${Math.round(18 + ((v - Math.min(...kg)) / Math.max(1, max - Math.min(...kg))) * 46)}px"></i>${fmtN(v)}</span>`).join('')}</div>${reps ? `<p class="bars-l">La volta scorsa ${fmtN(kg.at(-1))} kg × ${reps.join(', ')}</p>` : ''}`) : ''}` });
+      ${kg ? pbox('Il peso, le ultime sei volte', `<div class="bars">${kg.map((v) => `<span><i style="height:${Math.round(18 + ((v - Math.min(...kg)) / Math.max(1, max - Math.min(...kg))) * 46)}px"></i>${fmtN(v)}</span>`).join('')}</div>${reps ? `<p class="bars-l">La volta scorsa ${fmtN(kg.at(-1))} kg × ${reps.join(', ')}</p>` : ''}`) : ''}
+      ${x.warm ? '' : exLogHTML(x.name)}<div id="info-v"></div>` });
+  if (!x.warm) infoVideos(x.name);
 }
 // ---- modifica un esercizio o un blocco -------------------------------------------------------
 function stepperHTML(key, label, sub, v, fmt) { return `<div class="stepper" data-r="18"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="ctl"><button type="button" class="ib tap" data-act="step" data-k="${key}" data-d="-1" aria-label="Meno">${ic('minus', 18, 2.2)}</button><span class="v" id="st-${key}">${fmt(v)}</span><button type="button" class="ib tap" data-act="step" data-k="${key}" data-d="1" aria-label="Più">${ic('plus', 18, 2.2)}</button></span></div>`; }
 const STEP = { sets: [1, 12, 1, (v) => String(v)], rest: [0, 300, 15, (v) => (v ? fmtRest(v) : 'niente')] };
 function sheetEdit(s, x, isNew = false) {
   const gym = isGym(s);
-  ui.add = { sk: s.id, id: x?.id || null, v: { name: x?.name || '', sets: x?.sets ?? (gym ? 3 : 1), reps: x?.reps || '', rest: x?.rest ?? (gym ? 90 : 60), kg: x && KG[x.name] ? KG[x.name].at(-1) : '' } };
+  ui.add = { sk: s.id, id: x?.id || null, v: { name: x?.name || '', sets: x?.sets ?? (gym ? 3 : 1), reps: x?.reps || '', rest: x?.rest ?? (gym ? 90 : 60), kg: x && KG[x.name] ? KG[x.name].at(-1) : '', note: x?.note || '' } };
   const v = ui.add.v;
-  openSheet({ title: isNew ? (gym ? 'Nuovo esercizio' : 'Nuovo blocco') : 'Modifica',
+  openSheet({ onOpen: () => { if (!v.name) setTimeout(() => $('#ed-name')?.focus({ preventScroll: true }), 350); }, title: isNew ? (gym ? 'Nuovo esercizio' : 'Nuovo blocco') : 'Modifica',
     body: `<input class="input" id="ed-name" value="${esc(v.name)}" maxlength="60" placeholder="${gym ? 'Nome dell\'esercizio' : 'Es. Slalom tra i coni'}" aria-label="Nome" autocomplete="off">
       ${stepperHTML('sets', gym ? 'Serie' : 'Giri', '', v.sets, STEP.sets[3])}
       <div class="fields ${gym ? '' : 'one'}">
-        <label class="fld" data-r="18"><span>${gym ? 'Ripetizioni' : 'Quanto'}</span><input id="ed-reps" value="${esc(v.reps)}" maxlength="24" placeholder="${gym ? '8–12' : 'Es. 400 m, 10 vasche, 5 km, 10 minuti'}" autocomplete="off"></label>
+        <label class="fld" data-r="18"><span>${gym ? 'Ripetizioni' : 'Quanto'}</span><input id="ed-reps" value="${esc(v.reps)}" maxlength="24" placeholder="${gym ? '8–12, oppure 40 s' : 'Es. 400 m, 10 vasche, 5 km, 10 minuti'}" autocomplete="off"></label>
         ${gym ? `<label class="fld" data-r="18"><span>Peso (kg)</span><input id="ed-kg" inputmode="decimal" value="${v.kg === '' ? '' : fmtN(v.kg)}" placeholder="–" autocomplete="off"></label>` : ''}
       </div>
       ${stepperHTML('rest', gym ? 'Pausa tra le serie' : 'Recupero tra i giri', '', v.rest, STEP.rest[3])}
+      <input class="input" id="ed-note" value="${esc(v.note)}" maxlength="200" placeholder="Una nota, se vuoi (es. sedile al 4, presa stretta)" aria-label="Nota" autocomplete="off">
       <button type="button" class="btn green block tap" data-r="20" data-act="edSave" style="margin-top:6px">${ic('check', 18, 2.4)}${isNew ? 'Aggiungi alla scheda' : 'Salva'}</button>` });
 }
 // aggiungere un esercizio di palestra: dall'archivio (una ricerca), oppure uno scritto da te
@@ -588,7 +732,8 @@ function addList(s, q) {
   const f = (t) => t.toLowerCase(); const have = new Set(s.items.map((x) => x.name));
   const hits = ESERCIZI.filter((e) => !have.has(e.name) && (!q || f(e.name).includes(f(q)) || f(e.group).includes(f(q)))).slice(0, q ? 20 : 8);
   return `${q ? '' : '<p class="f-lab">I più usati</p>'}${hits.map((e) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="axPick" data-n="${esc(e.name)}"><span class="grow"><b>${esc(e.name)}</b><small>${e.group}</small></span>${ic('plus', 20, 2.2)}</button>`).join('')}
-    ${q && !hits.some((e) => f(e.name) === f(q)) ? `<button type="button" class="opt tap tap-soft" data-r="20" data-act="axOwn"><span class="grow"><b>«${esc(q)}»</b><small>Un esercizio tuo, con questo nome</small></span>${ic('plus', 20, 2.2)}</button>` : ''}`;
+    ${q && !hits.some((e) => f(e.name) === f(q)) ? `<button type="button" class="opt tap tap-soft" data-r="20" data-act="axOwn"><span class="grow"><b>«${esc(q)}»</b><small>Un esercizio tuo, con questo nome</small></span>${ic('plus', 20, 2.2)}</button>` : ''}
+    <button type="button" class="opt tap tap-soft" data-r="20" data-act="axNew"><span class="grow"><b>Crea un esercizio nuovo</b><small>Non c'è o non sai come si chiama: scrivi tu nome, serie e ripetizioni</small></span>${ic('pencil', 20, 2)}</button>`;
 }
 
 // =============================================================================
@@ -645,16 +790,20 @@ const now = () => Date.now();
 const elapsed = () => (!LIVE ? 0 : (LIVE.paused || now()) - LIVE.t0 - LIVE.pausedMs);
 const curIt = () => LIVE.items[LIVE.i];
 const kindOf = (x, gym) => (x.warm ? 'steps' : gym ? 'gym' : x.sets > 1 ? 'rounds' : 'block');
+// una serie a tempo (palestra): «40 secondi», «30 s», «45"» → s; «1 minuto», «2 min» → m
+const unitOf = (t) => { const v = String(t || '').toLowerCase(); return /\d\s*(?:s\b|sec|second|")/.test(v) ? 's' : /\d\s*(?:min|minut|')/.test(v) ? 'm' : ''; };
+function liveItem(x, gym) {
+  const k = kindOf(x, gym); const kg = KG[x.name]?.at(-1) ?? ''; const lr = LASTREPS[x.name] || [];
+  const low = /^\d+/.exec(String(x.reps))?.[0] || '';
+  const unit = k === 'gym' ? unitOf(x.reps) : '';
+  return { id: x.id, name: x.name, kind: k, target: x.reps, rest: x.rest || 0, warm: Boolean(x.warm), t0: null, t1: null, mark: null, unit, timed: Boolean(unit), xnote: x.note || '', note: '',
+    steps: (x.steps || []).map((t) => ({ t, done: false })),
+    sets: k === 'gym' || k === 'rounds' ? Array.from({ length: x.sets }, (_, j) => ({ kg: k === 'gym' && !unit ? kg : '', reps: k === 'gym' ? String(unit ? low : (lr[j] ?? low)) : '', done: false, lap: null })) : [] };
+}
 function newLive(s, mood) {
   const gym = isGym(s);
-  LIVE = { sk: s.id, name: s.name, sport: s.sport, c: s.c, gym, mood, t0: now(), paused: null, pausedMs: 0, i: 0, rest: null, stage: 'live',
-    items: s.items.map((x) => {
-      const k = kindOf(x, gym); const kg = KG[x.name]?.at(-1) ?? ''; const lr = LASTREPS[x.name] || [];
-      const low = /^\d+/.exec(String(x.reps))?.[0] || '';
-      return { id: x.id, name: x.name, kind: k, target: x.reps, rest: x.rest || 0, warm: Boolean(x.warm), t0: null, t1: null, mark: null,
-        steps: (x.steps || []).map((t) => ({ t, done: false })),
-        sets: k === 'gym' || k === 'rounds' ? Array.from({ length: x.sets }, (_, j) => ({ kg: k === 'gym' ? kg : '', reps: k === 'gym' ? String(lr[j] ?? low) : '', done: false, lap: null })) : [] };
-    }) };
+  LIVE = { sk: s.id, name: s.name, sport: s.sport, c: s.c, gym, mood, t0: now(), paused: null, pausedMs: 0, i: 0, rest: null, tm: null, stage: 'live',
+    items: s.items.map((x) => liveItem(x, gym)) };
   LIVE.items[0].t0 = now(); LIVE.items[0].mark = now();
   saveLive();
 }
@@ -693,7 +842,7 @@ function openLive(push = true) {
 // «indietro» durante l'allenamento: lo riduci, continua da solo
 function closeLive() { if (!LIVE_OPEN) return; navDrop((f) => f === detBack && !DET); closeLiveV(); }
 function closeLiveV() {
-  LIVE_OPEN = false; $('#live').classList.remove('on'); $('#rest').classList.remove('on');
+  LIVE_OPEN = false; $('#live').classList.remove('on'); ['#rest', '#restf', '#tmr', '#focus'].forEach((q) => $(q).classList.remove('on')); reorderOff();
   document.documentElement.classList.remove('live-on'); document.documentElement.style.overflow = '';
   if (!DET) $('#b-back').classList.remove('on');
   if (typeof FROM_HOME !== 'undefined' && FROM_HOME && !DET) { goHome(); return; }
@@ -701,7 +850,7 @@ function closeLiveV() {
 }
 function liveActions() {
   if (LIVE.stage === 'end') setTopActions([{ ic: 'share', label: 'Condividi', act: 'shareLive' }, { ic: 'more', label: 'Altro', act: 'menuEnd' }], false);
-  else setTopActions([{ ic: 'list', label: 'La scheda: vai a un esercizio', act: 'lvList' }, { ic: 'more', label: 'Pausa, aggiungi, elimina', act: 'menuLive' }], false);
+  else setTopActions([{ ic: 'eye', label: 'Modalità focus', act: 'focus' }, { ic: 'list', label: 'La scheda: vai a un esercizio', act: 'lvList' }, { ic: 'more', label: 'Pausa, aggiungi, elimina', act: 'menuLive' }], false);
 }
 const doneOf = (x) => (x.kind === 'gym' || x.kind === 'rounds' ? x.sets.length > 0 && x.sets.every((o) => o.done || o.skip) : x.kind === 'steps' ? Boolean(x.t1) || x.steps.every((o) => o.done) : Boolean(x.t1));
 const progOf = (x) => (x.kind === 'gym' || x.kind === 'rounds' ? (x.sets.length ? x.sets.filter((o) => o.done || o.skip).length / x.sets.length : 0) : doneOf(x) ? 1 : 0);
@@ -717,7 +866,7 @@ function setRowHTML(x, o, j, nextSet) {
   const k = o.add && !handled(o) ? `<button type="button" class="k kx tap" data-act="setDel" data-j="${j}" aria-label="Togli ${lbl.toLowerCase()}">${ic('x', 14, 2.6)}</button>` : `<span class="k">${j + 1}</span>`;
   const cells = x.kind === 'gym'
     ? `<label class="cell"><input data-set="${j}" data-f="kg" inputmode="decimal" value="${o.kg === '' ? '' : fmtN(o.kg)}" placeholder="–" aria-label="Chili, ${lbl.toLowerCase()}"><em>kg</em></label>
-      <label class="cell"><input data-set="${j}" data-f="reps" inputmode="numeric" value="${esc(o.reps)}" placeholder="${esc(x.target)}" aria-label="Ripetizioni, ${lbl.toLowerCase()}"></label>`
+      <label class="cell"><input data-set="${j}" data-f="reps" inputmode="${x.unit ? 'decimal' : 'numeric'}" value="${esc(o.reps)}" placeholder="${esc(x.unit ? '–' : x.target)}" aria-label="${x.unit ? (x.unit === 'm' ? 'Minuti' : 'Secondi') : 'Ripetizioni'}, ${lbl.toLowerCase()}">${x.unit ? `<em>${x.unit}</em>` : ''}</label>`
     : `<span class="cell ro">${esc(x.target)}</span><span class="cell ro" ${j === nextSet ? 'id="lap-t"' : ''}>${o.lap != null ? mmss(o.lap) : o.skip ? '–' : j === nextSet ? mmss(lapMs(x)) : '–'}</span>`;
   return `<div class="set ${st} ${j === nextSet ? 'cur' : ''}" data-r="18">${k}${cells}
     <button type="button" class="check tap ${o.done ? 'on' : ''} ${o.skip ? 'skip' : ''}" data-act="setTg" data-j="${j}" aria-label="${lbl}: ${o.done ? 'fatta' : o.skip ? 'annullata' : 'da fare'}, tocca per cambiare">${o.skip ? ic('x', 18, 2.6) : checkSvg(18)}</button></div>`;
@@ -728,7 +877,7 @@ function cardHTML() {
   const w0 = L.items.filter((y) => y.warm).length; const real = L.items.slice(0, L.i).filter((y) => !y.warm).length;
   const idxLabel = x.warm ? 'Riscaldamento' : `${L.gym ? 'Esercizio' : 'Blocco'} ${real + 1} di ${n - w0}`;
   const sets = x.sets; const nextSet = sets.findIndex((o) => !handled(o)); const allDone = doneOf(x);
-  const label = allDone ? (last ? 'Termina' : 'Avanti') : x.kind === 'gym' ? `Serie ${nextSet + 1} fatta` : x.kind === 'rounds' ? `Giro ${nextSet + 1} fatto` : 'Fatto';
+  const label = allDone ? (last ? 'Termina' : 'Avanti') : x.kind === 'gym' ? (x.timed ? `Inizia serie ${nextSet + 1}` : `Serie ${nextSet + 1} fatta`) : x.kind === 'rounds' ? `Giro ${nextSet + 1} fatto` : 'Fatto';
   // in alto solo la pausa (le ripetizioni e i pesi sono nelle serie qui sotto); per un blocco unico, quanto
   const chip = x.kind === 'block' ? x.target : x.kind === 'steps' ? '' : x.rest ? `${ic('timer', 14, 2.2)}${x.kind === 'gym' ? 'Pausa' : 'Recupero'} ${fmtRest(x.rest)}` : '';
   const mu = x.warm ? [] : musclesOf(x.name);
@@ -736,32 +885,36 @@ function cardHTML() {
       <div class="meal-top"><button type="button" class="lv-nav tap" data-act="lvGo" data-d="-1" aria-label="Esercizio prima" ${L.i ? '' : 'disabled'}>${ic('back', 16, 2.2)}</button><span class="eyebrow" style="text-align:center">${idxLabel}</span><button type="button" class="lv-nav tap" data-act="lvGo" data-d="1" aria-label="Esercizio dopo" ${last ? 'disabled' : ''}>${ic('chevR', 16, 2.2)}</button></div>
       <h2 class="meal-name" style="text-align:center">${esc(x.name)}</h2>
       ${mu.length ? `<p class="lv-mu">${esc(mu.join(' · '))}</p>` : ''}
+      ${x.xnote ? `<p class="lv-xnote">${esc(x.xnote)}</p>` : ''}
       ${x.kind === 'block' || x.kind === 'rounds' ? `<div class="blk-clock num" style="text-align:center" id="blk-t">${mmss(blockMs(x))}<small>${x.kind === 'rounds' ? 'questo blocco' : 'su questo blocco'}</small></div>` : ''}
       ${chip ? `<div class="lv-chips"><span class="chip-time num">${chip}</span></div>` : ''}
-      <div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="lvMain">${allDone ? '' : ic('check', 20, 2.4)}${label}${allDone && !last ? ic('chevR', 18, 2.4) : ''}</button>
-        <button type="button" class="ib on-c tap" data-r="20" data-act="lvHow" aria-label="Come si fa: muscoli, video, punti chiave">${ic('play', 20)}</button>
+      <div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="lvMain">${allDone ? '' : ic(x.timed ? 'play' : 'check', 20, 2.4)}${label}${allDone && !last ? ic('chevR', 18, 2.4) : ''}</button>
+        <button type="button" class="ib on-c tap" data-r="20" data-act="lvHow" aria-label="Come si fa: muscoli, video, punti chiave">${ic('bulb', 21, 1.9)}</button>
         <label class="ib on-c tap" data-r="20" aria-label="Fatti un video per controllare l'esecuzione">${ic('camera', 22)}<input type="file" accept="video/*,image/*" capture="environment" data-lvvideo></label></div>
     </div></article>
-    ${x.kind === 'gym' || x.kind === 'rounds' ? `<section class="sets" data-r="28"><div class="sets-h"><span class="c1"></span><span class="c2">${x.kind === 'gym' ? 'kg' : 'Giro'}</span><span class="c3">${x.kind === 'gym' ? 'Ripetizioni' : 'Tempo'}</span><span class="c4"></span></div>
+    ${x.kind === 'gym' || x.kind === 'rounds' ? `<section class="sets" data-r="28"><div class="sets-h"><span class="c1"></span><span class="c2">${x.kind === 'gym' ? 'kg' : 'Giro'}</span><span class="c3">${x.kind === 'gym' ? (x.timed ? 'Tempo' : 'Ripetizioni') : 'Tempo'}</span><span class="c4"></span></div>
       ${sets.map((o, j) => setRowHTML(x, o, j, nextSet)).join('')}
       <button type="button" class="btn ghost tap add-set" data-act="setAdd">${ic('plus', 16, 2)}${x.kind === 'gym' ? 'Aggiungi una serie' : 'Aggiungi un giro'}</button></section>` : ''}
-    ${x.kind === 'steps' ? `<section class="wsteps" data-r="28">${x.steps.map((o, j) => `<div class="sub-i ${o.done ? 'done' : ''}"><button type="button" class="sub-tg" data-act="stepTg" data-j="${j}" aria-pressed="${o.done}"><span class="check sm ${o.done ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(o.t)}</b></span></button></div>`).join('')}</section>` : ''}`;
+    ${x.kind === 'steps' ? `<section class="wsteps" data-r="28">${x.steps.map((o, j) => `<div class="sub-i ${o.done ? 'done' : ''}"><button type="button" class="sub-tg" data-act="stepTg" data-j="${j}" aria-pressed="${o.done}"><span class="check sm ${o.done ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(o.t)}</b></span></button></div>`).join('')}</section>` : ''}
+    ${x.warm ? '' : `<textarea class="lv-note" data-lvnote rows="2" maxlength="300" placeholder="Una nota su questo esercizio (es. sedile al 4, spalla rigida)" aria-label="Nota sull'esercizio">${esc(x.note || '')}</textarea>`}`;
 }
 const doneLabel = () => { const r = LIVE.items.filter((x) => !x.warm); return `${r.filter(doneOf).length} di ${r.length} ${LIVE.gym ? 'esercizi' : 'blocchi'} fatti`; };
 const blockMs = (x) => (!x.t0 ? 0 : (x.t1 || (LIVE.paused || now())) - x.t0);
 const lapMs = (x) => (!x.mark ? 0 : Math.max(0, (LIVE.paused || now()) - x.mark));
+const roadHTML = () => `<div class="lv-road" role="group" aria-label="La scheda">${LIVE.items.map((x, k) => `<button type="button" class="${k === LIVE.i ? 'on' : ''}" data-act="lvJump" data-k="${k}" aria-label="${esc(x.name)}" style="--p:${progOf(x)}"><i></i></button>`).join('')}</div>`;
+function syncRoad() { const r = $('#live .lv-road'); if (r) r.outerHTML = roadHTML(); }
 function renderLive(anim = 0) {
   const el = $('#live'); const L = LIVE;
   if (L.stage === 'end') { el.innerHTML = `<div class="lv">${endHTML()}</div>`; sqScan(el); refreshSegs(el); return; }
   el.innerHTML = `<div class="lv" style="--sc:${scol(L.c)}">
     <div class="lv-top" id="lv-top" data-s="${ui.tS || 0}">${topHTML()}</div>
-    <div class="lv-road" role="group" aria-label="La scheda">${L.items.map((x, k) => `<button type="button" class="${k === L.i ? 'on' : ''}" data-act="lvJump" data-k="${k}" aria-label="${esc(x.name)}" style="--p:${progOf(x)}"><i></i></button>`).join('')}</div>
+    ${roadHTML()}
     <div id="lv-cur">${cardHTML()}</div>
     ${endBtnHTML()}
   </div>`;
   sqScan(el);
   if (anim && !reduce) [...$('#lv-cur').children].forEach((c, k) => c.animate([{ opacity: 0, transform: `translateX(${anim * 36}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-  renderRest();
+  renderRest(); renderTimer();
 }
 // ---- il tempo: tre misure. 0 = una piccola icona col cronometro che scorre; 1 = il tempo grande
 // dell'allenamento; 2 = un cronometro vero (quadrante, Avvia, Giro, Azzera), che parte da zero e va
@@ -801,12 +954,12 @@ function setTop(st, dir = 1) {
 // tirare giù dall'alto (con la pagina in cima) apre, tirare su chiude; uno strappo lungo apre tutto
 (function pullTop() {
   const el = $('#live'); let st = null;
-  const start = (y) => { if (el.scrollTop > 2 || LIVE?.stage !== 'live') return; st = { y }; };
+  const start = (y, t) => { if (LIVE?.stage !== 'live' || !t?.closest?.('#lv-top')) return; st = { y }; };
   const end = (y) => { if (!st) return; const dy = y - st.y; st = null; const s0 = ui.tS || 0;
     if (dy > 220 && s0 === 0) setTop(2, 1); else if (dy > 60) setTop(s0 + 1, 1); else if (dy < -60) setTop(s0 - 1, -1); };
-  el.addEventListener('touchstart', (e) => start(e.touches[0].clientY), { passive: true });
+  el.addEventListener('touchstart', (e) => start(e.touches[0].clientY, e.target), { passive: true });
   el.addEventListener('touchend', (e) => end(e.changedTouches[0].clientY), { passive: true });
-  el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('button, input, label')) start(e.clientY); });
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('button, input, label')) start(e.clientY, e.target); });
   el.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') end(e.clientY); });
 })();
 // aggiorna solo la card e la strada (i campi non perdono il cursore)
@@ -815,63 +968,186 @@ function syncCur() {
   $$('.lv-road button').forEach((b, k) => { b.style.setProperty('--p', progOf(L.items[k])); b.classList.toggle('on', k === L.i); });
   const p = $('.lv-h .sub'); if (p) p.textContent = doneLabel();
   const eb = $('#lv-endb'); if (eb) { eb.outerHTML = endBtnHTML(); sqScan($('#live')); }
+  renderFocus();
 }
 function goItem(k, dir) {
   const L = LIVE; if (k < 0 || k >= L.items.length || k === L.i) return;
+  if (L.tm) return; reorderOff();
   L.i = k; const x = curIt(); if (!x.t0) { x.t0 = now(); x.mark = L.rest ? L.rest.until : now(); }
-  saveLive(); renderLive(dir ?? 1); $('#live').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  saveLive(); syncCur(); renderRest();
+  if (!reduce) [...$('#lv-cur').children].forEach((c, n) => c.animate([{ opacity: 0, transform: `translateX(${(dir ?? 1) * 36}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, delay: n * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  $('#live').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 }
 // il tasto grande: fa la cosa dopo
 function lvMain() {
   const L = LIVE; const x = curIt();
   if (doneOf(x)) { if (L.i === L.items.length - 1) endAsk(); else goItem(L.i + 1, 1); return; }
+  if (x.kind === 'gym' && x.timed) { startTimed(x.sets.findIndex((o) => !handled(o))); return; }
   if (x.kind === 'gym' || x.kind === 'rounds') { tickSet(x.sets.findIndex((o) => !handled(o))); return; }
   if (x.kind === 'steps') { x.steps.forEach((s) => { s.done = true; }); }
   x.t1 = now(); saveLive(); syncCur(); navigator.vibrate?.(12);
   popCheck($('#lv-card .btn.ink'));
   if (L.i < L.items.length - 1) setTimeout(() => { if (LIVE?.i === L.i && doneOf(curIt())) goItem(L.i + 1, 1); }, 900);
 }
-function tickSet(j) {
+function tickSet(j, opt = {}) {
   const L = LIVE; const x = curIt(); const o = x.sets[j]; if (!o) return;
   readSetInputs();
-  if (o.done) { o.done = false; o.skip = true; o.lap = null; navigator.vibrate?.(8); stopRest(); x.mark = now(); }
-  else if (o.skip) { o.skip = false; x.t1 = null; }
+  if (o.done && !opt.force) { o.done = false; o.skip = true; o.lap = null; navigator.vibrate?.(8); stopRest(); x.mark = now(); }
+  else if (o.skip && !opt.force) { o.skip = false; x.t1 = null; }
   else {
-    o.done = true; navigator.vibrate?.(10);
+    o.done = true; o.skip = false; navigator.vibrate?.(10);
     if (x.kind === 'rounds') o.lap = lapMs(x);
-    if (x.rest) startRest(x.rest); else { stopRest(); x.mark = now(); }
+    if (x.rest && !opt.noRest) startRest(x.rest); else { stopRest(); x.mark = now(); }
   }
   x.t1 = x.sets.every(handled) ? (x.t1 || now()) : null;
   saveLive(); syncCur();
   const c = $$('#lv-cur .set .check')[j]; if (c && (o.done || o.skip)) popCheck(c);
   if (x.t1 && L.i === L.items.length - 1 && allLiveDone()) toast('Scheda completata: termina quando vuoi');
 }
-function readSetInputs() { const x = curIt(); $$('#lv-cur [data-set]').forEach((i) => { const s = x.sets[Number(i.dataset.set)]; if (i.dataset.f === 'kg') s.kg = i.value === '' ? '' : Number(i.value.replace(',', '.')) || 0; else s.reps = i.value; }); }
+// un campo appena toccato è vuoto (il numero di prima resta grigio): finché non scrivi vale quello
+function readSetInputs() { const x = curIt(); $$('#lv-cur [data-set]').forEach((i) => { const s = x.sets[Number(i.dataset.set)]; if (!s) return; const v = i.value === '' && i.dataset.old != null ? i.dataset.old : i.value; if (i.dataset.f === 'kg') s.kg = v === '' ? '' : Number(String(v).replace(',', '.')) || 0; else s.reps = v; }); }
 
 // ---- la pausa: il cerchio si svuota; a zero diventa verde e dice «Vai» ----------------------
-function startRest(sec) { const frac = elapsed() % 1000; LIVE.rest = { until: now() + sec * 1000 - frac, dur: sec * 1000 }; curIt().mark = LIVE.rest.until; saveLive(); renderRest(true); }
-function stopRest() { if (!LIVE) return; if (LIVE.rest) { curIt().mark = Math.min(now(), LIVE.rest.until); LIVE.rest = null; saveLive(); } $('#rest').classList.remove('on', 'over'); }
+function startRest(sec) { const frac = elapsed() % 1000; LIVE.rest = { until: now() + sec * 1000 - frac, dur: sec * 1000, start: now(), mini: false }; curIt().mark = LIVE.rest.until; saveLive(); renderRest(true); }
+function stopRest() { if (!LIVE) return; if (LIVE.rest) { curIt().mark = Math.min(now(), LIVE.rest.until); LIVE.rest = null; saveLive(); } $('#rest').classList.remove('on', 'over'); $('#restf').classList.remove('on', 'over'); renderFocus(); }
+// cosa viene dopo: lo vedi durante la pausa dell'ultima serie di un esercizio
+function nextPrevHTML() {
+  const x = curIt(); if (!doneOf(x)) return ''; const n = LIVE.items[LIVE.i + 1]; if (!n) return '';
+  const q = n.sets.length ? `${n.sets.length} × ${n.target}${n.kind === 'gym' && n.sets[0].kg !== '' && n.sets[0].kg != null ? ` · ${fmtN(n.sets[0].kg)} kg` : ''}` : n.target;
+  return `<div class="nextp" data-r="20"><i>Dopo</i><b>${esc(n.name)}</b><span>${esc(q)}</span></div>`;
+}
+const ringSVG = (id) => `<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="t" cx="26" cy="26" r="24"/><circle class="p" id="${id}" cx="26" cy="26" r="24" pathLength="100"/></svg>`;
+// la pausa: per 6 secondi riempie lo schermo, poi torna piccola in basso (toccandola si riapre)
 function renderRest(anim = false) {
-  const r = LIVE?.rest; const el = $('#rest');
-  if (!r || !LIVE_OPEN || LIVE.stage !== 'live') { el.classList.remove('on'); return; }
-  el.innerHTML = `<span class="rring"><svg viewBox="0 0 52 52"><circle class="t" cx="26" cy="26" r="23"/><circle class="p" id="rr-p" cx="26" cy="26" r="23" pathLength="100"/></svg><span>${ic('timer', 20, 2)}</span></span>
-    <span class="grow"><small id="rr-l">Pausa</small><b class="num" id="rr-t">0:00</b></span>
-    <button type="button" class="rb tap" data-act="restAdd" data-d="-15" aria-label="Quindici secondi in meno">−15</button>
-    <button type="button" class="rb tap" data-act="restAdd" data-d="15" aria-label="Quindici secondi in più">+15</button>
-    <button type="button" class="rb go tap" data-act="restSkip">Salta</button>`;
-  sqScan(el); el.classList.add('on'); tickRest();
-  if (anim && !reduce) el.animate([{ transform: 'translate(-50%, 160%)' }, { transform: 'translate(-50%, 0)' }], { duration: 700, easing: SPRING_SOFT });
+  const r = LIVE?.rest; const el = $('#rest'); const f = $('#restf');
+  if (!r || !LIVE_OPEN || LIVE.stage !== 'live' || ui.focus) { el.classList.remove('on'); f.classList.remove('on'); renderFocus(); return; }
+  if (!r.mini) {
+    el.classList.remove('on');
+    f.innerHTML = `<small id="rf-l">Pausa</small><div class="ring">${ringSVG('rf-p')}<b class="num" id="rf-t">0:00</b></div>
+      <div class="row"><button type="button" class="rb tap" data-act="restAdd" data-d="-15" aria-label="Quindici secondi in meno">−15</button><button type="button" class="rb tap" data-act="restAdd" data-d="15" aria-label="Quindici secondi in più">+15</button><button type="button" class="rb go tap" data-act="restSkip">Salta</button></div>
+      ${nextPrevHTML()}`;
+    sqScan(f); f.classList.remove('over'); f.classList.add('on');
+  } else {
+    f.classList.remove('on');
+    el.innerHTML = `<span class="rring"><svg viewBox="0 0 52 52"><circle class="t" cx="26" cy="26" r="23"/><circle class="p" id="rr-p" cx="26" cy="26" r="23" pathLength="100"/></svg><span>${ic('timer', 20, 2)}</span></span>
+      <span class="grow"><small id="rr-l">Pausa</small><b class="num" id="rr-t">0:00</b></span>
+      <button type="button" class="rb tap" data-act="restAdd" data-d="-15" aria-label="Quindici secondi in meno">−15</button>
+      <button type="button" class="rb tap" data-act="restAdd" data-d="15" aria-label="Quindici secondi in più">+15</button>
+      <button type="button" class="rb go tap" data-act="restSkip">Salta</button>`;
+    sqScan(el); el.classList.remove('over'); el.classList.add('on');
+    if (anim && !reduce) el.animate([{ transform: 'translate(-50%, 160%)' }, { transform: 'translate(-50%, 0)' }], { duration: 700, easing: SPRING_SOFT });
+  }
+  tickRest(); renderFocus();
 }
 function tickRest() {
-  const r = LIVE?.rest; if (!r) return; const el = $('#rest'); const left = r.until - (LIVE.paused || now());
-  const t = $('#rr-t'); if (!t) return;
+  const r = LIVE?.rest; if (!r) return; const t0 = LIVE.paused || now(); const left = r.until - t0;
+  if (!r.mini && t0 - (r.start || 0) > 6000 && left > 0) { r.mini = true; saveLive(); renderRest(true); return; }
+  const full = !r.mini; const el = full ? $('#restf') : $('#rest'); const t = $(full ? '#rf-t' : '#rr-t'); if (!t) return;
   if (left <= 0) {
-    if (!el.classList.contains('over')) { el.classList.add('over'); $('#rr-l').textContent = 'Pausa finita'; t.textContent = 'Vai!'; $('.rb.go', el).textContent = 'Ok'; navigator.vibrate?.([30, 60, 30]); }
+    if (!el.classList.contains('over')) { el.classList.add('over'); $(full ? '#rf-l' : '#rr-l').textContent = 'Pausa finita'; t.textContent = 'Vai!'; const g = $('.rb.go', el); if (g) g.textContent = 'Ok'; navigator.vibrate?.([30, 60, 30]); }
     if (left < -6000) stopRest();
     return;
   }
-  t.textContent = mmss(left + 999); // arrotondato in su: arriva a 0:00 nello stesso istante in cui l'orologio grande cambia secondo $('#rr-p').style.strokeDashoffset = String(100 - (left / r.dur) * 100);
+  t.textContent = mmss(left + 999); // arrotondato in su: arriva a 0:00 nello stesso istante in cui l'orologio grande cambia secondo
+  const pr = $(full ? '#rf-p' : '#rr-p'); if (pr) pr.style.strokeDashoffset = String(100 - (left / r.dur) * 100);
 }
+
+// ---- le serie a tempo: «Inizia serie 1» → lo schermo prende il colore della scheda e scorre il
+// tempo; finito, vibra e aspetta: tocchi lo schermo (dove vuoi) e parte la pausa
+function startTimed(j) {
+  readSetInputs(); const x = curIt(); const o = x.sets[j]; if (!o) return;
+  const n = parseFloat(String(o.reps).replace(',', '.')) || parseFloat(String(x.target)) || 30;
+  const sec = Math.max(1, Math.round(n * (x.unit === 'm' ? 60 : 1)));
+  stopRest(); LIVE.tm = { j, i: LIVE.i, until: now() + sec * 1000, dur: sec * 1000 }; saveLive(); renderTimer(); navigator.vibrate?.(14);
+}
+function renderTimer() {
+  const t = LIVE?.tm; const el = $('#tmr');
+  if (!t || !LIVE_OPEN || LIVE.stage !== 'live' || ui.focus) { el.classList.remove('on', 'over'); renderFocus(); return; }
+  const x = LIVE.items[t.i]; el.style.setProperty('--sc', scol(LIVE.c));
+  el.innerHTML = `<small>Serie ${t.j + 1} di ${x.sets.length}</small><h3>${esc(x.name)}</h3>
+    <div class="ring">${ringSVG('tm-p')}<b class="num" id="tm-t"></b></div>
+    <p class="hint" id="tm-h">Quando finisce, tocca lo schermo per la pausa</p>
+    <div class="row" id="tm-b"><button type="button" class="rb tap" data-act="tmCancel">Annulla</button><button type="button" class="rb tap" data-act="tmDone">Finito prima</button></div>`;
+  sqScan(el); el.classList.remove('over'); el.classList.add('on'); tickTimer(); renderFocus();
+}
+const timerOver = () => LIVE?.tm && LIVE.tm.until <= (LIVE.paused || now());
+function tickTimer() {
+  const t = LIVE?.tm; if (!t) return; const left = t.until - (LIVE.paused || now());
+  if (left <= 0 && !t.rang) { t.rang = true; navigator.vibrate?.([40, 60, 40, 60, 40]); renderFocus(); }
+  const tt = $('#tm-t'); if (!tt) return; const el = $('#tmr');
+  if (left <= 0) { if (!el.classList.contains('over')) { el.classList.add('over'); tt.textContent = 'Fatto!'; $('#tm-h').textContent = 'Tocca lo schermo per la pausa'; $('#tm-b').innerHTML = ''; $('#tm-p').style.strokeDashoffset = '100'; } return; }
+  tt.textContent = mmss(left + 999); $('#tm-p').style.strokeDashoffset = String(100 - (left / t.dur) * 100);
+}
+function finishTimed() {
+  const t = LIVE?.tm; if (!t) return; LIVE.tm = null; $('#tmr').classList.remove('on', 'over');
+  const x = LIVE.items[t.i]; if (x === curIt() && x.sets[t.j] && !x.sets[t.j].done) tickSet(t.j, { force: true }); else { saveLive(); syncCur(); }
+}
+function cancelTimed() { if (!LIVE?.tm) return; LIVE.tm = null; saveLive(); renderTimer(); }
+
+// ---- modalità focus: nero, il nome, il numero che serve. Tocchi dove vuoi = fatto (o avanti);
+// tenendo premuto: fatto senza pausa, salta. Durante la pausa il tocco non fa niente (niente sbagli)
+function renderFocus() {
+  const el = $('#focus'); if (!el) return;
+  if (!ui.focus || !LIVE_OPEN || !LIVE || LIVE.stage !== 'live') { el.classList.remove('on'); return; }
+  const L = LIVE; const x = curIt(); const j = x.sets.findIndex((o) => !handled(o)); const all = doneOf(x); const nx = L.items[L.i + 1];
+  let big; let sub = ''; let hint = ''; let sm = false;
+  if (L.tm) { big = '<span id="fc-t"></span>'; sub = `Serie ${L.tm.j + 1} di ${x.sets.length}`; hint = timerOver() ? 'Tocca per la pausa' : 'Tocca quando finisce'; }
+  else if (L.rest) { big = '<span id="fc-t"></span>'; sub = all && nx ? `Dopo: ${esc(nx.name)}` : 'Pausa'; }
+  else if (all) { big = nx ? '→' : '✓'; sub = nx ? esc(nx.name) : 'Scheda finita'; hint = nx ? 'Tocca per andare avanti' : 'Esci e termina quando vuoi'; }
+  else if (x.kind === 'gym') { const o = x.sets[j]; big = `${esc(o.reps || x.target)}<em>${x.unit || '×'}</em>`; sm = String(o.reps || x.target).length > 4; sub = `${o.kg !== '' && o.kg != null ? `${fmtN(o.kg)} kg · ` : ''}Serie ${j + 1} di ${x.sets.length}`; hint = x.timed ? 'Tocca per iniziare' : 'Tocca quando hai finito la serie'; }
+  else if (x.kind === 'rounds') { big = esc(x.target); sm = String(x.target).length > 4; sub = `Giro ${j + 1} di ${x.sets.length}`; hint = 'Tocca quando hai finito il giro'; }
+  else { big = esc(x.target || 'Vai'); sm = true; sub = x.warm ? 'Riscaldamento' : ''; hint = 'Tocca quando hai finito'; }
+  el.innerHTML = `<button type="button" class="f-x" data-act="focus">Esci</button>
+    <div class="f-mid"><span class="f-n">${esc(x.name)}</span><div class="f-big num ${sm ? 'sm' : ''}">${big}</div>${sub ? `<span class="f-sub">${sub}</span>` : ''}</div>
+    <div class="f-bot">${hint ? `<span>${hint}</span>` : ''}${L.rest ? '<button type="button" data-act="restSkip">Salta la pausa</button>' : ''}</div>`;
+  el.classList.toggle('resting', Boolean(L.rest) && !L.tm); el.classList.add('on'); tickFocus();
+}
+function tickFocus() {
+  const s = $('#fc-t'); if (!s || !LIVE) return; const t = LIVE.tm || LIVE.rest; if (!t) return;
+  const left = t.until - (LIVE.paused || now()); s.textContent = left > 0 ? mmss(left + 999) : LIVE.tm ? 'Fatto' : 'Vai';
+}
+function toggleFocus(on = !ui.focus) {
+  ui.focus = on; renderRest(); renderTimer(); renderFocus();
+  if (on && !reduce) $('#focus').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  navigator.vibrate?.(8);
+}
+
+// ---- cambiare l'ordine durante l'allenamento: i punti in alto diventano posti numerati.
+// Tieni premuto il nome dell'esercizio e trascinalo su un posto, oppure scegli «Sposta» e tocca il posto.
+function reorderOn() {
+  const road = $('#live .lv-road'); if (!road || !LIVE || LIVE.tm) return; ui.reorder = true; road.classList.add('slots');
+  $$('button', road).forEach((b, k) => { b.dataset.n = k + 1; b.dataset.act = 'lvSlot'; b.setAttribute('aria-label', `Sposta qui, posto ${k + 1}`); });
+  $('#live').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); navigator.vibrate?.(12);
+}
+function reorderOff() {
+  if (!ui.reorder) return; ui.reorder = false; $('.lv-ghost')?.remove();
+  const road = $('#live .lv-road'); if (!road) return; road.classList.remove('slots');
+  $$('button', road).forEach((b, k) => { b.dataset.act = 'lvJump'; b.classList.remove('hov'); b.setAttribute('aria-label', LIVE?.items[k]?.name || ''); });
+}
+function moveLive(to) {
+  const L = LIVE; const from = L.i; reorderOff(); if (to == null || to === from || to < 0 || to >= L.items.length) return;
+  const [x] = L.items.splice(from, 1); L.items.splice(to, 0, x); L.i = to; saveLive(); syncRoad(); syncCur();
+  toast(`${x.name}: ora è al posto ${to + 1}`);
+}
+// la scheda (dalla lista in alto): tocchi per andarci, trascini per cambiare l'ordine
+function sheetLvList() {
+  openSheet({ title: 'La scheda', sub: 'Tocca per andarci · trascina per cambiare l\'ordine', body: `<div class="xrows" id="lv-xrows">${LIVE.items.map((x, k) => `<div class="xrow" data-r="20" data-row="${x.id}"><span class="handle" role="button" aria-label="Trascina per spostare ${esc(x.name)}">${ic('grip', 20, 2)}</span><span class="grow tap" role="button" tabindex="0" data-act="lvJumpS" data-id="${x.id}"><b>${esc(x.name)}</b><small>${k === LIVE.i ? 'Adesso · ' : ''}${x.skipped ? 'Saltato' : x.sets.length ? `${x.sets.filter((y) => y.done).length} di ${x.sets.length} ${LIVE.gym ? 'serie' : 'giri'}` : doneOf(x) ? 'Fatto' : esc(x.target)}</small></span>${doneOf(x) ? `<span class="n w">${ic('check', 16, 2.6)}</span>` : ''}</div>`).join('')}</div>` });
+  dragList($('#lv-xrows'), (rows) => { const cur = curIt(); LIVE.items = rows.map((r) => LIVE.items.find((y) => y.id === r.dataset.row)); LIVE.i = LIVE.items.indexOf(cur); saveLive(); syncRoad(); syncCur(); });
+}
+// tenendo premuto il box colorato (o lo schermo in modalità focus)
+function lvHold(act) {
+  const L = LIVE; const x = curIt(); if (!x) return;
+  if (act === 'hLvSet') { const j = x.sets.findIndex((o) => !handled(o)); if (j >= 0) tickSet(j, { force: true, noRest: true }); else lvMain(); return; }
+  if (act === 'hLvMove') { reorderOn(); toast('Tocca il posto dove spostarlo'); return; }
+  stopRest();
+  if (act === 'hLvAll') { x.sets.forEach((o) => { if (!handled(o)) o.done = true; }); x.steps.forEach((o) => { o.done = true; }); x.skipped = false; x.t1 = now(); }
+  if (act === 'hLvSkip') { x.sets.forEach((o) => { if (!handled(o)) o.skip = true; }); x.skipped = true; x.t1 = now(); }
+  if (act === 'hLvUndo') { x.sets.forEach((o) => { o.done = false; o.skip = false; o.lap = null; }); x.steps.forEach((o) => { o.done = false; }); x.skipped = false; x.t1 = null; x.mark = now(); }
+  saveLive(); syncCur(); navigator.vibrate?.(12);
+  if (act === 'hLvSkip') toast(`${x.name}: saltato`);
+  if ((act === 'hLvAll' || act === 'hLvSkip') && L.i < L.items.length - 1) setTimeout(() => { if (LIVE?.i === L.i) goItem(L.i + 1, 1); }, act === 'hLvSkip' ? 500 : 800);
+}
+
 // un solo orologio per tutto: aggiorna i numeri, non ridisegna la pagina
 let ticking = false;
 function tickOn() { if (ticking) return; ticking = true; const loop = () => { if (!LIVE || LIVE.stage !== 'live') { ticking = false; return; } tick(); requestAnimationFrame(loop); }; loop(); }
@@ -883,11 +1159,11 @@ function tick() {
   if (!LIVE_OPEN) return;
   const x = curIt(); const b = $('#blk-t'); if (b) b.firstChild.textContent = mmss(blockMs(x));
   const l = $('#lap-t'); if (l && x.kind === 'rounds') l.textContent = LIVE.rest ? '–' : mmss(lapMs(x));
-  tickRest();
+  tickRest(); tickTimer(); tickFocus();
 }
 function togglePause() {
   const L = LIVE;
-  if (L.paused) { const d = now() - L.paused; L.pausedMs += d; if (L.rest) L.rest.until += d; L.items.forEach((x) => { if (x.t0 && !x.t1) x.t0 += d; if (x.mark) x.mark += d; }); L.paused = null; toast('Si riparte'); }
+  if (L.paused) { const d = now() - L.paused; L.pausedMs += d; if (L.rest) { L.rest.until += d; L.rest.start = (L.rest.start || 0) + d; } if (L.tm) L.tm.until += d; L.items.forEach((x) => { if (x.t0 && !x.t1) x.t0 += d; if (x.mark) x.mark += d; }); L.paused = null; toast('Si riparte'); }
   else { L.paused = now(); toast('In pausa: il tempo è fermo'); }
   saveLive(); renderLive();
 }
@@ -900,7 +1176,7 @@ function endAsk() {
       <button type="button" class="btn tonal block tap" data-r="20" data-act="close">Continua l'allenamento</button>` });
 }
 function finish() {
-  readSetInputs(); stopRest();
+  readSetInputs(); stopRest(); reorderOff(); LIVE.tm = null; ui.focus = false; $('#tmr').classList.remove('on', 'over'); $('#focus').classList.remove('on');
   const L = LIVE; if (L.paused) { L.pausedMs += now() - L.paused; L.paused = null; }
   L.end = now(); L.stage = 'end'; L.feel = { feel: null, energy: null, note: '' };
   saveLive(); closeSheet(); renderLive(); liveActions(); $('#live').scrollTo({ top: 0 });
@@ -922,7 +1198,7 @@ function endHTML() {
   const all = S2.done === S2.tot;
   return `<div class="done-h"><span class="ok">${ic('check', 38, 2.6)}</span><h2 class="display">${all ? 'Fatto!' : 'Bravo lo stesso'}</h2><p class="sub">${esc(L.name)} · ${all ? 'completa' : `${S2.done} di ${S2.tot} ${L.gym ? 'esercizi' : 'blocchi'}`}</p></div>
     <div class="stats"><div class="stat" data-r="22"><small>Durata</small><b class="num">${S2.min}<em>min</em></b></div>
-      ${L.gym ? `<div class="stat" data-r="22"><small>Serie</small><b class="num">${S2.sets}</b></div><div class="stat" data-r="22"><small>Volume</small><b class="num">${fmtK(S2.vol)}<em>kg</em></b></div><div class="stat" data-r="22"><small>Record</small><b class="num">${S2.recs.length}</b></div>`
+      ${L.gym ? `<div class="stat" data-r="22"><small>Serie</small><b class="num">${S2.sets}</b></div><div class="stat" data-r="22"><small>Esercizi</small><b class="num">${S2.done}<em>di ${S2.tot}</em></b></div><div class="stat" data-r="22"><small>Record</small><b class="num">${S2.recs.length}</b></div>`
         : `<div class="stat" data-r="22"><small>Giri</small><b class="num">${S2.sets}</b></div>`}</div>
     ${S2.recs.length ? `<section class="mr-sec" data-r="28"><h3 class="title">Record di oggi</h3>${S2.recs.map((r) => `<div class="rec"><span class="ico">${ic('trophy', 18, 2)}</span><span class="grow"><b>${esc(r.x.name)}</b><small>${fmtN(r.best)} kg · prima ${fmtN(r.prev)} kg</small></span></div>`).join('')}</section>` : ''}
     ${S2.blocks.length ? `<section class="mr-sec" data-r="28"><h3 class="title">I tempi</h3>${S2.blocks.map((x) => `<div class="rec"><span class="ico">${ic('timer', 18, 2)}</span><span class="grow"><b>${esc(x.name)}</b><small>${x.kind === 'rounds' ? x.sets.filter((s) => s.lap != null).map((s) => mmss(s.lap)).join(' · ') : esc(x.target)}</small></span><span class="v num">${mmss(x.t1 - x.t0)}</span></div>`).join('')}</section>` : ''}
@@ -936,7 +1212,7 @@ function endHTML() {
 }
 function saveLiveEnd() {
   const L = LIVE; const S2 = liveStats(); const f = readFields($('#live'));
-  ST.unshift({ id: nid('h'), d: 'Oggi', sk: L.sk, name: L.name, sport: L.sport, c: L.c, min: f.min || S2.min, sets: S2.sets, vol: L.gym ? S2.vol : null, dist: f.dist, dplus: f.dplus, metri: f.metri || (f.vasche ? f.vasche * 25 : null), feel: L.feel?.feel, energy: L.feel?.energy, note: $('#end-note')?.value.trim() || '', done: S2.done === S2.tot });
+  ST.unshift({ id: nid('h'), d: 'Oggi', sk: L.sk, name: L.name, sport: L.sport, c: L.c, min: f.min || S2.min, sets: S2.sets, vol: L.gym ? S2.vol : null, dist: f.dist, dplus: f.dplus, metri: f.metri || (f.vasche ? f.vasche * 25 : null), feel: L.feel?.feel, energy: L.feel?.energy, note: $('#end-note')?.value.trim() || '', done: S2.done === S2.tot, sid: L.t0, ex: exOf(L) });
   // i pesi di oggi diventano «la volta scorsa»
   if (L.gym) L.items.filter((x) => x.kind === 'gym').forEach((x) => { const d = x.sets.filter((s) => s.done && s.kg !== ''); if (!d.length) return; const top = Math.max(...d.map((s) => Number(s.kg) || 0)); if (top) (KG[x.name] ||= []).push(top); if (KG[x.name].length > 6) KG[x.name].shift(); LASTREPS[x.name] = d.map((s) => parseInt(s.reps, 10) || 0); });
   saveST(); const name = L.name; LIVE = null; saveLive(); closeLive(); toast(`${name}: salvato nello storico`);
@@ -1222,8 +1498,10 @@ document.addEventListener('click', (e) => {
       const ns = { id: nid('s'), name, sport: ui.nsk.sport, c: 1 + (SK.length % 6), items: [], fav: true }; SK.push(ns); saveSK();
       ui.skI = favSK().findIndex((x) => x.id === ns.id); closeSheet(); setTimeout(() => openDetail('sk', ns.id, true), 260); break;
     }
-    case 'menuMio': openTopMenu(el, [{ i: 'history', t: 'Storico allenamenti', s: `${ST.length} allenamenti`, act: 'storico' }, { i: 'pulse', t: 'Allenamento libero', s: 'Fatto fuori dalle schede', act: 'free' }, { i: 'archive', t: 'Schede archiviate', s: `${SK.filter((x) => x.archived).length}`, act: 'archived' }]); break;
+    case 'menuMio': openTopMenu(el, [{ i: 'history', t: 'Storico allenamenti', s: `${ST.length} allenamenti`, act: 'storico' }, { i: 'video', t: 'I miei video', s: 'Le esecuzioni che hai registrato', act: 'videos' }, { i: 'pulse', t: 'Allenamento libero', s: 'Fatto fuori dalle schede', act: 'free' }, { i: 'archive', t: 'Schede archiviate', s: `${SK.filter((x) => x.archived).length}`, act: 'archived' }]); break;
     case 'storico': sheetStorico(); break;
+    case 'videos': sheetVideos(); break;
+    case 'axNew': { const t = sk(ui.add.sk) || { id: ui.add.sk, sport: LIVE?.sport || 'palestra', items: [] }; closeSheet(); setTimeout(() => sheetEdit(t, null, true), 260); break; }
     case 'hist': sheetHist(d.id); break;
     case 'histSk': closeSheet(); setTimeout(() => openDetail('sk', d.id), 240); break;
     case 'histDel': { const h = ST.find((x) => x.id === d.id); ST = ST.filter((x) => x !== h); saveST(); closeSheet(); toast(`${h.name} del ${h.d.toLowerCase()}: eliminato`); if (DET?.kind === 'sk') renderDetail(); break; }
@@ -1259,7 +1537,8 @@ document.addEventListener('click', (e) => {
       const reps = $('#ed-reps').value.trim() || (isGym(t) ? '10' : '1'); const kg = $('#ed-kg') ? Number($('#ed-kg').value.replace(',', '.')) || null : null;
       let x = A.id && t.items.find((y) => y.id === A.id); const isNew = !x;
       if (!x) { x = { id: nid('i') }; t.items.push(x); }
-      Object.assign(x, { name, sets: A.v.sets, reps, rest: A.v.rest });
+      Object.assign(x, { name, sets: A.v.sets, reps, rest: A.v.rest, note: ($('#ed-note')?.value || '').trim() });
+      if (isGym(t) && !GROUP[name]) { ESERCIZI.push({ name, group: 'Creati da te' }); GROUP[name] = 'Creati da te'; save('livness-esercizi-miei', ESERCIZI.filter((e) => e.group === 'Creati da te')); }
       if (kg) { const arr = (KG[name] ||= []); if (arr.at(-1) !== kg) arr.push(kg); }
       saveSK(); closeSheet(); if (DET) renderDetail(); if (isNew && DET) setTimeout(() => $('#mreel').scrollTo({ top: $('#mreel').scrollHeight, behavior: reduce ? 'auto' : 'smooth' }), 100);
       toast(isNew ? `${name}: aggiunto` : 'Salvato');
@@ -1284,6 +1563,10 @@ document.addEventListener('click', (e) => {
     }
     // in corso
     case 'lvMain': lvMain(); break;
+    case 'focus': toggleFocus(); break;
+    case 'tmDone': finishTimed(); break;
+    case 'tmCancel': cancelTimed(); break;
+    case 'lvSlot': moveLive(Number(d.k)); break;
     case 'tOpen': setTop((ui.tS || 0) + 1, 1); break;
     case 'tClose': setTop(0, -1); break;
     case 'swGo': { const w = (LIVE.sw ||= { acc: 0, run: null, laps: [] }); if (w.run) { w.acc += now() - w.run; w.run = null; } else w.run = now(); saveLive(); const b = $('#lv-top'); b.innerHTML = topHTML(); tick(); break; }
@@ -1295,10 +1578,10 @@ document.addEventListener('click', (e) => {
     case 'lvGo': readSetInputs(); goItem(LIVE.i + Number(d.d), Number(d.d)); break;
     case 'lvJump': readSetInputs(); goItem(Number(d.k), Number(d.k) > LIVE.i ? 1 : -1); break;
     case 'lvHow': { const t = sk(LIVE.sk); const x = t?.items.find((y) => y.id === curIt().id) || { name: curIt().name, reps: curIt().target, sets: curIt().sets.length, steps: curIt().steps.map((y) => y.t), warm: curIt().warm }; sheetInfo(t || { sport: LIVE.sport }, x); break; }
-    case 'restAdd': { const r = LIVE.rest; if (!r) break; r.until += Number(d.d) * 1000; r.dur = Math.max(1000, r.dur + Number(d.d) * 1000); curIt().mark = r.until; $('#rest').classList.remove('over'); saveLive(); renderRest(); break; }
+    case 'restAdd': { const r = LIVE.rest; if (!r) break; r.until += Number(d.d) * 1000; r.dur = Math.max(1000, r.dur + Number(d.d) * 1000); if (!r.mini) r.start = now(); curIt().mark = r.until; $('#rest').classList.remove('over'); $('#restf').classList.remove('over'); saveLive(); renderRest(); break; }
     case 'restSkip': stopRest(); break;
-    case 'lvList': openSheet({ title: 'La scheda', sub: 'Tocca per andarci', body: `<div class="xrows">${LIVE.items.map((x, k) => `<button type="button" class="xrow tap tap-soft" data-r="20" data-act="lvJumpS" data-k="${k}"><span class="n ${doneOf(x) ? 'w' : ''}">${doneOf(x) ? ic('check', 16, 2.6) : k + 1}</span><span class="grow"><b>${esc(x.name)}</b><small>${k === LIVE.i ? 'Adesso · ' : ''}${x.sets.length ? `${x.sets.filter((y) => y.done).length} di ${x.sets.length} ${LIVE.gym ? 'serie' : 'giri'}` : doneOf(x) ? 'Fatto' : esc(x.target)}</small></span></button>`).join('')}</div>` }); break;
-    case 'lvJumpS': closeSheet(); readSetInputs(); setTimeout(() => goItem(Number(d.k), Number(d.k) > LIVE.i ? 1 : -1), 200); break;
+    case 'lvList': sheetLvList(); break;
+    case 'lvJumpS': { closeSheet(); readSetInputs(); const k = LIVE.items.findIndex((y) => y.id === d.id); if (k >= 0) setTimeout(() => goItem(k, k > LIVE.i ? 1 : -1), 200); break; }
     case 'menuLive': openTopMenu(el, [{ i: LIVE.paused ? 'play' : 'pause', t: LIVE.paused ? 'Riprendi' : 'Metti in pausa', s: 'Ferma il tempo', act: 'lvPause' }, { i: 'plus', t: LIVE.gym ? 'Aggiungi un esercizio' : 'Aggiungi un blocco', s: 'Solo per oggi, dopo questo', act: 'lvAdd' }, { i: 'trash', t: 'Elimina la sessione', act: 'lvDiscardAsk', danger: true }]); break;
     case 'lvPause': togglePause(); break;
     case 'lvAdd': { LIVE_ADD = true; const t = sk(LIVE.sk) || { id: LIVE.sk, sport: LIVE.sport, items: [] }; if (isGym(t)) sheetAddGym(t); else sheetEdit(t, null, true); break; }
@@ -1348,23 +1631,27 @@ document.addEventListener('click', (e) => {
 let LIVE_ADD = false;
 function addToLive(x) {
   LIVE_ADD = false; const t = sk(LIVE.sk); if (t) { t.items = t.items.filter((y) => y !== x); saveSK(); }
-  const k = kindOf(x, LIVE.gym); const kg = KG[x.name]?.at(-1) ?? '';
-  LIVE.items.splice(LIVE.i + 1, 0, { id: x.id, name: x.name, kind: k, target: x.reps, rest: x.rest || 0, warm: false, t0: null, t1: null, mark: null, steps: [], sets: k === 'block' ? [] : Array.from({ length: x.sets }, () => ({ kg: k === 'gym' ? kg : '', reps: '', done: false, lap: null })) });
-  saveLive(); renderLive(); toast(`${x.name}: dopo questo`);
+  LIVE.items.splice(LIVE.i + 1, 0, liveItem({ ...x, warm: false }, LIVE.gym));
+  saveLive(); syncRoad(); syncCur(); toast(`${x.name}: dopo questo`);
 }
 // tenere aperto il menu dei tre puntini delle card: si chiude toccando fuori (ds.js)
 document.addEventListener('input', (e) => {
   if (e.target.id === 'loc-q') { const v = e.target.value.trim().toLowerCase(); const list = (v ? COMUNI.filter((c) => c.n.toLowerCase().includes(v)) : COMUNI.slice().sort((a, b) => kmBetween(comune(LOC.n), a) - kmBetween(comune(LOC.n), b))).slice(0, 8); $('#loc-list').innerHTML = locChips(list) || '<p class="sub" style="margin:0">Nessun comune con questo nome.</p>'; }
   if (e.target.id === 'ds-q') { ui.q = e.target.value; clearTimeout(ui.qt); ui.qt = setTimeout(renderCommunity, 160); }
   if (e.target.id === 'ax-q') $('#ax-list').innerHTML = addList(sk(ui.add.sk) || { items: [] }, e.target.value.trim());
-  if (e.target.matches?.('[data-set]')) { const x = curIt(); const s = x.sets[Number(e.target.dataset.set)]; if (e.target.dataset.f === 'kg') s.kg = e.target.value === '' ? '' : Number(e.target.value.replace(',', '.')) || 0; else s.reps = e.target.value; saveLive(); }
+  if (e.target.matches?.('[data-lvnote]') && LIVE) { curIt().note = e.target.value; saveLive(); }
+  if (e.target.matches?.('[data-set]') && !(e.target.value === '' && e.target.dataset.old != null)) { const x = curIt(); const s = x.sets[Number(e.target.dataset.set)]; if (e.target.dataset.f === 'kg') s.kg = e.target.value === '' ? '' : Number(e.target.value.replace(',', '.')) || 0; else s.reps = e.target.value; saveLive(); }
   if (e.target.id === 'end-note' && LIVE) { LIVE.feel.note = e.target.value; saveLive(); }
   if (e.target.closest?.('#end-f') && LIVE) { LIVE.feel.f = readFields($('#end-f')); saveLive(); }
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.id === 'sk-name') saveName();
-  if (t.matches('[data-lvvideo]') && t.files?.[0]) { const f = t.files[0]; (MYV[curIt().name] ||= []).push({ src: URL.createObjectURL(f), video: f.type.startsWith('video') }); toast('Salvato: lo rivedi in «Come si fa»'); }
+  if (t.matches('[data-lvvideo]') && t.files?.[0]) {
+    const f = t.files[0]; const x = curIt(); const v = { id: nid('v'), name: x.name, sid: LIVE.t0, sk: LIVE.name, at: Date.now(), video: f.type.startsWith('video'), blob: f };
+    VDB.add(v).then(() => toast('Video salvato: lo trovi nei tre puntini, «I miei video»')).catch(() => { (MYV[x.name] ||= []).push({ src: URL.createObjectURL(f), video: v.video }); toast('Salvato solo per oggi: lo rivedi in «Come si fa»'); });
+    t.value = '';
+  }
   if (t.id === 'pb-gpx' && t.files?.[0]) { readPub(); t.files[0].text().then((x) => { const g = parseGPX(x); if (!g) { toast('Il file non ha una traccia'); return; } Object.assign(ui.pub, { route: g.route, km: fmtN(g.km), dplus: String(g.dplus) }); pubRender(); }); }
   if (t.id === 'pb-file' && t.files?.[0]) { const rd = new FileReader(); rd.onload = () => { readPub(); ui.pub.photo = String(rd.result).startsWith('data:image') ? rd.result : null; if (!ui.pub.photo) toast('Video aggiunto'); pubRender(); }; rd.readAsDataURL(t.files[0]); }
 });
@@ -1392,10 +1679,106 @@ document.addEventListener('click', (e) => {
     case 'hSkArc': x.archived = true; saveSK(); if (DET?.kind === 'list') renderDetail(); else renderMio(); toast(`${x.name}: archiviata`); break;
     case 'hSkDel': { const card = $(`#deck > .sk[data-sk="${id}"], #mreel .lrow[data-sk="${id}"]`); const go = () => { SK = SK.filter((y) => y !== x); saveSK(); if (DET?.kind === 'list') renderDetail(); else renderMio(); toast(`${x.name}: eliminata`); }; if (card && !reduce) card.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.85 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); break; }
     case 'hLiveEnd': openLive(); setTimeout(endAsk, 300); break;
+    case 'hLvSet': case 'hLvAll': case 'hLvSkip': case 'hLvUndo': case 'hLvMove': lvHold(el.dataset.act); break;
     case 'hLiveDel': { const name = LIVE.name; stopRest(); LIVE = null; saveLive(); renderMio(); toast(`${name}: sessione eliminata`); break; }
     default:
   }
 });
+
+// ---- durante l'allenamento -----------------------------------------------------------------
+let DOWN_T = null; let SWALLOW = 0;
+document.addEventListener('pointerdown', (e) => { DOWN_T = e.target; }, true);
+// dopo uno scorrimento o un trascinamento il tocco non vale; mentre scegli il posto, toccare fuori annulla
+document.addEventListener('click', (e) => {
+  if (now() - SWALLOW < 400) { e.stopPropagation(); e.preventDefault(); return; }
+  if (ui.reorder && !e.target.closest('#live .lv-road')) { reorderOff(); e.stopPropagation(); e.preventDefault(); }
+}, true);
+// tenendo premuto il box colorato: fatto senza pausa, tutto fatto, salta, sposta
+const lvHoldRows = () => {
+  if (!LIVE || LIVE.stage !== 'live' || LIVE.tm || DOWN_T?.closest?.('#lv-card .meal-name, .lv-nav, input, textarea, label')) return null;
+  const x = curIt(); const j = x.sets.findIndex((o) => !handled(o)); const rows = [];
+  if (!doneOf(x)) {
+    if (j >= 0) rows.push({ i: 'check', t: `${x.kind === 'rounds' ? 'Giro' : 'Serie'} ${j + 1} fatta`, s: 'Senza pausa', act: 'hLvSet' });
+    else rows.push({ i: 'check', t: 'Fatto', s: 'Senza pausa', act: 'hLvAll' });
+    if (x.sets.length) rows.push({ i: 'checks', t: 'Esercizio fatto', s: 'Tutte le serie, senza pausa', act: 'hLvAll' });
+    rows.push({ i: 'skip', t: 'Salta l\'esercizio', s: 'Oggi non lo fai', act: 'hLvSkip', danger: true });
+  } else rows.push({ i: 'undo', t: 'Rifallo', s: 'Torna da fare', act: 'hLvUndo' });
+  if (LIVE.items.length > 1 && !ui.focus) rows.push({ i: 'grip', t: 'Sposta', s: 'Cambia il posto nella scheda', act: 'hLvMove' });
+  return rows;
+};
+holdMenu('#lv-card', lvHoldRows);
+holdMenu('#focus', lvHoldRows);
+// i tocchi sugli schermi pieni: la serie a tempo finita (dove vuoi → pausa), la pausa (fuori dai
+// tasti → si rimpicciolisce; quella piccola → si riapre), la modalità focus (dove vuoi → fatto)
+document.addEventListener('click', (e) => {
+  if (!LIVE || LIVE.stage !== 'live' || e.target.closest('button')) return;
+  if (e.target.closest('#tmr.over')) { finishTimed(); return; }
+  if (e.target.closest('#restf') && LIVE.rest) { LIVE.rest.mini = true; saveLive(); renderRest(true); return; }
+  if (e.target.closest('#rest') && LIVE.rest && LIVE.rest.until > now()) { LIVE.rest.mini = false; LIVE.rest.start = now(); saveLive(); renderRest(); return; }
+  if (e.target.closest('#focus')) { if (LIVE.tm) { if (timerOver()) finishTimed(); } else if (!LIVE.rest) lvMain(); }
+});
+// scorrere il box colorato a destra e a sinistra: l'esercizio prima e quello dopo (come le schede)
+(function swipeCard() {
+  let g = null;
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#lv-card') || e.target.closest('.meal-name, input, textarea') || !LIVE || LIVE.stage !== 'live' || ui.reorder) return;
+    g = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, dx: 0, el: $('#lv-cur') };
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x; const dy = e.clientY - g.y;
+    if (!g.on) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) g.on = true; else { if (Math.abs(dy) > 12) g = null; return; } }
+    const L = LIVE; const edge = (dx > 0 && L.i === 0) || (dx < 0 && L.i === L.items.length - 1);
+    g.dx = edge ? dx / 4 : dx; g.el.style.transition = 'none'; g.el.style.transform = `translateX(${g.dx}px) rotate(${g.dx / 60}deg)`; g.el.style.opacity = String(1 - Math.min(0.45, Math.abs(g.dx) / 700));
+  });
+  const end = (e) => {
+    if (!g || e.pointerId !== g.id) return; const t = g; g = null; if (!t.on) return; SWALLOW = now();
+    const dir = t.dx < -70 ? 1 : t.dx > 70 ? -1 : 0; const k = LIVE.i + dir;
+    t.el.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s'; t.el.style.transform = ''; t.el.style.opacity = '';
+    setTimeout(() => { t.el.style.transition = ''; }, 380);
+    if (dir && k >= 0 && k < LIVE.items.length) { readSetInputs(); goItem(k, dir); navigator.vibrate?.(6); }
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
+// tenere premuto il nome dell'esercizio: i punti in alto diventano posti, lo trascini dove vuoi
+(function holdTitle() {
+  let h = null; let drag = null;
+  const place = (x, y) => {
+    if (!drag) return; drag.g.style.left = `${x}px`; drag.g.style.top = `${y}px`;
+    const b = document.elementFromPoint(x, y)?.closest?.('#live .lv-road.slots button');
+    $$('#live .lv-road.slots button').forEach((z) => z.classList.toggle('hov', z === b)); drag.over = b ? Number(b.dataset.k) : null;
+  };
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#lv-card .meal-name') || !LIVE || LIVE.stage !== 'live' || LIVE.items.length < 2 || LIVE.tm) return;
+    const x0 = e.clientX; const y0 = e.clientY;
+    h = { x: x0, y: y0, tm: setTimeout(() => { h = null; reorderOn(); const g = document.createElement('div'); g.className = 'lv-ghost'; g.style.setProperty('--sc', scol(LIVE.c)); g.textContent = curIt().name; document.body.appendChild(g); drag = { g, over: null }; place(x0, y0); }, 420) };
+  });
+  document.addEventListener('pointermove', (e) => { if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) { clearTimeout(h.tm); h = null; } if (drag) place(e.clientX, e.clientY); });
+  const up = () => {
+    if (h) { clearTimeout(h.tm); h = null; } if (!drag) return; const d = drag; drag = null; d.g.remove(); SWALLOW = now();
+    if (d.over != null) moveLive(d.over); else toast('Tocca il posto dove spostarlo');
+  };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('#lv-card .meal-name')) e.preventDefault(); });
+})();
+// i chili e le ripetizioni: toccando il campo il numero di prima resta grigio (non si modifica);
+// appena scrivi lo sostituisci. Se esce un numero strano, un avviso (solo un avviso)
+document.addEventListener('focusin', (e) => {
+  const i = e.target; if (!i.matches?.('#lv-cur [data-set]') || i.dataset.old != null) return;
+  i.dataset.old = i.value; i.dataset.ph = i.placeholder; if (i.value !== '') i.placeholder = i.value; i.value = '';
+});
+document.addEventListener('focusout', (e) => {
+  const i = e.target; if (!i.matches?.('#lv-cur [data-set]') || i.dataset.old == null) return;
+  const old = i.dataset.old; delete i.dataset.old; i.placeholder = i.dataset.ph ?? i.placeholder;
+  if (i.value === '') { i.value = old; return; }
+  checkOdd(i, old);
+});
+function checkOdd(i, old) {
+  const v = Number(String(i.value).replace(',', '.')); if (!v || !LIVE) return; const o = Number(String(old).replace(',', '.')) || 0; const x = curIt();
+  const kg = i.dataset.f === 'kg';
+  const odd = kg ? v > 300 || (o >= 5 && v > o * 2.5) : x.timed ? v > (x.unit === 'm' ? 30 : 600) : v > 50 || (o >= 3 && v > o * 4);
+  i.closest('.cell')?.classList.toggle('odd', odd);
+  if (odd) toast(kg ? `${fmtN(v)} kg: controlla, forse è un errore di battitura` : `${fmtN(v)} ${x.timed ? (x.unit === 'm' ? 'minuti' : 'secondi') : 'ripetizioni'}: controlla, forse è un errore di battitura`);
+}
 
 function goMain() { closeOverlays(); if (LIVE_OPEN) closeLive(); if (DET) closeDetail(); setTimeout(() => { showPart('mio'); history.replaceState(history.state, '', location.pathname + location.search); toTop(); }, 90); }
 
