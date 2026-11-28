@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>LIVnESS · Allenamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css">
+<style>
+/* chi ha appena iniziato: nessuna scheda, un invito a crearne una */
+.av0 { margin-top: 24px; padding: 24px 20px 20px; background: var(--s1); }
+.av-ic { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--g-soft); color: var(--g); }
+.av-t { margin: 18px 0 0; font: 400 30px/1.12 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.015em; }
+.av-s { margin: 10px 0 20px; font-size: 15px; line-height: 1.45; }
+.av0 ~ .deck, .av0 ~ .deck-ctl { display: none; }
+</style>
+<script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
+<script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
+(function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
+  if (/^#(go|scheda)=/.test(location.hash)) document.documentElement.classList.add('da-home');
+  if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();
+/* arrivo dalla barra in basso: niente entrate ripetute, e il verso dello scivolamento */
+(function () { try { var f = sessionStorage.getItem('livness-tab-from'); if (!f) return; var o = ['home', 'dieta', 'allenamento', 'profilo'];
+  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab');
+  if (o.indexOf(f) > o.indexOf(me)) r.classList.add('vt-back'); } catch (e) {} })();</script>
+<style>html.da-home #allena, html.da-home #tabbar { visibility: hidden; }</style>
+</head>
+<body data-tab="allenamento">
+
+<!-- tasti in alto: indietro (nella scheda, in un post, durante l'allenamento) e le azioni rapide: tre posti, la campanella sempre prima -->
+<div class="bar-pos">
+  <div class="bar-in">
+    <button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button>
+    <div class="acts glassbox" data-r="17">
+      <button type="button" class="tap" data-ic="bell" id="b-ntf" aria-label="Avvisi, 2 nuovi"><span class="count" id="ntf-n">2</span></button>
+      <span id="acts-ctx"></span>
+    </div>
+  </div>
+</div>
+
+<main class="app allena" id="allena">
+  <header class="top rise" style="--d:0"><button type="button" class="loc tap" data-act="loc" id="loc" aria-label="Dove sei: cambia posizione e distanza"></button></header>
+  <!-- il selettore al posto del titolo -->
+  <nav class="dnav rise" style="--d:1" aria-label="Parti dell'Allenamento"><div class="seg" role="tablist" id="dnav"><span class="seg-ind on" aria-hidden="true"></span>
+    <button type="button" role="tab" class="tap" data-act="part" data-v="mio">Il mio allenamento</button>
+    <button type="button" role="tab" class="tap" data-act="part" data-v="community">Community</button>
+  </div></nav>
+  <!-- la ricerca della community: si apre con la lente in alto -->
+  <div class="dsearch" id="dsearch"><div>
+    <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input class="input" type="search" id="ds-q" autocomplete="off" enterkeyhint="search" placeholder="Cerca un allenamento, un esercizio, un posto" aria-label="Cerca nella community"></label>
+  </div></div>
+
+  <!-- Il mio allenamento: una frase su oggi e le schede. Nient'altro. -->
+  <section class="apart" id="v-mio" aria-label="Il mio allenamento"></section>
+  <!-- Community: spunti degli altri (allenamenti, esecuzioni, percorsi) -->
+  <section class="apart" id="v-community" hidden aria-label="Community"></section>
+</main>
+
+<!-- la pagina di una scheda o di un post: si apre sopra -->
+<div class="mreel" id="mreel" role="dialog" aria-modal="true" aria-label="Dettaglio"></div>
+<!-- l'allenamento in corso -->
+<div class="live" id="live" role="dialog" aria-modal="true" aria-label="Allenamento in corso"></div>
+<div class="rest" id="rest" role="timer" aria-live="polite"></div>
+<div class="cdown" id="cdown" aria-live="assertive"></div>
+
+<nav class="tabbar" data-r="26" id="tabbar" aria-label="Sezioni">
+  <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
+  <button type="button" class="tab tap" data-tab="home"><span data-ic="home"></span>Home</button>
+  <button type="button" class="tab tap" data-tab="dieta"><span data-ic="leaf"></span>Dieta</button>
+  <button type="button" class="tab on tap" data-tab="allenamento" aria-current="page"><span data-ic="pulse"></span>Allenamento</button>
+  <button type="button" class="tab tap" data-tab="profilo"><span data-ic="user"></span>Profilo</button>
+</nav>
+
+<div class="peek-scrim" id="peek-scrim"></div>
+<div class="peek" data-r="20" id="peek" role="menu"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="ds.js"></script>
+<script src="muscoli.js"></script>
+<script>
+'use strict';
+// =============================================================================
+// ALLENAMENTO · la stessa giornata della Home e della Dieta: giovedì 10 dicembre,
+// giorno di riposo; domani (venerdì, 6:35) la Scheda B.
+// Le schede sono la base: palestra (si procede serie per serie, col peso) oppure
+// un altro sport (la scheda è una sequenza di blocchi: vasche, giri, km, slalom…).
+// Prima di iniziare uno sport l'app chiede se l'hai già fatto: se sì scrivi i numeri,
+// se no si procede blocco per blocco e l'app tiene i tempi.
+// =============================================================================
+const load = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? f; } catch { return f; } };
+const save = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const checkSvg = (s = 16) => ic('check', s, 2.6);
+const fmtK = (n) => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const fmtN = (n, d = 1) => String(Math.round(n * 10 ** d) / 10 ** d).replace('.', ',');
+let UID = Date.now() % 100000;
+const nid = (p = 'x') => `${p}${(++UID).toString(36)}`;
+
+// ---- gli sport: ognuno dice che numeri contano quando l'hai già fatto -------------------
+const SPORTS = {
+  palestra: { l: 'Palestra', ic: 'dumbbell', gym: true },
+  casa: { l: 'A casa', ic: 'home', gym: true },
+  corsa: { l: 'Corsa', ic: 'run', fields: [['dist', 'Distanza', 'km'], ['dplus', 'Dislivello', 'm']] },
+  nuoto: { l: 'Nuoto', ic: 'swim', fields: [['vasche', 'Vasche', ''], ['metri', 'Metri', 'm']] },
+  bici: { l: 'Bici', ic: 'bike', fields: [['dist', 'Distanza', 'km'], ['dplus', 'Dislivello', 'm']] },
+  calcio: { l: 'Calcio', ic: 'ball', fields: [['gol', 'Gol', '']] },
+  escursione: { l: 'Escursione', ic: 'mountain', fields: [['dist', 'Distanza', 'km'], ['dplus', 'Dislivello', 'm']] },
+  altro: { l: 'Altro sport', ic: 'pulse', fields: [['dist', 'Distanza', 'km']] },
+};
+const isGym = (sk) => Boolean(SPORTS[sk.sport]?.gym);
+const scol = (c) => `var(--sc-${((c || 1) - 1) % 6 + 1})`;
+// «2'» → 120, «90"» → 90, «30–45"» → 40
+const restSec = (t) => { if (typeof t === 'number') return t; const s = String(t || ''); const m = /(\d+)(?:[–-](\d+))?\s*(['"″′])/.exec(s); if (!m) return 0; const v = m[2] ? Math.round((+m[1] + +m[2]) / 2) : +m[1]; return /['′]/.test(m[3]) ? v * 60 : v; };
+const fmtRest = (s) => (!s ? 'senza pausa' : s % 60 === 0 ? `${s / 60}'` : s > 60 ? `${Math.floor(s / 60)}'${String(s % 60).padStart(2, '0')}"` : `${s}"`);
+const mmss = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(t / 3600); const m = Math.floor((t % 3600) / 60); const s = t % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };
+
+// ---- l'archivio degli esercizi (per aggiungerli a una scheda) e come si eseguono ---------
+const ESERCIZI = [
+  ['Leg press', 'Gambe'], ['Squat con bilanciere', 'Gambe'], ['Squat goblet con manubrio', 'Gambe'], ['Squat bulgaro con manubri', 'Gambe'],
+  ['Affondi con manubri', 'Gambe'], ['Leg curl', 'Gambe'], ['Leg extension', 'Gambe'], ['Stacco rumeno con manubri', 'Gambe'],
+  ['Stacco da terra', 'Gambe'], ['Hip thrust', 'Glutei'], ['Ponte per i glutei', 'Glutei'], ['Calf raise in piedi', 'Polpacci'],
+  ['Panca piana con manubri', 'Petto'], ['Panca piana con bilanciere', 'Petto'], ['Panca inclinata con manubri', 'Petto'], ['Croci ai cavi', 'Petto'],
+  ['Chest press', 'Petto'], ['Flessioni', 'Petto'], ['Dip alle parallele', 'Petto'],
+  ['Trazioni presa prona (assistite se serve)', 'Schiena'], ['Lat machine', 'Schiena'], ['Rematore con petto in appoggio', 'Schiena'],
+  ['Rematore con manubrio', 'Schiena'], ['Pulley basso', 'Schiena'], ['Face pull (leggero)', 'Spalle'],
+  ['Alzate laterali', 'Spalle'], ['Lento avanti con manubri', 'Spalle'], ['Alzate posteriori', 'Spalle'],
+  ['Curl con manubri', 'Braccia'], ['Curl a martello', 'Braccia'], ['Curl al cavo', 'Braccia'], ['French press', 'Braccia'], ['Push down ai cavi', 'Braccia'],
+  ['Plank', 'Addome'], ['Crunch', 'Addome'], ['Crunch ai cavi', 'Addome'], ['Dead bug', 'Addome'], ['Sollevamento gambe', 'Addome'],
+  ['Cyclette', 'Cardio'], ['Tapis roulant in salita', 'Cardio'], ['Vogatore', 'Cardio'],
+].map(([name, group]) => ({ name, group }));
+const GROUP = Object.fromEntries(ESERCIZI.map((e) => [e.name, e.group]));
+const KP = {
+  'Leg press': ['Schiena e testa sempre appoggiate allo schienale', 'Piedi alla larghezza delle spalle, a metà pedana', 'Scendi fino a circa 90° senza staccare il bacino'],
+  'Panca piana con manubri': ['Scapole strette e basse, piedi ben piantati a terra', 'Scendi lento finché i gomiti sono poco sotto il busto', 'Gomiti a circa 45° dal busto, non aperti a croce'],
+  'Trazioni presa prona (assistite se serve)': ['Presa poco più larga delle spalle, palmi in avanti', 'Prima abbassa le scapole, poi tira i gomiti verso i fianchi', 'Mento sopra la sbarra, poi scendi controllato fino in fondo'],
+  'Stacco rumeno con manubri': ['Ginocchia appena piegate, e restano così', 'Spingi il bacino indietro con la schiena dritta', 'Scendi finché senti tirare dietro le cosce, risali stringendo i glutei'],
+  'Alzate laterali': ['Gomiti appena piegati', "Sali fino all'altezza delle spalle, non oltre", 'Scendi lento, senza slancio'],
+  'Curl con manubri': ['Gomiti fermi accanto al busto', "Sali ruotando il palmo verso l'alto", 'Scendi fino in fondo, piano'],
+  'Addominali: plank + crunch': ['Plank: corpo in linea, glutei stretti', 'Crunch: stacca solo le spalle, il mento lontano dal petto', 'Non trattenere il fiato'],
+  'Squat bulgaro con manubri': ['Piede dietro su una panca, passo lungo', 'Scendi dritto: il ginocchio davanti resta sopra il piede', 'Risali spingendo col tallone della gamba davanti'],
+  'Panca inclinata con manubri': ['Schienale a 30° circa, non di più', 'Scendi lento, gomiti più vicini al busto', 'Spingi in alto senza far battere i manubri'],
+  'Rematore con petto in appoggio': ['Petto fermo sullo schienale', 'Tira i gomiti indietro, vicini ai fianchi', 'In alto stringi le scapole per un attimo'],
+  'Leg curl': ['Ginocchia allineate al perno della macchina', 'Piega fino in fondo senza alzare il bacino', 'Torna lento, non lasciar cadere il peso'],
+  Flessioni: ['Mani sotto le spalle, corpo dritto come una tavola', 'Scendi col petto quasi a terra', 'Se servono, mani su una panca o su una sedia'],
+  'Face pull (leggero)': ["Corda all'altezza del viso", 'Tira verso la fronte aprendo i gomiti', 'Peso leggero, movimento pulito'],
+  'Addominali: dead bug + sollevamento gambe': ['La parte bassa della schiena resta a terra', 'Dead bug: braccio e gamba opposti, lenti', 'Gambe: scendi solo finché la schiena resta giù'],
+};
+const KP0 = ['Movimento lento e controllato', "Espiri nello sforzo, inspiri tornando", 'Se senti dolore ti fermi e lo dici a chi ti segue'];
+const kpOf = (it) => it.tips || KP[it.name] || KP0;
+// il peso delle ultime sei volte (dallo storico); l'ultima è quella che proponiamo oggi
+const KG = {
+  'Leg press': [100, 105, 110, 110, 115, 120], 'Panca piana con manubri': [18, 18, 20, 20, 22, 22], 'Stacco rumeno con manubri': [18, 20, 20, 22, 22, 24],
+  'Alzate laterali': [6, 6, 7, 7, 8, 8], 'Curl con manubri': [10, 10, 10, 12, 12, 12], 'Squat bulgaro con manubri': [8, 10, 10, 12, 12, 14],
+  'Panca inclinata con manubri': [16, 16, 18, 18, 20, 20], 'Rematore con petto in appoggio': [18, 18, 20, 20, 22, 22], 'Leg curl': [25, 27.5, 30, 30, 32.5, 35],
+  'Face pull (leggero)': [10, 10, 12.5, 12.5, 15, 15],
+};
+const LASTREPS = { 'Leg press': [12, 11, 10], 'Panca piana con manubri': [9, 8, 8], 'Trazioni presa prona (assistite se serve)': [7, 6, 5], 'Stacco rumeno con manubri': [10, 10, 9], 'Alzate laterali': [15, 13], 'Curl con manubri': [12, 10],
+  'Squat bulgaro con manubri': [10, 9, 9], 'Panca inclinata con manubri': [11, 10, 9], 'Rematore con petto in appoggio': [12, 11, 10], 'Leg curl': [12, 12, 11], Flessioni: [16, 14], 'Face pull (leggero)': [15, 15] };
+
+// ---- le schede: quelle del piano di Nik (A, B, minima, casa) e tre di sport --------------
+const WARM = { name: 'Riscaldamento', sets: 1, reps: '8–10 minuti', rest: 0, warm: true, steps: ['5 minuti di cardio leggero (bici, tapis roulant o vogatore)', 'Mobilità: spalle, anche, caviglie', '1–2 serie leggere del primo esercizio'] };
+const it = (name, sets, reps, rest, x = {}) => ({ name, sets, reps, rest: restSec(rest), ...x });
+const SK0 = [
+  { id: 'A', name: 'Scheda A', sport: 'palestra', c: 1, note: 'Total body', items: [{ ...WARM },
+    it('Leg press', 3, '8–12', "2'"), it('Panca piana con manubri', 3, '6–10', "2'"), it('Trazioni presa prona (assistite se serve)', 3, '5–10', "2'"),
+    it('Stacco rumeno con manubri', 3, '8–10', "2'"), it('Alzate laterali', 2, '12–15', '60"'), it('Curl con manubri', 2, '10–12', '60"'), it('Addominali: plank + crunch', 3, 'giri', '40"')] },
+  { id: 'B', name: 'Scheda B', sport: 'palestra', c: 2, note: 'Total body', items: [{ ...WARM },
+    it('Squat bulgaro con manubri', 3, '8–10 per gamba', "2'"), it('Panca inclinata con manubri', 3, '8–12', "2'"), it('Rematore con petto in appoggio', 3, '8–12', "2'"),
+    it('Leg curl', 3, '10–12', '90"'), it('Flessioni', 2, 'massimo meno 2', '90"'), it('Face pull (leggero)', 2, '15', '60"'), it('Addominali: dead bug + sollevamento gambe', 3, 'giri', '40"')] },
+  { id: 'corsa', name: 'Ripetute in pista', sport: 'corsa', c: 5, note: 'Velocità', tasks: ['Scarpe da corsa giuste', "Un bicchiere d'acqua prima di partire", 'Stretching appena finisci'], items: [
+    it('Riscaldamento', 1, '10 minuti', 0, { warm: true, steps: ['5 minuti di camminata veloce', 'Andature: skip, calciata, passo laterale', '2 allunghi da 80 m'] }),
+    it('Corsa lenta', 1, '3 km', 0, { tips: ['Ritmo in cui riesci a parlare', 'Passo corto, appoggio sotto il bacino', 'Spalle sciolte, braccia a 90°'] }),
+    it('Ripetute da 400 m', 6, '400 m', '90"', { tips: ['Veloce ma uguale: la sesta come la prima', 'Recupero camminando o al trotto', 'Se il tempo cala molto, fermati a cinque'] }),
+    it('Affondi camminati', 3, '12 per gamba', '60"'), it('Defaticamento', 1, '1 km', 0), it('Stretching gambe', 1, '8 minuti', 0)] },
+  { id: 'nuoto', name: 'Nuoto in vasca', sport: 'nuoto', c: 3, note: 'Resistenza · vasca da 25 m', tasks: ['Occhialini, cuffia e ciabatte', 'Asciugamano e lucchetto', 'Bevi dopo: in acqua si suda anche se non lo senti'], items: [
+    it('Riscaldamento in acqua', 1, '200 m misti', 0, { warm: true, steps: ['100 m stile libero lento', '50 m dorso', '50 m gambe con la tavoletta'] }),
+    it('Stile libero', 1, '10 vasche', 0, { tips: ['Respira ogni tre bracciate', 'Viso in acqua, sguardo sul fondo', 'Bracciata lunga, gambe piccole e veloci'] }),
+    it('Gambe con la tavoletta', 4, '50 m', '30"'), it('Braccia con il pull buoy', 4, '50 m', '30"'), it('Defaticamento a dorso', 1, '4 vasche', 0)] },
+  { id: 'calcio', name: 'Tecnica col pallone', sport: 'calcio', c: 4, note: 'Calcetto · il martedì sera', tasks: ['Scarpe da calcetto e parastinchi', '6 coni e un pallone', 'Acqua e un frutto'], items: [
+    it('Riscaldamento', 1, '10 minuti', 0, { warm: true, steps: ['Corsa leggera intorno al campo', 'Mobilità di anche e caviglie', 'Passaggi corti a coppie'] }),
+    it('Slalom tra i coni', 5, 'andata e ritorno', '45"', { tips: ['Coni a 1,5 m', 'Tocchi corti con interno ed esterno', 'Testa alta appena puoi'] }),
+    it('Passaggi al muro', 3, '2 minuti', '60"'), it('Tiri in porta', 4, '5 tiri', '60"'), it('Partitella', 1, '30 minuti', 0)] },
+  { id: 'min', name: 'Versione minima', sport: 'palestra', c: 6, note: '20 minuti · conta come allenamento fatto', items: [
+    it('Riscaldamento e mobilità del collo', 1, '3 minuti', 0, { warm: true, steps: ['Rotazioni lente del collo', 'Spalle avanti e indietro', '20 secondi di saltelli leggeri'] }),
+    it('Leg press', 2, '10', '60"'), it('Panca piana con manubri', 2, '10', '60"'), it('Trazioni presa prona (assistite se serve)', 2, '10', '60"')] },
+  { id: 'casa', name: 'Versione casa', sport: 'casa', c: 2, note: 'Circuito da 3 giri · senza palestra', items: [
+    it('Flessioni', 3, 'massimo meno 2', '30"'), it('Squat bulgaro con il piede su una sedia', 3, '10 per gamba', '30"'), it('Rematore con lo zaino carico di libri', 3, '12', '30"'),
+    it('Ponte per i glutei', 3, '15', '30"'), it('Plank', 3, '30 secondi', '30"'), it('Trazioni, se hai una sbarra', 3, 'massimo meno 2', '60"')] },
+];
+SK0.forEach((sk) => sk.items.forEach((x) => { x.id ||= nid('i'); }));
+// le preferite sono quelle che vedi subito nella prima pagina (le altre stanno in «Le tue schede»)
+['A', 'B', 'corsa', 'nuoto'].forEach((id) => { SK0.find((x) => x.id === id).fav = true; });
+// chi ha appena iniziato non ha schede: le crea lui (oppure gliele prepara un trainer)
+let SK = load('livness-schede', null) || (NUOVO ? [] : SK0);
+if (!SK.some((x) => 'fav' in x)) SK.forEach((x) => { x.fav = ['A', 'B', 'corsa', 'nuoto'].includes(x.id); });
+const saveSK = () => save('livness-schede', SK);
+const sk = (id) => SK.find((x) => x.id === id);
+const activeSK = () => SK.filter((x) => !x.archived);
+// oggi è riposo; domani la Scheda B (la settimana tipo la decide il calendario)
+const NEXT = NUOVO ? { id: null, when: '', at: '', time: '' } : { id: 'corsa', when: 'Oggi', at: 'oggi alle 18:30', time: '18:30' };
+// le volte prima (le più recenti in cima)
+const ST0 = [
+  { id: 'h1', d: 'Martedì 8 dicembre', sk: 'A', name: 'Scheda A', sport: 'palestra', c: 1, min: 58, sets: 21, vol: 5240, feel: 4 },
+  { id: 'h2', d: 'Domenica 6 dicembre', sk: 'corsa', name: 'Ripetute in pista', sport: 'corsa', c: 5, min: 41, dist: 6.2, feel: 5 },
+  { id: 'h3', d: 'Venerdì 4 dicembre', sk: 'B', name: 'Scheda B', sport: 'palestra', c: 2, min: 61, sets: 22, vol: 4310, feel: 3 },
+  { id: 'h4', d: 'Mercoledì 2 dicembre', sk: 'A', name: 'Scheda A', sport: 'palestra', c: 1, min: 55, sets: 21, vol: 5080, feel: 4 },
+  { id: 'h5', d: 'Lunedì 30 novembre', sk: 'nuoto', name: 'Nuoto in vasca', sport: 'nuoto', c: 3, min: 42, metri: 1200, feel: 4 },
+  { id: 'h6', d: 'Sabato 28 novembre', sk: 'calcio', name: 'Tecnica col pallone', sport: 'calcio', c: 4, min: 75, feel: 5 },
+];
+let ST = load('livness-storico-all', null) || ST0;
+const saveST = () => save('livness-storico-all', ST);
+// quanto dura, circa: i minuti scritti, i km a 6' l'uno, le vasche a 1', il resto serie per pausa
+function estMin(s) {
+  const t = s.items.reduce((n, x) => {
+    const r = String(x.reps || ''); let m = /(\d+)\s*min/.exec(r); if (m && x.sets <= 1) return n + +m[1];
+    m = /(\d+(?:[.,]\d+)?)\s*km/.exec(r); if (m) return n + x.sets * Number(m[1].replace(',', '.')) * 6;
+    m = /(\d+)\s*vasch/.exec(r); if (m) return n + x.sets * +m[1];
+    return n + x.sets * (50 + (x.rest || 0)) / 60 + (x.warm ? 8 : 0);
+  }, 0);
+  return Math.max(5, Math.round(t / 5) * 5);
+}
+const nSets = (s) => s.items.filter((x) => !x.warm).reduce((n, x) => n + x.sets, 0);
+const itemQ = (x, gym) => (x.warm ? x.reps : x.sets > 1 ? `${x.sets} × ${x.reps}` : x.reps) + (!x.warm && x.rest && x.sets > 1 ? ` · pausa ${fmtRest(x.rest)}` : '') + (gym && KG[x.name] ? ` · ${fmtN(KG[x.name].at(-1))} kg` : '');
+const nItems = (s) => s.items.filter((x) => !x.warm).length;
+const skMeta = (s) => { const n = nItems(s); return `${n} ${isGym(s) ? (n === 1 ? 'esercizio' : 'esercizi') : (n === 1 ? 'blocco' : 'blocchi')} · circa ${estMin(s)} min`; };
+
+// =============================================================================
+// DOVE SEI — gli itinerari si propongono in base al comune in cui ti trovi. Lo scegli tu, oppure
+// «Usa la mia posizione» (il telefono dà le coordinate, il comune più vicino lo trova l'app, da sola).
+// La distanza: solo nel tuo comune, raggiungibili a piedi, in macchina, oppure fino a 4 comuni più in là.
+// =============================================================================
+const COMUNI = [
+  ['Firenze', 43.7696, 11.2558], ['Sesto Fiorentino', 43.8319, 11.1990], ['Fiesole', 43.8067, 11.2930], ['Calenzano', 43.8650, 11.1650], ['Scandicci', 43.7543, 11.1897],
+  ['Bagno a Ripoli', 43.7590, 11.3200], ['Prato', 43.8777, 11.1022], ['Vaglia', 43.9116, 11.2786], ['Roma', 41.9028, 12.4964], ['Fiumicino', 41.7710, 12.2390],
+  ['Guidonia Montecelio', 41.9940, 12.7240], ['Agerola', 40.6386, 14.5390], ['Positano', 40.6281, 14.4850], ['Amalfi', 40.6340, 14.6027], ['Praiano', 40.6120, 14.5240],
+  ['Sorrento', 40.6263, 14.3757], ['Napoli', 40.8518, 14.2681],
+].map(([n, la, lo]) => ({ n, la, lo }));
+const RANGES = [
+  ['comune', 'Solo vicino', 'Nel tuo comune'],
+  ['piedi', 'A piedi', 'Entro 5 km'],
+  ['auto', 'In macchina', 'Entro un\'ora, circa 60 km'],
+  ['lontano', 'Anche lontano', 'Fino a 4 comuni più in là'],
+];
+const kmBetween = (a, b) => { const r = (v) => (v * Math.PI) / 180; const h = Math.sin(r(b.la - a.la) / 2) ** 2 + Math.cos(r(a.la)) * Math.cos(r(b.la)) * Math.sin(r(b.lo - a.lo) / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
+const comune = (n) => COMUNI.find((c) => c.n === n) || COMUNI[0];
+const LOC = load('livness-posizione', { n: 'Firenze', range: 'auto' });
+const saveLoc = () => save('livness-posizione', LOC);
+// dove parte un percorso: il primo punto della traccia (oppure il suo comune)
+const startOf = (p) => { const r = ROUTES[p.id] || p.route; if (r?.length) return { la: r[0][0], lo: r[0][1] }; const c = COMUNI.find((x) => x.n === p.comune); return c || null; };
+const kmFromMe = (p) => { const a = startOf(p); return a ? kmBetween(comune(LOC.n), a) : null; };
+function inRange(p) {
+  if (p.type !== 'percorso') return true;
+  const km = kmFromMe(p); if (km == null) return true;
+  if (LOC.range === 'comune') return p.comune === LOC.n || km < 6;
+  if (LOC.range === 'piedi') return km <= 5;
+  if (LOC.range === 'auto') return km <= 60;
+  // fino a 4 comuni più in là: il tuo e i quattro più vicini a te
+  const near = COMUNI.slice().sort((a, b) => kmBetween(comune(LOC.n), a) - kmBetween(comune(LOC.n), b)).slice(0, 5).map((c) => c.n);
+  return near.includes(p.comune);
+}
+function renderLoc() { $('#loc').innerHTML = `${ic('pin', 18, 2.2)}<span class="loc-t"><b>${esc(LOC.n)}</b><small>${RANGES.find((r) => r[0] === LOC.range)[1]}</small></span>${ic('chevD', 15, 2.4)}`; }
+function sheetLoc() {
+  ui.locD = { n: LOC.n, range: LOC.range };
+  const near = COMUNI.slice().sort((a, b) => kmBetween(comune(LOC.n), a) - kmBetween(comune(LOC.n), b));
+  openSheet({ title: 'Dove sei', sub: 'Gli itinerari si propongono da qui',
+    body: `${pbox('La tua posizione', `<button type="button" class="opt tap tap-soft" data-r="20" data-act="locGps"><span class="ico">${ic('target', 20)}</span><span class="grow"><b>Usa la mia posizione</b><small>Il comune più vicino a te</small></span></button>
+        <input class="input" id="loc-q" type="search" placeholder="Oppure cerca un comune" autocomplete="off" aria-label="Cerca un comune">
+        <div class="chips sm" id="loc-list">${locChips(near.slice(0, 8))}</div>`)}
+      ${pbox('Quanto lontano', `<div class="opts">${RANGES.map(([k, l, sub]) => `<button type="button" class="opt tap tap-soft ${LOC.range === k ? 'on' : ''}" data-r="20" data-act="locRange" data-v="${k}" aria-pressed="${LOC.range === k}"><span class="grow"><b>${l}</b><small>${sub}</small></span><span class="radio"></span></button>`).join('')}</div>`)}
+      <button type="button" class="btn green block tap" data-r="20" data-act="locSave">${ic('check', 18, 2.4)}Salva preferenze</button>` });
+}
+const locChips = (list) => list.map((c) => `<button type="button" class="chip tap ${c.n === ui.locD.n ? 'on' : ''}" data-act="locSet" data-v="${esc(c.n)}" aria-pressed="${c.n === ui.locD.n}">${esc(c.n)}</button>`).join('');
+// una scelta nel foglio: cambia solo lo stato dei tasti (nessun ridisegno), il chip fa il suo molleggio
+const pickIn = (sel, el) => $$(sel).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+
+// =============================================================================
+// Le parti: Il mio allenamento · Community (anche nell'indirizzo: #community)
+// =============================================================================
+const PARTS = ['mio', 'community'];
+let part = 'mio';
+const ui = { q: '', search: false, ccat: '', edit: false, skI: null, start: null, pub: null, add: null };
+const TOP = {
+  mio: () => [{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'more', label: 'Storico, archiviate, allenamento libero', act: 'menuMio' }],
+  community: () => [{ ic: 'search', label: 'Cerca nella community', act: 'search', on: ui.search }, { ic: 'plus', label: 'Pubblica uno spunto', act: 'publish' }],
+};
+const RENDER = { mio: () => renderMio(), community: () => renderCommunity() };
+function showPart(v, animate = true) {
+  if (!PARTS.includes(v)) v = 'mio';
+  const from = part; part = v;
+  if (from !== v) { ui.search = false; $('#dsearch').classList.remove('on'); }
+  PARTS.forEach((k) => { $(`#v-${k}`).hidden = k !== v; });
+  RENDER[v]();
+  if (!DET && !LIVE_OPEN) setTopActions(TOP[v](), animate && from !== v);
+  const btns = $$('#dnav button'); const on = btns.find((b) => b.dataset.v === v);
+  btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-selected', String(b === on)); });
+  liquid($('#dnav .seg-ind'), on, animate && from !== v && !reduce);
+  if (animate && from !== v) {
+    scrollTo({ top: 0 });
+    const dir = PARTS.indexOf(v) > PARTS.indexOf(from) ? 1 : -1;
+    if (!reduce) [...$(`#v-${v}`).children].slice(0, 6).forEach((c, i) => c.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  }
+  const want = v === 'mio' ? '' : `#${v}`;
+  if (location.hash !== want) history.replaceState(null, '', want || location.pathname + location.search);
+}
+function toggleSearch(force) {
+  ui.search = force ?? !ui.search;
+  $('#dsearch').classList.toggle('on', ui.search);
+  setTopActions(TOP[part](), false);
+  const inp = $('#ds-q');
+  if (ui.search) { inp.value = ui.q; setTimeout(() => inp.focus({ preventScroll: true }), 120); }
+  else { inp.blur(); if (ui.q) { ui.q = ''; renderCommunity(); } }
+}
+
+// =============================================================================
+// IL MIO ALLENAMENTO — la prima schermata: una frase su oggi, le schede (grandi, una alla
+// volta, scorrono di lato). La prima è quella che tocca. In fondo alla fila: crea una scheda.
+// =============================================================================
+function skCard(s, i) {
+  const gym = isGym(s); const sp = SPORTS[s.sport] || SPORTS.altro; const shown = s.items.slice(0, 3);
+  const next = s.id === NEXT.id;
+  return `<article class="sk" data-r="32" style="--sc:${scol(s.c)}" data-sk="${s.id}" aria-label="${esc(s.name)}">
+    <button type="button" class="sk-open" data-act="openSk" data-id="${s.id}" aria-label="Apri ${esc(s.name)}">
+      <span class="sk-top"><span class="eyebrow">${sp.l}</span>${next ? `<span class="tag-n">${NEXT.when}</span>` : ''}<span class="sk-ic">${ic(sp.ic, 20, 1.9)}</span></span>
+      <span class="sk-name">${esc(s.name)}</span>
+      <span class="sk-meta">${skMeta(s)}</span>
+      <ol class="sk-list">${shown.map((x, k) => `<li><span class="i">${x.warm ? ic('flame', 13, 2.2) : k + 1 - (s.items[0]?.warm ? 1 : 0)}</span><span class="t">${esc(x.name)}</span></li>`).join('')}
+        ${s.items.length > shown.length ? `<li class="more"><span class="i"></span><span class="t">e altri ${s.items.length - shown.length}</span></li>` : ''}
+        ${s.items.length ? '' : `<li class="more"><span class="i"></span><span class="t">Ancora vuota: aggiungi ${gym ? 'gli esercizi' : 'i blocchi'}</span></li>`}</ol>
+    </button>
+    <div class="sk-acts">
+      <button type="button" class="btn ink tap" data-r="20" data-act="start" data-id="${s.id}" ${s.items.length ? '' : 'disabled'}>${ic('play', 18)}Inizia</button>
+      <button type="button" class="ib on-c tap" data-r="20" data-act="openSk" data-id="${s.id}" aria-label="Apri la scheda">${ic('list', 22)}</button>
+    </div>
+  </article>`;
+}
+// le schede in ordine fisso: prima la palestra, poi gli sport (così si ritrovano sempre allo stesso posto)
+const GROUPS = [['Palestra', (x) => isGym(x)], ['Sport', (x) => !isGym(x)]];
+const orderedSK = () => GROUPS.flatMap(([, f]) => activeSK().filter(f));
+const favSK = () => orderedSK().filter((x) => x.fav);
+function nextHTML(nx) {
+  const sp = SPORTS[nx.sport] || SPORTS.altro;
+  return `<div class="nx nx-next" style="--sc:${scol(nx.c)}" data-r="22" data-sk="${nx.id}" aria-label="Prossimo allenamento">
+    <button type="button" class="nx-b" data-act="openSk" data-id="${nx.id}"><span class="nx-ic">${ic(sp.ic, 22, 1.9)}</span>
+      <span class="grow"><small>${ic('calendar', 13, 2.2)}${NEXT.when} · ${NEXT.time}</small><b>${esc(nx.name)}</b><em>${skMeta(nx)}</em></span></button>
+    <button type="button" class="nx-go tap" data-act="start" data-id="${nx.id}" aria-label="Inizia ${esc(nx.name)}">${ic('play', 18)}</button></div>`;
+}
+// l'allenamento in corso: al posto del prossimo, stessa forma; tenendo premuto si elimina
+function liveRowHTML() {
+  const sp = SPORTS[LIVE.sport] || SPORTS.altro;
+  return `<div class="nx is-live" style="--sc:${scol(LIVE.c)}" data-r="22" aria-label="Allenamento in corso">
+    <button type="button" class="nx-b" data-act="resume"><span class="nx-ic">${ic(sp.ic, 22, 1.9)}</span>
+      <span class="grow"><small><i class="dotlive"></i>In corso · <span id="a-live-t">${mmss(elapsed())}</span>${LIVE.paused ? ' · in pausa' : ''}</small><b>${esc(LIVE.name)}</b><em>${doneLabel()}</em></span></button>
+    <button type="button" class="nx-go tap" data-act="resume" aria-label="Riprendi ${esc(LIVE.name)}">${ic('play', 18)}</button></div>`;
+}
+function renderMio() {
+  const all = orderedSK(); const list = favSK(); const nx = sk(NEXT.id);
+  const L = LIVE && LIVE.stage === 'live';
+  if (ui.skI == null) ui.skI = Math.max(0, list.findIndex((x) => x.id === NEXT.id));
+  ui.skI = ((ui.skI % (list.length + 1)) + list.length + 1) % (list.length + 1);
+  const hero = NUOVO && !all.length ? `<section class="av0 rise" style="--d:2" data-r="30">
+      <span class="av-ic">${ic('dumbbell', 26, 1.9)}</span>
+      <h2 class="av-t">Il tuo allenamento è tutto da costruire.</h2>
+      <p class="sub av-s">Crea una scheda in palestra o a casa, oppure segna uno sport che fai già. Le schede le fai tu, un trainer te le prepara su misura.</p>
+      <button type="button" class="btn green block tap" data-r="20" data-act="newSk">${ic('plus', 18, 2.4)}Crea la tua prima scheda</button>
+    </section>` : '';
+  $('#v-mio').innerHTML = `${hero}
+    <section class="sk-block rise" style="--d:2" data-r="30" ${hero ? 'hidden' : ''}>
+      <button type="button" class="sec-link tap tap-soft" data-act="openList"><span class="grow"><b>Le tue schede</b><small>${list.length} preferite · ${all.length} in tutto</small></span><span class="chev-r">${ic('chevR', 18, 2.2)}</span></button>
+      ${L ? liveRowHTML() : nx && !nx.archived ? nextHTML(nx) : ''}
+    </section>
+    <div class="deck rise" style="--d:4" id="deck">${list.map(skCard).join('')}<button type="button" class="sk add tap" data-sk="+" data-act="${list.length < all.length ? 'openList' : 'newSk'}"><span class="ib">${ic('plus', 28, 2)}</span><b>${list.length < all.length ? 'Aggiungi alle preferite' : 'Nuova scheda'}</b>${list.length < all.length ? '<small>Dalle tue schede, con la stellina</small>' : ''}</button></div>
+    <div class="deck-ctl rise" style="--d:5"><button type="button" class="ib tap" data-r="16" data-act="skStep" data-d="-1" aria-label="Scheda prima">${ic('back', 18, 2.2)}</button><span class="num" id="deck-n"></span><button type="button" class="ib tap" data-r="16" data-act="skStep" data-d="1" aria-label="Scheda dopo">${ic('chevR', 18, 2.2)}</button></div>`;
+  sqScan($('#v-mio'));
+  layoutDeck(); deckDrag();
+}
+// il mazzo non finisce mai: dopo l'ultima scheda c'è «Nuova scheda» (tratteggiata, uno stacco) e poi si
+// ricomincia dalla prima. Davanti la scelta, sotto sbucano le due dopo, quella prima esce a sinistra.
+function layoutDeck() {
+  const cards = $$('#deck > .sk'); if (!cards.length) return; const n = cards.length; const i = ((ui.skI % n) + n) % n;
+  cards.forEach((c, k) => {
+    let d = ((k - i) % n + n) % n; if (d === n - 1 && n > 2) d = -1;
+    const b = Math.min(Math.max(d, 0), 3);
+    c.style.transform = d < 0 ? 'translateX(-118%) rotate(-9deg)' : d === 0 ? 'none' : `translateY(${b * 15}px) scale(${1 - b * 0.05})`;
+    c.style.opacity = d < 0 || d > 2 ? '0' : d === 2 ? '.6' : '1';
+    c.style.zIndex = String(60 - (d < 0 ? 5 : d)); c.inert = d !== 0; c.classList.toggle('front', d === 0);
+  });
+  const t = $('#deck-n'); if (t) t.textContent = cards[i].dataset.sk === '+' ? 'Nuova' : `${i + 1} di ${n - 1}`;
+}
+function deckGo(k) {
+  const n = $$('#deck > .sk').length; if (!n) return; k = ((k % n) + n) % n;
+  if (k === ui.skI) { layoutDeck(); return; }
+  ui.skI = k; layoutDeck(); navigator.vibrate?.(6);
+  // il saltello: la scheda che arriva davanti fa un piccolo balzo
+  const f = $('#deck > .sk.front');
+  if (f && !reduce) f.animate([{ translate: '0 0' }, { translate: '0 -14px', offset: 0.35 }, { translate: '0 3px', offset: 0.7 }, { translate: '0 0' }], { duration: 700, delay: 120, easing: 'cubic-bezier(.3,.7,.4,1)' });
+}
+// trascinare la scheda davanti: a sinistra la dopo, a destra la prima (ai bordi resiste)
+function deckDrag() {
+  const deck = $('#deck'); if (!deck) return; let st = null;
+  deck.addEventListener('pointerdown', (e) => { const c = e.target.closest('.sk.front'); if (!c || e.button) return; st = { x: e.clientX, y: e.clientY, c, moved: false, t: performance.now(), dx: 0 }; });
+  deck.addEventListener('pointermove', (e) => {
+    if (!st) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
+    if (!st.moved) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { st.moved = true; st.c.setPointerCapture(e.pointerId); st.c.style.transition = 'none'; } else if (Math.abs(dy) > 10) { st = null; return; } else return; }
+    st.dx = dx; st.c.style.transform = `translateX(${st.dx}px) rotate(${st.dx * 0.035}deg)`;
+  });
+  const end = () => {
+    if (!st) return; const s2 = st; st = null; if (!s2.moved) return;
+    s2.c.style.transition = ''; const v = s2.dx / Math.max(1, performance.now() - s2.t);
+    // il clic che segue il trascinamento non deve aprire la scheda (se non arriva, il blocco si toglie da solo)
+    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', stop, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', stop, { capture: true }), 350);
+    if (s2.dx < -70 || v < -0.6) deckGo(ui.skI + 1); else if (s2.dx > 70 || v > 0.6) deckGo(ui.skI - 1); else layoutDeck();
+  };
+  deck.addEventListener('pointerup', end); deck.addEventListener('pointercancel', end);
+}
+
+// =============================================================================
+// LA SCHEDA — si apre sopra. In alto la card (sport, nome, quanto dura, «Inizia»), poi gli
+// esercizi o i blocchi in ordine, cosa preparare prima e le ultime volte.
+// La matita in alto la mette in modifica: nome, riordina, aggiungi, togli.
+// =============================================================================
+let DET = null; // { kind: 'sk'|'post', id }
+function skDetail(s) {
+  const gym = isGym(s); const sp = SPORTS[s.sport] || SPORTS.altro; const E = ui.edit;
+  const hist = ST.filter((h) => h.sk === s.id).slice(0, 4);
+  return `<article class="meal mr-card sk-card" data-r="32" style="--sc:${scol(s.c)}"><div class="meal-in">
+      <div class="meal-top"><span class="eyebrow">${sp.l}</span></div>
+      <span class="sk-ic big">${ic(sp.ic, 30, 1.7)}</span>
+      ${E ? `<input class="name-in" id="sk-name" value="${esc(s.name)}" maxlength="40" aria-label="Nome della scheda" autocomplete="off">` : `<h2 class="meal-name">${esc(s.name)}</h2>`}
+      <div class="mr-chips"><span class="chip-time num">${ic('clock', 14, 2)}circa ${estMin(s)} min</span><span class="chip-time num">${nItems(s)} ${gym ? (nItems(s) === 1 ? 'esercizio' : 'esercizi') : (nItems(s) === 1 ? 'blocco' : 'blocchi')}</span>${gym ? `<span class="chip-time num">${nSets(s)} serie</span>` : ''}</div>
+      ${E ? '' : `<div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="start" data-id="${s.id}" ${s.items.length ? '' : 'disabled'}>${ic('play', 18)}Inizia</button></div>`}
+    </div></article>
+    <section class="mr-sec" data-r="28"><h3 class="title">${gym ? 'Gli esercizi' : 'La sequenza'}</h3>${E ? '<p class="sub">Trascina per cambiare l\'ordine</p>' : ''}
+      <div class="xrows" id="xrows">${s.items.map((x, k) => `<div class="xrow ${E ? '' : 'tap tap-soft'}" data-r="20" data-row="${x.id}" ${E ? '' : `role="button" tabindex="0" data-act="xInfo" data-id="${x.id}"`}>
+          ${E ? `<span class="handle" role="button" aria-label="Trascina per spostare ${esc(x.name)}">${ic('grip', 20, 2)}</span>` : `<span class="n ${x.warm ? 'w' : ''}">${x.warm ? ic('flame', 16, 2) : k + 1 - (s.items[0]?.warm ? 1 : 0)}</span>`}
+          <span class="grow" ${E ? `data-act="xEdit" data-id="${x.id}" role="button" tabindex="0"` : ''}><b>${esc(x.name)}</b><small>${esc(itemQ(x, gym))}</small></span>
+          ${E ? `<button type="button" class="x tap" data-act="xDel" data-id="${x.id}" aria-label="Togli ${esc(x.name)}">${ic('x', 16, 2.4)}</button>` : ic('chevR', 18, 2)}
+        </div>`).join('') || `<p class="sub" style="margin:0 4px 6px">Ancora niente: ${gym ? 'aggiungi il primo esercizio' : 'aggiungi il primo blocco (es. 10 vasche, 5 km, slalom tra i coni)'}.</p>`}</div>
+      ${E ? `<button type="button" class="btn tonal block tap xrows-add" data-r="20" data-act="xAdd">${ic('plus', 18, 2.4)}${gym ? 'Aggiungi un esercizio' : 'Aggiungi un blocco'}</button>` : ''}</section>
+    ${s.tasks?.length && !E ? `<section class="mr-sec" data-r="28"><h3 class="title">Prima di iniziare</h3>${s.tasks.map((t, k) => { const on = TASKS.has(`${s.id}:${k}`); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="skTask" data-k="${s.id}:${k}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(t)}</b></span></button></div>`; }).join('')}</section>` : ''}
+    ${E ? '' : `<section class="mr-sec" data-r="28"><h3 class="title">Le ultime volte</h3>${hist.length ? hist.map(histRow).join('') : '<p class="sub" style="margin:-4px 2px 4px">Ancora mai fatta.</p>'}</section>`}
+    ${E ? `<button type="button" class="btn green block tap" data-r="20" data-act="editDone">${ic('check', 18, 2.4)}Fatto</button>` : ''}`;
+}
+// com'è andata rispetto alla volta prima con la stessa scheda: palestra = quanto hai sollevato in tutto,
+// sport = quanta strada (o vasche), altrimenti uguale. ↑ meglio, ↓ peggio, = più o meno uguale
+function trendOf(h) {
+  const prev = ST.slice(ST.indexOf(h) + 1).find((x) => x.sk && x.sk === h.sk); if (!prev) return null;
+  const key = h.vol && prev.vol ? 'vol' : h.dist && prev.dist ? 'dist' : h.metri && prev.metri ? 'metri' : null; if (!key) return 'equal';
+  const r = h[key] / prev[key]; return r > 1.02 ? 'up' : r < 0.98 ? 'down' : 'equal';
+}
+const TREND_L = { up: 'meglio della volta prima', down: 'meno della volta prima', equal: 'come la volta prima' };
+const histRow = (h) => { const t = trendOf(h); return `<button type="button" class="hrow hbtn tap tap-soft" data-act="hist" data-id="${h.id}"><span class="ico" style="background:${scol(h.c)}">${ic((SPORTS[h.sport] || SPORTS.altro).ic, 18, 1.9)}</span><span class="grow"><b>${esc(h.d)}</b><small>${esc(h.name)}${h.done === false ? ' · non completo' : ''}</small></span><span class="v">${h.min} min</span>${t ? `<span class="trend ${t}" title="${TREND_L[t]}" aria-label="${TREND_L[t]}">${ic(t, 15, 2.6)}</span>` : '<span class="trend none"></span>'}</button>`; };
+const FEEL = ['', 'Male', 'Così così', 'Normale', 'Bene', 'Benissimo'];
+function sheetHist(id) {
+  const h = ST.find((x) => x.id === id); if (!h) return; const t = trendOf(h);
+  const st = [['Durata', `${h.min}<em>min</em>`], h.sets ? ['Serie', h.sets] : null, h.vol ? ['Volume', `${fmtK(h.vol)}<em>kg</em>`] : null, h.dist ? ['Distanza', `${fmtN(h.dist)}<em>km</em>`] : null, h.metri ? ['Metri', fmtK(h.metri)] : null, h.dplus ? ['Dislivello', `${fmtK(h.dplus)}<em>m</em>`] : null].filter(Boolean);
+  openSheet({ title: esc(h.name), sub: `${esc(h.d)}${h.done === false ? ' · non completo' : ''}`,
+    body: `<div class="stats">${st.map(([k, v]) => `<div class="stat s2" data-r="22"><small>${k}</small><b class="num">${v}</b></div>`).join('')}</div>
+      ${t ? `<div class="advice" data-r="18">${ic(t, 18, 2.4)}<span>${TREND_L[t][0].toUpperCase()}${TREND_L[t].slice(1)}${h.vol ? ' (il peso sollevato in tutto)' : h.dist ? ' (la strada fatta)' : ''}.</span></div>` : ''}
+      ${h.feel || h.energy || h.note ? pbox('Com\'è andata', `${h.feel ? `<div class="kv"><span class="k"><b>Com'è andata</b></span><span class="v">${FEEL[h.feel]}</span></div>` : ''}${h.energy ? `<div class="kv"><span class="k"><b>Energia dopo</b></span><span class="v">${h.energy} di 5</span></div>` : ''}${h.note ? `<p class="ptxt">«${esc(h.note)}»</p>` : ''}`) : ''}
+      ${h.sk && sk(h.sk) ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="histSk" data-id="${h.sk}">${ic('list', 18, 2)}Apri la scheda</button>` : ''}
+      <button type="button" class="btn danger block tap" data-r="20" data-act="histDel" data-id="${h.id}">${ic('trash', 18, 2)}Elimina dallo storico</button>` });
+}
+const TASKS = new Set(load('livness-all-task', []));
+
+// i filtri: Tutte, Palestra, poi gli sport che hai
+function listPage() {
+  const all = orderedSK(); const sports = [...new Set(all.filter((x) => !isGym(x)).map((x) => x.sport))];
+  const F = [['', 'Tutte', () => true], ['fav', 'Preferite', (x) => x.fav], ['gym', 'Palestra', (x) => isGym(x)], ...sports.map((k) => [k, (SPORTS[k] || SPORTS.altro).l, (x) => x.sport === k])];
+  const cur = F.find(([k]) => k === ui.lf) || F[0]; const list = all.filter(cur[2]);
+  return `<header class="lst-h"><h1 class="display">Le tue schede</h1></header>
+    <div class="chips scroll">${F.map(([k, l, f]) => `<button type="button" class="chip tap ${cur[0] === k ? 'on' : ''}" data-act="lf" data-v="${k}" aria-pressed="${cur[0] === k}">${l}<span class="n">${all.filter(f).length}</span></button>`).join('')}</div>
+    <div class="lst">${list.map((x) => { const sp = SPORTS[x.sport] || SPORTS.altro; return `<div class="lwrap"><button type="button" class="lrow tap tap-soft" data-r="26" data-act="openSk" data-id="${x.id}" data-sk="${x.id}" style="--sc:${scol(x.c)}"><span class="nx-ic">${ic(sp.ic, 22, 1.9)}</span><span class="grow"><small>${sp.l}${x.id === NEXT.id ? ` · ${NEXT.when.toLowerCase()}` : ''}</small><b>${esc(x.name)}</b><em>${skMeta(x)}</em></span></button>
+        <button type="button" class="lfav tap ${x.fav ? 'on' : ''}" data-act="skFav" data-id="${x.id}" aria-pressed="${Boolean(x.fav)}" aria-label="${x.fav ? 'Togli dalle preferite' : 'Metti tra le preferite'}">${ic('star', 20, 2)}</button></div>`; }).join('')}
+      <button type="button" class="lrow add tap" data-act="newSk"><span class="nx-ic">${ic('plus', 22, 2.2)}</span><span class="grow"><b>Nuova scheda</b></span></button></div>`;
+}
+function detailHTML() { if (DET.kind === 'list') return listPage(); return DET.kind === 'sk' ? skDetail(sk(DET.id)) : DET.kind === 'pub' ? pubPage() : postDetail(allPosts().find((p) => p.id === DET.id)); }
+function renderDetail() {
+  const el = $('#mreel'); el.innerHTML = `<div class="mr">${detailHTML()}</div>`; sqScan(el);
+  if (DET.kind === 'sk' && ui.edit) dragList($('#xrows'), (rows) => { const s = sk(DET.id); s.items = rows.map((r) => s.items.find((x) => x.id === r.dataset.row)); saveSK(); });
+  detActions();
+}
+function detActions() {
+  if (!DET) return;
+  if (DET.kind === 'list') { setTopActions([{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'more', label: 'Storico e archiviate', act: 'menuMio' }], false); return; }
+  if (DET.kind === 'pub') { setTopActions([{ ic: 'check', label: 'Pubblica', act: 'pbGo' }, { ic: 'more', label: 'Altro', act: 'pubMore' }], false); return; }
+  if (DET.kind === 'sk') setTopActions([{ ic: 'pencil', label: ui.edit ? 'Fine modifica' : 'Modifica la scheda', act: 'edit', on: ui.edit }, { ic: 'more', label: 'Altro della scheda', act: 'menuSk' }], false);
+  else { const on = PLA.fav.includes(DET.id); setTopActions([{ ic: 'star', label: on ? 'Togli dai preferiti' : 'Aggiungi ai preferiti', act: 'star', on }, { ic: 'more', label: 'Altro', act: 'menuPost' }], false); }
+}
+// le pagine che si aprono una sull'altra (elenco → scheda → …): «indietro» torna a quella prima
+let DSTACK = [];
+function openDetail(kind, id, edit = false, push = true) {
+  if (DET) { saveName(); DSTACK.push({ ...DET, edit: ui.edit, y: $('#mreel').scrollTop }); }
+  if (push) navPush(detBack);
+  DET = { kind, id }; ui.edit = edit;
+  const el = $('#mreel'); el.scrollTop = 0; renderDetail();
+  el.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+  document.documentElement.classList.add('det-on'); $('#b-back').classList.add('on');
+  if (!reduce) [...$('.mr', el).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 60 + k * 70, easing: SPRING_SOFT, fill: 'backwards' }));
+  if (edit) setTimeout(() => $('#sk-name')?.focus({ preventScroll: true }), 500);
+}
+function closeDetailQuiet() { navDrop((f) => f === detBack); DSTACK = []; const el = $('#mreel'); el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); DET = null; setTopActions(TOP[part](), false); }
+// indietro di un passo: la pagina di prima, oppure si chiude
+function detBack() {
+  if (LIVE_OPEN) { closeLiveV(); return; }
+  if (DSTACK.length) { saveName(); const prev = DSTACK.pop(); DET = { kind: prev.kind, id: prev.id }; ui.edit = prev.edit; renderDetail(); $('#mreel').scrollTop = prev.y || 0;
+    if (!reduce) [...$('.mr', $('#mreel')).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateX(-30px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: k * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); return; }
+  closeDetailV();
+}
+// chiusa dal codice: tutte le pagine aperte, e i loro passi nella cronologia
+function closeDetail() { if (!$('#mreel').classList.contains('on')) return; navDrop((f) => f === detBack); DSTACK = []; closeDetailV(); }
+function closeDetailV() {
+  const el = $('#mreel'); if (!el.classList.contains('on')) return;
+  saveName(); DSTACK = [];
+  el.classList.remove('on'); document.documentElement.style.overflow = '';
+  document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on');
+  DET = null; ui.edit = false;
+  if (typeof FROM_HOME !== 'undefined' && FROM_HOME && !LIVE_OPEN) { goHome(); return; }
+  RENDER[part](); setTopActions(TOP[part](), false);
+}
+function saveName() { const inp = $('#sk-name'); if (!inp || DET?.kind !== 'sk') return; const s = sk(DET.id); if (!s) return; const v = inp.value.trim(); if (v && v !== s.name) { s.name = v; saveSK(); } }
+function toggleEdit(force) {
+  saveName(); ui.edit = force ?? !ui.edit;
+  const el = $('#mreel'); const y = el.scrollTop; renderDetail(); el.scrollTop = y;
+  if (!reduce) $$('#xrows > *').forEach((r, k) => r.animate([{ opacity: 0.4, transform: `translateX(${ui.edit ? -10 : 10}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: k * 30, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+  if (!ui.edit) toast('Scheda salvata');
+}
+
+// ---- un esercizio: come si esegue, il peso delle ultime volte ---------------------------------
+const MYV = {}; // i video e le foto che ti fai durante l'allenamento (per oggi)
+const ytUrl = (name) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} esecuzione corretta`)}`;
+function sheetInfo(s, x) {
+  const gym = isGym(s); const kg = KG[x.name]; const reps = LASTREPS[x.name];
+  const max = kg ? Math.max(...kg) : 0; const m = muscleOf(x.name); const mine = MYV[x.name] || [];
+  openSheet({ title: esc(x.name), sub: esc([GROUP[x.name], itemQ(x, false)].filter(Boolean).join(' · ')),
+    body: `${x.warm ? pbox('I passi', `<div class="keyp">${x.steps.map((t, k) => `<div data-r="16"><i>${k + 1}</i><span>${esc(t)}</span></div>`).join('')}</div>`) : ''}
+      ${!x.warm && (m.p.length || m.s.length) ? pbox('I muscoli', muscleMap(x.name)) : ''}
+      ${x.warm ? '' : pbox('Il video', `<a class="vid tap" data-r="18" href="${ytUrl(x.name)}" target="_blank" rel="noopener"><span class="vid-p">${ic('play', 22)}</span><span class="grow"><b>Guarda come si fa</b><small>Video di spiegazione</small></span>${ic('chevR', 18, 2)}</a>
+        ${mine.length ? `<div class="myv">${mine.map((v) => (v.video ? `<video src="${v.src}" controls playsinline></video>` : `<img src="${v.src}" alt="">`)).join('')}</div>` : ''}`)}
+      ${x.warm ? '' : pbox(gym ? 'Come si esegue' : 'Come si fa', `<div class="keyp">${kpOf(x).map((t, k) => `<div data-r="16"><i>${k + 1}</i><span>${esc(t)}</span></div>`).join('')}</div>`)}
+      ${kg ? pbox('Il peso, le ultime sei volte', `<div class="bars">${kg.map((v) => `<span><i style="height:${Math.round(18 + ((v - Math.min(...kg)) / Math.max(1, max - Math.min(...kg))) * 46)}px"></i>${fmtN(v)}</span>`).join('')}</div>${reps ? `<p class="bars-l">La volta scorsa ${fmtN(kg.at(-1))} kg × ${reps.join(', ')}</p>` : ''}`) : ''}` });
+}
+// ---- modifica un esercizio o un blocco -------------------------------------------------------
+function stepperHTML(key, label, sub, v, fmt) { return `<div class="stepper" data-r="18"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="ctl"><button type="button" class="ib tap" data-act="step" data-k="${key}" data-d="-1" aria-label="Meno">${ic('minus', 18, 2.2)}</button><span class="v" id="st-${key}">${fmt(v)}</span><button type="button" class="ib tap" data-act="step" data-k="${key}" data-d="1" aria-label="Più">${ic('plus', 18, 2.2)}</button></span></div>`; }
+const STEP = { sets: [1, 12, 1, (v) => String(v)], rest: [0, 300, 15, (v) => (v ? fmtRest(v) : 'niente')] };
+function sheetEdit(s, x, isNew = false) {
+  const gym = isGym(s);
+  ui.add = { sk: s.id, id: x?.id || null, v: { name: x?.name || '', sets: x?.sets ?? (gym ? 3 : 1), reps: x?.reps || '', rest: x?.rest ?? (gym ? 90 : 60), kg: x && KG[x.name] ? KG[x.name].at(-1) : '' } };
+  const v = ui.add.v;
+  openSheet({ title: isNew ? (gym ? 'Nuovo esercizio' : 'Nuovo blocco') : 'Modifica',
+    body: `<input class="input" id="ed-name" value="${esc(v.name)}" maxlength="60" placeholder="${gym ? 'Nome dell\'esercizio' : 'Es. Slalom tra i coni'}" aria-label="Nome" autocomplete="off">
+      ${stepperHTML('sets', gym ? 'Serie' : 'Giri', '', v.sets, STEP.sets[3])}
+      <div class="fields ${gym ? '' : 'one'}">
+        <label class="fld" data-r="18"><span>${gym ? 'Ripetizioni' : 'Quanto'}</span><input id="ed-reps" value="${esc(v.reps)}" maxlength="24" placeholder="${gym ? '8–12' : 'Es. 400 m, 10 vasche, 5 km, 10 minuti'}" autocomplete="off"></label>
+        ${gym ? `<label class="fld" data-r="18"><span>Peso (kg)</span><input id="ed-kg" inputmode="decimal" value="${v.kg === '' ? '' : fmtN(v.kg)}" placeholder="–" autocomplete="off"></label>` : ''}
+      </div>
+      ${stepperHTML('rest', gym ? 'Pausa tra le serie' : 'Recupero tra i giri', '', v.rest, STEP.rest[3])}
+      <button type="button" class="btn green block tap" data-r="20" data-act="edSave" style="margin-top:6px">${ic('check', 18, 2.4)}${isNew ? 'Aggiungi alla scheda' : 'Salva'}</button>` });
+}
+// aggiungere un esercizio di palestra: dall'archivio (una ricerca), oppure uno scritto da te
+function sheetAddGym(s) {
+  ui.add = { sk: s.id, q: '' };
+  openSheet({ title: 'Aggiungi un esercizio', sub: `A ${esc(s.name)}`,
+    body: `<label class="search pk-search">${ic('search', 18, 2)}<input class="input" type="search" id="ax-q" placeholder="Cerca un esercizio o un muscolo" autocomplete="off" aria-label="Cerca un esercizio"></label>
+      <div class="pk-list" id="ax-list">${addList(s, '')}</div>` });
+}
+function addList(s, q) {
+  const f = (t) => t.toLowerCase(); const have = new Set(s.items.map((x) => x.name));
+  const hits = ESERCIZI.filter((e) => !have.has(e.name) && (!q || f(e.name).includes(f(q)) || f(e.group).includes(f(q)))).slice(0, q ? 20 : 8);
+  return `${q ? '' : '<p class="f-lab">I più usati</p>'}${hits.map((e) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="axPick" data-n="${esc(e.name)}"><span class="grow"><b>${esc(e.name)}</b><small>${e.group}</small></span>${ic('plus', 20, 2.2)}</button>`).join('')}
+    ${q && !hits.some((e) => f(e.name) === f(q)) ? `<button type="button" class="opt tap tap-soft" data-r="20" data-act="axOwn"><span class="grow"><b>«${esc(q)}»</b><small>Un esercizio tuo, con questo nome</small></span>${ic('plus', 20, 2.2)}</button>` : ''}`;
+}
+
+// =============================================================================
+// PRIMA DI INIZIARE — un foglio. Palestra: «Come stai oggi?» (facoltativo, con un consiglio)
+// e via. Gli altri sport: «Hai già fatto questo allenamento?». Sì → i numeri (tempo,
+// distanza… in base allo sport) e il circuito completato. No → si parte, blocco per blocco.
+// =============================================================================
+function sheetStart(id) {
+  const s = sk(id); const gym = isGym(s);
+  ui.start ||= { id, mood: null, done: false, all: true, got: new Set(), f: {} };
+  const st = ui.start; const sp = SPORTS[s.sport] || SPORTS.altro;
+  const body = gym
+    ? `${pbox('Come stai oggi?', `<div class="seg-w full">${segHTML('mood', [1, 2, 3, 4, 5], st.mood)}<div class="seg-ends"><span>Male</span><span>Benissimo</span></div></div>
+      ${st.mood && st.mood <= 2 ? `<div class="advice" data-r="18">${ic('bulb', 18, 2)}<span>Giornata storta? Togli una serie o scendi un po' col peso: anche un allenamento leggero conta.</span></div>` : st.mood >= 4 ? `<div class="advice" data-r="18">${ic('bulb', 18, 2)}<span>Bene: se la volta scorsa hai fatto tutte le ripetizioni, oggi prova a salire un po' col peso.</span></div>` : ''}`, 'facoltativo')}
+      <button type="button" class="btn green block tap" data-r="20" data-act="go">${ic('play', 18)}Inizia</button>`
+    : `${pbox('Hai già fatto questo allenamento?', `<div class="opts"><button type="button" class="opt tap tap-soft ${st.done ? '' : 'on'}" data-r="20" data-act="stDone" data-v="0" aria-pressed="${!st.done}"><span class="grow"><b>No, inizio adesso</b></span><span class="radio"></span></button>
+      <button type="button" class="opt tap tap-soft ${st.done ? 'on' : ''}" data-r="20" data-act="stDone" data-v="1" aria-pressed="${st.done}"><span class="grow"><b>Sì, l'ho già fatto</b></span><span class="radio"></span></button></div>`)}
+      ${st.done ? `${pbox('I numeri', fieldsHTML(s.sport, st.f))}
+        ${pbox('Il circuito', `<div class="circ-all" data-r="18"><span class="grow"><b>Completato tutto</b></span>${switchHTML(st.all, 'data-act="stAll" aria-label="Circuito completato"')}</div>
+        ${st.all ? '' : `<div class="circ">${s.items.map((x) => { const on = st.got.has(x.id); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="stGot" data-id="${x.id}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(x.name)}</b><small>${esc(itemQ(x, false))}</small></span></button></div>`; }).join('')}</div>`}`)}
+        <button type="button" class="btn green block tap" data-r="20" data-act="stSave">${ic('check', 18, 2.4)}Salva l'allenamento</button>`
+      : `<button type="button" class="btn green block tap" data-r="20" data-act="go">${ic('play', 18)}Inizia</button>`}`;
+  openSheet({ title: esc(s.name), sub: skMeta(s), body });
+  refreshSegs($('#sheet'));
+}
+// i numeri di uno sport: il tempo sempre, poi quelli che contano per lui
+function fieldsHTML(sport, f = {}) {
+  const sp = SPORTS[sport] || SPORTS.altro; const all = [['min', 'Tempo', 'min'], ...(sp.fields || [])];
+  return `<div class="fields ${all.length === 3 ? 'three' : ''}">${all.map(([k, l, u]) => `<label class="fld" data-r="18"><span>${l}${u ? ` (${u})` : ''}</span><input data-fld="${k}" inputmode="decimal" value="${f[k] ?? ''}" placeholder="–" autocomplete="off"></label>`).join('')}</div>`;
+}
+const readFields = (root) => Object.fromEntries($$('[data-fld]', root).map((i) => [i.dataset.fld, Number(String(i.value).replace(',', '.')) || null]));
+function refreshStart() { const sh = $('#sheet'); const y = sh.scrollTop; const f = readFields(sh); Object.assign(ui.start.f, Object.fromEntries(Object.entries(f).filter(([, v]) => v != null))); sheetStart(ui.start.id); $$('.sheet-b > *', sh).forEach((x) => { x.style.animation = 'none'; }); sh.scrollTop = y; sqScan(sh); }
+// già fatto: entra nello storico come un allenamento vero
+function saveDone() {
+  const s = sk(ui.start.id); const st = ui.start; const f = { ...st.f, ...readFields($('#sheet')) };
+  if (!f.min) { toast('Scrivi almeno quanto è durato'); $('[data-fld="min"]')?.focus(); return; }
+  const done = st.all || st.got.size === s.items.length;
+  ST.unshift({ id: nid('h'), d: 'Oggi', sk: s.id, name: s.name, sport: s.sport, c: s.c, min: f.min, dist: f.dist, dplus: f.dplus, metri: f.metri || (f.vasche ? f.vasche * 25 : null), vasche: f.vasche, done, blocks: done ? s.items.length : st.got.size });
+  saveST(); closeSheet(); ui.start = null;
+  setTimeout(() => toast(done ? `${s.name}: salvato, circuito completato` : `${s.name}: salvato, ${st.got.size} di ${s.items.length} blocchi`), 260);
+  if (DET) renderDetail();
+}
+
+// =============================================================================
+// L'ALLENAMENTO IN CORSO — a tutto schermo. In alto il tempo totale e la strada della scheda
+// (un pezzo per esercizio). La card colorata è l'esercizio di adesso: il tasto grande fa
+// avanzare (serie fatta, giro fatto, fatto, avanti). Dopo ogni serie la pausa scende dal
+// basso (−15, +15, salta). Si può ridurre con «indietro»: continua, e si riprende dalla pagina.
+// =============================================================================
+let LIVE = load('livness-seduta-all', null);
+let LIVE_OPEN = false;
+const saveLive = () => { save('livness-seduta-all', LIVE); syncLiveTab(); };
+const now = () => Date.now();
+const elapsed = () => (!LIVE ? 0 : (LIVE.paused || now()) - LIVE.t0 - LIVE.pausedMs);
+const curIt = () => LIVE.items[LIVE.i];
+const kindOf = (x, gym) => (x.warm ? 'steps' : gym ? 'gym' : x.sets > 1 ? 'rounds' : 'block');
+function newLive(s, mood) {
+  const gym = isGym(s);
+  LIVE = { sk: s.id, name: s.name, sport: s.sport, c: s.c, gym, mood, t0: now(), paused: null, pausedMs: 0, i: 0, rest: null, stage: 'live',
+    items: s.items.map((x) => {
+      const k = kindOf(x, gym); const kg = KG[x.name]?.at(-1) ?? ''; const lr = LASTREPS[x.name] || [];
+      const low = /^\d+/.exec(String(x.reps))?.[0] || '';
+      return { id: x.id, name: x.name, kind: k, target: x.reps, rest: x.rest || 0, warm: Boolean(x.warm), t0: null, t1: null, mark: null,
+        steps: (x.steps || []).map((t) => ({ t, done: false })),
+        sets: k === 'gym' || k === 'rounds' ? Array.from({ length: x.sets }, (_, j) => ({ kg: k === 'gym' ? kg : '', reps: k === 'gym' ? String(lr[j] ?? low) : '', done: false, lap: null })) : [] };
+    }) };
+  LIVE.items[0].t0 = now(); LIVE.items[0].mark = now();
+  saveLive();
+}
+// 3, 2, 1, Vai!
+// 3, 2, 1, Vai!: un cerchio il cui tratto si svuota piano per tre secondi; i numeri scivolano uno
+// dentro l'altro (quello che esce sale e sfuma, quello che entra arriva da sotto), senza scatti
+function countdown(done) {
+  const el = $('#cdown'); if (reduce) { done(); return; }
+  el.innerHTML = `<div class="cd"><svg viewBox="0 0 220 220" aria-hidden="true"><circle class="t" cx="110" cy="110" r="100"/><circle class="p" id="cd-p" cx="110" cy="110" r="100" pathLength="100"/></svg><div class="cd-n" id="cd-n"></div></div>`;
+  el.classList.add('on');
+  const ring = $('#cd-p'); ring.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 100 }], { duration: 3000, easing: 'linear', fill: 'forwards' });
+  const box = $('#cd-n'); let cur = null;
+  const show = (txt, go = false) => {
+    if (cur) { const o = cur; o.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateY(-38%) scale(1.12)', filter: 'blur(8px)' }], { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => o.remove(); }
+    const n = document.createElement('b'); n.textContent = txt; if (go) n.className = 'go'; box.appendChild(n); cur = n;
+    n.animate([{ opacity: 0, transform: 'translateY(38%) scale(.82)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    navigator.vibrate?.(go ? 30 : 8);
+  };
+  show('3'); setTimeout(() => show('2'), 1000); setTimeout(() => show('1'), 2000);
+  setTimeout(() => { show('Vai!', true); $('.cd svg', el).animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.15)' }], { duration: 500, easing: 'ease-out', fill: 'forwards' }); }, 3000);
+  setTimeout(() => { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out' }).onfinish = () => { el.classList.remove('on'); el.innerHTML = ''; }; done(); }, 3750);
+}
+function startLive(id, mood = null) {
+  const s = sk(id);
+  if (LIVE && LIVE.stage === 'live') { closeSheet(); toast(`Prima termina ${LIVE.name}`); setTimeout(() => { if (DET) closeDetail(); openLive(); }, 240); return; }
+  closeSheet(); ui.start = null;
+  setTimeout(() => { if (DET) closeDetail(); countdown(() => { newLive(s, mood); openLive(); }); }, 240);
+}
+function openLive(push = true) {
+  if (!LIVE_OPEN && push) navPush(detBack);
+  LIVE_OPEN = true; const el = $('#live'); el.classList.add('on');
+  document.documentElement.classList.add('live-on'); document.documentElement.style.overflow = 'hidden';
+  $('#b-back').classList.add('on'); renderLive(); liveActions(); tickOn();
+  if (!reduce) [...$('.lv', el).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: k * 50, easing: SPRING_SOFT, fill: 'backwards' }));
+}
+// «indietro» durante l'allenamento: lo riduci, continua da solo
+function closeLive() { if (!LIVE_OPEN) return; navDrop((f) => f === detBack && !DET); closeLiveV(); }
+function closeLiveV() {
+  LIVE_OPEN = false; $('#live').classList.remove('on'); $('#rest').classList.remove('on');
+  document.documentElement.classList.remove('live-on'); document.documentElement.style.overflow = '';
+  if (!DET) $('#b-back').classList.remove('on');
+  if (typeof FROM_HOME !== 'undefined' && FROM_HOME && !DET) { goHome(); return; }
+  setTopActions(TOP[part](), false); RENDER[part]();
+}
+function liveActions() {
+  if (LIVE.stage === 'end') setTopActions([{ ic: 'share', label: 'Condividi', act: 'shareLive' }, { ic: 'more', label: 'Altro', act: 'menuEnd' }], false);
+  else setTopActions([{ ic: 'list', label: 'La scheda: vai a un esercizio', act: 'lvList' }, { ic: 'more', label: 'Pausa, aggiungi, elimina', act: 'menuLive' }], false);
+}
+const doneOf = (x) => (x.kind === 'gym' || x.kind === 'rounds' ? x.sets.length > 0 && x.sets.every((o) => o.done || o.skip) : x.kind === 'steps' ? Boolean(x.t1) || x.steps.every((o) => o.done) : Boolean(x.t1));
+const progOf = (x) => (x.kind === 'gym' || x.kind === 'rounds' ? (x.sets.length ? x.sets.filter((o) => o.done || o.skip).length / x.sets.length : 0) : doneOf(x) ? 1 : 0);
+// tutta la scheda fatta? Allora «Termina» diventa verde (prima è rosso: smetti prima della fine)
+const allLiveDone = () => LIVE.items.filter((x) => !x.warm).every(doneOf);
+const endBtnHTML = () => `<button type="button" class="btn ${allLiveDone() ? 'green' : 'danger'} block tap lv-end" data-r="20" data-act="lvEndAsk" id="lv-endb">${ic('flag', 18, 2)}Termina l'allenamento</button>`;
+// una serie ha tre stati: da fare, fatta (✓), annullata (✗: l'hai fatta ma male, o non l'hai finita)
+const handled = (o) => o.done || o.skip;
+const musclesOf = (name) => { const m = muscleOf(name); return m.p.map((k) => MUSCOLI[k]); };
+function setRowHTML(x, o, j, nextSet) {
+  const st = o.done ? 'done' : o.skip ? 'skip' : '';
+  const lbl = `${x.kind === 'gym' ? 'Serie' : 'Giro'} ${j + 1}`;
+  const k = o.add && !handled(o) ? `<button type="button" class="k kx tap" data-act="setDel" data-j="${j}" aria-label="Togli ${lbl.toLowerCase()}">${ic('x', 14, 2.6)}</button>` : `<span class="k">${j + 1}</span>`;
+  const cells = x.kind === 'gym'
+    ? `<label class="cell"><input data-set="${j}" data-f="kg" inputmode="decimal" value="${o.kg === '' ? '' : fmtN(o.kg)}" placeholder="–" aria-label="Chili, ${lbl.toLowerCase()}"><em>kg</em></label>
+      <label class="cell"><input data-set="${j}" data-f="reps" inputmode="numeric" value="${esc(o.reps)}" placeholder="${esc(x.target)}" aria-label="Ripetizioni, ${lbl.toLowerCase()}"></label>`
+    : `<span class="cell ro">${esc(x.target)}</span><span class="cell ro" ${j === nextSet ? 'id="lap-t"' : ''}>${o.lap != null ? mmss(o.lap) : o.skip ? '–' : j === nextSet ? mmss(lapMs(x)) : '–'}</span>`;
+  return `<div class="set ${st} ${j === nextSet ? 'cur' : ''}" data-r="18">${k}${cells}
+    <button type="button" class="check tap ${o.done ? 'on' : ''} ${o.skip ? 'skip' : ''}" data-act="setTg" data-j="${j}" aria-label="${lbl}: ${o.done ? 'fatta' : o.skip ? 'annullata' : 'da fare'}, tocca per cambiare">${o.skip ? ic('x', 18, 2.6) : checkSvg(18)}</button></div>`;
+}
+function cardHTML() {
+  const x = curIt(); const L = LIVE; const n = L.items.length; const last = L.i === n - 1;
+  // il riscaldamento non conta come esercizio: «Esercizio 1 di 7» parte dal primo vero
+  const w0 = L.items.filter((y) => y.warm).length; const real = L.items.slice(0, L.i).filter((y) => !y.warm).length;
+  const idxLabel = x.warm ? 'Riscaldamento' : `${L.gym ? 'Esercizio' : 'Blocco'} ${real + 1} di ${n - w0}`;
+  const sets = x.sets; const nextSet = sets.findIndex((o) => !handled(o)); const allDone = doneOf(x);
+  const label = allDone ? (last ? 'Termina' : 'Avanti') : x.kind === 'gym' ? `Serie ${nextSet + 1} fatta` : x.kind === 'rounds' ? `Giro ${nextSet + 1} fatto` : 'Fatto';
+  // in alto solo la pausa (le ripetizioni e i pesi sono nelle serie qui sotto); per un blocco unico, quanto
+  const chip = x.kind === 'block' ? x.target : x.kind === 'steps' ? '' : x.rest ? `${ic('timer', 14, 2.2)}${x.kind === 'gym' ? 'Pausa' : 'Recupero'} ${fmtRest(x.rest)}` : '';
+  const mu = x.warm ? [] : musclesOf(x.name);
+  return `<article class="meal lv-card" data-r="32" id="lv-card"><div class="meal-in">
+      <div class="meal-top"><button type="button" class="lv-nav tap" data-act="lvGo" data-d="-1" aria-label="Esercizio prima" ${L.i ? '' : 'disabled'}>${ic('back', 16, 2.2)}</button><span class="eyebrow" style="text-align:center">${idxLabel}</span><button type="button" class="lv-nav tap" data-act="lvGo" data-d="1" aria-label="Esercizio dopo" ${last ? 'disabled' : ''}>${ic('chevR', 16, 2.2)}</button></div>
+      <h2 class="meal-name" style="text-align:center">${esc(x.name)}</h2>
+      ${mu.length ? `<p class="lv-mu">${esc(mu.join(' · '))}</p>` : ''}
+      ${x.kind === 'block' || x.kind === 'rounds' ? `<div class="blk-clock num" style="text-align:center" id="blk-t">${mmss(blockMs(x))}<small>${x.kind === 'rounds' ? 'questo blocco' : 'su questo blocco'}</small></div>` : ''}
+      ${chip ? `<div class="lv-chips"><span class="chip-time num">${chip}</span></div>` : ''}
+      <div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="lvMain">${allDone ? '' : ic('check', 20, 2.4)}${label}${allDone && !last ? ic('chevR', 18, 2.4) : ''}</button>
+        <button type="button" class="ib on-c tap" data-r="20" data-act="lvHow" aria-label="Come si fa: muscoli, video, punti chiave">${ic('play', 20)}</button>
+        <label class="ib on-c tap" data-r="20" aria-label="Fatti un video per controllare l'esecuzione">${ic('camera', 22)}<input type="file" accept="video/*,image/*" capture="environment" data-lvvideo></label></div>
+    </div></article>
+    ${x.kind === 'gym' || x.kind === 'rounds' ? `<section class="sets" data-r="28"><div class="sets-h"><span class="c1"></span><span class="c2">${x.kind === 'gym' ? 'kg' : 'Giro'}</span><span class="c3">${x.kind === 'gym' ? 'Ripetizioni' : 'Tempo'}</span><span class="c4"></span></div>
+      ${sets.map((o, j) => setRowHTML(x, o, j, nextSet)).join('')}
+      <button type="button" class="btn ghost tap add-set" data-act="setAdd">${ic('plus', 16, 2)}${x.kind === 'gym' ? 'Aggiungi una serie' : 'Aggiungi un giro'}</button></section>` : ''}
+    ${x.kind === 'steps' ? `<section class="wsteps" data-r="28">${x.steps.map((o, j) => `<div class="sub-i ${o.done ? 'done' : ''}"><button type="button" class="sub-tg" data-act="stepTg" data-j="${j}" aria-pressed="${o.done}"><span class="check sm ${o.done ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(o.t)}</b></span></button></div>`).join('')}</section>` : ''}`;
+}
+const doneLabel = () => { const r = LIVE.items.filter((x) => !x.warm); return `${r.filter(doneOf).length} di ${r.length} ${LIVE.gym ? 'esercizi' : 'blocchi'} fatti`; };
+const blockMs = (x) => (!x.t0 ? 0 : (x.t1 || (LIVE.paused || now())) - x.t0);
+const lapMs = (x) => (!x.mark ? 0 : Math.max(0, (LIVE.paused || now()) - x.mark));
+function renderLive(anim = 0) {
+  const el = $('#live'); const L = LIVE;
+  if (L.stage === 'end') { el.innerHTML = `<div class="lv">${endHTML()}</div>`; sqScan(el); refreshSegs(el); return; }
+  el.innerHTML = `<div class="lv" style="--sc:${scol(L.c)}">
+    <div class="lv-top" id="lv-top" data-s="${ui.tS || 0}">${topHTML()}</div>
+    <div class="lv-road" role="group" aria-label="La scheda">${L.items.map((x, k) => `<button type="button" class="${k === L.i ? 'on' : ''}" data-act="lvJump" data-k="${k}" aria-label="${esc(x.name)}" style="--p:${progOf(x)}"><i></i></button>`).join('')}</div>
+    <div id="lv-cur">${cardHTML()}</div>
+    ${endBtnHTML()}
+  </div>`;
+  sqScan(el);
+  if (anim && !reduce) [...$('#lv-cur').children].forEach((c, k) => c.animate([{ opacity: 0, transform: `translateX(${anim * 36}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  renderRest();
+}
+// ---- il tempo: tre misure. 0 = una piccola icona col cronometro che scorre; 1 = il tempo grande
+// dell'allenamento; 2 = un cronometro vero (quadrante, Avvia, Giro, Azzera), che parte da zero e va
+// per conto suo (il tempo dell'allenamento continua). Si apre toccando o tirando giù dall'alto,
+// si chiude tirando su; uno strappo lungo dall'icona apre subito il cronometro.
+const swMs = () => { const w = LIVE.sw; return !w ? 0 : w.acc + (w.run ? now() - w.run : 0); };
+const swFmt = (ms) => { const t = Math.floor(ms / 100); const m = Math.floor(t / 600); const sec = Math.floor((t % 600) / 10); return `${m}:${String(sec).padStart(2, '0')},${t % 10}`; };
+function dialSVG() {
+  const ticks = Array.from({ length: 60 }, (_, k) => { const a = (k * 6 * Math.PI) / 180; const big = k % 5 === 0; const r1 = big ? 84 : 89; return `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + 94 * Math.sin(a)}" y2="${100 - 94 * Math.cos(a)}" class="${big ? 'tb' : 'ts'}"/>`; }).join('');
+  const nums = Array.from({ length: 12 }, (_, k) => { const a = ((k + 1) * 30 * Math.PI) / 180; return `<text x="${100 + 72 * Math.sin(a)}" y="${100 - 72 * Math.cos(a) + 4}">${(k + 1) * 5}</text>`; }).join('');
+  return `<svg class="dial" viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="97"/>${ticks}${nums}
+    <circle class="sub" cx="100" cy="134" r="18"/><line id="sw-mh" class="mh" x1="100" y1="134" x2="100" y2="120"/>
+    <line id="sw-sh" class="sh" x1="100" y1="114" x2="100" y2="12"/><circle class="hub" cx="100" cy="100" r="4.5"/></svg>`;
+}
+function topHTML() {
+  const L = LIVE; const st = ui.tS || 0; const w = L.sw || { acc: 0, run: null, laps: [] };
+  const pill = `<button type="button" class="lv-pill tap" data-act="tOpen" aria-label="Il tempo: apri il cronometro"><span class="mini"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="13.5" r="8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10 3h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><line id="pill-hand" x1="12" y1="13.5" x2="12" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="transform-origin:12px 13.5px"/></svg></span><span class="num lvc">${mmss(elapsed())}</span>${ic('chevD', 16, 2.2)}</button>`;
+  if (st === 0) return pill;
+  const big = `<div class="lv-h"><span class="eyebrow">${esc(L.name)}${L.paused ? ' · in pausa' : ''}</span><span class="lv-clock lvc ${L.paused ? 'paused' : ''}">${mmss(elapsed())}</span><p class="sub">${doneLabel()}</p></div>`;
+  if (st === 1) return `${big}<button type="button" class="lv-grab tap" data-act="tOpen" aria-label="Apri il cronometro"><span></span></button>`;
+  const laps = w.laps || []; const durs = laps.map((t, k) => t - (k ? laps[k - 1] : 0));
+  return `<div class="sw"><p class="sw-tot">${esc(L.name)} · <span class="num lvc">${mmss(elapsed())}</span></p>${dialSVG()}
+    <span class="sw-t num" id="sw-t">${swFmt(swMs())}</span>
+    <div class="sw-b"><button type="button" class="swb tap" data-act="swLap" ${w.run || w.acc ? '' : 'disabled'}>${w.run || !w.acc ? 'Giro' : 'Azzera'}</button>
+      <button type="button" class="swb go tap ${w.run ? 'stop' : ''}" data-act="swGo">${w.run ? 'Ferma' : w.acc ? 'Riprendi' : 'Avvia'}</button></div>
+    ${laps.length ? `<div class="sw-laps">${durs.map((d2, k) => ({ k, d2 })).reverse().map(({ k, d2 }) => `<span><i>Giro ${k + 1}</i><b class="num">${swFmt(d2)}</b></span>`).join('')}</div>` : ''}
+    <button type="button" class="lv-grab up tap" data-act="tClose" aria-label="Chiudi il cronometro"><span></span></button></div>`;
+}
+function setTop(st, dir = 1) {
+  const box = $('#lv-top'); if (!box) return; st = Math.max(0, Math.min(2, st));
+  if (st === (ui.tS || 0)) return; ui.tS = st;
+  const h0 = box.offsetHeight; box.dataset.s = st; box.innerHTML = topHTML(); const h1 = box.offsetHeight;
+  morphHeight(box, h0, h1); tick();
+  if (!reduce) [...box.children].forEach((c, k) => c.animate([{ opacity: 0, transform: `translateY(${dir * -14}px) scale(.96)` }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 60 + k * 40, easing: SPRING_SOFT, fill: 'backwards' }));
+  navigator.vibrate?.(6);
+}
+// tirare giù dall'alto (con la pagina in cima) apre, tirare su chiude; uno strappo lungo apre tutto
+(function pullTop() {
+  const el = $('#live'); let st = null;
+  const start = (y) => { if (el.scrollTop > 2 || LIVE?.stage !== 'live') return; st = { y }; };
+  const end = (y) => { if (!st) return; const dy = y - st.y; st = null; const s0 = ui.tS || 0;
+    if (dy > 220 && s0 === 0) setTop(2, 1); else if (dy > 60) setTop(s0 + 1, 1); else if (dy < -60) setTop(s0 - 1, -1); };
+  el.addEventListener('touchstart', (e) => start(e.touches[0].clientY), { passive: true });
+  el.addEventListener('touchend', (e) => end(e.changedTouches[0].clientY), { passive: true });
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.target.closest('button, input, label')) start(e.clientY); });
+  el.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') end(e.clientY); });
+})();
+// aggiorna solo la card e la strada (i campi non perdono il cursore)
+function syncCur() {
+  const L = LIVE; $('#lv-cur').innerHTML = cardHTML(); sqScan($('#lv-cur'));
+  $$('.lv-road button').forEach((b, k) => { b.style.setProperty('--p', progOf(L.items[k])); b.classList.toggle('on', k === L.i); });
+  const p = $('.lv-h .sub'); if (p) p.textContent = doneLabel();
+  const eb = $('#lv-endb'); if (eb) { eb.outerHTML = endBtnHTML(); sqScan($('#live')); }
+}
+function goItem(k, dir) {
+  const L = LIVE; if (k < 0 || k >= L.items.length || k === L.i) return;
+  L.i = k; const x = curIt(); if (!x.t0) { x.t0 = now(); x.mark = L.rest ? L.rest.until : now(); }
+  saveLive(); renderLive(dir ?? 1); $('#live').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+}
+// il tasto grande: fa la cosa dopo
+function lvMain() {
+  const L = LIVE; const x = curIt();
+  if (doneOf(x)) { if (L.i === L.items.length - 1) endAsk(); else goItem(L.i + 1, 1); return; }
+  if (x.kind === 'gym' || x.kind === 'rounds') { tickSet(x.sets.findIndex((o) => !handled(o))); return; }
+  if (x.kind === 'steps') { x.steps.forEach((s) => { s.done = true; }); }
+  x.t1 = now(); saveLive(); syncCur(); navigator.vibrate?.(12);
+  popCheck($('#lv-card .btn.ink'));
+  if (L.i < L.items.length - 1) setTimeout(() => { if (LIVE?.i === L.i && doneOf(curIt())) goItem(L.i + 1, 1); }, 900);
+}
+function tickSet(j) {
+  const L = LIVE; const x = curIt(); const o = x.sets[j]; if (!o) return;
+  readSetInputs();
+  if (o.done) { o.done = false; o.skip = true; o.lap = null; navigator.vibrate?.(8); stopRest(); x.mark = now(); }
+  else if (o.skip) { o.skip = false; x.t1 = null; }
+  else {
+    o.done = true; navigator.vibrate?.(10);
+    if (x.kind === 'rounds') o.lap = lapMs(x);
+    if (x.rest) startRest(x.rest); else { stopRest(); x.mark = now(); }
+  }
+  x.t1 = x.sets.every(handled) ? (x.t1 || now()) : null;
+  saveLive(); syncCur();
+  const c = $$('#lv-cur .set .check')[j]; if (c && (o.done || o.skip)) popCheck(c);
+  if (x.t1 && L.i === L.items.length - 1 && allLiveDone()) toast('Scheda completata: termina quando vuoi');
+}
+function readSetInputs() { const x = curIt(); $$('#lv-cur [data-set]').forEach((i) => { const s = x.sets[Number(i.dataset.set)]; if (i.dataset.f === 'kg') s.kg = i.value === '' ? '' : Number(i.value.replace(',', '.')) || 0; else s.reps = i.value; }); }
+
+// ---- la pausa: il cerchio si svuota; a zero diventa verde e dice «Vai» ----------------------
+function startRest(sec) { const frac = elapsed() % 1000; LIVE.rest = { until: now() + sec * 1000 - frac, dur: sec * 1000 }; curIt().mark = LIVE.rest.until; saveLive(); renderRest(true); }
+function stopRest() { if (!LIVE) return; if (LIVE.rest) { curIt().mark = Math.min(now(), LIVE.rest.until); LIVE.rest = null; saveLive(); } $('#rest').classList.remove('on', 'over'); }
+function renderRest(anim = false) {
+  const r = LIVE?.rest; const el = $('#rest');
+  if (!r || !LIVE_OPEN || LIVE.stage !== 'live') { el.classList.remove('on'); return; }
+  el.innerHTML = `<span class="rring"><svg viewBox="0 0 52 52"><circle class="t" cx="26" cy="26" r="23"/><circle class="p" id="rr-p" cx="26" cy="26" r="23" pathLength="100"/></svg><span>${ic('timer', 20, 2)}</span></span>
+    <span class="grow"><small id="rr-l">Pausa</small><b class="num" id="rr-t">0:00</b></span>
+    <button type="button" class="rb tap" data-act="restAdd" data-d="-15" aria-label="Quindici secondi in meno">−15</button>
+    <button type="button" class="rb tap" data-act="restAdd" data-d="15" aria-label="Quindici secondi in più">+15</button>
+    <button type="button" class="rb go tap" data-act="restSkip">Salta</button>`;
+  sqScan(el); el.classList.add('on'); tickRest();
+  if (anim && !reduce) el.animate([{ transform: 'translate(-50%, 160%)' }, { transform: 'translate(-50%, 0)' }], { duration: 700, easing: SPRING_SOFT });
+}
+function tickRest() {
+  const r = LIVE?.rest; if (!r) return; const el = $('#rest'); const left = r.until - (LIVE.paused || now());
+  const t = $('#rr-t'); if (!t) return;
+  if (left <= 0) {
+    if (!el.classList.contains('over')) { el.classList.add('over'); $('#rr-l').textContent = 'Pausa finita'; t.textContent = 'Vai!'; $('.rb.go', el).textContent = 'Ok'; navigator.vibrate?.([30, 60, 30]); }
+    if (left < -6000) stopRest();
+    return;
+  }
+  t.textContent = mmss(left + 999); // arrotondato in su: arriva a 0:00 nello stesso istante in cui l'orologio grande cambia secondo $('#rr-p').style.strokeDashoffset = String(100 - (left / r.dur) * 100);
+}
+// un solo orologio per tutto: aggiorna i numeri, non ridisegna la pagina
+let ticking = false;
+function tickOn() { if (ticking) return; ticking = true; const loop = () => { if (!LIVE || LIVE.stage !== 'live') { ticking = false; return; } tick(); requestAnimationFrame(loop); }; loop(); }
+function tick() {
+  $$('.lvc').forEach((c) => { c.textContent = mmss(elapsed()); });
+  const ph = $('#pill-hand'); if (ph) ph.style.transform = `rotate(${(Math.floor(elapsed() / 1000) % 60) * 6}deg)`;
+  const swt = $('#sw-t'); if (swt) { const ms = swMs(); swt.textContent = swFmt(ms); $('#sw-sh').style.transform = `rotate(${((ms / 1000) % 60) * 6}deg)`; $('#sw-mh').style.transform = `rotate(${((ms / 60000) % 30) * 12}deg)`; }
+  const a = $('#a-live-t'); if (a) a.textContent = mmss(elapsed());
+  if (!LIVE_OPEN) return;
+  const x = curIt(); const b = $('#blk-t'); if (b) b.firstChild.textContent = mmss(blockMs(x));
+  const l = $('#lap-t'); if (l && x.kind === 'rounds') l.textContent = LIVE.rest ? '–' : mmss(lapMs(x));
+  tickRest();
+}
+function togglePause() {
+  const L = LIVE;
+  if (L.paused) { const d = now() - L.paused; L.pausedMs += d; if (L.rest) L.rest.until += d; L.items.forEach((x) => { if (x.t0 && !x.t1) x.t0 += d; if (x.mark) x.mark += d; }); L.paused = null; toast('Si riparte'); }
+  else { L.paused = now(); toast('In pausa: il tempo è fermo'); }
+  saveLive(); renderLive();
+}
+// terminare: se manca qualcosa lo chiedo, poi la pagina di fine
+function endAsk() {
+  const left = LIVE.items.filter((x) => !x.warm && !doneOf(x));
+  if (!left.length) { finish(); return; }
+  openSheet({ title: 'Terminare adesso?', sub: `${left.length === 1 ? 'Manca' : 'Mancano'} ${left.length} ${LIVE.gym ? (left.length === 1 ? 'esercizio' : 'esercizi') : (left.length === 1 ? 'blocco' : 'blocchi')}`,
+    body: `<button type="button" class="btn danger block tap" data-r="20" data-act="lvFinish">${ic('flag', 18, 2)}Termina così</button>
+      <button type="button" class="btn tonal block tap" data-r="20" data-act="close">Continua l'allenamento</button>` });
+}
+function finish() {
+  readSetInputs(); stopRest();
+  const L = LIVE; if (L.paused) { L.pausedMs += now() - L.paused; L.paused = null; }
+  L.end = now(); L.stage = 'end'; L.feel = { feel: null, energy: null, note: '' };
+  saveLive(); closeSheet(); renderLive(); liveActions(); $('#live').scrollTo({ top: 0 });
+  if (!reduce) { [...$('.lv', $('#live')).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(24px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 80 + k * 70, easing: SPRING, fill: 'backwards' })); $('.done-h .ok').animate([{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'none' }], { duration: 800, delay: 120, easing: SPRING, fill: 'backwards' }); }
+  navigator.vibrate?.([20, 40, 20]);
+}
+// ---- fine: com'è andata ---------------------------------------------------------------------
+function liveStats() {
+  const L = LIVE; const min = Math.max(1, Math.round((L.end - L.t0 - L.pausedMs) / 60000));
+  const sets = L.items.reduce((n, x) => n + x.sets.filter((s) => s.done).length, 0);
+  const vol = L.items.filter((x) => x.kind === 'gym').reduce((n, x) => n + x.sets.filter((s) => s.done).reduce((m, s) => m + (Number(s.kg) || 0) * (parseInt(s.reps, 10) || 0), 0), 0);
+  const recs = L.items.filter((x) => x.kind === 'gym' && KG[x.name]).map((x) => ({ x, best: Math.max(0, ...x.sets.filter((s) => s.done).map((s) => Number(s.kg) || 0)), prev: Math.max(...KG[x.name]) })).filter((r) => r.best > r.prev);
+  const blocks = L.items.filter((x) => x.kind !== 'gym' && x.kind !== 'steps' && x.t0 && x.t1);
+  const real = L.items.filter((x) => !x.warm);
+  return { min, sets, vol, recs, blocks, done: real.filter(doneOf).length, tot: real.length };
+}
+function endHTML() {
+  const L = LIVE; const S2 = liveStats(); const F = L.feel || {};
+  const all = S2.done === S2.tot;
+  return `<div class="done-h"><span class="ok">${ic('check', 38, 2.6)}</span><h2 class="display">${all ? 'Fatto!' : 'Bravo lo stesso'}</h2><p class="sub">${esc(L.name)} · ${all ? 'completa' : `${S2.done} di ${S2.tot} ${L.gym ? 'esercizi' : 'blocchi'}`}</p></div>
+    <div class="stats"><div class="stat" data-r="22"><small>Durata</small><b class="num">${S2.min}<em>min</em></b></div>
+      ${L.gym ? `<div class="stat" data-r="22"><small>Serie</small><b class="num">${S2.sets}</b></div><div class="stat" data-r="22"><small>Volume</small><b class="num">${fmtK(S2.vol)}<em>kg</em></b></div><div class="stat" data-r="22"><small>Record</small><b class="num">${S2.recs.length}</b></div>`
+        : `<div class="stat" data-r="22"><small>Giri</small><b class="num">${S2.sets}</b></div>`}</div>
+    ${S2.recs.length ? `<section class="mr-sec" data-r="28"><h3 class="title">Record di oggi</h3>${S2.recs.map((r) => `<div class="rec"><span class="ico">${ic('trophy', 18, 2)}</span><span class="grow"><b>${esc(r.x.name)}</b><small>${fmtN(r.best)} kg · prima ${fmtN(r.prev)} kg</small></span></div>`).join('')}</section>` : ''}
+    ${S2.blocks.length ? `<section class="mr-sec" data-r="28"><h3 class="title">I tempi</h3>${S2.blocks.map((x) => `<div class="rec"><span class="ico">${ic('timer', 18, 2)}</span><span class="grow"><b>${esc(x.name)}</b><small>${x.kind === 'rounds' ? x.sets.filter((s) => s.lap != null).map((s) => mmss(s.lap)).join(' · ') : esc(x.target)}</small></span><span class="v num">${mmss(x.t1 - x.t0)}</span></div>`).join('')}</section>` : ''}
+    ${L.gym ? '' : `<section class="mr-sec" data-r="28"><h3 class="title">I numeri</h3>${fieldsHTML(L.sport, { min: S2.min, ...(F.f || {}) }).replace('<div class="fields', '<div id="end-f" class="fields')}</section>`}
+    <section class="mr-sec feel" data-r="28"><h3 class="title">Com'è andata?</h3>
+      <p class="f-lab">Com'è andata</p><div class="seg-w full">${segHTML('feel', [1, 2, 3, 4, 5], F.feel)}<div class="seg-ends"><span>Male</span><span>Benissimo</span></div></div>
+      <p class="f-lab">Energia dopo</p><div class="seg-w full">${segHTML('energy', [1, 2, 3, 4, 5], F.energy)}<div class="seg-ends"><span>A terra</span><span>Carico</span></div></div>
+      <p class="f-lab">Una nota</p><textarea id="end-note" maxlength="300" placeholder="Es. spalla un po' rigida, la prossima volta più peso alla leg press">${esc(F.note || '')}</textarea></section>
+    <button type="button" class="btn green block tap" data-r="20" data-act="lvSave">${ic('check', 18, 2.4)}Salva e chiudi</button>
+    <button type="button" class="btn danger block tap" data-r="20" data-act="lvDiscardAsk">${ic('trash', 18, 2)}Elimina la sessione</button>`;
+}
+function saveLiveEnd() {
+  const L = LIVE; const S2 = liveStats(); const f = readFields($('#live'));
+  ST.unshift({ id: nid('h'), d: 'Oggi', sk: L.sk, name: L.name, sport: L.sport, c: L.c, min: f.min || S2.min, sets: S2.sets, vol: L.gym ? S2.vol : null, dist: f.dist, dplus: f.dplus, metri: f.metri || (f.vasche ? f.vasche * 25 : null), feel: L.feel?.feel, energy: L.feel?.energy, note: $('#end-note')?.value.trim() || '', done: S2.done === S2.tot });
+  // i pesi di oggi diventano «la volta scorsa»
+  if (L.gym) L.items.filter((x) => x.kind === 'gym').forEach((x) => { const d = x.sets.filter((s) => s.done && s.kg !== ''); if (!d.length) return; const top = Math.max(...d.map((s) => Number(s.kg) || 0)); if (top) (KG[x.name] ||= []).push(top); if (KG[x.name].length > 6) KG[x.name].shift(); LASTREPS[x.name] = d.map((s) => parseInt(s.reps, 10) || 0); });
+  saveST(); const name = L.name; LIVE = null; saveLive(); closeLive(); toast(`${name}: salvato nello storico`);
+}
+function discardLive() { const name = LIVE.name; LIVE = null; saveLive(); closeSheet(); closeLive(); setTimeout(() => toast(`${name}: sessione eliminata`), 200); }
+
+// =============================================================================
+// COMMUNITY — non un social: niente commenti, niente «guarda cosa ho fatto». Solo spunti:
+// un allenamento da provare, come si esegue un esercizio, un percorso o un'uscita.
+// Le stelline sono i preferiti: più ne ricevi, più sali in classifica (punti e premi
+// arriveranno col profilo). Da ogni spunto si prende qualcosa: una scheda, un esercizio, un'uscita.
+// =============================================================================
+const TYPES = { allenamento: ['Allenamento', 'list'], esecuzione: ['Esecuzione', 'video'], percorso: ['Percorso', 'route'] };
+const TP0 = [
+  { id: 't1', wk: 41, type: 'percorso', author: 'Sara L.', title: 'Sentiero degli Dei', place: 'Bomerano (Agerola) → Nocelle, Positano', comune: 'Agerola', sport: 'escursione', km: 7.8, dplus: 180, dur: '3 h', level: 'Facile', c: 2, stars: 264, seed: 7,
+    text: 'A piedi sopra la Costiera: quasi tutto in piano o in leggera discesa. Partenza presto per evitare il caldo e la folla.', tips: ['Parti entro le 8, all\'ombra fino a metà', 'Scarpe da trekking: ci sono tratti di roccia liscia', 'Da Nocelle scendi a Positano con 1.700 gradini, oppure prendi la navetta'] },
+  { id: 't2', wk: 38, type: 'allenamento', author: 'Giulia M.', title: 'Gambe in 25 minuti, senza attrezzi', sport: 'casa', c: 6, stars: 212,
+    text: 'Per i giorni in cui la palestra non c\'è: tre giri, pause brevi, e le gambe le senti lo stesso.', items: [['Squat a corpo libero', 3, '20', 30], ['Affondi indietro', 3, '12 per gamba', 30], ['Ponte per i glutei', 3, '15', 30], ['Wall sit (sedia al muro)', 3, '45 secondi', 45], ['Calf raise sul gradino', 3, '20', 30]] },
+  { id: 't3', wk: 35, type: 'esecuzione', author: 'Marco, personal trainer', title: 'Stacco rumeno: la schiena giusta', exercise: 'Stacco rumeno con manubri', c: 4, stars: 187,
+    text: 'L\'errore più comune è piegarsi con la schiena invece che con le anche. Tre cose da guardare allo specchio.', tips: ['Immagina di chiudere un cassetto col sedere', 'I manubri scivolano lungo le cosce, sempre vicini', 'Ti fermi quando la schiena sta per arrotondarsi, non quando tocchi terra'] },
+  { id: 't4', wk: 12, type: 'percorso', author: 'Luca P.', title: 'Anello di Monte Morello', place: 'Sesto Fiorentino (FI)', comune: 'Sesto Fiorentino', sport: 'escursione', km: 11.4, dplus: 620, dur: '3 h 30', level: 'Medio', c: 1, stars: 158, seed: 3,
+    text: 'Il polmone verde di Firenze: bosco quasi tutto il tempo, e dalla cima si vede tutta la piana.', tips: ['Parcheggio a Colonnata, fontanella alla partenza', 'Segui il segnavia CAI 2, poi il 4 per tornare', 'In inverno fango dopo la pioggia: bastoncini utili'] },
+  { id: 't5', wk: 29, type: 'allenamento', author: 'Andrea B.', title: 'Salite brevi per correre più forte', sport: 'corsa', c: 5, stars: 141,
+    text: 'Una volta a settimana al posto delle ripetute in piano: meno impatto, più forza nelle gambe.', items: [['Corsa lenta di riscaldamento', 1, '2 km', 0], ['Salite da 150 m', 8, '150 m in salita', 90], ['Corsa lenta di defaticamento', 1, '1 km', 0]] },
+  { id: 't6', wk: 22, type: 'esecuzione', author: 'Elena R.', title: 'Dalla prima alla decima trazione', exercise: 'Trazioni presa prona (assistite se serve)', c: 3, stars: 122,
+    text: 'Come sono passata da zero a dieci trazioni in tre mesi, due volte a settimana.', tips: ['Settimane 1–4: solo la discesa, lentissima (5 secondi)', 'Settimane 5–8: con l\'elastico, ogni settimana uno più sottile', 'Dalla 9: serie corte (3–4) ma tante, mai fino allo sfinimento'] },
+  { id: 't7', wk: 9, type: 'percorso', author: 'Davide C.', title: 'Lungotevere all\'alba', place: 'Roma · da Ponte Milvio a Testaccio', comune: 'Roma', sport: 'corsa', km: 10, dplus: 25, dur: '1 h', level: 'Facile', c: 3, stars: 97, seed: 11,
+    text: 'Dieci chilometri pianeggianti lungo il fiume, sulla banchina bassa: niente semafori e niente macchine.', tips: ['Si scende dalle scalette di Ponte Milvio', 'Dopo la pioggia la banchina può essere allagata', 'Fontanelle a Ponte Sisto e all\'Isola Tiberina'] },
+  { id: 't8', wk: 15, type: 'allenamento', author: 'Chiara F.', title: 'Piramide in vasca da 1.500 m', sport: 'nuoto', c: 3, stars: 76,
+    text: 'Per non annoiarsi a nuotare avanti e indietro: si sale e si scende, con recuperi brevi.', items: [['Riscaldamento misti', 1, '200 m', 0], ['Stile libero', 1, '100 m', 20], ['Stile libero', 1, '200 m', 30], ['Stile libero', 1, '300 m', 40], ['Stile libero', 1, '200 m', 30], ['Stile libero', 1, '100 m', 20], ['Defaticamento dorso', 1, '200 m', 0]] },
+];
+const PLA = load('livness-all-community', null) || { fav: [], mine: [], hide: [] };
+const savePLA = () => save('livness-all-community', PLA);
+// prima i percorsi presi dalla community diventavano schede: ora stanno nei preferiti
+(() => { const ids = new Set(TP0.filter((p) => p.type === 'percorso').map((p) => p.id)); const moved = SK.filter((x) => x.from && ids.has(x.from)); if (!moved.length) return; moved.forEach((x) => { if (!PLA.fav.includes(x.from)) PLA.fav.push(x.from); }); SK = SK.filter((x) => !moved.includes(x)); saveSK(); savePLA(); })();
+const allPosts = () => [...PLA.mine.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...TP0].filter((p) => !PLA.hide.includes(p.id));
+const starsOf = (p) => (p.stars || 0) + (PLA.fav.includes(p.id) ? 1 : 0);
+// i preferiti ricevuti questa settimana (la classifica riparte ogni lunedì)
+const wkOf = (p) => (p.wk || 0) + (PLA.fav.includes(p.id) ? 1 : 0);
+// le categorie con la loro foto (immagini/categorie-allenamento)
+const CIMG = { '': 'per-te', fav: 'preferiti', mine: 'creati-da-me', allenamento: 'allenamenti', esecuzione: 'esecuzioni', percorso: 'percorsi' };
+const CCATS = [['', 'Per te', () => true], ['mine', 'Pubblicati da me', (p) => p.mine], ['fav', 'Preferiti', (p) => PLA.fav.includes(p.id)], ['allenamento', 'Allenamenti', (p) => p.type === 'allenamento'], ['esecuzione', 'Esecuzioni', (p) => p.type === 'esecuzione'], ['percorso', 'Percorsi', (p) => p.type === 'percorso'], ['top', 'Classifica', () => true]];
+// i percorsi: la traccia vera (latitudine, longitudine) sulla cartina. Le tessere della cartina sono di
+// OpenStreetMap (nel tema scuro scurite); la traccia è sempre dentro il riquadro.
+const ROUTES = {
+  t1: [[40.6292, 14.5431], [40.6287, 14.5401], [40.6281, 14.5368], [40.6286, 14.5341], [40.6295, 14.5314], [40.6303, 14.5287], [40.6309, 14.5259], [40.6314, 14.5229], [40.6319, 14.5199], [40.6322, 14.5173], [40.6326, 14.5146]],
+  t4: [[43.8302, 11.2290], [43.8345, 11.2310], [43.8390, 11.2335], [43.8432, 11.2362], [43.8478, 11.2385], [43.8520, 11.2405], [43.8556, 11.2428], [43.8548, 11.2470], [43.8510, 11.2462], [43.8466, 11.2440], [43.8420, 11.2418], [43.8375, 11.2385], [43.8336, 11.2340], [43.8302, 11.2290]],
+  t7: [[41.9356, 12.4669], [41.9318, 12.4652], [41.9290, 12.4660], [41.9228, 12.4673], [41.9145, 12.4686], [41.9087, 12.4721], [41.9047, 12.4744], [41.9022, 12.4688], [41.9007, 12.4652], [41.8962, 12.4683], [41.8920, 12.4708], [41.8899, 12.4752], [41.8862, 12.4776], [41.8814, 12.4752], [41.8781, 12.4725]],
+};
+const merc = (z, [la, lo]) => { const n = 256 * 2 ** z; const sn = Math.sin((la * Math.PI) / 180); return [((lo + 180) / 360) * n, (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * n]; };
+function mapHTML(p, H = 210) {
+  const pts = ROUTES[p.id] || p.route;
+  if (!pts?.length) return `<span class="noroute">${ic('route', 44, 1.5)}</span>`;
+  const W = 440; const fitW = 290; const fitH = H - 70;
+  let z = 16;
+  for (; z > 4; z--) { const P = pts.map((q) => merc(z, q)); const xs = P.map((v) => v[0]); const ys = P.map((v) => v[1]); if (Math.max(...xs) - Math.min(...xs) <= fitW && Math.max(...ys) - Math.min(...ys) <= fitH) break; }
+  const P = pts.map((q) => merc(z, q)); const xs = P.map((v) => v[0]); const ys = P.map((v) => v[1]);
+  const ox = (Math.min(...xs) + Math.max(...xs)) / 2 - W / 2; const oy = (Math.min(...ys) + Math.max(...ys)) / 2 - H / 2;
+  // tessere del livello dopo, a metà misura: nitide anche sugli schermi ad alta densità
+  let tiles = '';
+  for (let tx = Math.floor(ox / 128); tx <= Math.floor((ox + W) / 128); tx++) for (let ty = Math.floor(oy / 128); ty <= Math.floor((oy + H) / 128); ty++) {
+    tiles += `<img src="https://tile.openstreetmap.org/${z + 1}/${tx}/${ty}.png" alt="" loading="lazy" draggable="false" style="left:${(tx * 128 - ox).toFixed(1)}px;top:${(ty * 128 - oy).toFixed(1)}px">`;
+  }
+  const L = P.map(([x, y]) => [x - ox, y - oy]); const d = `M${L.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')}`;
+  const loop = Math.hypot(L[0][0] - L.at(-1)[0], L[0][1] - L.at(-1)[1]) < 6;
+  return `<span class="tmap" aria-hidden="true"><span class="tl" style="width:${W}px;height:${H}px;margin-left:${-W / 2}px">${tiles}<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path class="trk-s" d="${d}"/><path class="trk" d="${d}"/>${loop ? '' : `<circle class="p1" cx="${L.at(-1)[0].toFixed(1)}" cy="${L.at(-1)[1].toFixed(1)}" r="6"/>`}<circle class="p0" cx="${L[0][0].toFixed(1)}" cy="${L[0][1].toFixed(1)}" r="7"/></svg></span><span class="attr">© OpenStreetMap</span></span>`;
+}
+function artHTML(p) {
+  if (p.photo) return `<img class="ph" src="${p.photo}" alt="">`;
+  if (p.type === 'percorso') return mapHTML(p);
+  if (p.type === 'allenamento') return `<ol>${p.items.slice(0, 4).map((x, k) => `<li><i>${k + 1}</i><span>${esc(x[0])}</span><em>${esc(x[1] > 1 ? `${x[1]} × ${x[2]}` : x[2])}</em></li>`).join('')}${p.items.length > 4 ? `<li><i></i><span style="opacity:.6">e altri ${p.items.length - 4}</span></li>` : ''}</ol>`;
+  return `<span class="quote"><span class="q-ic">${ic('video', 20, 1.9)}</span>«${esc(p.tips[0])}»</span>`;
+}
+const kmLabel = (p) => { const km = kmFromMe(p); return km == null ? null : km < 1 ? 'qui vicino' : `a ${km < 10 ? fmtN(km) : fmtK(km)} km`; };
+const postMeta = (p) => (p.type === 'percorso' ? [[ic('route', 14, 2), `${fmtN(p.km)} km`], [ic('mountain', 14, 2), `${fmtK(p.dplus)} m`], [ic('clock', 14, 2), p.dur], ...(kmLabel(p) ? [[ic('pin', 14, 2), kmLabel(p)]] : [])]
+  : p.type === 'allenamento' ? [[ic((SPORTS[p.sport] || SPORTS.altro).ic, 14, 2), (SPORTS[p.sport] || SPORTS.altro).l], [ic('list', 14, 2), `${p.items.length} ${(SPORTS[p.sport] || {}).gym ? (p.items.length === 1 ? 'esercizio' : 'esercizi') : (p.items.length === 1 ? 'blocco' : 'blocchi')}`]]
+    : [[ic('dumbbell', 14, 2), p.exercise || 'Esercizio']]);
+function postCard(p, rank) {
+  const meta = [...postMeta(p), rank ? [ic('trophy', 14, 2), `+${wkOf(p)} questa settimana`] : [ic('star', 14, 2), String(starsOf(p))]];
+  const on = PLA.fav.includes(p.id);
+  return `<article class="tc ${p.photo ? 'has-ph' : ''}" data-r="30" style="--sc:${scol(p.c)}"><button type="button" class="open" data-act="post" data-id="${p.id}" aria-label="${esc(p.title)}, di ${esc(p.author)}">
+      <span class="tc-art">${artHTML(p)}</span>
+      <span class="tc-info">${!rank && !p.mine && isFollowing(p.author) ? '<span class="fol">Segui</span>' : ''}${rank ? `<span class="rank num">${rank}° della settimana</span>` : ''}<small>${TYPES[p.type][0]}${p.place ? ` · ${esc(p.place.split(/ · | → | \(/)[0])}` : ''}</small><b>${esc(p.title)}</b>
+        <span class="meta">${meta.map(([i, t]) => `<span>${i}${esc(t)}</span>`).join('')}</span></span></button>
+    ${p.mine ? `<span class="tc-author" data-r="18"><span class="av">T</span>Tu</span>` : `<button type="button" class="tc-author tap" data-r="18" data-act="person" data-n="${esc(p.author)}"><span class="av">${esc(p.author.charAt(0))}</span>${esc(p.author)}</button>`}
+    ${p.mine ? '' : `<div class="tc-top" data-r="18"><button type="button" class="tap ${on ? 'on' : ''}" data-act="star" data-id="${p.id}" aria-pressed="${on}" aria-label="${on ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}">${ic('star', 20, 2)}</button><button type="button" class="tap" data-act="pcMore" data-id="${p.id}" aria-label="Altro">${ic('more', 20)}</button></div>`}
+</article>`;
+}
+function renderCommunity() {
+  const all = allPosts(); const q = ui.q.trim().toLowerCase(); const cat = CCATS.find(([k]) => k === ui.ccat) || CCATS[0];
+  const top = ui.ccat === 'top';
+  let list = all.filter(cat[2]).filter((p) => q || inRange(p) || p.mine || PLA.fav.includes(p.id)).filter((p) => !q || `${p.title} ${p.author} ${p.place || ''} ${p.text} ${p.exercise || ''}`.toLowerCase().includes(q)).sort((a, b) => (top ? wkOf(b) - wkOf(a) : (isFollowing(b.author) - isFollowing(a.author)) || starsOf(b) - starsOf(a)));
+  if (top) list = list.slice(0, 10);
+  else if (ui.ccat === 'percorso') list = list.sort((a, b) => (kmFromMe(a) ?? 1e9) - (kmFromMe(b) ?? 1e9));
+  const best = all.slice().sort((a, b) => wkOf(b) - wkOf(a)).slice(0, 3);
+  $('#v-community').innerHTML = `<div class="cats">${CCATS.filter(([k]) => k !== 'top').map(([k, l, f]) => `<button type="button" class="cat tap tap-soft ${ui.ccat === k ? 'on' : ''}" data-act="ccat" data-v="${k}" aria-pressed="${ui.ccat === k}"><span class="ph" data-r="26"><span class="im" data-r="23" style="background-image:url('immagini/categorie-allenamento/${CIMG[k]}.jpg')"></span></span><span class="cat-t"><b>${l}</b><small class="num">${all.filter(f).filter(inRange).length}</small></span></button>`).join('')}</div>
+    ${!ui.ccat && !q && best.length ? fanHTML(best.map((p) => ({ c: scol(p.c), inner: ic(TYPES[p.type][1], 24, 1.9) })), 'ccatTop') : ''}
+    ${top ? '<div class="dsec-h"><h2 class="title">Le migliori della settimana</h2></div>' : ''}
+
+    <div class="tfeed">${list.map((p, k) => postCard(p, top ? k + 1 : 0)).join('') || `<p class="sub" style="margin:8px 4px">${q ? `Niente con «${esc(ui.q.trim())}».` : ui.ccat === 'fav' ? 'Tocca la stellina di uno spunto per ritrovarlo qui.' : 'Ancora niente qui.'}</p>`}</div>`;
+  sqScan($('#v-community'));
+}
+// ---- la pagina di uno spunto ----------------------------------------------------------------
+function postDetail(p) {
+  const T = TYPES[p.type]; const takes = { allenamento: 'Aggiungi alle mie schede', percorso: PLA.fav.includes(p.id) ? 'Nei tuoi preferiti' : 'Salva nei preferiti', esecuzione: 'Aggiungi a una scheda' }[p.type];
+  return `<article class="meal mr-card" data-r="32" style="--sc:${scol(p.c)};--mc:${scol(p.c)}"><div class="meal-in">
+      <div class="meal-top"><span class="eyebrow">${T[0]} · ${esc(p.author)}</span></div>
+      ${p.type === 'percorso' && !p.photo ? `<span class="tc-art">${mapHTML(p, 230)}</span>` : p.photo ? `<img class="mr-plate" src="${p.photo}" alt="" style="width:100%;height:220px;border-radius:22px;object-fit:cover">` : `<span class="sk-ic big" style="margin-top:18px">${ic(p.type === 'allenamento' ? (SPORTS[p.sport] || SPORTS.altro).ic : 'video', 30, 1.7)}</span>`}
+      <h2 class="meal-name">${esc(p.title)}</h2>
+      <div class="mr-chips">${postMeta(p).map(([i, t]) => `<span class="chip-time num">${i}${esc(t)}</span>`).join('')}${p.level ? `<span class="chip-time">${esc(p.level)}</span>` : ''}<span class="chip-time num">${ic('star', 14, 2)}${starsOf(p)}</span></div>
+      ${p.type === 'percorso' ? `<div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="route" data-id="${p.id}">${ic('route', 18, 2.2)}Vedi l'itinerario</button>${p.mine ? '' : `<button type="button" class="ib on-c tap ${PLA.fav.includes(p.id) ? 'on' : ''}" data-r="20" data-act="take" data-id="${p.id}" aria-label="${takes}">${ic('star', 22)}</button>`}</div>`
+        : p.mine ? '' : `<div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="take" data-id="${p.id}">${ic('plus', 18, 2.4)}${takes}</button></div>`}
+    </div></article>
+    <section class="mr-sec" data-r="28"><h3 class="title">L'idea</h3><p class="how">${esc(p.text)}</p></section>
+    ${p.type === 'allenamento' ? `<section class="mr-sec" data-r="28"><h3 class="title">${(SPORTS[p.sport] || {}).gym ? 'Gli esercizi' : 'La sequenza'}</h3><div class="xrows">${p.items.map((x, k) => `<div class="xrow" data-r="20"><span class="n">${k + 1}</span><span class="grow"><b>${esc(x[0])}</b><small>${esc(x[1] > 1 ? `${x[1]} × ${x[2]}` : x[2])}${x[3] && x[1] > 1 ? ` · pausa ${fmtRest(x[3])}` : ''}</small></span></div>`).join('')}</div></section>` : ''}
+    ${p.tips?.length ? `<section class="mr-sec" data-r="28"><h3 class="title">${p.type === 'esecuzione' ? 'Come si esegue' : 'Da sapere'}</h3><div class="keyp">${p.tips.map((t, k) => `<div data-r="16"><i>${k + 1}</i><span>${esc(t)}</span></div>`).join('')}</div></section>` : ''}
+    ${p.place ? `<section class="mr-sec" data-r="28"><h3 class="title">Dove</h3><div class="hrow"><span class="ico" style="background:${scol(p.c)}">${ic('pin', 18, 2)}</span><span class="grow"><b>${esc(p.place)}</b><small>${p.level ? `${esc(p.level)} · ` : ''}${fmtN(p.km)} km · ${fmtK(p.dplus)} m di dislivello</small></span></div>
+      <a class="btn tonal block tap" data-r="20" style="margin-top:8px" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.place.split(' · ').pop().split(' → ')[0])}" target="_blank" rel="noopener">${ic('pin', 18, 2)}Apri nelle mappe</a></section>` : ''}
+    ${p.mine ? `<button type="button" class="btn danger block tap" data-r="20" data-act="unpublish" data-id="${p.id}">${ic('trash', 18, 2)}Togli dalla community</button>` : ''}`;
+}
+// prendere spunto: diventa una scheda tua (o un esercizio dentro una scheda)
+function takePost(p) {
+  if (p.type === 'esecuzione') {
+    const gyms = activeSK().filter(isGym);
+    openSheet({ title: 'Aggiungi a una scheda', sub: esc(p.exercise), body: gyms.map((s) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="takeTo" data-sk="${s.id}" data-id="${p.id}"><span class="ico" style="background:${scol(s.c)};color:var(--ink)">${ic('dumbbell', 18, 2)}</span><span class="grow"><b>${esc(s.name)}</b><small>${skMeta(s)}</small></span>${ic('plus', 20, 2.2)}</button>`).join('') });
+    return;
+  }
+  if (p.type === 'percorso') {
+    const on = !PLA.fav.includes(p.id); PLA.fav = on ? [...PLA.fav, p.id] : PLA.fav.filter((x) => x !== p.id); savePLA(); renderDetail();
+    toast(on ? 'Nei preferiti: lo ritrovi in Community › Preferiti' : 'Tolto dai preferiti'); return;
+  }
+  const items = p.type === 'allenamento' ? p.items.map(([name, sets, reps, rest], k) => ({ id: nid('i'), name, sets, reps, rest, warm: k === 0 && /riscald/i.test(name) }))
+    : [{ id: nid('i'), name: p.title, sets: 1, reps: `${fmtN(p.km)} km · ${fmtK(p.dplus)} m di dislivello`, rest: 0, tips: p.tips }];
+  const s = { id: nid('s'), name: p.title, sport: p.sport || 'altro', c: p.c, note: `Da ${p.author}`, items, from: p.id };
+  SK.push(s); saveSK();
+  toast(`«${p.title}» è nelle tue schede: con la stellina la metti tra le preferite`);
+  setTimeout(() => { closeDetail(); showPart('mio'); openDetail('list'); }, 500);
+}
+// inizia l'itinerario: niente navigatore dentro l'app (non rifacciamo AllTrails). Lo apri nelle mappe
+// che usi già, oppure scarichi la traccia per Google Earth, l'orologio o un'app da escursioni
+function sheetRoute(p) {
+  const has = (ROUTES[p.id] || p.route)?.length;
+  openSheet({ title: 'Vedi l\'itinerario', sub: esc(p.title),
+    body: `${pbox('Aprilo nelle mappe', `<div class="opts">
+        <button type="button" class="opt tap tap-soft" data-r="20" data-act="rtGmaps" data-id="${p.id}"><span class="ico">${ic('pin', 20)}</span><span class="grow"><b>Google Maps</b><small>A piedi, dalla partenza</small></span>${ic('chevR', 18, 2)}</button>
+        <button type="button" class="opt tap tap-soft" data-r="20" data-act="rtApple" data-id="${p.id}"><span class="ico">${ic('pin', 20)}</span><span class="grow"><b>Apple Mappe</b><small>A piedi, dalla partenza</small></span>${ic('chevR', 18, 2)}</button></div>`)}
+      ${has ? pbox('Scarica la traccia', `<div class="opts">
+        <button type="button" class="opt tap tap-soft" data-r="20" data-act="rtKml" data-id="${p.id}"><span class="ico">${ic('mountain', 20)}</span><span class="grow"><b>Per Google Earth</b><small>File KML</small></span>${ic('down', 18, 2.2)}</button>
+        <button type="button" class="opt tap tap-soft" data-r="20" data-act="rtGpx" data-id="${p.id}"><span class="ico">${ic('route', 20)}</span><span class="grow"><b>Per l'orologio o un'app</b><small>File GPX</small></span>${ic('down', 18, 2.2)}</button></div>`) : ''}` });
+}
+function routeOut(p, how) {
+  const pts = ROUTES[p.id] || p.route || []; const a = pts[0]; const b = pts.at(-1);
+  const q = (x) => `${x[0]},${x[1]}`; const name = p.title.replace(/[^\w\sàèéìòù'-]/gi, '').trim() || 'itinerario';
+  if (how === 'rtGmaps') {
+    const mid = pts.slice(1, -1).filter((_, k, arr) => k % Math.max(1, Math.ceil(arr.length / 8)) === 0).map(q).join('|');
+    const url = a ? `https://www.google.com/maps/dir/?api=1&origin=${q(a)}&destination=${q(b)}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ''}&travelmode=walking` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.place)}`;
+    open(url, '_blank', 'noopener'); return;
+  }
+  if (how === 'rtApple') { open(a ? `https://maps.apple.com/?saddr=Posizione%20attuale&daddr=${q(a)}&dirflg=w` : `https://maps.apple.com/?q=${encodeURIComponent(p.place)}`, '_blank', 'noopener'); return; }
+  const xml = how === 'rtGpx'
+    ? `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="LIVnESS" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(p.title)}</name><trkseg>${pts.map(([la, lo]) => `<trkpt lat="${la}" lon="${lo}"></trkpt>`).join('')}</trkseg></trk></gpx>`
+    : `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(p.title)}</name><Placemark><name>${esc(p.title)}</name><LineString><tessellate>1</tessellate><coordinates>${pts.map(([la, lo]) => `${lo},${la},0`).join(' ')}</coordinates></LineString></Placemark></Document></kml>`;
+  const url = URL.createObjectURL(new Blob([xml], { type: how === 'rtGpx' ? 'application/gpx+xml' : 'application/vnd.google-earth.kml+xml' }));
+  const link = document.createElement('a'); link.href = url; link.download = `${name}.${how === 'rtGpx' ? 'gpx' : 'kml'}`; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000); toast(how === 'rtGpx' ? 'Traccia GPX scaricata' : 'File per Google Earth scaricato');
+}
+// una traccia GPX (dall'orologio o da un'app): i punti, i km e il dislivello in salita
+function parseGPX(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  const pts = [...doc.querySelectorAll('trkpt, rtept')].map((n) => [Number(n.getAttribute('lat')), Number(n.getAttribute('lon')), Number(n.querySelector('ele')?.textContent)]).filter((q) => Number.isFinite(q[0]) && Number.isFinite(q[1]));
+  if (pts.length < 2) return null;
+  const R0 = 6371; const rad = (v) => (v * Math.PI) / 180; let km = 0; let up = 0;
+  for (let k = 1; k < pts.length; k++) { const [a, b, e0] = pts[k - 1]; const [c, d, e1] = pts[k]; const h = Math.sin(rad(c - a) / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(rad(d - b) / 2) ** 2; km += 2 * R0 * Math.asin(Math.sqrt(h)); if (Number.isFinite(e0) && Number.isFinite(e1) && e1 > e0) up += e1 - e0; }
+  const step = Math.max(1, Math.floor(pts.length / 200)); // al massimo 200 punti: bastano per disegnarla
+  return { route: pts.filter((_, k) => k % step === 0 || k === pts.length - 1).map(([a, b]) => [a, b]), km, dplus: Math.round(up) };
+}
+// pubblicare uno spunto: un allenamento (da una tua scheda), un'esecuzione o un percorso
+const PUBL = { allenamento: 'Allenamento', esecuzione: 'Esecuzione', percorso: 'Percorso' };
+function sheetPublish() {
+  ui.pub ||= { type: 'allenamento', title: '', text: '', sk: orderedSK()[0]?.id, steps: [], place: '', km: '', dplus: '', photo: null };
+  ui.pub.steps ||= [];
+  if (DET?.kind === 'pub') { renderDetail(); return; }
+  if (DET) closeDetail();
+  openDetail('pub', null);
+  setTimeout(() => $('#pb-title')?.focus({ preventScroll: true }), 500);
+}
+// la pagina: la card colorata è l'anteprima dello spunto (il titolo si scrive dentro), poi il tipo, l'idea e il resto
+function pubPage() {
+  const P = ui.pub; const s2 = P.type === 'allenamento' ? sk(P.sk) : null; const c = s2 ? s2.c : P.type === 'percorso' ? 1 : 4;
+  const art = P.photo ? `<img class="mr-plate pb-photo" src="${P.photo}" alt="">`
+    : P.type === 'percorso' ? `<span class="tc-art">${mapHTML({ route: P.route }, 200)}</span>`
+      : `<span class="sk-ic big">${ic(P.type === 'allenamento' ? (SPORTS[s2?.sport] || SPORTS.altro).ic : 'video', 30, 1.7)}</span>`;
+  const chips = P.type === 'allenamento' && s2 ? [skMeta(s2)] : P.type === 'percorso' && P.km ? [`${P.km} km`, P.dplus ? `${P.dplus} m di dislivello` : ''] : [];
+  return `<article class="meal mr-card" data-r="32" style="--sc:${scol(c)};--mc:${scol(c)}"><div class="meal-in">
+      <div class="meal-top"><span class="eyebrow">${PUBL[P.type]} · Tu</span></div>
+      ${art}
+      <textarea class="cr-name" id="pb-title" rows="2" maxlength="60" placeholder="${P.type === 'percorso' ? 'Come si chiama il percorso?' : P.type === 'esecuzione' ? 'Che esercizio?' : 'Come lo chiami?'}" aria-label="Titolo">${esc(P.title)}</textarea>
+      ${chips.filter(Boolean).length ? `<div class="mr-chips">${chips.filter(Boolean).map((x) => `<span class="chip-time num">${esc(x)}</span>`).join('')}</div>` : ''}
+      <label class="mc-add2 tap" data-r="18">${ic(P.type === 'esecuzione' ? 'video' : 'camera', 17, 2.2)}${P.photo ? 'Cambia la foto' : P.type === 'esecuzione' ? 'Aggiungi un video o una foto' : 'Aggiungi una foto'}<input type="file" accept="image/*,video/*" id="pb-file" hidden></label>
+    </div></article>
+    <div class="seg-w full">${segHTML('pubType', Object.values(PUBL), PUBL[P.type])}</div>
+    <section class="mr-sec" data-r="28"><h3 class="title">L'idea</h3><textarea class="input pb-text" id="pb-text" rows="3" maxlength="400" placeholder="Per chi è, perché funziona" aria-label="L'idea">${esc(P.text)}</textarea></section>
+    ${P.type === 'allenamento' ? `<section class="mr-sec" data-r="28"><h3 class="title">Da quale scheda</h3><div class="chips sm">${orderedSK().map((x) => `<button type="button" class="chip tap ${P.sk === x.id ? 'on' : ''}" data-act="pbSk" data-v="${x.id}" aria-pressed="${P.sk === x.id}">${esc(x.name)}</button>`).join('')}</div>
+      ${s2 ? `<div class="xrows" style="margin-top:12px">${s2.items.map((x, k) => `<div class="xrow" data-r="20"><span class="n">${k + 1}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(itemQ(x, false))}</small></span></div>`).join('')}</div>` : ''}</section>` : ''}
+    ${P.type === 'esecuzione' ? `<section class="mr-sec" data-r="28"><h3 class="title">Come si esegue</h3>
+      ${P.steps.length ? `<ol class="steps">${P.steps.map((x, k) => `<li data-r="18"><span class="sn num">${k + 1}</span><span class="grow">${esc(x)}</span><button type="button" class="sub-x tap" data-act="pbStepDel" data-i="${k}" aria-label="Togli il punto">${ic('x', 15, 2)}</button></li>`).join('')}</ol>` : ''}
+      <div class="cr-add" data-r="20" style="margin-top:${P.steps.length ? 8 : 0}px"><input id="pb-s" placeholder="${P.steps.length ? 'Il punto dopo' : 'Il primo punto chiave'}" autocomplete="off" aria-label="Punto chiave"><button type="button" class="ib tap" data-r="14" data-act="pbStep" aria-label="Aggiungi il punto">${ic('plus', 20, 2.2)}</button></div></section>` : ''}
+    ${P.type === 'percorso' ? `<section class="mr-sec" data-r="28"><h3 class="title">Il percorso</h3>
+      <div class="pbox-in"><input class="input" id="pb-place" maxlength="80" value="${esc(P.place)}" placeholder="Dove: partenza, zona" aria-label="Dove" autocomplete="off">
+      <label class="opt tap tap-soft ${P.route ? 'on' : ''}" data-r="20"><span class="ico">${ic('route', 20)}</span><span class="grow"><b>${P.route ? 'Traccia caricata' : 'Carica la traccia (GPX)'}</b></span>${P.route ? ic('check', 20, 2.4) : ic('plus', 20, 2.2)}<input type="file" accept=".gpx,application/gpx+xml" id="pb-gpx" hidden></label>
+      <div class="fields"><label class="fld" data-r="18"><span>Distanza (km)</span><input id="pb-km" inputmode="decimal" value="${esc(P.km)}" placeholder="–"></label><label class="fld" data-r="18"><span>Dislivello (m)</span><input id="pb-dplus" inputmode="numeric" value="${esc(P.dplus)}" placeholder="–"></label></div></div></section>` : ''}
+    <button type="button" class="btn green block tap" data-r="20" data-act="pbGo">${ic('share', 18, 2)}Pubblica</button>`;
+}
+// ridisegna la pagina senza perdere lo scorrimento (e il selettore finisce il suo molleggio)
+function pubRender() { readPub(); const el = $('#mreel'); const y = el.scrollTop; keepSegs(el, () => { el.innerHTML = `<div class="mr">${pubPage()}</div>`; }); sqScan(el); refreshSegs(el); el.scrollTop = y; detActions(); }
+function readPub() { const P = ui.pub; if (!P) return; const v = (id) => $(`#${id}`)?.value ?? null; P.title = v('pb-title') ?? P.title; P.text = v('pb-text') ?? P.text; P.place = v('pb-place') ?? P.place; P.km = v('pb-km') ?? P.km; P.dplus = v('pb-dplus') ?? P.dplus; }
+function doPublish() {
+  readPub(); const P = ui.pub; const title = P.title.trim();
+  if (!title) { toast(P.type === 'esecuzione' ? 'Che esercizio è? Scrivilo nel titolo' : 'Dagli un titolo'); $('#pb-title').focus(); return; }
+  const base = { id: nid('tp'), type: P.type, title, text: P.text.trim() || 'Uno spunto da provare.', c: 1 + (PLA.mine.length % 6), stars: 0, photo: P.photo };
+  let p;
+  if (P.type === 'allenamento') { const s = sk(P.sk); if (!s) { toast('Scegli una scheda'); return; } p = { ...base, sport: s.sport, c: s.c, items: s.items.map((x) => [x.name, x.sets, x.reps, x.rest]) }; }
+  else if (P.type === 'esecuzione') { p = { ...base, exercise: title, tips: P.steps.length ? [...P.steps] : kpOf({ name: title }) }; }
+  else { const km = Number(String(P.km).replace(',', '.')); if (!P.place.trim() || !km) { toast('Scrivi dove e quanti km'); return; } p = { ...base, place: P.place.trim(), km, dplus: Number(P.dplus) || 0, route: P.route || null, dur: `${Math.round(km / 4 * 2) / 2} h`.replace('.', ','), sport: 'escursione', seed: Math.floor(Math.random() * 40) + 1, tips: [] }; }
+  PLA.mine.unshift(p); savePLA(); ui.pub = null; DET = null; closeDetailQuiet();
+  ui.ccat = ''; showPart('community'); renderCommunity(); setTimeout(() => toast('Pubblicato: ora gli altri possono prendere spunto'), 260);
+}
+
+// =============================================================================
+// Fogli del menu: storico, schede archiviate, allenamento libero, nuova scheda
+// =============================================================================
+function sheetStorico() {
+  openSheet({ title: 'Storico allenamenti', sub: `${ST.length} allenamenti`, body: `<div class="mr-sec" data-r="24" style="padding:6px 14px">${ST.map(histRow).join('') || '<p class="sub">Ancora niente.</p>'}</div>` });
+}
+function sheetArchive() {
+  const arc = SK.filter((s) => s.archived);
+  openSheet({ title: 'Schede archiviate', body: arc.map((s) => `<div class="opt" data-r="20"><span class="ico" style="background:${scol(s.c)};color:var(--ink)">${ic((SPORTS[s.sport] || SPORTS.altro).ic, 18, 2)}</span><span class="grow"><b>${esc(s.name)}</b><small>${skMeta(s)}</small></span><button type="button" class="btn sm tonal tap" data-act="unarchive" data-id="${s.id}">Ripristina</button></div>`).join('') || '<p class="sub" style="margin:0 2px">Nessuna scheda archiviata.</p>' });
+}
+function sheetFree() {
+  ui.free ||= { sport: 'corsa' };
+  const sp = Object.entries(SPORTS).filter(([, v]) => !v.gym);
+  openSheet({ title: 'Allenamento libero',
+    body: `${pbox('Che sport', `<div class="chips sm">${sp.map(([k, v]) => `<button type="button" class="chip tap ${ui.free.sport === k ? 'on' : ''}" data-act="freeSp" data-v="${k}" aria-pressed="${ui.free.sport === k}">${v.l}</button>`).join('')}</div>`)}
+      ${ui.free.sport === 'altro' ? pbox('Che sport è', `<input class="input" id="free-name" maxlength="30" value="${esc(ui.free.name || '')}" placeholder="Es. Padel, Boxe, Pilates" autocomplete="off" aria-label="Nome dello sport">`) : ''}
+      ${pbox('I numeri', fieldsHTML(ui.free.sport))}
+      <button type="button" class="btn green block tap" data-r="20" data-act="freeSave">${ic('check', 18, 2.4)}Salva</button>` });
+}
+function sheetNew() {
+  ui.nsk ||= { sport: 'palestra' };
+  openSheet({ title: 'Nuova scheda',
+    body: `${pbox('Il nome', `<input class="input" id="ns-name" maxlength="40" placeholder="Es. Scheda C, Corsa lunga" aria-label="Nome della scheda" autocomplete="off">`)}
+      ${pbox('Che sport?', `<div class="chips sm">${Object.entries(SPORTS).map(([k, v]) => `<button type="button" class="chip tap ${ui.nsk.sport === k ? 'on' : ''}" data-act="nsSp" data-v="${k}" aria-pressed="${ui.nsk.sport === k}">${v.l}</button>`).join('')}</div>`)}
+      <button type="button" class="btn green block tap" data-r="20" data-act="nsGo">${ic('plus', 18, 2.4)}Crea la scheda</button>`,
+    onOpen: () => setTimeout(() => $('#ns-name')?.focus({ preventScroll: true }), 350) });
+}
+function notifRows() { const nx = sk(NEXT.id); return [{ i: 'chat', t: '1 messaggio nuovo', s: 'Da chi ti segue' }, nx && { i: 'dumbbell', t: `${NEXT.when}: ${nx.name}`, s: `${NEXT.at[0].toUpperCase()}${NEXT.at.slice(1)}` }]; }
+const refreshSegs = (root) => $$('.seg', root).forEach((seg) => { if (seg.id === 'dnav' || segBusy(seg)) return; const on = $$('button', seg).find((x) => x.getAttribute('aria-pressed') === 'true'); if (on) { on.classList.add('on'); $('.seg-ind', seg).classList.add('on'); liquid($('.seg-ind', seg), on, false); } });
+
+// =============================================================================
+// Tocchi
+// =============================================================================
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('.tab'); if (tab) { tabTap(tab); return; }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const d = el.dataset; const s = DET?.kind === 'sk' ? sk(DET.id) : null;
+  switch (d.act) {
+    case 'part': if (DET) closeDetail(); showPart(d.v); break;
+    case 'soon': closeSheet(); toast('Questa parte arriva più avanti'); break;
+    case 'back': navBack(() => (LIVE_OPEN ? closeLiveV() : closeDetailV())); break;
+    case 'openList': openDetail('list'); break;
+    case 'skFav': { const x = sk(d.id); x.fav = !x.fav; saveSK(); el.classList.toggle('on', x.fav); el.setAttribute('aria-pressed', String(x.fav)); if (x.fav && !reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35) rotate(-12deg)', offset: 0.4 }, { transform: 'none' }], { duration: 600, easing: SPRING }); toast(x.fav ? `${x.name}: tra le preferite, la vedi subito` : `${x.name}: tolta dalle preferite`); if (ui.lf === 'fav') { const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; } break; }
+    case 'lf': { ui.lf = d.v; const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; break; }
+    case 'close': closeSheet(); break;
+    case 'search': toggleSearch(); break;
+    // la fila delle schede
+    case 'skGo': deckGo(orderedSK().findIndex((x) => x.id === d.v)); break;
+    case 'skStep': deckGo(ui.skI + Number(d.d)); break;
+    case 'openSk': openDetail('sk', d.id); break;
+    case 'newSk': ui.nsk = null; sheetNew(); break;
+    case 'nsSp': ui.nsk.sport = d.v; $$('[data-act="nsSp"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break;
+    case 'nsGo': {
+      const name = $('#ns-name').value.trim() || `Scheda ${String.fromCharCode(65 + SK.filter((x) => isGym(x)).length)}`;
+      const ns = { id: nid('s'), name, sport: ui.nsk.sport, c: 1 + (SK.length % 6), items: [], fav: true }; SK.push(ns); saveSK();
+      ui.skI = favSK().findIndex((x) => x.id === ns.id); closeSheet(); setTimeout(() => openDetail('sk', ns.id, true), 260); break;
+    }
+    case 'menuMio': openTopMenu(el, [{ i: 'history', t: 'Storico allenamenti', s: `${ST.length} allenamenti`, act: 'storico' }, { i: 'pulse', t: 'Allenamento libero', s: 'Fatto fuori dalle schede', act: 'free' }, { i: 'archive', t: 'Schede archiviate', s: `${SK.filter((x) => x.archived).length}`, act: 'archived' }]); break;
+    case 'storico': sheetStorico(); break;
+    case 'hist': sheetHist(d.id); break;
+    case 'histSk': closeSheet(); setTimeout(() => openDetail('sk', d.id), 240); break;
+    case 'histDel': { const h = ST.find((x) => x.id === d.id); ST = ST.filter((x) => x !== h); saveST(); closeSheet(); toast(`${h.name} del ${h.d.toLowerCase()}: eliminato`); if (DET?.kind === 'sk') renderDetail(); break; }
+    case 'archived': sheetArchive(); break;
+    case 'free': ui.free = null; sheetFree(); break;
+    case 'freeSp': { const f = readFields($('#sheet')); ui.free.name = $('#free-name')?.value ?? ui.free.name; ui.free.sport = d.v; if (d.v === 'altro') setTimeout(() => $('#free-name')?.focus(), 200); sheetFree(); Object.entries(f).forEach(([k, v]) => { const i = $(`[data-fld="${k}"]`); if (i && v != null) i.value = v; }); break; }
+    case 'freeSave': { const f = readFields($('#sheet')); const own = ui.free.sport === 'altro' ? $('#free-name')?.value.trim() : ''; if (ui.free.sport === 'altro' && !own) { toast('Scrivi che sport è'); $('#free-name')?.focus(); return; } if (!f.min) { toast('Scrivi almeno quanto è durato'); return; } const sp = SPORTS[ui.free.sport]; ST.unshift({ id: nid('h'), d: 'Oggi', sk: null, name: own || `${sp.l} libera`, sport: ui.free.sport, c: 5, ...f, metri: f.metri || (f.vasche ? f.vasche * 25 : null) }); saveST(); closeSheet(); setTimeout(() => toast(`${sp.l}: salvata nello storico`), 260); break; }
+    case 'unarchive': { sk(d.id).archived = false; saveSK(); renderMio(); sheetArchive(); toast('Scheda di nuovo nella fila'); break; }
+    case 'resume': openLive(); break;
+    // la scheda
+    case 'edit': toggleEdit(); break;
+    case 'editDone': toggleEdit(false); break;
+    case 'menuSk': openTopMenu(el, [{ i: 'star', t: s.fav ? 'Togli dalle preferite' : 'Metti tra le preferite', s: 'Le preferite le vedi subito', act: 'skFavD' }, { i: 'share', t: 'Pubblica nella community', s: 'Come spunto per gli altri', act: 'skPub' }, { i: 'copy', t: 'Duplica', act: 'skDup' }, { i: 'archive', t: 'Archivia', s: 'La togli dalla fila', act: 'skArc' }, { i: 'trash', t: 'Elimina la scheda', act: 'skDel', danger: true }]); break;
+    case 'skPub': ui.pub = { type: 'allenamento', title: s.name, text: '', sk: s.id, steps: [], place: '', km: '', dplus: '', photo: null }; closeDetail(); setTimeout(sheetPublish, 200); break;
+    case 'pubMore': openTopMenu(el, [{ i: 'trash', t: 'Elimina la bozza', act: 'pubDrop', danger: true }]); break;
+    case 'pubDrop': ui.pub = null; closeDetail(); toast('Bozza eliminata'); break;
+    case 'pbStep': { readPub(); const v = $('#pb-s').value.trim(); if (!v) { $('#pb-s').focus(); break; } ui.pub.steps.push(v); pubRender(); setTimeout(() => $('#pb-s')?.focus({ preventScroll: true }), 30); break; }
+    case 'pbStepDel': readPub(); ui.pub.steps.splice(Number(d.i), 1); pubRender(); break;
+    case 'skFavD': s.fav = !s.fav; saveSK(); toast(s.fav ? `${s.name}: tra le preferite` : `${s.name}: tolta dalle preferite`); break;
+    case 'skDup': { const c = JSON.parse(JSON.stringify(s)); c.id = nid('s'); c.name = `${s.name} (copia)`; c.items.forEach((x) => { x.id = nid('i'); }); SK.splice(SK.indexOf(s) + 1, 0, c); saveSK(); DET.id = c.id; renderDetail(); toast('Scheda duplicata'); break; }
+    case 'skArc': s.archived = true; saveSK(); closeDetail(); toast(`${s.name}: archiviata`); break;
+    case 'skDel': openSheet({ title: `Eliminare ${esc(s.name)}?`, sub: 'Lo storico degli allenamenti resta', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="skDelGo">${ic('trash', 18, 2)}Elimina la scheda</button><button type="button" class="btn tonal block tap" data-r="20" data-act="close">Annulla</button>` }); break;
+    case 'skDelGo': { SK = SK.filter((x) => x !== s); saveSK(); closeSheet(); closeDetail(); toast('Scheda eliminata'); break; }
+    case 'skTask': { TASKS.has(d.k) ? TASKS.delete(d.k) : TASKS.add(d.k); save('livness-all-task', [...TASKS]); const on = TASKS.has(d.k); const row = el.closest('.sub-i'); row.classList.toggle('done', on); const c = $('.check', row); if (on) popCheck(c); c.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
+    case 'xInfo': sheetInfo(s, s.items.find((x) => x.id === d.id)); break;
+    case 'xEdit': sheetEdit(s, s.items.find((x) => x.id === d.id)); break;
+    case 'xDel': { const x = s.items.find((y) => y.id === d.id); const row = el.closest('.xrow'); const done = () => { s.items = s.items.filter((y) => y !== x); saveSK(); const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; toast(`${x.name}: tolto`); }; if (reduce) done(); else row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30px)' }], { duration: 260, easing: 'ease-in' }).onfinish = done; break; }
+    case 'xAdd': LIVE_ADD = false; if (isGym(s)) sheetAddGym(s); else sheetEdit(s, null, true); break;
+    case 'axPick': case 'axOwn': { const t = sk(ui.add.sk); const name = d.act === 'axOwn' ? $('#ax-q').value.trim() : d.n; closeSheet(); setTimeout(() => sheetEdit(t, { name, sets: 3, reps: '10', rest: 90 }, true), 260); break; }
+    case 'step': { const [min, max, st, fmt] = STEP[d.k]; const v = ui.add.v; v[d.k] = Math.max(min, Math.min(max, v[d.k] + Number(d.d) * st)); $(`#st-${d.k}`).textContent = fmt(v[d.k]); break; }
+    case 'edSave': {
+      const A = ui.add; const t = sk(A.sk) || { items: [], sport: LIVE?.sport }; const name = $('#ed-name').value.trim(); if (!name) { toast('Dagli un nome'); $('#ed-name').focus(); return; }
+      const reps = $('#ed-reps').value.trim() || (isGym(t) ? '10' : '1'); const kg = $('#ed-kg') ? Number($('#ed-kg').value.replace(',', '.')) || null : null;
+      let x = A.id && t.items.find((y) => y.id === A.id); const isNew = !x;
+      if (!x) { x = { id: nid('i') }; t.items.push(x); }
+      Object.assign(x, { name, sets: A.v.sets, reps, rest: A.v.rest });
+      if (kg) { const arr = (KG[name] ||= []); if (arr.at(-1) !== kg) arr.push(kg); }
+      saveSK(); closeSheet(); if (DET) renderDetail(); if (isNew && DET) setTimeout(() => $('#mreel').scrollTo({ top: $('#mreel').scrollHeight, behavior: reduce ? 'auto' : 'smooth' }), 100);
+      toast(isNew ? `${name}: aggiunto` : 'Salvato');
+      if (isNew && LIVE_ADD) { addToLive(x); }
+      break;
+    }
+    // prima di iniziare
+    case 'start': ui.start = null; sheetStart(d.id); break;
+    case 'stDone': ui.start.done = d.v === '1'; refreshStart(); break;
+    case 'stAll': ui.start.all = !ui.start.all; refreshStart(); break;
+    case 'stGot': ui.start.got.has(d.id) ? ui.start.got.delete(d.id) : ui.start.got.add(d.id); refreshStart(); break;
+    case 'stSave': saveDone(); break;
+    case 'startMin': ui.start = null; closeSheet(); setTimeout(() => sheetStart('min'), 260); break;
+    case 'go': startLive(ui.start.id, ui.start.mood); break;
+    case 'seg': {
+      const segEl = el.closest('.seg'); $$('button', segEl).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      $('.seg-ind', segEl).classList.add('on'); liquid($('.seg-ind', segEl), el);
+      if (d.name === 'mood') { ui.start.mood = Number(d.v); setTimeout(refreshStart, 260); }
+      if (d.name === 'feel' || d.name === 'energy') { LIVE.feel[d.name] = Number(d.v); saveLive(); }
+      if (d.name === 'pubType') { readPub(); ui.pub.type = { Allenamento: 'allenamento', Esecuzione: 'esecuzione', Percorso: 'percorso' }[d.v]; setTimeout(pubRender, 220); }
+      break;
+    }
+    // in corso
+    case 'lvMain': lvMain(); break;
+    case 'tOpen': setTop((ui.tS || 0) + 1, 1); break;
+    case 'tClose': setTop(0, -1); break;
+    case 'swGo': { const w = (LIVE.sw ||= { acc: 0, run: null, laps: [] }); if (w.run) { w.acc += now() - w.run; w.run = null; } else w.run = now(); saveLive(); const b = $('#lv-top'); b.innerHTML = topHTML(); tick(); break; }
+    case 'swLap': { const w = LIVE.sw; if (!w) break; if (w.run) w.laps.push(swMs()); else { LIVE.sw = { acc: 0, run: null, laps: [] }; } saveLive(); $('#lv-top').innerHTML = topHTML(); tick(); break; }
+    case 'setTg': tickSet(Number(d.j)); break;
+    case 'setAdd': { readSetInputs(); const x = curIt(); const l = x.sets.at(-1) || { kg: '', reps: '' }; x.sets.push({ kg: l.kg, reps: l.reps, done: false, lap: null, add: true }); x.t1 = null; saveLive(); syncCur(); break; }
+    case 'setDel': { readSetInputs(); const x = curIt(); x.sets.splice(Number(d.j), 1); x.t1 = x.sets.length && x.sets.every(handled) ? now() : null; saveLive(); syncCur(); break; }
+    case 'stepTg': { const x = curIt(); const st = x.steps[Number(d.j)]; st.done = !st.done; if (x.steps.every((y) => y.done)) x.t1 = now(); else x.t1 = null; saveLive(); syncCur(); if (st.done) popCheck($$('#lv-cur .wsteps .check')[Number(d.j)]); break; }
+    case 'lvGo': readSetInputs(); goItem(LIVE.i + Number(d.d), Number(d.d)); break;
+    case 'lvJump': readSetInputs(); goItem(Number(d.k), Number(d.k) > LIVE.i ? 1 : -1); break;
+    case 'lvHow': { const t = sk(LIVE.sk); const x = t?.items.find((y) => y.id === curIt().id) || { name: curIt().name, reps: curIt().target, sets: curIt().sets.length, steps: curIt().steps.map((y) => y.t), warm: curIt().warm }; sheetInfo(t || { sport: LIVE.sport }, x); break; }
+    case 'restAdd': { const r = LIVE.rest; if (!r) break; r.until += Number(d.d) * 1000; r.dur = Math.max(1000, r.dur + Number(d.d) * 1000); curIt().mark = r.until; $('#rest').classList.remove('over'); saveLive(); renderRest(); break; }
+    case 'restSkip': stopRest(); break;
+    case 'lvList': openSheet({ title: 'La scheda', sub: 'Tocca per andarci', body: `<div class="xrows">${LIVE.items.map((x, k) => `<button type="button" class="xrow tap tap-soft" data-r="20" data-act="lvJumpS" data-k="${k}"><span class="n ${doneOf(x) ? 'w' : ''}">${doneOf(x) ? ic('check', 16, 2.6) : k + 1}</span><span class="grow"><b>${esc(x.name)}</b><small>${k === LIVE.i ? 'Adesso · ' : ''}${x.sets.length ? `${x.sets.filter((y) => y.done).length} di ${x.sets.length} ${LIVE.gym ? 'serie' : 'giri'}` : doneOf(x) ? 'Fatto' : esc(x.target)}</small></span></button>`).join('')}</div>` }); break;
+    case 'lvJumpS': closeSheet(); readSetInputs(); setTimeout(() => goItem(Number(d.k), Number(d.k) > LIVE.i ? 1 : -1), 200); break;
+    case 'menuLive': openTopMenu(el, [{ i: LIVE.paused ? 'play' : 'pause', t: LIVE.paused ? 'Riprendi' : 'Metti in pausa', s: 'Ferma il tempo', act: 'lvPause' }, { i: 'plus', t: LIVE.gym ? 'Aggiungi un esercizio' : 'Aggiungi un blocco', s: 'Solo per oggi, dopo questo', act: 'lvAdd' }, { i: 'trash', t: 'Elimina la sessione', act: 'lvDiscardAsk', danger: true }]); break;
+    case 'lvPause': togglePause(); break;
+    case 'lvAdd': { LIVE_ADD = true; const t = sk(LIVE.sk) || { id: LIVE.sk, sport: LIVE.sport, items: [] }; if (isGym(t)) sheetAddGym(t); else sheetEdit(t, null, true); break; }
+    case 'lvEndAsk': readSetInputs(); endAsk(); break;
+    case 'lvFinish': finish(); break;
+    case 'lvSave': saveLiveEnd(); break;
+    case 'lvDiscardAsk': openSheet({ title: 'Eliminare la sessione?', sub: 'Non resta nello storico e non si può recuperare', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="lvDiscard">${ic('trash', 18, 2)}Elimina la sessione</button><button type="button" class="btn tonal block tap" data-r="20" data-act="close">Annulla</button>` }); break;
+    case 'lvDiscard': discardLive(); break;
+    case 'menuEnd': openTopMenu(el, [{ i: 'trash', t: 'Elimina la sessione', act: 'lvDiscardAsk', danger: true }]); break;
+    case 'shareLive': { const S2 = liveStats(); const text = `${LIVE.name}: ${S2.min} minuti${LIVE.gym ? `, ${S2.sets} serie` : ''} — da LIVnESS`; (navigator.share ? navigator.share({ title: LIVE.name, text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
+    // community
+    case 'ccat': ui.ccat = d.v; renderCommunity(); break;
+    case 'loc': sheetLoc(); break;
+    case 'locSet': ui.locD.n = d.v; pickIn('#loc-list .chip', el); break;
+    case 'locRange': ui.locD.range = d.v; pickIn('[data-act="locRange"]', el); break;
+    case 'locSave': LOC.n = ui.locD.n; LOC.range = ui.locD.range; saveLoc(); renderLoc(); closeSheet(); RENDER[part](); toast(`Itinerari vicino a ${LOC.n}`); break;
+    case 'locGps': {
+      if (!navigator.geolocation) { toast('Il telefono non dà la posizione: scegli il comune'); break; }
+      toast('Cerco dove sei…');
+      navigator.geolocation.getCurrentPosition((pos) => { const me = { la: pos.coords.latitude, lo: pos.coords.longitude }; const c = COMUNI.slice().sort((a, b) => kmBetween(me, a) - kmBetween(me, b))[0]; ui.locD.n = c.n; const list = COMUNI.slice().sort((a, b) => kmBetween(c, a) - kmBetween(c, b)).slice(0, 8); $('#loc-list').innerHTML = locChips(list); toast(`Sei vicino a ${c.n}: salva per usarlo`); }, () => toast('Posizione non disponibile: scegli il comune'), { timeout: 8000, maximumAge: 600000 });
+      break;
+    }
+    case 'ccatTop': ui.ccat = 'top'; renderCommunity(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); break;
+    case 'post': openDetail('post', d.id); break;
+    case 'star': {
+      const id = d.id || DET?.id; const on = !PLA.fav.includes(id);
+      PLA.fav = on ? [...PLA.fav, id] : PLA.fav.filter((x) => x !== id); savePLA();
+      if (DET) { renderDetail(); } if (el.closest('.tc-top')) { el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); if (on && !reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35) rotate(-12deg)', offset: 0.4 }, { transform: 'none' }], { duration: 600, easing: SPRING }); }
+      toast(on ? 'Nei preferiti: chi l\'ha pubblicato sale in classifica' : 'Tolto dai preferiti'); break;
+    }
+    case 'pcMore': case 'menuPost': { const id = d.id || DET.id; openTopMenu(el.closest('.tc-top') ? el : el, [{ i: 'share', t: 'Condividi', act: 'pShare', id }, { i: 'skip', t: 'Non mi interessa', s: 'Non lo vedi più', act: 'pHide' }, { i: 'flag', t: 'Segnala', s: 'Non è uno spunto o è inadatto', act: 'pFlag' }]); ui.menuPost = id; if (el.closest('.tc-top')) { const pk = $('#peek'); const r = el.getBoundingClientRect(); pk.style.top = `${r.bottom + 8}px`; pk.style.right = `${innerWidth - r.right}px`; } break; }
+    case 'pShare': { const p = allPosts().find((x) => x.id === ui.menuPost); const text = `${p.title} — uno spunto su LIVnESS`; (navigator.share ? navigator.share({ title: p.title, text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
+    case 'pHide': PLA.hide.push(ui.menuPost); savePLA(); if (DET) closeDetail(); else renderCommunity(); toast('Non lo vedrai più'); break;
+    case 'pFlag': toast('Segnalato: grazie, lo controlliamo'); break;
+    case 'take': takePost(allPosts().find((x) => x.id === d.id)); break;
+    case 'route': sheetRoute(allPosts().find((x) => x.id === d.id)); break;
+    case 'rtGmaps': case 'rtApple': case 'rtGpx': case 'rtKml': routeOut(allPosts().find((x) => x.id === d.id), d.act); break;
+    case 'takeTo': { const t = sk(d.sk); const p = allPosts().find((x) => x.id === d.id); t.items.push({ id: nid('i'), name: p.exercise, sets: 3, reps: '8–10', rest: 90, tips: p.tips }); saveSK(); closeSheet(); toast(`${p.exercise}: aggiunto a ${t.name}`); break; }
+    case 'publish': ui.pub = null; sheetPublish(); break;
+    case 'pbSk': ui.pub.sk = d.v; pubRender(); break;
+    case 'pbGo': doPublish(); break;
+    case 'unpublish': PLA.mine = PLA.mine.filter((p) => p.id !== d.id); savePLA(); closeDetail(); toast('Tolto dalla community'); break;
+    default:
+  }
+});
+// un esercizio aggiunto durante l'allenamento: entra subito dopo quello di adesso (solo per oggi)
+let LIVE_ADD = false;
+function addToLive(x) {
+  LIVE_ADD = false; const t = sk(LIVE.sk); if (t) { t.items = t.items.filter((y) => y !== x); saveSK(); }
+  const k = kindOf(x, LIVE.gym); const kg = KG[x.name]?.at(-1) ?? '';
+  LIVE.items.splice(LIVE.i + 1, 0, { id: x.id, name: x.name, kind: k, target: x.reps, rest: x.rest || 0, warm: false, t0: null, t1: null, mark: null, steps: [], sets: k === 'block' ? [] : Array.from({ length: x.sets }, () => ({ kg: k === 'gym' ? kg : '', reps: '', done: false, lap: null })) });
+  saveLive(); renderLive(); toast(`${x.name}: dopo questo`);
+}
+// tenere aperto il menu dei tre puntini delle card: si chiude toccando fuori (ds.js)
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'loc-q') { const v = e.target.value.trim().toLowerCase(); const list = (v ? COMUNI.filter((c) => c.n.toLowerCase().includes(v)) : COMUNI.slice().sort((a, b) => kmBetween(comune(LOC.n), a) - kmBetween(comune(LOC.n), b))).slice(0, 8); $('#loc-list').innerHTML = locChips(list) || '<p class="sub" style="margin:0">Nessun comune con questo nome.</p>'; }
+  if (e.target.id === 'ds-q') { ui.q = e.target.value; clearTimeout(ui.qt); ui.qt = setTimeout(renderCommunity, 160); }
+  if (e.target.id === 'ax-q') $('#ax-list').innerHTML = addList(sk(ui.add.sk) || { items: [] }, e.target.value.trim());
+  if (e.target.matches?.('[data-set]')) { const x = curIt(); const s = x.sets[Number(e.target.dataset.set)]; if (e.target.dataset.f === 'kg') s.kg = e.target.value === '' ? '' : Number(e.target.value.replace(',', '.')) || 0; else s.reps = e.target.value; saveLive(); }
+  if (e.target.id === 'end-note' && LIVE) { LIVE.feel.note = e.target.value; saveLive(); }
+  if (e.target.closest?.('#end-f') && LIVE) { LIVE.feel.f = readFields($('#end-f')); saveLive(); }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'sk-name') saveName();
+  if (t.matches('[data-lvvideo]') && t.files?.[0]) { const f = t.files[0]; (MYV[curIt().name] ||= []).push({ src: URL.createObjectURL(f), video: f.type.startsWith('video') }); toast('Salvato: lo rivedi in «Come si fa»'); }
+  if (t.id === 'pb-gpx' && t.files?.[0]) { readPub(); t.files[0].text().then((x) => { const g = parseGPX(x); if (!g) { toast('Il file non ha una traccia'); return; } Object.assign(ui.pub, { route: g.route, km: fmtN(g.km), dplus: String(g.dplus) }); pubRender(); }); }
+  if (t.id === 'pb-file' && t.files?.[0]) { const rd = new FileReader(); rd.onload = () => { readPub(); ui.pub.photo = String(rd.result).startsWith('data:image') ? rd.result : null; if (!ui.pub.photo) toast('Video aggiunto'); pubRender(); }; rd.readAsDataURL(t.files[0]); }
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Enter' && e.target.id === 'sk-name') { e.preventDefault(); e.target.blur(); }
+  if (e.key === 'Enter' && e.target.id === 'pb-s') { e.preventDefault(); $('[data-act="pbStep"]').click(); }
+  if (e.key === 'Enter' && e.target.id === 'ns-name') { e.preventDefault(); $('[data-act="nsGo"]').click(); }
+});
+// la scheda «in corso» resta in ordine anche se cambi pagina o chiudi l'app
+document.addEventListener('visibilitychange', () => { if (!document.hidden && LIVE?.stage === 'live') tick(); });
+
+// tenendo premuta una scheda (davanti nel mazzo): modifica, archivia, elimina
+const skHold = (el) => { const x = sk(el.dataset.sk); return x ? [{ i: 'star', t: x.fav ? 'Togli dalle preferite' : 'Metti tra le preferite', act: 'hSkFav', data: { id: x.id } }, { i: 'pencil', t: 'Modifica', act: 'hSkEdit', data: { id: x.id } }, { i: 'archive', t: 'Archivia', s: 'La togli dal mazzo', act: 'hSkArc', data: { id: x.id } }, { i: 'trash', t: 'Elimina la scheda', s: x.name, act: 'hSkDel', danger: true, data: { id: x.id } }] : null; };
+holdMenu('#deck > .sk.front', skHold);
+holdMenu('#mreel .lrow', skHold);
+holdMenu('.nx-next', skHold);
+// tenendo premuto l'allenamento in corso: eliminarlo (o terminarlo)
+holdMenu('.nx.is-live', () => (LIVE ? [{ i: 'flag', t: 'Termina', s: 'Vai a com\'è andata', act: 'hLiveEnd' }, { i: 'trash', t: 'Elimina la sessione', s: 'Non resta nello storico', act: 'hLiveDel', danger: true }] : null));
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#peek [data-act^="h"]'); if (!el) return; const id = el.dataset.id; const x = id && sk(id);
+  switch (el.dataset.act) {
+    case 'hSkEdit': openDetail('sk', id, true); break;
+    case 'hSkFav': x.fav = !x.fav; saveSK(); if (DET?.kind === 'list') renderDetail(); else renderMio(); toast(x.fav ? `${x.name}: tra le preferite` : `${x.name}: tolta dalle preferite`); break;
+    case 'hSkArc': x.archived = true; saveSK(); if (DET?.kind === 'list') renderDetail(); else renderMio(); toast(`${x.name}: archiviata`); break;
+    case 'hSkDel': { const card = $(`#deck > .sk[data-sk="${id}"], #mreel .lrow[data-sk="${id}"]`); const go = () => { SK = SK.filter((y) => y !== x); saveSK(); if (DET?.kind === 'list') renderDetail(); else renderMio(); toast(`${x.name}: eliminata`); }; if (card && !reduce) card.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.85 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); break; }
+    case 'hLiveEnd': openLive(); setTimeout(endAsk, 300); break;
+    case 'hLiveDel': { const name = LIVE.name; stopRest(); LIVE = null; saveLive(); renderMio(); toast(`${name}: sessione eliminata`); break; }
+    default:
+  }
+});
+
+function goMain() { closeOverlays(); if (LIVE_OPEN) closeLive(); if (DET) closeDetail(); setTimeout(() => { showPart('mio'); history.replaceState(history.state, '', location.pathname + location.search); toTop(); }, 90); }
+
+// =============================================================================
+// Avvio
+// =============================================================================
+$$('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic, 22)));
+$('#b-back').innerHTML = ic('back', 22, 2);
+const ARRIVAL = location.hash; // showPart lo cancella: lo tengo per l'arrivo da un altro punto dell'app
+initTopBar();
+renderLoc();
+showPart(location.hash.slice(1), false);
+if (LIVE?.stage === 'live') tickOn();
+if (LIVE?.stage === 'end') openLive();
+sqScan();
+const placeTab = () => { liquid($('#tab-ind'), $('.tab.on'), false); liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); };
+placeTab();
+slideTabFrom();
+addEventListener('resize', placeTab);
+document.addEventListener('follow', () => { if (part === 'community') renderCommunity(); });
+let FROM_HOME = false; const goHome = () => { location.href = `home.html${location.search}`; };
+// arrivando da un altro punto dell'app: un post (#post=t1) o l'avvio di una scheda (#start=corsa)
+(() => { const m = /^#(post|start|go|scheda)=([\w-]+)/.exec(ARRIVAL); if (!m) return;
+  if (m[1] === 'go' || m[1] === 'scheda') { FROM_HOME = true; history.replaceState(null, '', location.pathname + location.search); if (!sk(m[2])) return;
+    if (m[1] === 'scheda') openDetail('sk', m[2], false, false); else if (LIVE?.stage === 'live') openLive(false); else countdown(() => { newLive(sk(m[2]), null); openLive(false); }); return; }
+  if (m[1] === 'post') { showPart('community', false); if (allPosts().some((p) => p.id === m[2])) openDetail('post', m[2], false, false); }
+  else { history.replaceState(null, '', location.pathname + location.search); if (sk(m[2])) setTimeout(() => { ui.start = null; sheetStart(m[2]); }, 350); } })();
+if (ARRIVAL === '#nuova') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { ui.nsk = null; sheetNew(); }, 400); }
+document.fonts?.ready.then(() => { if (!tabSliding) placeTab(); else liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); sqScan(); });
+</script>
+</body>
+</html>

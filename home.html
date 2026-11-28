@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>LIVnESS · Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css">
+<style>
+/* l'imprevisto scelto, sulla card: cosa è cambiato, e Annulla */
+.imp-note { display: flex; align-items: center; gap: 10px; margin: -14px 0 18px; padding: 10px 8px 10px 12px; background: rgba(18, 19, 15, .1); color: var(--ink); font-size: 13.5px; line-height: 1.35; }
+.imp-note > svg { flex: none; }
+.imp-note .grow { flex: 1; min-width: 0; }
+.imp-note b { font-weight: 700; }
+.imp-note button { flex: none; padding: 6px 10px; border-radius: 10px; background: rgba(18, 19, 15, .12); font-size: 13px; font-weight: 700; color: var(--ink); }
+/* la giornata di chi ha appena iniziato: i posti vuoti, e la card che invita a costruirla */
+.day-empty { position: relative; flex: 0 0 calc(100% - 76px); height: 92px; margin: 0 38px; }
+.de-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--s3); }
+.de-slot { position: absolute; top: 50%; left: var(--x); width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; color: var(--c); }
+.de-slot svg { position: absolute; inset: 0; overflow: visible; }
+.de-slot circle { fill: color-mix(in srgb, var(--c) 10%, var(--bg)); stroke: color-mix(in srgb, var(--c) 70%, transparent); stroke-width: 1.5; stroke-dasharray: 4 5; transform-origin: center; animation: deTurn 24s linear infinite; }
+.de-slot > span { position: relative; display: grid; place-items: center; }
+@keyframes deTurn { to { transform: rotate(360deg); } }
+.meal.empty { background: var(--s1); color: var(--tx); }
+.meal.empty .eyebrow { color: var(--tx2); }
+.meal.empty .meal-name { color: var(--tx); }
+.de-acts { display: flex; flex-direction: column; gap: 8px; }
+</style>
+<script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
+<script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
+(function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
+  if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();
+/* arrivo dalla barra in basso: niente entrate ripetute, e il verso dello scivolamento */
+(function () { try { var f = sessionStorage.getItem('livness-tab-from'); if (!f) return; var o = ['home', 'dieta', 'allenamento', 'profilo'];
+  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab');
+  if (o.indexOf(f) > o.indexOf(me)) r.classList.add('vt-back'); } catch (e) {} })();</script>
+</head>
+<body data-tab="home">
+
+<!-- tasti in alto: indietro a sinistra (non in Home); le azioni rapide in un box: la campanella resta sempre, le altre cambiano con la pagina -->
+<div class="bar-pos">
+  <div class="bar-in">
+    <button type="button" class="back glassbox tap" data-r="17" id="b-back" aria-label="Indietro"></button>
+    <div class="acts glassbox" data-r="17">
+      <button type="button" class="tap" data-ic="bell" id="b-ntf" aria-label="Avvisi, 3 nuovi"><span class="count" id="ntf-n">3</span></button>
+      <span id="acts-ctx"></span>
+    </div>
+  </div>
+</div>
+
+<main class="app reel" id="reel">
+  <!-- Pagina 1 · Oggi: saluto, respiro, i pasti. Niente da compilare qui. -->
+  <section class="page p1" id="p-oggi" aria-label="Oggi">
+    <header class="top rise" style="--d:0"><span class="brand" aria-label="LIVnESS"><svg width="30" height="33" viewBox="594 681 451 502" aria-hidden="true"><path fill="currentColor" d="M1039.8 685.0C1039.8 685.0 1040.9 684.1 1040.5 687.4C1040.1 690.6 1038.8 698.1 1037.5 704.5C1036.1 710.9 1034.0 719.9 1032.5 725.5C1031.0 731.1 1029.9 733.7 1028.3 738.0C1026.8 742.3 1026.6 744.1 1023.1 751.5C1019.6 758.9 1011.9 773.7 1007.1 782.5C1002.2 791.3 999.2 796.3 994.0 804.5C988.9 812.7 982.0 823.3 976.0 831.5C970.1 839.7 962.5 847.8 958.2 853.5C953.8 859.2 960.0 852.4 950.0 865.5C940.0 878.6 898.1 932.0 898.1 932.0C898.1 932.0 893.0 933.1 899.5 932.8C906.0 932.6 920.1 931.1 937.0 930.3C953.9 929.4 985.8 927.9 1001.0 927.6C1016.2 927.2 1022.9 928.1 1028.5 928.1C1034.1 928.1 1033.2 927.5 1034.5 927.5C1035.8 927.5 1036.4 928.0 1036.4 928.0C1036.4 928.0 1037.0 929.5 1037.0 929.5C1037.0 929.5 1039.3 928.3 1034.5 933.6C1029.7 938.8 1016.9 952.5 1008.0 960.9C999.1 969.3 992.2 975.1 981.3 984.0C970.4 992.9 958.0 1001.7 942.5 1014.3C927.0 1026.9 902.6 1047.9 888.0 1059.6C873.4 1071.4 861.8 1079.5 855.0 1084.8C848.2 1090.1 850.9 1089.0 847.5 1091.5C844.0 1094.0 843.7 1092.9 834.5 1100.0C825.3 1107.1 802.1 1126.5 792.4 1134.0C782.8 1141.5 782.6 1140.6 776.5 1145.2C770.4 1149.8 761.7 1156.6 755.6 1161.5C749.5 1166.4 744.0 1171.6 740.1 1174.5C736.3 1177.4 732.5 1178.8 732.5 1178.8C732.5 1178.8 729.0 1176.9 729.0 1176.9C729.0 1176.9 723.5 1181.6 729.3 1173.5C735.2 1165.4 747.3 1148.2 764.3 1128.5C781.3 1108.8 815.2 1072.6 831.3 1055.5C847.5 1038.4 851.3 1035.8 861.0 1025.7C870.7 1015.7 889.4 995.0 889.4 995.0C889.4 995.0 894.9 993.5 887.5 994.2C880.1 995.0 859.2 997.4 845.0 999.6C830.8 1001.8 814.2 1005.1 802.0 1007.6C789.8 1010.0 777.4 1013.4 771.5 1014.5C765.6 1015.6 766.9 1014.0 766.9 1014.0C766.9 1014.0 765.0 1012.0 766.8 1009.0C768.6 1006.0 771.7 1002.3 777.5 996.1C783.3 990.0 793.4 979.8 801.6 972.0C809.9 964.2 812.3 963.7 827.0 949.6C841.7 935.5 872.3 904.5 890.1 887.5C907.9 870.5 933.8 847.5 933.8 847.5C933.8 847.5 934.3 846.7 933.0 847.1C931.7 847.5 930.7 847.7 926.0 849.9C921.3 852.1 911.0 857.6 905.0 860.4C899.0 863.1 896.5 864.0 890.0 866.3C883.5 868.7 871.8 872.6 866.0 874.4C860.2 876.1 861.9 874.8 855.5 876.7C849.1 878.5 836.3 883.2 827.5 885.5C818.7 887.8 813.3 888.1 802.5 890.7C791.7 893.2 774.4 897.3 762.5 900.7C750.6 904.0 739.4 907.7 731.0 910.9C722.6 914.0 717.8 916.8 712.0 919.8C706.2 922.8 700.4 926.1 696.0 928.8C691.6 931.6 690.6 932.1 685.5 936.2C680.4 940.3 670.6 948.5 665.1 953.5C659.6 958.5 656.0 962.2 652.5 966.1C649.0 970.0 646.4 973.2 644.0 976.7C641.6 980.2 640.7 981.8 637.8 987.0C635.0 992.2 629.4 1002.8 626.8 1008.0C624.3 1013.2 623.8 1015.1 622.7 1018.5C621.5 1021.9 620.5 1024.8 619.7 1028.5C618.8 1032.2 617.9 1037.1 617.6 1041.0C617.2 1044.9 617.4 1049.7 617.6 1052.0C617.7 1054.3 618.2 1051.8 618.5 1055.0C618.9 1058.2 618.7 1065.2 619.6 1071.5C620.5 1077.8 622.2 1086.9 623.8 1093.0C625.3 1099.1 626.0 1101.7 628.7 1108.0C631.5 1114.3 638.3 1126.9 640.2 1131.0C642.2 1135.1 640.4 1132.5 640.4 1132.5C640.4 1132.5 639.0 1132.5 639.0 1132.5C639.0 1132.5 627.8 1117.9 624.1 1112.5C620.3 1107.1 619.1 1104.6 616.8 1100.0C614.4 1095.4 612.3 1091.2 609.8 1085.0C607.3 1078.8 603.6 1069.2 601.8 1063.0C599.9 1056.8 599.2 1051.3 598.6 1047.5C598.1 1043.7 598.7 1041.8 598.5 1040.0C598.4 1038.2 597.7 1043.4 597.6 1037.0C597.4 1030.6 596.9 1010.9 597.6 1001.5C598.2 992.1 599.4 988.2 601.7 980.5C603.9 972.8 608.1 961.6 610.8 955.0C613.5 948.4 615.3 945.3 617.8 941.0C620.3 936.7 622.3 933.6 625.8 929.0C629.4 924.4 634.1 919.1 639.2 913.5C644.2 907.9 651.4 900.2 656.1 895.5C660.9 890.8 662.9 888.9 667.5 885.2C672.1 881.5 678.2 876.7 683.5 873.2C688.8 869.6 690.8 868.2 699.0 863.8C707.2 859.5 722.4 851.5 733.0 846.9C743.6 842.2 755.8 837.9 762.5 835.7C769.2 833.5 766.8 835.2 773.5 833.6C780.2 831.9 793.7 827.8 802.5 825.7C811.3 823.7 820.3 822.9 826.5 821.5C832.7 820.2 835.5 818.7 839.5 817.7C843.5 816.7 845.7 816.8 850.5 815.5C855.3 814.2 863.1 811.2 868.5 809.7C873.9 808.2 873.9 809.2 883.0 806.4C892.1 803.5 912.7 796.2 923.0 792.4C933.3 788.5 939.3 786.0 945.0 783.5C950.7 781.0 953.8 779.1 957.0 777.4C960.2 775.6 958.4 777.1 964.5 773.1C970.6 769.0 987.2 757.4 993.5 753.0C999.8 748.6 999.3 749.0 1002.0 746.6C1004.7 744.3 1007.1 741.7 1009.6 739.0C1012.1 736.3 1014.3 734.3 1017.0 730.5C1019.8 726.7 1023.6 720.8 1026.3 716.0C1029.1 711.2 1031.1 707.2 1033.3 702.0C1035.6 696.8 1039.8 685.0 1039.8 685.0Z"/></svg></span></header>
+    <section class="hello">
+      <span class="eyebrow rise" style="--d:1" id="date">Giovedì 10 dicembre</span>
+      <h1 class="display rise" style="--d:2" id="greet">Ciao, Nik</h1>
+    </section>
+
+    <!-- il centro resta vuoto: respiro -->
+    <div class="breath" aria-hidden="true"></div>
+
+    <section class="day rise" id="day" style="--d:4" aria-label="La giornata: i pasti e l'allenamento">
+      <div class="day-row" id="day-row"></div>
+    </section>
+
+    <article class="meal rise" style="--d:5" data-r="32" id="meal" aria-live="polite"></article>
+
+    <!-- l'invito a scorrere: dice cosa c'è sotto, e porta lì anche con un tocco -->
+    <button type="button" class="to-p2 rise" style="--d:6" data-act="page" data-p="2"><span class="sr" id="to-p2-t">Acqua, task e registro</span><span class="chev-b" data-ic="chevD"></span></button>
+  </section>
+
+  <!-- Pagina 2 · Da fare: tutto già aperto, si usa subito -->
+  <section class="page p2" id="p-fai" aria-label="Da fare">
+    <header class="top"><span class="brand" aria-label="LIVnESS"><svg width="30" height="33" viewBox="594 681 451 502" aria-hidden="true"><path fill="currentColor" d="M1039.8 685.0C1039.8 685.0 1040.9 684.1 1040.5 687.4C1040.1 690.6 1038.8 698.1 1037.5 704.5C1036.1 710.9 1034.0 719.9 1032.5 725.5C1031.0 731.1 1029.9 733.7 1028.3 738.0C1026.8 742.3 1026.6 744.1 1023.1 751.5C1019.6 758.9 1011.9 773.7 1007.1 782.5C1002.2 791.3 999.2 796.3 994.0 804.5C988.9 812.7 982.0 823.3 976.0 831.5C970.1 839.7 962.5 847.8 958.2 853.5C953.8 859.2 960.0 852.4 950.0 865.5C940.0 878.6 898.1 932.0 898.1 932.0C898.1 932.0 893.0 933.1 899.5 932.8C906.0 932.6 920.1 931.1 937.0 930.3C953.9 929.4 985.8 927.9 1001.0 927.6C1016.2 927.2 1022.9 928.1 1028.5 928.1C1034.1 928.1 1033.2 927.5 1034.5 927.5C1035.8 927.5 1036.4 928.0 1036.4 928.0C1036.4 928.0 1037.0 929.5 1037.0 929.5C1037.0 929.5 1039.3 928.3 1034.5 933.6C1029.7 938.8 1016.9 952.5 1008.0 960.9C999.1 969.3 992.2 975.1 981.3 984.0C970.4 992.9 958.0 1001.7 942.5 1014.3C927.0 1026.9 902.6 1047.9 888.0 1059.6C873.4 1071.4 861.8 1079.5 855.0 1084.8C848.2 1090.1 850.9 1089.0 847.5 1091.5C844.0 1094.0 843.7 1092.9 834.5 1100.0C825.3 1107.1 802.1 1126.5 792.4 1134.0C782.8 1141.5 782.6 1140.6 776.5 1145.2C770.4 1149.8 761.7 1156.6 755.6 1161.5C749.5 1166.4 744.0 1171.6 740.1 1174.5C736.3 1177.4 732.5 1178.8 732.5 1178.8C732.5 1178.8 729.0 1176.9 729.0 1176.9C729.0 1176.9 723.5 1181.6 729.3 1173.5C735.2 1165.4 747.3 1148.2 764.3 1128.5C781.3 1108.8 815.2 1072.6 831.3 1055.5C847.5 1038.4 851.3 1035.8 861.0 1025.7C870.7 1015.7 889.4 995.0 889.4 995.0C889.4 995.0 894.9 993.5 887.5 994.2C880.1 995.0 859.2 997.4 845.0 999.6C830.8 1001.8 814.2 1005.1 802.0 1007.6C789.8 1010.0 777.4 1013.4 771.5 1014.5C765.6 1015.6 766.9 1014.0 766.9 1014.0C766.9 1014.0 765.0 1012.0 766.8 1009.0C768.6 1006.0 771.7 1002.3 777.5 996.1C783.3 990.0 793.4 979.8 801.6 972.0C809.9 964.2 812.3 963.7 827.0 949.6C841.7 935.5 872.3 904.5 890.1 887.5C907.9 870.5 933.8 847.5 933.8 847.5C933.8 847.5 934.3 846.7 933.0 847.1C931.7 847.5 930.7 847.7 926.0 849.9C921.3 852.1 911.0 857.6 905.0 860.4C899.0 863.1 896.5 864.0 890.0 866.3C883.5 868.7 871.8 872.6 866.0 874.4C860.2 876.1 861.9 874.8 855.5 876.7C849.1 878.5 836.3 883.2 827.5 885.5C818.7 887.8 813.3 888.1 802.5 890.7C791.7 893.2 774.4 897.3 762.5 900.7C750.6 904.0 739.4 907.7 731.0 910.9C722.6 914.0 717.8 916.8 712.0 919.8C706.2 922.8 700.4 926.1 696.0 928.8C691.6 931.6 690.6 932.1 685.5 936.2C680.4 940.3 670.6 948.5 665.1 953.5C659.6 958.5 656.0 962.2 652.5 966.1C649.0 970.0 646.4 973.2 644.0 976.7C641.6 980.2 640.7 981.8 637.8 987.0C635.0 992.2 629.4 1002.8 626.8 1008.0C624.3 1013.2 623.8 1015.1 622.7 1018.5C621.5 1021.9 620.5 1024.8 619.7 1028.5C618.8 1032.2 617.9 1037.1 617.6 1041.0C617.2 1044.9 617.4 1049.7 617.6 1052.0C617.7 1054.3 618.2 1051.8 618.5 1055.0C618.9 1058.2 618.7 1065.2 619.6 1071.5C620.5 1077.8 622.2 1086.9 623.8 1093.0C625.3 1099.1 626.0 1101.7 628.7 1108.0C631.5 1114.3 638.3 1126.9 640.2 1131.0C642.2 1135.1 640.4 1132.5 640.4 1132.5C640.4 1132.5 639.0 1132.5 639.0 1132.5C639.0 1132.5 627.8 1117.9 624.1 1112.5C620.3 1107.1 619.1 1104.6 616.8 1100.0C614.4 1095.4 612.3 1091.2 609.8 1085.0C607.3 1078.8 603.6 1069.2 601.8 1063.0C599.9 1056.8 599.2 1051.3 598.6 1047.5C598.1 1043.7 598.7 1041.8 598.5 1040.0C598.4 1038.2 597.7 1043.4 597.6 1037.0C597.4 1030.6 596.9 1010.9 597.6 1001.5C598.2 992.1 599.4 988.2 601.7 980.5C603.9 972.8 608.1 961.6 610.8 955.0C613.5 948.4 615.3 945.3 617.8 941.0C620.3 936.7 622.3 933.6 625.8 929.0C629.4 924.4 634.1 919.1 639.2 913.5C644.2 907.9 651.4 900.2 656.1 895.5C660.9 890.8 662.9 888.9 667.5 885.2C672.1 881.5 678.2 876.7 683.5 873.2C688.8 869.6 690.8 868.2 699.0 863.8C707.2 859.5 722.4 851.5 733.0 846.9C743.6 842.2 755.8 837.9 762.5 835.7C769.2 833.5 766.8 835.2 773.5 833.6C780.2 831.9 793.7 827.8 802.5 825.7C811.3 823.7 820.3 822.9 826.5 821.5C832.7 820.2 835.5 818.7 839.5 817.7C843.5 816.7 845.7 816.8 850.5 815.5C855.3 814.2 863.1 811.2 868.5 809.7C873.9 808.2 873.9 809.2 883.0 806.4C892.1 803.5 912.7 796.2 923.0 792.4C933.3 788.5 939.3 786.0 945.0 783.5C950.7 781.0 953.8 779.1 957.0 777.4C960.2 775.6 958.4 777.1 964.5 773.1C970.6 769.0 987.2 757.4 993.5 753.0C999.8 748.6 999.3 749.0 1002.0 746.6C1004.7 744.3 1007.1 741.7 1009.6 739.0C1012.1 736.3 1014.3 734.3 1017.0 730.5C1019.8 726.7 1023.6 720.8 1026.3 716.0C1029.1 711.2 1031.1 707.2 1033.3 702.0C1035.6 696.8 1039.8 685.0 1039.8 685.0Z"/></svg></span></header>
+
+    <div class="wbox" id="hw">
+    <section class="block" data-r="30" id="tasks" data-w="task">
+      <button type="button" class="block-h" data-fold="tasks" aria-expanded="true">
+        <span class="sec-ic" id="t-ring"></span>
+        <span class="grow"><h2 class="title">Task di oggi</h2><p class="sub"><span class="num" id="t-done">1</span> di <span id="t-tot">4</span> fatti · <span id="t-pts">+1 punto</span></p></span>
+        <span class="chev" data-ic="chevD"></span>
+      </button>
+      <div class="block-b"><div class="block-in" id="task-list"></div></div>
+    </section>
+
+    <section class="block" data-r="30" id="reg" data-w="registro">
+      <button type="button" class="block-h" data-fold="reg" aria-expanded="true">
+        <span class="sec-ic" id="r-ring"></span>
+        <span class="grow"><h2 class="title">Registro giornaliero</h2><p class="sub">Del mattino · <span class="num" id="r-done">2</span> di 3</p></span>
+        <span class="chev" data-ic="chevD"></span>
+      </button>
+      <div class="block-b"><div class="block-in" id="reg-list"></div></div>
+    </section>
+
+    <section class="block" data-r="30" id="comm" data-w="community">
+      <button type="button" class="block-h" data-fold="comm" aria-expanded="true">
+        <span class="sec-ic solo"><span class="in" data-ic="users"></span></span>
+        <span class="grow"><h2 class="title">Community</h2><p class="sub" id="c-sub"></p></span>
+        <span class="chev" data-ic="chevD"></span>
+      </button>
+      <div class="block-b"><div class="block-in" id="comm-in"></div></div>
+    </section>
+    </div>
+    <button type="button" class="btn ghost edit-w tap" data-act="editW" id="edit-w"><span class="ic" data-ic="grid"></span>Modifica widget</button>
+  </section>
+</main>
+
+<!-- dove sei: due puntini a destra, quello acceso è lungo (si toccano anche) -->
+<div class="pager" id="pager">
+  <button type="button" class="on" data-act="page" data-p="1" aria-label="Oggi" aria-current="true"></button>
+  <button type="button" data-act="page" data-p="2" aria-label="Da fare"></button>
+</div>
+
+<nav class="tabbar" data-r="26" id="tabbar" aria-label="Sezioni">
+  <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
+  <button type="button" class="tab on tap" data-tab="home" aria-current="page"><span data-ic="home"></span>Home</button>
+  <button type="button" class="tab tap" data-tab="dieta"><span data-ic="leaf"></span>Dieta</button>
+  <button type="button" class="tab tap" data-tab="allenamento"><span data-ic="pulse"></span>Allenamento</button>
+  <button type="button" class="tab tap" data-tab="profilo"><span data-ic="user"></span>Profilo</button>
+</nav>
+
+<div class="peek-scrim" id="peek-scrim"></div>
+<div class="peek" data-r="20" id="peek" role="menu"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="ds.js"></script>
+<script>
+'use strict';
+// =============================================================================
+// Dati: la giornata d'esempio di Nik (giovedì 10 dicembre, ore 13:00), la stessa
+// della Home attuale. Per provare un'altra ora: home.html?ora=20
+// =============================================================================
+const q = new URLSearchParams(location.search);
+const S = {
+  name: (() => { try { return JSON.parse(localStorage.getItem('livness-account') || '{}').nome || 'Nik'; } catch { return 'Nik'; } })(),
+  now: q.get('ora') ? Math.round(Number(q.get('ora')) * 60) : 13 * 60,
+  meals: [
+    { slot: 'colazione', kind: 'colazione', label: 'Colazione', time: '7:15', dish: 'Bowl di yogurt greco', min: null, status: 'eaten' },
+    { slot: 'pranzo', kind: 'pranzo', label: 'Pranzo', time: '12:00', dish: 'Insalata di pasta con ceci, finocchio e arancia', min: 15, status: null },
+    { slot: 'spuntino', kind: 'spuntino', img: 0, label: 'Spuntino', time: '16:00', dish: 'Herboxa in acqua', min: null, status: null },
+    { slot: 'cena', kind: 'cena', label: 'Cena', time: '19:00', dish: 'Hamburger di legumi con patate o pane', min: null, status: null },
+  ],
+  sel: null,
+  // l'acqua è la stessa della Dieta (resta salvata sul telefono)
+  water: (() => { try { return JSON.parse(localStorage.getItem('livness-acqua') || 'null') ?? 4; } catch { return 4; } })(), waterGoal: 8,
+  // i task del giorno; quelli con «subs» si aprono toccando il riquadro
+  tasks: [
+    { key: 'spuntino', title: 'Spuntino', meal: 'spuntino' },
+    { key: 'creatina', title: 'Creatina 3–5 g', note: 'Con un pasto', done: true },
+    { key: 'domani', title: 'Prepara le cose per domani', plan: true, subs: [
+      { t: 'Moka pronta, fette biscottate sul tavolo, vestiti da palestra preparati', s: 'Prima della palestra di domani', done: false },
+      { t: 'Cuoci 170 g di pasta (peso a crudo) per il pranzo di domani', s: 'Pranzo di domani', done: false },
+      { t: 'Pesa 90 g di Herboxa nello shaker asciutto', s: 'Spuntino di domani', done: false },
+    ] },
+  ],
+  log: { sleep: '7–8', motivation: 4, mood: null },
+  // i widget della Home, nell'ordine in cui compaiono; on = visibile
+  // (la giornata e il pasto sono fissi in cima: non sono widget)
+  widgets: (() => { const def = [{ key: 'task', on: true }, { key: 'registro', on: true }, { key: 'community', on: true }]; try { const w = JSON.parse(localStorage.getItem('livness-home-widget') || 'null'); return w && w.length === 3 ? w : def; } catch { return def; } })(),
+  // l'allenamento di oggi: entra nel percorso della giornata, all'ora sua
+  workouts: [{ slot: 'wk', id: 'corsa', name: 'Ripetute in pista', time: '18:30', ic: 'run', c: 'var(--sc-5)', meta: '5 blocchi · circa 60 min' }],
+};
+// Chi ha appena iniziato: la giornata è vuota. I pasti arrivano dalla dieta che crea (MIA_DIETA),
+// gli allenamenti li aggiunge lui dal + (dalle sue schede), i task li scrive lui.
+if (NUOVO) {
+  S.meals = (MIA_DIETA?.slots || []).map((x) => ({ slot: x.slot, kind: x.slot, label: { colazione: 'Colazione', pranzo: 'Pranzo', spuntino: 'Spuntino', cena: 'Cena' }[x.slot], time: x.time, dish: x.name, min: null, status: null }));
+  S.tasks = []; S.workouts = [];
+  if (!localStorage.getItem('livness-acqua')) S.water = 0;
+}
+// pasti e allenamento di oggi: lo stato (mangiato / saltato) resta salvato e lo leggono
+// anche la Dieta, l'Allenamento e il Profilo (i grafici)
+const DAYLOG = 'livness-giornata';
+const dayStore = () => { try { return JSON.parse(localStorage.getItem(DAYLOG) || '{}'); } catch { return {}; } };
+(() => { const d = dayStore(); S.meals.forEach((m) => { if (d.meals && m.slot in d.meals) m.status = d.meals[m.slot]; }); if (d.wk !== undefined && S.workouts[0]) S.workouts[0].status = d.wk; })();
+function saveDay() {
+  try { localStorage.setItem(DAYLOG, JSON.stringify({ meals: Object.fromEntries(S.meals.filter((m) => !m.extra).map((m) => [m.slot, m.status])), wk: S.workouts[0]?.status || null, wkSkip: S.workouts.filter((w) => w.status === 'skipped').length })); } catch {}
+}
+// le schede (le stesse dell'Allenamento): per aggiungere un allenamento alla giornata dal +
+const SCHEDE = [
+  { id: 'A', name: 'Scheda A', ic: 'dumbbell', c: 'var(--sc-1)', meta: 'Total body · circa 60 min' },
+  { id: 'B', name: 'Scheda B', ic: 'dumbbell', c: 'var(--sc-2)', meta: 'Total body · circa 60 min' },
+  { id: 'corsa', name: 'Ripetute in pista', ic: 'run', c: 'var(--sc-5)', meta: '5 blocchi · circa 60 min' },
+  { id: 'nuoto', name: 'Nuoto in vasca', ic: 'swim', c: 'var(--sc-3)', meta: 'In vasca · circa 45 min' },
+  { id: 'calcio', name: 'Tecnica col pallone', ic: 'ball', c: 'var(--sc-4)', meta: 'Tecnica · circa 60 min' },
+  { id: 'min', name: 'Versione minima', ic: 'dumbbell', c: 'var(--sc-6)', meta: 'Il minimo · circa 25 min' },
+  { id: 'casa', name: 'Versione casa', ic: 'home', c: 'var(--sc-2)', meta: 'Senza attrezzi · circa 30 min' },
+];
+if (NUOVO) { const SPORT_IC = { palestra: 'dumbbell', casa: 'home', corsa: 'run', nuoto: 'swim', bici: 'bike', calcio: 'ball', escursione: 'mountain' };
+  let mine = []; try { mine = JSON.parse(localStorage.getItem('livness-schede') || '[]'); } catch {}
+  SCHEDE.splice(0, SCHEDE.length, ...mine.filter((x) => !x.archived).map((x) => ({ id: x.id, name: x.name, ic: SPORT_IC[x.sport] || 'pulse', c: `var(--sc-${x.c || 1})`, meta: x.note || 'La tua scheda · circa 45 min' }))); }
+const wkOf = (slot) => S.workouts.find((w) => w.slot === slot);
+const curWk = () => wkOf(S.sel);
+const isWkSel = () => Boolean(curWk());
+const isWk = (m) => S.workouts.includes(m);
+const WIDGETS = {
+  task: { el: '#tasks', label: 'Task di oggi', sub: 'Acqua, promemoria e i tuoi task' },
+  registro: { el: '#reg', label: 'Registro giornaliero', sub: 'Sonno, motivazione, come ti senti' },
+  community: { el: '#comm', label: 'Community', sub: 'Cerca persone, chi segui, suggerimenti' },
+};
+const SLEEP = ['Meno di 6', '6–7', '7–8', 'Più di 8'];
+const EXTRA = [
+  { key: 'extra_am', label: 'Spuntino prima di pranzo', short: 'Spuntino', time: '10:30' },
+  { key: 'extra_pm', label: 'Spuntino dopo pranzo', short: 'Spuntino', time: '14:30' },
+  { key: 'extra_precena', label: 'Spuntino prima di cena', short: 'Spuntino', time: '17:30' },
+  { key: 'extra_sera', label: 'Dopo cena', short: 'Dopo cena', time: '21:30' },
+];
+const NOW_EXTRA = 'extra_pm';
+// i piatti: uno per colazione, pranzo e cena; quattro diversi per gli spuntini, che
+// vanno a turno (il quinto riprende il primo), così due spuntini vicini si distinguono
+const SNACK_IMGS = ['spuntino_01_intreccio', 'spuntino_02_nastro', 'spuntino_03_avvolgente', 'spuntino_04_petali'];
+const plateSrc = (m) => `immagini/piatti/${m.kind === 'spuntino' ? SNACK_IMGS[(m.img || 0) % SNACK_IMGS.length] : m.kind}.png`;
+const PHOTO_POINTS = 10;
+// il saluto cambia ogni volta che apri l'app (mai lo stesso due volte di fila);
+// alcuni dipendono dall'ora. Niente forme al maschile o al femminile.
+const GREETINGS = (h) => [
+  'Ciao, {n}', 'Eccoti, {n}', 'Ehi, {n}', 'Rieccoci, {n}', 'Che bello rivederti, {n}',
+  ...(h < 12 ? ['Buongiorno, {n}', 'Pronti per oggi, {n}?'] : h < 18 ? ['Buon pomeriggio, {n}', 'Come va la giornata, {n}?'] : ['Buonasera, {n}', 'Ultimo sforzo, {n}']),
+];
+let uid = 0;
+
+// =============================================================================
+// I pasti di oggi: una fila che scorre, con tutti i pasti in ordine d'ora
+// (anche dieci spuntini). Tocca un pasto per vederlo sotto. Si aggiungono
+// solo dal «+» del riquadro colorato (un solo posto per farlo).
+// =============================================================================
+const meal = (slot) => S.meals.find((m) => m.slot === slot);
+const nextMeal = () => S.meals.find((m) => !m.status);
+const shownMeal = () => meal(S.sel) || nextMeal() || S.meals[S.meals.length - 1];
+// il colore viene dal tipo di pasto, lo stesso del suo piatto (non dall'ora)
+const fmtTime = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
+const mealColor = (m) => `var(--m-${m.kind})`;
+
+// la fila: i pasti e l'allenamento di oggi, in ordine d'ora
+const dayItems = () => [...S.meals, ...S.workouts.map((w) => ({ ...w, wk: true }))].sort((a, b) => toMin(a.time) - toMin(b.time));
+function renderDay() {
+  const row = $('#day-row'); const items = dayItems();
+  if (!items.length) {
+    row.innerHTML = `<div class="day-empty" aria-hidden="true"><span class="de-line"></span>${[['colazione', 'cup', 0], ['pranzo', 'bowl', 36], ['spuntino', 'apple', 68], ['cena', 'plate', 100]].map(([k, i, x]) => `<span class="de-slot" style="--x:${x}%;--c:var(--m-${k})"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/></svg><span>${ic(i, 19, 1.9)}</span></span>`).join('')}</div>`;
+    return;
+  }
+  row.innerHTML = items.map((m, i) => (m.wk
+    ? `<button type="button" class="dm wk tap" data-meal="${m.slot}" style="--mc:${m.c}">
+      <span class="dm-bg" data-r="24" aria-hidden="true"></span>
+      ${i < items.length - 1 ? '<span class="dm-seg" aria-hidden="true"></span>' : ''}
+      <span class="dm-plate wk-ic">${ic(m.ic, 26, 1.9)}<span class="dm-st" aria-hidden="true"></span></span>
+      <span class="dm-t">${m.time}</span>
+      <span class="dm-l">Allenamento</span>
+    </button>`
+    : `<button type="button" class="dm tap" data-meal="${m.slot}" style="--mc:${mealColor(m)}">
+      <span class="dm-bg" data-r="24" aria-hidden="true"></span>
+      ${i < items.length - 1 ? '<span class="dm-seg" aria-hidden="true"></span>' : ''}
+      <span class="dm-plate"><img src="${plateSrc(m)}" alt="" width="58" height="58" draggable="false"><span class="dm-st" aria-hidden="true"></span></span>
+      <span class="dm-t">${m.time}</span>
+      <span class="dm-l">${esc(m.label)}</span>
+    </button>`)).join('');
+  sqScan(row);
+  syncDay(false);
+}
+// aggiorna la fila sul posto: stato di ogni pasto, il filo, il punto di adesso,
+// quello scelto (portato in vista)
+function syncDay(animate = true) {
+  if (!dayItems().length) return;
+  const nx = nextMeal(); const sh = shownMeal(); const items = dayItems(); const selWk = isWkSel();
+  $$('.dm').forEach((b, i) => {
+    const it = items[i]; if (!it) return;
+    const on = it.wk ? S.sel === it.slot : !selWk && it.slot === sh.slot;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    if (it.wk) {
+      const skipped = it.status === 'skipped'; b.classList.toggle('skipped', skipped);
+      $('.dm-st', b).innerHTML = skipped ? ic('x', 11, 2.6) : '';
+      b.setAttribute('aria-label', `Allenamento alle ${it.time}: ${it.name}${skipped ? ', saltato' : ''}. Tieni premuto per ${skipped ? 'segnarlo come da fare' : 'segnarlo come saltato'}`);
+    } else {
+      const eaten = it.status === 'eaten'; const skipped = it.status === 'skipped';
+      b.classList.toggle('eaten', eaten); b.classList.toggle('skipped', skipped); b.classList.toggle('next', Boolean(nx && nx.slot === it.slot));
+      $('.dm-st', b).innerHTML = eaten ? ic('check', 13, 2.8) : skipped ? ic('x', 11, 2.6) : '';
+      const state = eaten ? 'mangiato' : skipped ? 'saltato' : nx?.slot === it.slot ? 'prossimo' : 'più tardi';
+      b.setAttribute('aria-label', `${it.label} alle ${it.time}, ${state}. Tieni premuto per ${it.extra ? 'eliminarlo' : 'segnarlo come saltato'}`);
+    }
+    // il filo verso quello dopo è pieno se questo è già fatto
+    const seg = $('.dm-seg', b); const after = items[i + 1];
+    if (seg && after) {
+      seg.classList.toggle('done', Boolean(it.status));
+      const t0 = toMin(it.time); const t1 = toMin(after.time);
+      const now = S.now >= t0 && S.now < t1 ? (S.now - t0) / Math.max(1, t1 - t0) : null;
+      seg.innerHTML = now == null ? '' : `<span class="dm-now" style="--p:${now.toFixed(3)}"></span>`;
+    }
+  });
+  const row = $('#day-row'); const sel = $(`.dm[data-meal="${selWk ? S.sel : sh.slot}"]`, row);
+  if (sel) row.scrollTo({ left: sel.offsetLeft - (row.clientWidth - sel.offsetWidth) / 2, behavior: animate && !reduce ? 'smooth' : 'auto' });
+}
+// un pasto in più (uno spuntino, anche a un orario preciso): entra al suo posto in
+// ordine d'ora, con il prossimo piatto blu, e diventa quello scelto
+function addMeal(x) {
+  // se l'ora è già passata l'hai già mangiato: entra come «mangiato»
+  const past = toMin(x.time) <= S.now;
+  const img = S.meals.filter((o) => o.kind === 'spuntino').reduce((n, o) => Math.max(n, (o.img || 0) + 1), 0);
+  const m = { slot: `x${++uid}`, kind: 'spuntino', img, label: x.short, time: x.time, dish: 'Aggiungi cosa hai mangiato', min: null, status: past ? 'eaten' : null, extra: true };
+  const i = S.meals.findIndex((o) => toMin(o.time) > toMin(m.time));
+  const dir = (i < 0 ? S.meals.length : i) > S.meals.indexOf(shownMeal()) ? 1 : -1;
+  const wasEmpty = !dayItems().length;
+  S.meals.splice(i < 0 ? S.meals.length : i, 0, m);
+  if (wasEmpty) { S.sel = m.slot; renderDay(); renderMeal(0); syncDay(false); toast(`${x.label} aggiunto alle ${x.time}`); return; }
+  S.sel = m.slot; renderDay(); renderMeal(dir);
+  // la fila è appena stata ridisegnata: la porto sul pasto nuovo con calma
+  const row = $('#day-row'); const el = $(`.dm[data-meal="${m.slot}"]`);
+  if (el) {
+    row.scrollTo({ left: el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    if (!reduce) $('.dm-plate', el).animate([{ opacity: 0, transform: 'scale(.6) rotate(-40deg)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: SPRING });
+  }
+  toast(`${x.label} aggiunto alle ${x.time}`);
+}
+// togli un pasto aggiunto da te (quelli del piano non si eliminano: si segnano «saltati»)
+function removeMeal(m) {
+  if (!m?.extra) return;
+  const el = $(`.dm[data-meal="${m.slot}"]`);
+  const wasShown = shownMeal().slot === m.slot;
+  const done = () => {
+    S.meals.splice(S.meals.indexOf(m), 1);
+    if (S.sel === m.slot) S.sel = null;
+    renderDay(); if (wasShown) renderMeal(-1);
+    toast(`${m.label} delle ${m.time} eliminato`);
+  };
+  if (el && !reduce) el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.7)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = done;
+  else done();
+}
+
+// =============================================================================
+// Due pagine, come un reel: scorri in su per passare da «Oggi» a «Da fare».
+// La pagina si aggancia da sola (scroll-snap); i puntini a destra dicono dove sei,
+// l'invito in fondo alla pagina 1 dice cosa c'è sotto. Home toccata di nuovo = torna su.
+// =============================================================================
+function renderGreet() {
+  const list = GREETINGS(Math.floor(S.now / 60)).map((g) => g.replace('{n}', S.name));
+  let last = null; try { last = localStorage.getItem('livness-saluto'); } catch {}
+  // tornando alla Home dalla barra non è una nuova apertura: resta il saluto di prima
+  if (last && document.documentElement.classList.contains('via-tab')) { $('#greet').textContent = last; return; }
+  const pool = list.filter((g) => g !== last);
+  const g = pool[Math.floor(Math.random() * pool.length)];
+  try { localStorage.setItem('livness-saluto', g); } catch {}
+  $('#greet').textContent = g;
+}
+// l'invito in fondo alla pagina 1 dice quante cose restano da fare
+function syncHint() {
+  const todo = counted().filter((x) => !x.done).length;
+
+}
+function initHint() {
+  document.addEventListener('click', () => setTimeout(syncHint, 50));
+  syncHint();
+}
+
+
+// =============================================================================
+// Il pasto
+// =============================================================================
+function mealInner() {
+  const m = shownMeal(); const nx = nextMeal(); const eaten = m.status === 'eaten'; const skipped = m.status === 'skipped';
+  const state = eaten ? 'Mangiato' : skipped ? 'Saltato' : nx && nx.slot === m.slot ? 'Prossimo' : 'Più tardi';
+  return `<div class="meal-in">
+    <div class="meal-top"><span class="eyebrow">${state} · ${m.label} · ${m.time}</span>
+      ${m.min ? `<span class="chip-time num">${ic('clock', 14, 2)}${m.min} min</span>` : ''}</div>
+    <h3 class="meal-name ${m.extra && !m.dishSet ? 'empty' : ''}">${esc(m.dish)}</h3>${impNote(m)}
+    <div class="meal-acts">
+      <button type="button" class="btn ink tap ${eaten ? 'done' : ''}" data-r="20" data-act="eat" aria-pressed="${eaten}" aria-description="Tieni premuto per segnarlo come saltato">${eaten ? ic('check', 20, 2.2) : ''}Mangiato</button>
+      <button type="button" class="ib on-c tap" data-r="20" data-act="impItem" aria-label="Un imprevisto con questo pasto">${ic('bolt', 22)}${m.imp ? '<span class="dot on"></span>' : ''}</button>
+      <label class="ib on-c tap" data-r="20" aria-label="Foto del piatto, più ${PHOTO_POINTS} punti">${ic('camera', 22)}<input type="file" accept="image/*" capture="environment" data-photo></label>
+    </div>
+  </div>`;
+}
+// la card dell'allenamento di oggi: quando, cosa, e Inizia
+const workoutInner = () => { const w = curWk(); const sk = w.status === 'skipped'; return `<div class="meal-in">
+    <div class="meal-top"><span class="eyebrow">${sk ? 'Saltato · ' : ''}Allenamento · ${w.time}</span><span class="chip-time num">${ic('clock', 14, 2)}${w.meta.split(' · ')[1].replace('circa ', '')}</span></div>
+    <h3 class="meal-name">${esc(w.name)}</h3>${impNote(w)}
+    <div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="wkStart">${ic('play', 18)}Inizia</button>
+      <button type="button" class="ib on-c tap" data-r="20" data-act="impItem" aria-label="Un imprevisto con questo allenamento">${ic('bolt', 22)}${w.imp ? '<span class="dot on"></span>' : ''}</button>
+      <button type="button" class="ib on-c tap" data-r="20" data-act="wkOpen" aria-label="Apri la scheda">${ic('list', 22)}</button></div></div>`; };
+function renderMeal(dir = 0) {
+  if (!dayItems().length) {
+    const card = $('#meal'); card.style.setProperty('--mc', 'var(--s1)'); card.classList.add('empty');
+    card.innerHTML = `<div class="meal-in"><span class="eyebrow">Oggi</span>
+      <h3 class="meal-name" style="margin-bottom:18px">La tua giornata è tutta da costruire.</h3>
+      <div class="de-acts"><button type="button" class="btn green block tap" data-r="20" data-act="goDieta">${ic('leaf', 18, 2)}Crea la tua dieta</button>
+        <button type="button" class="btn ghost block tap" data-r="20" data-act="topAdd">${ic('plus', 18, 2.2)}Aggiungi un pasto o un allenamento</button></div></div>`;
+    sqScan(card); return;
+  }
+  $('#meal').classList.remove('empty');
+  const card = $('#meal'); const m = shownMeal(); const wk = isWkSel();
+  card.style.setProperty('--mc', wk ? curWk().c : mealColor(m));
+  card.classList.toggle('skipped', wk ? curWk().status === 'skipped' : m.status === 'skipped');
+  const h0 = card.offsetHeight;
+  card.innerHTML = wk ? workoutInner() : mealInner(); sqScan(card);
+  const h1 = card.offsetHeight;
+  if (!h0) return;
+  morphHeight(card, h0, h1);
+  if (!reduce) {
+    card.firstElementChild.animate([{ opacity: 0, transform: `translateX(${dir * 44}px)` }, { opacity: 1, transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' });  }
+}
+function selectMeal(slot, dir) {
+  const cur = shownMeal(); const items = dayItems(); const curKey = isWkSel() ? S.sel : cur.slot;
+  if (slot === curKey) return;
+  if (dir == null) dir = items.findIndex((m) => m.slot === slot) > items.findIndex((m) => m.slot === curKey) ? 1 : -1;
+  S.sel = slot;
+  renderMeal(dir);
+  syncDay();
+}
+function setStatus(m, status, msg) {
+  m.status = status; saveDay();
+  syncTile('spuntino'); renderMeal(0); syncDay();
+  if (status && !reduce) $('#meal').animate([{ transform: 'scale(1.025, .975)' }, { transform: 'scale(1)' }], { duration: 700, easing: SPRING });
+  if (msg) toast(msg);
+  // fatto (o saltato): dopo un attimo si passa al pasto dopo
+  if (status && !isWk(m) && nextMeal()) setTimeout(() => { if (shownMeal().slot === m.slot) { const nx = nextMeal(); if (nx) { S.sel = m.slot; selectMeal(nx.slot, 1); S.sel = null; } } }, 900);
+}
+const toggleEat = () => { const m = shownMeal(); const on = m.status !== 'eaten'; setStatus(m, on ? 'eaten' : null, on ? `${m.label} segnato · buon appetito` : ''); };
+
+// tenendo premuto (come il 3D touch) esce un piccolo menu:
+// su «Mangiato» → «Saltato»; su un pasto della fila → «Saltato» se è del piano,
+// «Elimina» se l'hai aggiunto tu
+let hold = null; let swallowClick = false; let peekMeal = null;
+const HOLDABLE = '[data-act="eat"], .dm';
+document.addEventListener('pointerdown', (e) => {
+  swallowClick = false;
+  const b = e.target.closest(HOLDABLE); if (!b || e.button || (isWkSel() && b.matches('[data-act="eat"]'))) return;
+  b.classList.add('holding');
+  hold = { b, x: e.clientX, y: e.clientY, t: setTimeout(() => {
+    swallowClick = true; b.classList.remove('holding'); navigator.vibrate?.(12); hold = null;
+    const m = b.matches('.dm') ? (wkOf(b.dataset.meal) || meal(b.dataset.meal)) : shownMeal();
+    openPeek(b, m);
+  }, 480) };
+});
+const dropHold = () => { if (hold) { clearTimeout(hold.t); hold.b.classList.remove('holding'); hold = null; } };
+document.addEventListener('pointermove', (e) => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) dropHold(); });
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, dropHold));
+$('#day-row').addEventListener('scroll', dropHold, { passive: true });
+document.addEventListener('contextmenu', (e) => { if (e.target.closest(HOLDABLE)) e.preventDefault(); });
+// il tocco che chiude la pressione lunga non deve anche scegliere il pasto o segnarlo
+document.addEventListener('click', (e) => { if (swallowClick && e.target.closest(HOLDABLE)) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+function openPeek(btn, m) {
+  const pk = $('#peek'); peekMeal = m;
+  const items = [];
+  if (m.extra) items.push(`<button type="button" role="menuitem" class="danger" data-act="delMeal">${ic('trash', 20)}<span><b>Elimina</b><small>${esc(m.label)} delle ${m.time}</small></span></button>`);
+  else if (m.status === 'skipped') items.push(`<button type="button" role="menuitem" data-act="unskip">${ic('undo', 20)}<span><b>Non saltato</b><small>Torna da fare</small></span></button>`);
+  else items.push(`<button type="button" role="menuitem" data-act="skip">${ic('skip', 20)}<span><b>Saltato</b><small>${isWk(m) ? 'Non l\'ho fatto' : 'Non l\'ho mangiato'}</small></span></button>`);
+  if (!m.extra && m.status !== 'eaten') items.push(`<button type="button" role="menuitem" data-act="chg">${ic('swap', 20)}<span><b>Cambia</b><small>${isWk(m) ? 'Un\'altra delle tue schede' : 'Un altro piatto, solo oggi'}</small></span></button>`);
+  pk.innerHTML = items.join('');
+  const r = btn.getBoundingClientRect();
+  pk.style.left = `${Math.min(r.left, innerWidth - 252)}px`;
+  // sotto il tasto (non copre il piatto); se non c'è spazio, sopra
+  pk.style.top = `${r.bottom + 90 < innerHeight ? r.bottom + 10 : Math.max(12, r.top - 80)}px`;
+  (btn.matches('.dm') ? $('#day') : $('#meal')).classList.add('lift');
+  $('#peek-scrim').classList.add('on'); pk.classList.add('on');
+  requestAnimationFrame(() => sqScan(pk));
+}
+function closePeek() { $('#peek').classList.remove('on'); $('#peek-scrim').classList.remove('on'); $('#meal').classList.remove('lift'); $('#day').classList.remove('lift'); }
+
+// la card si trascina col dito: a sinistra il pasto dopo, a destra quello prima
+(function swipe() {
+  let st = null; const card = $('#meal');
+  card.addEventListener('pointerdown', (e) => { if (e.button || !S.meals.length || isWkSel()) return; st = { x: e.clientX, y: e.clientY, moved: false }; });
+  card.addEventListener('pointermove', (e) => {
+    if (!st) return;
+    const dx = e.clientX - st.x; const dy = e.clientY - st.y;
+    if (!st.moved && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) { st.moved = true; card.setPointerCapture(e.pointerId); }
+    if (!st.moved) return;
+    const i = S.meals.indexOf(shownMeal()); const edge = (dx > 0 && i === 0) || (dx < 0 && i === S.meals.length - 1);
+    card.firstElementChild.style.transform = `translateX(${dx * (edge ? 0.18 : 0.42)}px)`;
+    card.firstElementChild.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 500));
+  });
+  const end = (e) => {
+    if (!st) return; const s = st; st = null; if (!s.moved) return;
+    const inner = card.firstElementChild; const dx = e.clientX - s.x;
+    const to = S.meals[S.meals.indexOf(shownMeal()) + (dx < 0 ? 1 : -1)];
+    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', stop, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', stop, { capture: true }), 300);
+    if (Math.abs(dx) > 56 && to) { selectMeal(to.slot, dx < 0 ? 1 : -1); return; }
+    const from = inner.style.transform; inner.style.transform = ''; inner.style.opacity = '';
+    if (!reduce) inner.animate([{ transform: from }, { transform: 'none' }], { duration: 650, easing: SPRING });
+  };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+})();
+
+// la pagina del pasto è nella Dieta: ci si va come dalla barra in basso (l'indicatore scivola)
+function openMealPage(m) {
+  try { sessionStorage.setItem('livness-tab-from', 'home'); } catch {}
+  location.href = `dieta.html${location.search}${m.extra ? '' : `#pasto=${m.slot}`}`;
+}
+
+// =============================================================================
+// Task di oggi
+// =============================================================================
+const fmtL = (g) => String((g * 250) / 1000).replace('.', ',');
+const task = (key) => S.tasks.find((t) => t.key === key);
+function taskDone(t) {
+  if (t.meal) return meal(t.meal).status === 'eaten';
+  if (t.subs?.length) return t.subs.every((s) => s.done);
+  return Boolean(t.done);
+}
+const counted = () => [{ done: S.water >= S.waterGoal }, ...S.tasks.filter((t) => !t.mine).map((t) => ({ done: taskDone(t) }))];
+const checkSvg = (s = 16) => ic('check', s, 2.6);
+
+const subId = () => `s${++uid}`;
+S.tasks.forEach((t) => t.subs?.forEach((s) => { s.id = subId(); }));
+function subText(t) {
+  if (t.meal) return `${meal(t.meal).dish} · ${meal(t.meal).time}`;
+  if (t.subs?.length) return `${t.subs.filter((s) => s.done).length} di ${t.subs.length} ${t.plan ? 'pronte' : 'fatti'}`;
+  return t.mine ? '' : (t.note || '');
+}
+// un sottotask (uguale nel riquadro e nel design system)
+const subHTML = (t, s) => `<div class="sub-i ${s.done ? 'done' : ''}" data-sid="${s.id}">
+    <button type="button" class="sub-tg" data-act="sub" data-key="${t.key}" data-sid="${s.id}" aria-pressed="${s.done}"><span class="check sm ${s.done ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(s.t)}</b>${s.s ? `<small>${esc(s.s)}</small>` : ''}</span></button>
+    ${t.mine ? `<button type="button" class="sub-x tap" data-act="subDel" data-key="${t.key}" data-sid="${s.id}" aria-label="Togli il sottotask">${ic('x', 15, 2)}</button>` : ''}
+  </div>`;
+// il campo per aggiungere un sottotask: input + tasto verde (uguale ovunque)
+const subAddHTML = (key, extra = '') => `<div class="sub-add" data-key="${key}"><input class="input" maxlength="80" placeholder="Aggiungi un sottotask" autocomplete="off" enterkeyhint="done" aria-label="Nuovo sottotask" ${extra}><button type="button" class="ib tap" data-r="14" data-act="subAdd" data-key="${key}" aria-label="Aggiungi il sottotask">${ic('plus', 20, 2.2)}</button></div>`;
+function tileHTML(t) {
+  const done = taskDone(t);
+  const exp = Boolean(t.subs);
+  const sub = esc(subText(t));
+  // pagina operativa: i sottotask sono sempre in vista, niente da aprire
+  return `<div class="tile ${done ? 'done' : ''} ${exp ? 'open' : ''}" data-r="22" data-task="${t.key}">
+    <div class="trow">
+      <span class="row-t"><b>${esc(t.title)}</b>${sub ? `<small>${sub}</small>` : ''}</span>
+      ${t.mine ? '' : `<span class="pt ${done ? 'on' : ''}">+1</span>`}
+      <button type="button" class="check tap ${done ? 'on' : ''}" data-act="check" data-key="${t.key}" aria-pressed="${done}" aria-label="${esc(t.title)}">${checkSvg()}</button>
+    </div>
+    ${exp ? `<div class="subs" data-act="noop"><div class="subs-in">
+      ${t.subs.map((s) => subHTML(t, s)).join('')}
+      ${t.mine ? `${subAddHTML(t.key)}
+        <button type="button" class="btn danger block tap" data-r="20" data-act="delTask" data-key="${t.key}">Elimina il task</button>` : ''}
+    </div></div>` : ''}
+  </div>`;
+}
+function renderTasks() {
+  $('#task-list').innerHTML = `
+    <div class="tile water" data-r="24">
+      ${glassSVG()}
+      <div class="water-c">
+        <span class="lbl">Acqua <span class="pt" id="w-pt">+1</span></span>
+        <span class="water-v num"><span id="w-v">${fmtL(S.water)}</span><small> di ${fmtL(S.waterGoal)} L</small></span>
+        <span class="hint num" id="w-hint"></span>
+      </div>
+      <div class="water-btns">
+        <button type="button" class="ib plus tap" data-r="16" data-act="water" data-d="1" aria-label="Aggiungi un bicchiere (250 ml)">${ic('plus', 22, 2.2)}</button>
+        <button type="button" class="ib tap" data-r="16" data-act="water" data-d="-1" id="w-minus" aria-label="Togli un bicchiere">${ic('minus', 22, 2.2)}</button>
+      </div>
+    </div>
+    <div style="display:contents" id="tlist">${S.tasks.map(tileHTML).join('')}</div>
+    <button type="button" class="btn tonal block tap add" data-r="20" data-act="addTask">${ic('plus', 20, 2)}Aggiungi un task</button>`;
+  sqScan($('#tasks'));
+  W8.target = Math.min(1, S.water / S.waterGoal); W8.level = reduce ? W8.target : 0; W8.slosh = 1.2;
+  syncTasks();
+}
+// aggiorna un riquadro SUL POSTO (niente ridisegno): la spunta si disegna e «scatta» come nel design system,
+// e il campo del sottotask non perde il cursore
+function syncTile(key) {
+  const t = task(key); const tile = $(`.tile[data-task="${key}"]`);
+  if (!t || !tile) { syncTasks(); return; }
+  const done = taskDone(t);
+  tile.classList.toggle('done', done);
+  const c = $('.trow .check', tile);
+  if (done && !c.classList.contains('on')) popCheck(c);
+  c.classList.toggle('on', done); c.setAttribute('aria-pressed', String(done));
+  $('.trow .pt', tile)?.classList.toggle('on', done);
+  const small = $('.row-t small', tile); if (small) small.textContent = subText(t);
+  (t.subs || []).forEach((s) => {
+    const row = $(`.sub-i[data-sid="${s.id}"]`, tile); if (!row) return;
+    const sc = $('.check', row);
+    if (s.done && !sc.classList.contains('on')) popCheck(sc);
+    row.classList.toggle('done', s.done); sc.classList.toggle('on', s.done); $('.sub-tg', row).setAttribute('aria-pressed', String(s.done));
+  });
+  syncTasks();
+}
+// aggiunge un sottotask dal campo del riquadro: la riga entra, il campo si svuota e resta pronto
+function addSub(key) {
+  const t = task(key); const tile = $(`.tile[data-task="${key}"]`); const input = $('.sub-add input', tile);
+  const v = input.value.trim(); if (!v) { input.focus(); return; }
+  const s = { id: subId(), t: v, done: false }; t.subs.push(s);
+  const box = $('.subs', tile); const h0 = box.offsetHeight;
+  $('.sub-add', tile).insertAdjacentHTML('beforebegin', subHTML(t, s));
+  morphHeight(box, h0, box.offsetHeight);
+  const row = $(`.sub-i[data-sid="${s.id}"]`, tile);
+  if (!reduce) row.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  input.value = ''; input.focus({ preventScroll: true });
+  syncTile(key);
+}
+function delSub(key, sid) {
+  const t = task(key); const tile = $(`.tile[data-task="${key}"]`); const row = $(`.sub-i[data-sid="${sid}"]`, tile);
+  t.subs = t.subs.filter((s) => s.id !== sid);
+  const done = () => { row.remove(); syncTile(key); };
+  if (reduce) { done(); return; }
+  row.animate([{ opacity: 1, height: `${row.offsetHeight}px` }, { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 320, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = done;
+}
+function syncTasks() {
+  const st = counted(); const done = st.filter((x) => x.done).length;
+  $('#t-done').textContent = done; $('#t-tot').textContent = st.length;
+  $('#t-pts').textContent = `+${done} ${done === 1 ? 'punto' : 'punti'}`;
+  setRing($('#t-ring'), done / st.length);
+  $('#w-v').textContent = fmtL(S.water);
+  $('#w-hint').textContent = `${S.water} ${S.water === 1 ? 'bicchiere' : 'bicchieri'} su ${S.waterGoal}`;
+  $('#w-minus').disabled = S.water <= 0;
+  $('#w-pt').classList.toggle('on', S.water >= S.waterGoal);
+  W8.target = Math.min(1, S.water / S.waterGoal);
+}
+function toggleTile(tile) {
+  const t = task(tile.dataset.task); t.open = !t.open;
+  const box = $('.subs', tile);
+  const h0 = box.offsetHeight; tile.classList.toggle('open', t.open); tile.setAttribute('aria-expanded', String(t.open));
+  const h1 = box.offsetHeight;
+  morphHeight(box, h0, h1);
+  if (t.open && !reduce) $$('.sub-i, .sub-add, .btn.danger', box).forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + i * 45, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  if (t.open && t.mine && !t.subs.length) setTimeout(() => $('.sub-add input', tile)?.focus({ preventScroll: true }), 350);
+}
+
+// =============================================================================
+// Registro giornaliero (mattino)
+// =============================================================================
+function renderReg() {
+  const L = S.log;
+  const item = (key, label, ctrl) => `<div class="tile reg" data-r="22"><div class="reg-l">${label}<span class="check sm" data-ok="${key}" aria-hidden="true">${checkSvg(13)}</span></div>${ctrl}</div>`;
+  $('#reg-list').innerHTML = `
+    ${item('sleep', 'Sonno', `<div class="seg-w">${segHTML('sleep', SLEEP, L.sleep)}</div>`)}
+    ${item('motivation', 'Motivazione', `<div class="seg-w">${segHTML('motivation', [1, 2, 3, 4, 5], L.motivation)}<div class="seg-ends"><span>Poca</span><span>Tanta</span></div></div>`)}
+    ${item('mood', 'Come ti senti', `<div class="seg-w">${segHTML('mood', [1, 2, 3, 4, 5], L.mood)}<div class="seg-ends"><span>Male</span><span>Benissimo</span></div></div>`)}`;
+  sqScan($('#reg')); syncReg(false);
+}
+function syncReg(animate = true) {
+  const L = S.log; const reg = $('#reg');
+  if (!reg) return 3; // registro completato e già tolto dalla pagina
+  $$('.seg', reg).forEach((seg) => {
+    const name = seg.dataset.seg; const v = L[name];
+    const btns = $$('button', seg); const on = btns.find((b) => b.dataset.v === String(v));
+    btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-pressed', String(b === on)); });
+    const ind = $('.seg-ind', seg);
+    if (on) { const was = ind.classList.contains('on'); ind.classList.add('on'); liquid(ind, on, animate && was); } else ind.classList.remove('on');
+    const ok = $(`[data-ok="${name}"]`);
+    if (animate && v != null && !ok.classList.contains('on')) popCheck(ok);
+    ok.classList.toggle('on', v != null);
+  });
+  const done = ['sleep', 'motivation', 'mood'].filter((k) => L[k] != null).length;
+  $('#r-done').textContent = done; setRing($('#r-ring'), done / 3);
+  return done;
+}
+function closeReg() {
+  const el = $('#reg'); if (!el || el.dataset.closing) return; el.dataset.closing = '1'; const h = el.offsetHeight;
+  el.animate([{ height: `${h}px`, opacity: 1, marginTop: '16px', transform: 'scale(1)' }, { height: '0px', opacity: 0, marginTop: '0px', transform: 'scale(.96)' }], { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => el.remove();
+}
+
+// =============================================================================
+// Finestre dal basso
+// =============================================================================
+// «Modifica widget»: le sezioni tremano appena, si spostano col dito, il «−» le toglie,
+// in alto + per rimetterle e la spunta per finire (anche in fondo alla pagina)
+let wEdit = false;
+const saveW = () => { try { localStorage.setItem('livness-home-widget', JSON.stringify(S.widgets)); } catch {} };
+function applyWidgets(first = false) {
+  const box = $('#hw');
+  S.widgets.forEach((w) => { const el = $(WIDGETS[w.key].el); if (!el) return; box.appendChild(el); el.hidden = !w.on;
+    if (first && !w.open) { el.classList.add('closed'); $('.block-h', el)?.setAttribute('aria-expanded', 'false'); $('.block-b', el).style.height = ''; } });
+}
+// tenendo premuta l'intestazione di un widget: tenerlo sempre aperto, o tornare chiuso di default
+holdMenu('#hw > .block > .block-h', (h) => { if (wEdit) return null; const k = h.closest('[data-w]').dataset.w; const w = S.widgets.find((x) => x.key === k);
+  return [w.open ? { i: 'chevD', t: 'Chiudi di default', s: 'Si apre quando lo tocchi', act: 'hPin', data: { w: k } } : { i: 'checks', t: 'Tieni sempre aperto', s: 'Anche le prossime volte', act: 'hPin', data: { w: k } }]; });
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#peek [data-act="hPin"]'); if (!el) return; const w = S.widgets.find((x) => x.key === el.dataset.w); w.open = !w.open; saveW();
+  const blk = $(WIDGETS[w.key].el); const fold = $('.block-h', blk); const isOpen = !blk.classList.contains('closed');
+  if (w.open !== isOpen) toggleBlock(fold);
+  toast(w.open ? `${WIDGETS[w.key].label}: sempre aperto` : `${WIDGETS[w.key].label}: chiuso di default`);
+});
+function setWEdit(on) {
+  wEdit = on; wEditOn($('#hw'), on);
+  $('#edit-w').outerHTML = on ? `<button type="button" class="btn green block tap w-done" data-r="20" data-act="wDone" id="edit-w">${ic('check', 18, 2.4)}Fine</button>`
+    : `<button type="button" class="btn ghost edit-w tap" data-act="editW" id="edit-w"><span class="ic">${ic('grid', 18, 1.9)}</span>Modifica widget</button>`;
+  sqScan($('#p-fai')); onPageChange(page, true);
+  toast(on ? 'Tieni premuta una sezione e spostala' : 'Widget salvati');
+}
+function sheetWAdd() {
+  const off = S.widgets.filter((w) => !w.on || !$(WIDGETS[w.key].el));
+  openSheet({ title: 'Aggiungi un widget', body: off.length ? off.map((w) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="wShow" data-w="${w.key}"><span class="grow"><b>${WIDGETS[w.key].label}</b><small>${WIDGETS[w.key].sub}</small></span>${ic('plus', 20, 2.2)}</button>`).join('') : '<p class="sub" style="margin:0 2px">Ci sono già tutti.</p>' });
+}
+// le azioni in alto: la prima pagina (+ per un pasto o un allenamento, calendario), la seconda (un task, i widget), la modifica (+, fine)
+function onPageChange(n, force = false) {
+  if (wEdit && n === 2) { setTopActions([{ ic: 'plus', label: 'Aggiungi un widget', act: 'wAdd' }, { ic: 'check', label: 'Fine', act: 'wDone' }], true); return; }
+  if (wEdit && n === 1) { wEdit = false; wEditOn($('#hw'), false); setWEditBtn(); }
+  setTopActions(n === 2 ? [{ ic: 'plus', label: 'Aggiungi un task', act: 'addTask' }, { ic: 'grid', label: 'Modifica widget', act: 'editW' }]
+    : [{ ic: 'plus', label: 'Aggiungi un pasto o un allenamento', act: 'topAdd' }, { ic: 'calendar', label: 'Calendario', act: 'topCal', id: 'b-cal' }], !force || true);
+}
+const setWEditBtn = () => { $('#edit-w').outerHTML = `<button type="button" class="btn ghost edit-w tap" data-act="editW" id="edit-w"><span class="ic">${ic('grid', 18, 1.9)}</span>Modifica widget</button>`; };
+
+// =============================================================================
+// Il widget Community: cerca le persone, chi segui (tocchi e vedi il profilo), qualche
+// suggerimento con «Segui», e «Gestisci» per smettere di seguire qualcuno
+// =============================================================================
+const hcRow = (p) => `<div class="hc-row"><button type="button" class="hc-p tap" data-act="person" data-n="${esc(p.n)}">${avHTML(p.n, p.c, 40)}<span class="grow"><b>${esc(p.n)}</b><small>${esc(p.posts[0]?.[0] || '')}</small></span></button><button type="button" class="btn sm ${isFollowing(p.n) ? 'tonal' : 'green'} tap" data-act="hcFollow" data-n="${esc(p.n)}">${isFollowing(p.n) ? 'Segui già' : 'Segui'}</button></div>`;
+function renderComm() {
+  const fol = following().map(person).filter(Boolean); const sug = PEOPLE.filter((p) => !isFollowing(p.n)).slice(0, 5);
+  $('#c-sub').textContent = fol.length ? `Segui ${fol.length} ${fol.length === 1 ? 'persona' : 'persone'}` : 'Trova chi ti ispira';
+  $('#comm-in').innerHTML = `<label class="search pk-search">${ic('search', 18, 2)}<input class="input" type="search" id="hc-q" placeholder="Cerca una persona" autocomplete="off" aria-label="Cerca una persona"></label>
+    <div id="hc-res"></div>
+    ${fol.length ? `<p class="hc-t">Aggiornamenti</p><div class="hc-ring"><button type="button" class="tap hc-plus" data-act="hcManage"><span class="ring-av plus">${ic('users', 22, 2)}</span><small>Chi segui</small></button>${fol.map((p, k) => `<button type="button" class="tap" data-act="story" data-k="${k}" aria-label="Gli aggiornamenti di ${esc(p.n)}"><span class="ring-av ${allSeen(p.n) ? 'seen' : ''}">${avHTML(p.n, p.c, 58)}</span><small>${esc(p.n.split(/[ ,]/)[0])}</small></button>`).join('')}</div>` : ''}
+    ${sug.length ? `<p class="hc-t">Da scoprire</p><div class="hc-cards">${sug.map((p) => `<div class="hc-card sug" data-r="24" style="--hc:${p.c}"><button type="button" class="hc-open tap" data-act="person" data-n="${esc(p.n)}">${avHTML(p.n, '#fff', 54)}<b>${esc(p.n)}</b><small>${esc(p.posts[0]?.[0] || '')}</small></button><button type="button" class="btn sm hc-fol tap" data-act="hcFollow" data-n="${esc(p.n)}">${ic('plus', 15, 2.4)}Segui</button></div>`).join('')}</div>` : ''}`;
+  sqScan($('#comm'));
+}
+function hcSearch(q) {
+  const v = q.trim().toLowerCase(); const box = $('#hc-res');
+  box.innerHTML = v ? `<div class="tile hc" data-r="22">${PEOPLE.filter((p) => p.n.toLowerCase().includes(v)).map((p) => hcRow(p)).join('') || '<p class="sub" style="margin:0">Nessuno con questo nome.</p>'}</div>` : '';
+  sqScan(box);
+}
+
+// gli avvisi della Home (il foglio è in ds.js)
+function notifRows() {
+  const nx = nextMeal(); const todo = counted().filter((x) => !x.done).length;
+  return [{ i: 'chat', t: '1 messaggio nuovo', s: 'Da chi ti segue' }, nx && { i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `Alle ${nx.time}` }, todo && { i: 'list', t: `${todo} ${todo === 1 ? 'cosa' : 'cose'} da fare oggi`, s: 'I tuoi task' }];
+}
+// il + in alto: cosa aggiungi alla giornata
+function sheetAdd() {
+  openSheet({ title: 'Aggiungi alla giornata',
+    body: `<button type="button" class="opt tap tap-soft" data-r="20" data-act="addFood"><span class="ico">${ic('plate', 20)}</span><span class="grow"><b>Cibo</b><small>Uno spuntino o qualcosa in più</small></span>${ic('chevR', 18, 2)}</button>
+      <button type="button" class="opt tap tap-soft" data-r="20" data-act="addWk"><span class="ico">${ic('pulse', 20)}</span><span class="grow"><b>Allenamento</b><small>Una delle tue schede, all'ora che vuoi</small></span>${ic('chevR', 18, 2)}</button>` });
+}
+function sheetAddWk() {
+  if (!SCHEDE.length) { openSheet({ title: 'Non hai ancora schede', sub: 'Il tuo allenamento lo costruisci tu', body: `<button type="button" class="btn green block tap" data-r="20" data-act="goAllena">${ic('plus', 18, 2.4)}Crea la tua prima scheda</button>` }); return; }
+  const hh = fmtTime(Math.min(23 * 60 + 30, Math.ceil(S.now / 30) * 30)).padStart(5, '0');
+  openSheet({ title: 'Che allenamento?', sub: "Entra nella giornata, all'ora che scegli",
+    body: `${SCHEDE.map((x, i) => `<button type="button" class="opt tap tap-soft ${i ? '' : 'on'}" data-r="20" data-act="wkPick" data-id="${x.id}" aria-pressed="${!i}"><span class="ico" style="color:${x.c}">${ic(x.ic, 20)}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.meta)}</small></span><span class="radio"></span></button>`).join('')}
+      <label class="opt" data-r="20"><span class="t">${ic('clock', 18, 2)}</span><span class="grow"><b>Ora</b></span><input type="time" class="time-in" id="wk-time" value="${hh}" step="300" aria-label="Ora dell'allenamento"></label>
+      <button type="button" class="btn green block tap" data-r="20" data-act="wkAdd" style="margin-top:8px">Aggiungi</button>` });
+}
+function addWorkout(id, time) {
+  const x = SCHEDE.find((o) => o.id === id); if (!x) return;
+  const w = { ...x, slot: `wk${++uid}`, time, status: null }; const wasEmpty = !dayItems().length; S.workouts.push(w);
+  if (wasEmpty) { S.sel = w.slot; renderDay(); renderMeal(0); syncDay(false); toast(`${x.name} aggiunto alle ${time}`); return; }
+  renderDay(); selectMeal(w.slot); toast(`${x.name} aggiunto alle ${time}`);
+}
+
+// IL FULMINE sulla card: un imprevisto legato a quel pasto o a quell'allenamento. Se ne sceglie uno, e
+// succede subito qualcosa: il piatto cambia (niente cucina, poco tempo), l'allenamento diventa un altro
+// (niente palestra, poco tempo), oppure sulla card compare come comportarsi. Si annulla dalla card.
+// (La giornata intera, «giorno down», si segna in fondo alla stessa finestra.)
+const IMP_ITEM = 'livness-imprevisti-pasti';
+const impAll = () => { try { return JSON.parse(localStorage.getItem(IMP_ITEM) || '{}'); } catch { return {}; } };
+const impOf = (slot) => new Set(impAll()[slot] ? [].concat(impAll()[slot]) : []);
+const impKey = (slot) => [].concat(impAll()[slot] || [])[0] || null;
+const NOCOOK = { colazione: 'Yogurt greco, frutta e frutta secca', pranzo: 'Panino integrale con tonno, pomodoro e rucola', spuntino: 'Frutta e una manciata di mandorle', cena: 'Insalata di ceci, feta e verdure crude' };
+const PRESTO = { colazione: 'Pane tostato, ricotta e miele', pranzo: 'Insalata di legumi pronti e pane integrale', spuntino: 'Yogurt greco e una banana', cena: 'Uova strapazzate, verdure al vapore e pane' };
+const IMP_MEAL = [
+  { k: 'fuori', l: 'Mangio fuori', s: 'Ti diciamo cosa scegliere', note: 'Fuori casa: una proteina, verdure e un carboidrato. Poco condimento.' },
+  { k: 'cucina', l: 'Niente cucina', s: 'Cambiamo il piatto con uno che non si cucina', dish: NOCOOK },
+  { k: 'tempo', l: 'Poco tempo', s: 'Cambiamo il piatto con uno pronto in 5 minuti', dish: PRESTO },
+  { k: 'fame', l: 'Poca fame', s: 'Una porzione più piccola', note: 'Porzione più piccola: tieni la proteina, dimezza il resto.' },
+];
+const IMP_WK = [
+  { k: 'tempo', l: 'Poco tempo', s: 'Passiamo alla versione minima', to: 'min', note: 'Versione corta: metà delle serie, stesse pause.' },
+  { k: 'palestra', l: 'Niente palestra', s: 'Passiamo alla versione a casa', to: 'casa', note: 'A casa: gli esercizi diventano a corpo libero.' },
+  { k: 'energia', l: 'Poca energia', s: 'Meno carico, stessi esercizi', note: 'Carichi più leggeri del 20%, stessi esercizi.' },
+  { k: 'dolore', l: 'Un dolore o un fastidio', s: 'Togliamo gli esercizi che lo toccano', note: 'Quando inizi, dici dove: togliamo gli esercizi che lo toccano.' },
+];
+function impSave(slot, k) { const all = impAll(); if (k) all[slot] = [k]; else delete all[slot]; try { localStorage.setItem(IMP_ITEM, JSON.stringify(all)); } catch {} }
+// applica l'imprevisto: cosa cambia davvero, e la riga che resta sulla card
+function impApply(m, x) {
+  const wk = isWk(m); impUndo(m, false); m.imp = { k: x.k, l: x.l, note: x.note || '' };
+  if (!wk && x.dish) { m.orig = m.dish; m.dish = x.dish[m.kind] || x.dish.pranzo; m.imp.note = x.k === 'cucina' ? 'Senza cucinare: il piatto è cambiato.' : 'Pronto in 5 minuti: il piatto è cambiato.'; }
+  if (wk && x.to) { const sc = SCHEDE.find((y) => y.id === x.to && y.id !== m.id); if (sc) { m.orig = { id: m.id, name: m.name, ic: m.ic, c: m.c, meta: m.meta }; Object.assign(m, { id: sc.id, name: sc.name, ic: sc.ic, c: sc.c, meta: sc.meta }); m.imp.note = `Al posto di «${m.orig.name}».`; } }
+  impSave(m.slot, x.k);
+}
+function impUndo(m, save = true) {
+  if (m.orig) { if (typeof m.orig === 'string') m.dish = m.orig; else Object.assign(m, m.orig); }
+  delete m.orig; delete m.imp; if (save) impSave(m.slot, null);
+}
+const impNote = (m) => (m.imp ? `<div class="imp-note" data-r="16">${ic('bolt', 16, 2.2)}<span class="grow"><b>${esc(m.imp.l)}</b>${m.imp.note ? ` · ${esc(m.imp.note)}` : ''}</span><button type="button" class="tap" data-act="impUndo">Annulla</button></div>` : '');
+function sheetImpItem() {
+  const w = curWk(); const m = w || shownMeal(); const k = m.imp?.k; const down = imprev().has('down');
+  openSheet({ title: 'Un imprevisto?', sub: `${w ? `Allenamento · ${esc(w.name)}` : esc(m.label)} delle ${m.time}: scegli cosa succede`,
+    body: `${(w ? IMP_WK : IMP_MEAL).map((x) => `<button type="button" class="opt tap tap-soft ${k === x.k ? 'on' : ''}" data-r="20" data-act="impI" data-k="${x.k}" aria-pressed="${k === x.k}"><span class="grow"><b>${x.l}</b><small>${x.s}</small></span><span class="radio"></span></button>`).join('')}
+      <p class="pbox-t" style="margin:18px 4px 8px">Tutta la giornata</p>
+      <button type="button" class="opt tap tap-soft ${down ? 'on' : ''}" data-r="20" data-act="impDown" aria-pressed="${down}"><span class="grow"><b>Giorno down</b><small>Il minimo per oggi, senza sensi di colpa</small></span><span class="radio"></span></button>` });
+}
+// la pressione lunga: «Cambia» il piatto (altri piatti dello stesso pasto) o l'allenamento (le tue schede)
+const ALT = {
+  colazione: ['Porridge con latte', 'Bowl di yogurt greco', 'Colazione salata', 'Pane tostato, ricotta e miele'],
+  pranzo: ['Pasta mista con lenticchie e zucca', 'Riso con tofu saltato e verza', 'Pasta con ragù di soia', 'Insalata di pasta con ceci, finocchio e arancia', 'Panino integrale con tonno, pomodoro e rucola'],
+  spuntino: ['Herboxa in acqua', 'Yogurt greco e una banana', 'Frutta e una manciata di mandorle'],
+  cena: ['Hamburger di legumi con patate o pane', 'Seitan alla piastra, patate e pane', 'Salmone, riso basmati e zucchine', 'Uova strapazzate, verdure al vapore e pane'],
+};
+function sheetChange(m) {
+  if (isWk(m)) {
+    const list = SCHEDE.filter((x) => x.id !== m.id);
+    openSheet({ title: 'Cambia allenamento', sub: `Alle ${m.time}, al posto di «${esc(m.name)}»`,
+      body: list.length ? list.map((x) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="chgWk" data-id="${x.id}"><span class="ico" style="color:${x.c}">${ic(x.ic, 20)}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.meta)}</small></span>${ic('chevR', 16, 2.2)}</button>`).join('') : '<p class="sub" style="margin:0 4px">Non hai altre schede. Le crei nell\'Allenamento.</p>' });
+    return;
+  }
+  const list = (ALT[m.kind] || []).filter((n) => n !== m.dish);
+  openSheet({ title: `Cambia ${m.label.toLowerCase()}`, sub: `Solo oggi, al posto di «${esc(m.dish)}»`,
+    body: list.map((n) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="chgDish" data-n="${esc(n)}"><span class="grow"><b>${esc(n)}</b></span>${ic('chevR', 16, 2.2)}</button>`).join('') });
+}
+function sheetWhich() {
+  openSheet({ title: 'Che pasto è?', sub: 'Poi aggiungi foto e alimenti',
+    body: `${EXTRA.map((x) => `<button type="button" class="opt tap tap-soft ${x.key === NOW_EXTRA ? 'on' : ''}" data-r="20" data-act="whichOpt" data-k="${x.key}" aria-pressed="${x.key === NOW_EXTRA}"><span class="t num">${x.time}</span><span class="grow"><b>${x.label}</b><small>${x.key === NOW_EXTRA ? 'Adesso' : toMin(x.time) < S.now ? "Se l'hai mangiato prima" : 'Più tardi'}</small></span><span class="radio"></span></button>`).join('')}
+      <label class="opt tap tap-soft" data-r="20" data-act="whichOpt" data-k="custom" aria-pressed="false"><span class="t">${ic('clock', 18, 2)}</span><span class="grow"><b>A un orario preciso</b><small>Scegli tu l'ora</small></span><input type="time" class="time-in" id="which-time" value="${String(Math.floor(S.now / 60)).padStart(2, '0')}:${String(S.now % 60).padStart(2, '0')}" step="300" aria-label="Ora del pasto"></label>
+      <button type="button" class="btn green block tap" data-r="20" data-act="addExtra" style="margin-top:8px">Aggiungi</button>` });
+}
+// nuovo task: il nome e, se servono, i sottotask (Invio su un sottotask ne aggiunge un altro)
+function sheetTask() {
+  openSheet({ title: 'Nuovo task', sub: 'Una cosa da ricordarti oggi',
+    body: `<form id="task-form" style="display:flex;flex-direction:column;gap:8px">
+      <input class="input" name="text" required maxlength="80" placeholder="Es. pulire casa, fare la spesa" autocomplete="off" aria-label="Il task">
+      <span class="form-l">Sottotask, se servono</span>
+      <div id="sf-list" class="subs-in" style="padding-top:0"></div>
+      ${subAddHTML('new', 'id="sf-in"')}
+      <button type="submit" class="btn green block tap" data-r="20" style="margin-top:10px">Aggiungi a oggi</button></form>`,
+    onOpen: (sh) => setTimeout(() => $('input', sh).focus({ preventScroll: true }), 350) });
+}
+// nella finestra: il sottotask scritto diventa una riga sopra il campo, che si svuota e resta pronto
+function sfAdd() {
+  const input = $('#sf-in'); const v = input.value.trim(); if (!v) { input.focus(); return; }
+  $('#sf-list').insertAdjacentHTML('beforeend', `<div class="sub-i"><span class="check sm" aria-hidden="true">${checkSvg(13)}</span><span class="tx" style="flex:1"><b>${esc(v)}</b></span><input type="hidden" name="sub" value="${esc(v)}"><button type="button" class="sub-x tap" data-act="sfDel" aria-label="Togli il sottotask">${ic('x', 15, 2)}</button></div>`);
+  const row = $('#sf-list').lastElementChild;
+  if (!reduce) row.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  input.value = ''; input.focus();
+}
+
+
+// =============================================================================
+// Tocchi
+// =============================================================================
+document.addEventListener('click', (e) => {
+  const mb = e.target.closest('[data-meal]');
+  if (mb && mb.tagName === 'BUTTON') {
+    const w = wkOf(mb.dataset.meal);
+    if (w) { if (S.sel === w.slot) { location.href = `allenamento.html${location.search}#scheda=${w.id}`; } else selectMeal(w.slot); return; }
+    if (!isWkSel() && mb.dataset.meal === shownMeal().slot) openMealPage(shownMeal()); else selectMeal(mb.dataset.meal); return;
+  }
+  if (e.target.closest('#meal') && dayItems().length && !e.target.closest('button, label, input')) { if (isWkSel()) { location.href = `allenamento.html${location.search}#scheda=${curWk().id}`; } else openMealPage(shownMeal()); return; }
+  const tab = e.target.closest('.tab');
+  if (tab) { tabTap(tab); return; }
+  const fold = e.target.closest('[data-fold]');
+  if (fold) { toggleBlock(fold); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const d = el.dataset;
+  switch (d.act) {
+    case 'noop': break;
+    case 'page': goPage(Number(d.p)); break;
+    case 'eat': toggleEat(); break;
+    case 'skip': { closePeek(); const m = peekMeal || shownMeal(); setStatus(m, 'skipped', `${isWk(m) ? 'Allenamento' : m.label} segnato come saltato`); break; }
+    case 'unskip': { closePeek(); setStatus(peekMeal || shownMeal(), null, ''); break; }
+    case 'delMeal': { closePeek(); const m = peekMeal; setTimeout(() => removeMeal(m), 180); break; }
+    case 'which': sheetWhich(); break;
+    case 'topAdd': sheetAdd(); break;
+    case 'goDieta': location.href = `dieta.html${location.search}`; break;
+    case 'goAllena': location.href = `allenamento.html${location.search}#nuova`; break;
+    case 'addFood': closeSheet(); setTimeout(sheetWhich, 260); break;
+    case 'addWk': closeSheet(); setTimeout(sheetAddWk, 260); break;
+    case 'wkPick': $$('[data-act="wkPick"]').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); break;
+    case 'wkAdd': { const id = $('[data-act="wkPick"].on')?.dataset.id || 'A'; const v = ($('#wk-time').value || fmtTime(S.now)).replace(/^0(\d)/, '$1'); closeSheet(); setTimeout(() => addWorkout(id, v), 250); break; }
+    case 'impItem': sheetImpItem(); break;
+    case 'impI': { const w = curWk(); const it = w || shownMeal(); const x = (w ? IMP_WK : IMP_MEAL).find((y) => y.k === d.k);
+      if (it.imp?.k === x.k) { impUndo(it); closeSheet(); renderMeal(0); syncDay(false); toast('Imprevisto tolto'); break; }
+      impApply(it, x); $$('#sheet [data-act="impI"]').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
+      setTimeout(() => { closeSheet(); renderMeal(0); syncDay(false); if (!reduce) $('#meal').animate([{ transform: 'scale(1.025, .975)' }, { transform: 'scale(1)' }], { duration: 700, easing: SPRING }); toast(`${x.l}: ${w ? (it.orig ? `ora ${it.name}` : 'fatto') : (it.orig ? 'piatto cambiato' : 'ne teniamo conto')}`); }, 220); break; }
+    case 'impUndo': { const it = curWk() || shownMeal(); impUndo(it); renderMeal(0); syncDay(false); toast('Imprevisto tolto'); break; }
+    case 'impDown': { const set = imprev(); const on = !set.has('down'); if (on) set.add('down'); else set.delete('down'); try { localStorage.setItem('livness-imprevisti', JSON.stringify([...set])); } catch {} syncImpDot();
+      el.classList.toggle('on', on); setTimeout(() => { closeSheet(); toast(on ? 'Giorno down: oggi basta il minimo' : 'Giorno down tolto'); }, 220); break; }
+    case 'chg': { closePeek(); const it = peekMeal; setTimeout(() => sheetChange(it), 200); break; }
+    case 'chgDish': { const it = curWk() ? null : shownMeal(); const m2 = peekMeal && !isWk(peekMeal) ? peekMeal : it; m2.dish = d.n; delete m2.imp; delete m2.orig; impSave(m2.slot, null); closeSheet(); S.sel = m2.slot; renderMeal(0); syncDay(); toast(`${m2.label}: ${d.n}`); break; }
+    case 'chgWk': { const w = peekMeal && isWk(peekMeal) ? peekMeal : curWk(); const sc = SCHEDE.find((y) => y.id === d.id); Object.assign(w, { id: sc.id, name: sc.name, ic: sc.ic, c: sc.c, meta: sc.meta }); delete w.imp; delete w.orig; impSave(w.slot, null); closeSheet(); S.sel = w.slot; renderDay(); renderMeal(0); syncDay(false); toast(`Allenamento: ${sc.name}`); break; }
+    case 'openMeal': toast(`Qui si apre ${shownMeal().label.toLowerCase()}: arriva dopo la Home`); break;
+    case 'water': {
+      const before = S.water;
+      S.water = Math.max(0, Math.min(S.waterGoal + 4, S.water + Number(d.d)));
+      if (S.water !== before) { W8.slosh = Math.min(1.6, W8.slosh + 1); if (S.water > before) bubbles(); try { localStorage.setItem('livness-acqua', JSON.stringify(S.water)); } catch {} }
+      syncTasks(); break;
+    }
+    case 'expand': toggleTile(el); break;
+    case 'check': {
+      const t = task(d.key);
+      if (t.meal) { const m = meal(t.meal); m.status = m.status === 'eaten' ? null : 'eaten'; renderMeal(0); syncDay(); }
+      else if (t.subs?.length) { const all = !t.subs.every((s) => s.done); t.subs.forEach((s) => { s.done = all; }); }
+      else t.done = !t.done;
+      syncTile(t.key); break;
+    }
+    case 'sub': { const s = task(d.key).subs.find((x) => x.id === d.sid); s.done = !s.done; syncTile(d.key); break; }
+    case 'subDel': delSub(d.key, d.sid); break;
+    case 'subAdd': if (d.key === 'new') sfAdd(); else addSub(d.key); break;
+    case 'delTask': {
+      const tile = el.closest('.tile'); const key = d.key;
+      tile.animate([{ opacity: 1, height: `${tile.offsetHeight}px` }, { opacity: 0, height: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 400, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => { S.tasks = S.tasks.filter((t) => t.key !== key); tile.remove(); syncTasks(); toast('Task eliminato'); };
+      break;
+    }
+    case 'addTask': sheetTask(); break;
+    case 'sfDel': el.closest('.sub-i').remove(); break;
+    case 'seg': {
+      const k = d.name; const v = k === 'sleep' ? d.v : Number(d.v);
+      S.log[k] = k === 'sleep' && S.log[k] === v ? null : v;
+      if (syncReg() === 3) setTimeout(() => { if (!$('#reg') || $('#reg').dataset.closing || ['sleep', 'motivation', 'mood'].some((x) => S.log[x] == null)) return; toast('Registro del mattino completato'); closeReg(); }, 700);
+      break;
+    }
+    case 'close': closeSheet(); break;
+    case 'addExtra': {
+      const k = $('[data-act="whichOpt"].on')?.dataset.k || NOW_EXTRA;
+      let x = EXTRA.find((o) => o.key === k);
+      if (k === 'custom') {
+        // a un orario preciso: dopo la cena del piano è «Dopo cena», prima è uno spuntino
+        const v = $('#which-time').value || fmtTime(S.now); const t = toMin(v.replace(/^0(\d)/, '$1'));
+        const cena = meal('cena'); const short = cena && t > toMin(cena.time) ? 'Dopo cena' : 'Spuntino';
+        x = { label: short, short, time: fmtTime(t) };
+      }
+      closeSheet(); setTimeout(() => addMeal(x), 250);
+      break;
+    }
+    case 'whichOpt': $$('[data-act="whichOpt"]').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); break;
+    case 'soon': closeSheet(); toast('Questa parte arriva dopo la Home'); break;
+    case 'editW': if (page !== 2) goPage(2); setWEdit(true); break;
+    case 'wDone': setWEdit(false); break;
+    case 'wAdd': sheetWAdd(); break;
+    case 'wShow': { const w = S.widgets.find((x) => x.key === d.w); w.on = true; if (d.w === 'registro' && !$('#reg')) toast('Il registro di oggi è già completo'); saveW(); applyWidgets(); closeSheet(); wEditOn($('#hw'), true); break; }
+    case 'wHide': { const w = S.widgets.find((x) => x.key === d.w); w.on = false; saveW(); const sec = el.closest('[data-w]'); const go = () => { sec.hidden = true; sec.style.opacity = ''; sec.style.scale = ''; }; if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in' }).onfinish = go; else go(); toast(`${WIDGETS[d.w].label}: tolto · lo rimetti col +`); break; }
+    case 'story': openStories(following().filter((n) => person(n)), Number(d.k)); break;
+    case 'hcFollow': { const on = !isFollowing(d.n); setFollow(d.n, on); toast(on ? `Segui ${d.n}` : `Non segui più ${d.n}`); break; }
+    case 'hcManage': openSheet({ title: 'Chi segui', body: following().map(person).filter(Boolean).map((p) => `<div class="opt" data-r="20">${avHTML(p.n, p.c, 36)}<span class="grow"><b>${esc(p.n)}</b></span><button type="button" class="btn sm danger tap" data-act="hcUnf" data-n="${esc(p.n)}">Non seguire</button></div>`).join('') || '<p class="sub">Non segui nessuno.</p>' }); break;
+    case 'hcUnf': setFollow(d.n, false); el.closest('.opt').remove(); toast(`Non segui più ${d.n}`); break;
+    case 'wkStart': location.href = `allenamento.html${location.search}#go=${curWk().id}`; break;
+    case 'wkOpen': location.href = `allenamento.html${location.search}#scheda=${curWk().id}`; break;
+    default:
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePeek();
+  // i riquadri che si aprono rispondono anche a Invio e Spazio
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.tile[data-act="expand"]')) { e.preventDefault(); toggleTile(e.target); }
+  // Invio nel campo di un sottotask lo aggiunge (non salva il task)
+  if (e.key === 'Enter' && e.target.matches?.('.sub-add input')) {
+    e.preventDefault();
+    const k = e.target.closest('.sub-add').dataset.key;
+    if (k === 'new') sfAdd(); else addSub(k);
+  }
+});
+$('#peek-scrim').addEventListener('click', closePeek);
+initTopBar();
+setTopActions([{ ic: 'plus', label: 'Aggiungi un pasto o un allenamento', act: 'topAdd' }, { ic: 'calendar', label: 'Calendario', act: 'topCal', id: 'b-cal' }], false);
+$('#b-back').addEventListener('click', () => toast('Indietro: nelle altre pagine'));
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (e.target.id === 'task-form') {
+    if ($('#sf-in').value.trim()) sfAdd(); // scritto ma non ancora aggiunto: lo prendiamo lo stesso
+    const f = new FormData(e.target); const t = String(f.get('text') || '').trim(); if (!t) return;
+    const subs = f.getAll('sub').map((x) => String(x).trim()).filter(Boolean).map((x) => ({ id: subId(), t: x, done: false }));
+    const key = `m${++uid}`;
+    S.tasks.push({ key, title: t, mine: true, subs, done: false });
+    $('#tlist').insertAdjacentHTML('beforeend', tileHTML(task(key)));
+    const tile = $(`.tile[data-task="${key}"]`); sqScan(tile.parentElement); syncTasks();
+    closeSheet(); toast(subs.length ? `Task aggiunto con ${subs.length} sottotask` : 'Task aggiunto');
+    if (!reduce) tile.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 200, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    return;
+  }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'hc-q') hcSearch(e.target.value); });
+document.addEventListener('stories', () => renderComm());
+document.addEventListener('follow', () => { const q = $('#hc-q')?.value || ''; renderComm(); if (q) { $('#hc-q').value = q; hcSearch(q); } });
+document.addEventListener('change', (e) => {
+  if (!e.target.matches('[data-photo]') || !e.target.files?.[0]) return;
+  if (shownMeal().status !== 'eaten') toggleEat();
+  toast(`Foto salvata · +${PHOTO_POINTS} punti`);
+});
+
+function goMain() { closeOverlays(); if (typeof closePeek === 'function') closePeek(); goPage(1); }
+
+// =============================================================================
+// Avvio
+// =============================================================================
+$$('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', el.classList.contains('chev') ? ic(el.dataset.ic, 18, 2) : el.classList.contains('ic') ? ic(el.dataset.ic, 18, 1.9) : ic(el.dataset.ic, 22)));
+$('#b-back').innerHTML = ic('back', 22, 2);
+if (q.get('indietro')) $('#b-back').classList.add('on'); // in Home non c'è: si vede solo con ?indietro=1
+$('#t-ring').innerHTML = ringHTML('checks');
+$('#r-ring').innerHTML = ringHTML('pencil');
+// gli imprevisti scelti oggi tornano sulle loro card
+[...S.meals, ...S.workouts].forEach((m) => { const k = impKey(m.slot); const x = k && (isWk(m) ? IMP_WK : IMP_MEAL).find((y) => y.k === k); if (x) impApply(m, x); });
+renderGreet();
+renderDay();
+renderMeal();
+renderTasks();
+renderReg();
+applyWidgets(true);
+renderComm();
+wDrag($('#hw'), (order) => { S.widgets = order.map((k) => S.widgets.find((w) => w.key === k)).concat(S.widgets.filter((w) => !order.includes(w.key))); saveW(); });
+sqScan();
+initReel();
+initHint();
+const placeTab = () => { liquid($('#tab-ind'), $('.tab.on'), false); syncDay(false); };
+placeTab();
+slideTabFrom();
+let rw = 0;
+addEventListener('resize', () => { cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { placeTab(); syncReg(false); }); });
+document.fonts?.ready.then(() => { if (!tabSliding) placeTab(); syncReg(false); sqScan(); });
+</script>
+</body>
+</html>

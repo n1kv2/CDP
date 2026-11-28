@@ -1,0 +1,1110 @@
+'use strict';
+// =============================================================================
+// LIVnESS · design system: le funzioni comuni.
+// Usate dalla Home e dal foglio del design system (e da ogni schermata futura).
+// Va caricato PRIMA dello script della pagina, in fondo al <body>.
+// =============================================================================
+
+// ---- icone (tratto 1,75, angoli e punte arrotondati) -------------------------------
+const P = {
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  bolt: '<path d="M13 2 4 14h8l-1 8 9-12h-8l1-8z"/>',
+  calendar: '<rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/>',
+  back: '<path d="M15 5 8 12l7 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  camera: '<path d="M14.5 4h-5L7.5 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2.5z"/><circle cx="12" cy="13" r="3.2"/>',
+  check: '<path d="M5 12.5 10 17l9-10"/>',
+  chevD: '<path d="m6 9 6 6 6-6"/>',
+  chevR: '<path d="m9 6 6 6-6 6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  home: '<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',
+  leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/>',
+  pulse: '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  chat: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>',
+  plate: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',
+  checks: '<path d="M3 12.5 7 16.5 15 7.5"/><path d="m13 15.5 1 1 7-9"/>',
+  pencil: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
+  skip: '<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',
+  trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/>',
+  grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  star: '<path d="m12 3.8 2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z" stroke-linejoin="round"/>',
+  bowl: '<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/>',
+  cup: '<path d="M5 8h11v5a5.5 5.5 0 0 1-11 0z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M4 21h13"/>',
+  box: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m4 8.5 8 4.5 8-4.5M12 13v7"/>',
+  pill: '<rect x="3.5" y="9" width="17" height="6.5" rx="3.25" transform="rotate(-35 12 12.25)"/><path d="m9.2 8.3 5.6 8"/>',
+  apple: '<path d="M12 7.5c-1.6-1.3-3.6-1.5-5.1-.5C4.8 8.4 4.4 11.6 5.6 14.9 6.7 18 8.6 20.5 10.4 20.5c.7 0 1.1-.4 1.6-.4s.9.4 1.6.4c1.8 0 3.7-2.5 4.8-5.6 1.2-3.3.8-6.5-1.3-7.9-1.5-1-3.5-.8-5.1.5z"/><path d="M12 7.5c0-2 .8-3.5 2.5-4.3"/>',
+  share: '<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11.5H6.5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5.5a2 2 0 0 0-2-2H16"/>',
+  expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
+  play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+  flag: '<path d="M5 21V4.5M5 4.5h10.5l-1.8 3.8 1.8 3.7H5"/>',
+  more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+  cart: '<path d="M3 4h2.2l2.3 11h10.6l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+  swap: '<path d="M7 4 4 7l3 3"/><path d="M4 7h12a4 4 0 0 1 4 4"/><path d="m17 20 3-3-3-3"/><path d="M20 17H8a4 4 0 0 1-4-4"/>',
+  flame: '<path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4-3-6-4-9.5-1.5 2-2 3.5-2.2 5C11 8.5 9.5 7 9 5.5 7 8 5.5 11 5.5 14.5A6.5 6.5 0 0 0 12 21z"/>',
+  drop: '<path d="M12 3.5c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.5-6.3 6-10.5z"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  send: '<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5-7.5-4z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  equal: '<path d="M6 9.5h12M6 14.5h12"/>',
+  // allenamento
+  dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  run: '<circle cx="14.5" cy="4.6" r="1.9"/><path d="M5 11.5 8.5 8l4.5.6 2.5 3.4 3.5.8"/><path d="m13 8.6-1.8 5.4 3.3 2.6V21"/><path d="M11.2 14 8.8 18H5"/>',
+  swim: '<path d="M2.5 16c2 0 2.5-1.5 4.75-1.5S10 16 12 16s2.5-1.5 4.75-1.5S19.5 16 21.5 16"/><path d="M2.5 20c2 0 2.5-1.5 4.75-1.5S10 20 12 20s2.5-1.5 4.75-1.5S19.5 20 21.5 20"/><circle cx="16.5" cy="7" r="2"/><path d="m5.5 12.5 4.5-4.5 3.5 2.5 2 2"/>',
+  bike: '<circle cx="5.8" cy="16.2" r="3.6"/><circle cx="18.2" cy="16.2" r="3.6"/><path d="M5.8 16.2 9.5 9h5.5l3.2 7.2M9.5 9l3 7.2H5.8M13.8 6h2.2"/>',
+  ball: '<circle cx="12" cy="12" r="8.5"/><path d="m12 7.6 3.6 2.6-1.4 4.2H9.8l-1.4-4.2z"/><path d="M12 3.5v4.1M15.6 10.2l4-1.3M14.2 14.4l2.5 3.5M9.8 14.4l-2.5 3.5M8.4 10.2l-4-1.3"/>',
+  mountain: '<path d="M2.5 19.5 9.5 7l4.2 7.2 2.3-3.2 5.5 8.5z"/><path d="m7.6 10.4 1.9 1.6 1.7-1.3"/>',
+  route: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.5 2.5h5"/>',
+  pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
+  video: '<rect x="2.5" y="6" width="13.5" height="12" rx="3"/><path d="m16 10.5 5.5-3v9l-5.5-3"/>',
+  history: '<path d="M3.8 12.5a8.3 8.3 0 1 0 2.5-6.4L3.5 8.8"/><path d="M3.5 4.2v4.6h4.6M12 7.8V12l3 1.8"/>',
+  archive: '<rect x="3.5" y="4" width="17" height="5" rx="1.6"/><path d="M5 9v9.4A1.6 1.6 0 0 0 6.6 20h10.8a1.6 1.6 0 0 0 1.6-1.6V9M10 13h4"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  trophy: '<path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3.2 4.3M16 6h3a3 3 0 0 1-3.2 4.3M12 13.5V17M8.5 20.5h7M10 17h4v3.5h-4z"/>',
+  copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+};
+const ic = (n, s = 22, w = 1.75) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = getComputedStyle(document.documentElement);
+const SPRING = css.getPropertyValue('--spring').trim() || 'ease-out';
+const SPRING_SOFT = css.getPropertyValue('--spring-soft').trim() || 'ease-out';
+// L'account. Chi ha appena iniziato (nuovo) trova l'app vuota: la dieta e gli allenamenti li
+// costruisce da sé, con i suggerimenti dell'app (oppure glieli prepara un professionista).
+// ?demo apre l'app d'esempio di Nik, piena.
+const ACCOUNT = (() => { try { return JSON.parse(localStorage.getItem('livness-account') || 'null'); } catch { return null; } })();
+const NUOVO = Boolean(ACCOUNT?.nuovo) && !/[?&]demo/.test(location.search);
+// la dieta creata dall'utente: { slots: [{ slot, time, dish, name, kcal, prot }], kcal, prot, acqua, creata }
+const MIA_DIETA = NUOVO ? (() => { try { return JSON.parse(localStorage.getItem('livness-dieta-mia') || 'null'); } catch { return null; } })() : null;
+// il suggerimento di partenza (Mifflin-St Jeor × quanto ti muovi, poi la direzione scelta).
+// È solo un punto di partenza: l'utente lo cambia, e con un nutrizionista lo decidono insieme.
+function suggerimento(a = ACCOUNT || {}) {
+  const age = a.age || 30; const kg = a.peso || 70; const cm = a.alt || 170;
+  const bmr = 10 * kg + 6.25 * cm - 5 * age + (a.sesso === 'M' ? 5 : a.sesso === 'F' ? -161 : -78);
+  const f = { poco: 1.3, unpo: 1.45, abb: 1.6, tanto: 1.75 }[a.rit] || 1.45;
+  const adj = { perdere: 0.85, definire: 0.9, massa: 1.1 }[a.obi] || 1;
+  return { kcal: Math.round((bmr * f * adj) / 50) * 50, prot: Math.round((kg * ({ massa: 2, definire: 2, perdere: 1.8 }[a.obi] || 1.6)) / 5) * 5, acqua: Math.max(1.5, Math.round(kg * 0.035 * 10) / 10) };
+}
+const toMin = (t) => { const m = /^(\d+):(\d+)/.exec(t); return m ? +m[1] * 60 + +m[2] : 0; };
+// carattere dei titoli in prova: ?titoli=bricolage | quicksand | tenor
+const DS_TITOLI = new URLSearchParams(location.search).get('titoli');
+if (DS_TITOLI) document.documentElement.dataset.titoli = DS_TITOLI;
+
+// =============================================================================
+// Tema: «auto» (segue il sistema), «chiaro» o «scuro». Si ricorda la scelta.
+// Per provarlo al volo: ?tema=chiaro | scuro. Ogni pagina ha anche, nel <head>,
+// la riga che lo applica prima di disegnare (così non lampeggia).
+// =============================================================================
+const THEME_KEY = 'livness-tema';
+function themePref() {
+  const u = new URLSearchParams(location.search).get('tema'); if (u) return u;
+  try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch { return 'auto'; }
+}
+function syncThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); }
+function setTheme(p, save = true) {
+  const r = document.documentElement;
+  if (p === 'chiaro') r.dataset.theme = 'light'; else if (p === 'scuro') r.dataset.theme = 'dark'; else delete r.dataset.theme;
+  if (save) { try { localStorage.setItem(THEME_KEY, p); } catch { /* niente memoria: va bene lo stesso */ }
+    const u = new URL(location.href); if (u.searchParams.has('tema')) { u.searchParams.delete('tema'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } }
+  syncThemeColor();
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', syncThemeColor);
+// tornando su una pagina già aperta (indietro, o un'altra scheda): il tema è quello scelto adesso
+addEventListener('pageshow', () => setTheme(themePref(), false));
+addEventListener('storage', (e) => { if (e.key === THEME_KEY) setTheme(themePref(), false); });
+syncThemeColor();
+
+// =============================================================================
+// Colori del giorno: ogni pasto prende il colore della sua ora
+// =============================================================================
+const DAY = [[300, '--c-alba'], [420, '--c-mattino'], [720, '--c-mezzogiorno'], [960, '--c-pomeriggio'], [1140, '--c-sera'], [1320, '--c-notte'], [1440, '--c-notte']].map(([t, v]) => [t, css.getPropertyValue(v).trim()]);
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+function colorAt(t) {
+  t = Math.max(DAY[0][0], Math.min(DAY[DAY.length - 1][0], t));
+  for (let i = 0; i < DAY.length - 1; i++) {
+    const [t0, c0] = DAY[i]; const [t1, c1] = DAY[i + 1];
+    if (t >= t0 && t <= t1) { const k = (t - t0) / Math.max(1, t1 - t0); const a = hex(c0); const b = hex(c1); return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(',')})`; }
+  }
+  return DAY[0][1];
+}
+
+// =============================================================================
+// Angoli ad arrotondamento continuo (corner smoothing 100%, come in Figma).
+// Ogni elemento con data-r="<raggio>" riceve un clip-path che segue la sua misura.
+// =============================================================================
+function squircle(w, h, R, s = 1) {
+  const budget = Math.min(w, h) / 2; R = Math.min(R, budget);
+  const rad = (d) => (d * Math.PI) / 180;
+  let p = (1 + s) * R;
+  const arcMeasure = 90 * (1 - s);
+  const arc = Math.sin(rad(arcMeasure / 2)) * R * Math.SQRT2;
+  const p34 = R * Math.tan(rad((90 - arcMeasure) / 4));
+  const beta = 45 * s;
+  const c = p34 * Math.cos(rad(beta)); const d = c * Math.tan(rad(beta));
+  let b = (p - arc - c - d) / 3; let a = 2 * b;
+  if (p > budget) { const max = budget - d - arc - c; b = Math.min(b, max - max / 6); a = max - b; p = budget; }
+  const f = (n) => +n.toFixed(2);
+  const [A, AB, ABC, D, C, BC, ARC, r] = [a, a + b, a + b + c, d, c, b + c, arc, R].map(f);
+  return `M ${f(w - p)} 0 c ${A} 0 ${AB} 0 ${ABC} ${D} a ${r} ${r} 0 0 1 ${ARC} ${ARC} c ${D} ${C} ${D} ${BC} ${D} ${ABC}`
+    + ` L ${f(w)} ${f(h - p)} c 0 ${A} 0 ${AB} ${-D} ${ABC} a ${r} ${r} 0 0 1 ${-ARC} ${ARC} c ${-C} ${D} ${-BC} ${D} ${-ABC} ${D}`
+    + ` L ${f(p)} ${f(h)} c ${-A} 0 ${-AB} 0 ${-ABC} ${-D} a ${r} ${r} 0 0 1 ${-ARC} ${-ARC} c ${-D} ${-C} ${-D} ${-BC} ${-D} ${-ABC}`
+    + ` L 0 ${f(p)} c 0 ${-A} 0 ${-AB} ${D} ${-ABC} a ${r} ${r} 0 0 1 ${ARC} ${-ARC} c ${C} ${-D} ${BC} ${-D} ${ABC} ${-D} Z`;
+}
+const sqRO = new ResizeObserver((ents) => ents.forEach((e) => shape(e.target)));
+// IL FILO sugli angoli smussati: un box-shadow segue l'arrotondamento normale, non quello
+// continuo, e negli angoli non combacia. Gli elementi con data-stroke (e il vetro) ricevono un
+// SVG con lo stesso tracciato del loro clip: metà del tratto cade fuori ed è tagliata, l'altra
+// metà è un filo interno che segue la smussatura esatta. Colore e spessore dal CSS:
+// --sq-stroke e --sq-sw (si cambiano negli stati: :focus-within, .on, .bad…).
+const STROKED = '[data-stroke], .glassbox, .tabbar, .sres';
+const SVGNS = 'http://www.w3.org/2000/svg';
+function shape(el) {
+  const w = el.offsetWidth; const h = el.offsetHeight; if (!w || !h) return;
+  const d = squircle(w, h, Number(el.dataset.r) || 20); el.style.clipPath = `path('${d}')`;
+  if (!el.matches(STROKED) || el.tagName === 'INPUT') return;
+  let s = el._st;
+  if (!s) { s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'sq-st'); s.setAttribute('aria-hidden', 'true'); s.appendChild(document.createElementNS(SVGNS, 'path')); el._st = s;
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; }
+  if (s.parentNode !== el) el.appendChild(s);
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.firstChild.setAttribute('d', d);
+}
+// chi riscrive l'interno di un elemento col filo (innerHTML) lo perde: lo rimetto
+new MutationObserver((ms) => ms.forEach((m) => { const el = m.target; if (el._st && el._st.parentNode !== el) el.appendChild(el._st); })).observe(document.documentElement, { childList: true, subtree: true });
+function sqScan(root = document) { $$('[data-r]', root).forEach((el) => { if (!el._sq) { el._sq = true; sqRO.observe(el); } shape(el); }); }
+
+// =============================================================================
+// Movimento
+// =============================================================================
+// indicatore «liquido»: si allunga verso la meta, si stringe, si assesta con una molla
+function liquid(ind, target, animate = true) {
+  const x = target.offsetLeft; const w = target.offsetWidth;
+  const cs = getComputedStyle(ind);
+  const cur = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform);
+  const L0 = cur.m41; const W0 = parseFloat(cs.width) || 0;
+  ind.getAnimations().forEach((a) => a.cancel());
+  ind.style.width = `${w}px`; ind.style.transform = `translateX(${x}px)`;
+  if (!animate || reduce || !W0 || Math.abs(L0 - x) < 1) return;
+  const R0 = L0 + W0; const R1 = x + w; const right = x > L0;
+  const l = right ? L0 + (x - L0) * 0.22 : L0 + (x - L0) * 0.86;
+  const r = right ? R0 + (R1 - R0) * 0.86 : R0 + (R1 - R0) * 0.22;
+  ind.animate([
+    { transform: `translateX(${L0}px) scaleY(1)`, width: `${W0}px`, easing: 'cubic-bezier(.3,0,.25,1)' },
+    { transform: `translateX(${l}px) scaleY(.84)`, width: `${r - l}px`, offset: 0.34, easing: SPRING },
+    { transform: `translateX(${x}px) scaleY(1)`, width: `${w}px` },
+  ], { duration: 760 });
+}
+// altezza che cambia con una molla morbida (aprire, chiudere, cambiare contenuto)
+function morphHeight(el, from, to, done) {
+  if (reduce || Math.abs(from - to) < 1) { done?.(); return; }
+  el.style.overflow = 'hidden';
+  el.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 640, easing: SPRING_SOFT }).onfinish = () => { el.style.overflow = ''; done?.(); };
+}
+// icona di sezione con il progresso disegnato come anello
+const ringHTML = (n) => `<svg class="ring" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle class="ring-t" cx="24" cy="24" r="22"/><circle class="ring-p" cx="24" cy="24" r="22" pathLength="100"/></svg><span class="in">${ic(n, 19, 2)}</span>`;
+const setRing = (el, f) => { $('.ring-p', el).style.strokeDashoffset = String(100 - Math.max(0, Math.min(1, f)) * 100); };
+const popCheck = (c) => { if (!c || reduce) return; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); };
+// controllo a segmenti (mai largo quanto tutta la riga)
+const segHTML = (name, opts, val) => `<div class="seg" role="group" data-seg="${name}"><span class="seg-ind" aria-hidden="true"></span>${opts.map((o) => `<button type="button" class="tap" data-act="seg" data-name="${name}" data-v="${esc(o)}" aria-pressed="${String(o) === String(val)}">${esc(o)}</button>`).join('')}</div>`;
+// interruttore
+const switchHTML = (on, attrs = '') => `<button type="button" class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" ${attrs}></button>`;
+
+// =============================================================================
+// Acqua: un contenitore a capsula, con l'onda che si muove e sciaborda quando bevi.
+// Le tacche segnano i bicchieri. Un solo bicchiere per pagina (#w-front).
+// =============================================================================
+const W8 = { level: 0, vel: 0, target: 0, slosh: 0, phase: 0, last: 0, ticks: 8 };
+function glassSVG(ticks = 8) {
+  W8.ticks = ticks;
+  const marks = Array.from({ length: ticks - 1 }, (_, i) => { const y = 104 - ((i + 1) * 100) / ticks; return `<line class="tick" x1="${i % 2 ? 46 : 42}" x2="50" y1="${y}" y2="${y}"/>`; }).join('');
+  return `<svg class="glass" viewBox="0 0 60 108" aria-hidden="true">
+    <defs><clipPath id="gclip"><rect x="4" y="4" width="52" height="100" rx="18"/></clipPath>
+      <linearGradient id="wgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e0ff"/><stop offset="1" stop-color="#3a8ee0"/></linearGradient></defs>
+    <rect class="vessel" x="1" y="1" width="58" height="106" rx="21"/>
+    <g clip-path="url(#gclip)"><path class="back" id="w-back"/><path id="w-front" fill="url(#wgrad)"/><g id="bubbles"></g></g>
+    ${marks}</svg>`;
+}
+function wavePath(level, amp, phase, k) {
+  const top = 104 - level * 100; let d = `M0 ${top}`;
+  for (let x = 0; x <= 60; x += 3) d += ` L${x} ${(top + Math.sin(x * k + phase) * amp).toFixed(2)}`;
+  return `${d} L60 108 L0 108 Z`;
+}
+function waterLoop(now) {
+  const dt = Math.min(0.05, (now - (W8.last || now)) / 1000); W8.last = now;
+  const a = -90 * (W8.level - W8.target) - 11 * W8.vel; W8.vel += a * dt; W8.level += W8.vel * dt;
+  W8.slosh *= Math.exp(-2.2 * dt); W8.phase += dt * (2.2 + W8.slosh * 0.6);
+  const amp = 1.3 + W8.slosh * 3.6;
+  const f = $('#w-front'); const b = $('#w-back');
+  if (f) { f.setAttribute('d', wavePath(W8.level, amp, W8.phase, 0.2)); b.setAttribute('d', wavePath(W8.level + 0.014, amp * 0.8, -W8.phase * 1.3 + 2, 0.15)); }
+  requestAnimationFrame(waterLoop);
+}
+requestAnimationFrame(waterLoop);
+function bubbles() {
+  if (reduce) return;
+  const g = $('#bubbles'); if (!g) return;
+  const top = 104 - Math.min(1, W8.target) * 100;
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', 14 + Math.random() * 30); c.setAttribute('cy', 102); c.setAttribute('r', 1 + Math.random() * 1.6); c.setAttribute('class', 'bub');
+    g.appendChild(c);
+    c.animate([{ transform: 'translateY(0)', opacity: 0.9 }, { transform: `translateY(${top - 102}px)`, opacity: 0 }], { duration: 700 + Math.random() * 600, delay: i * 70, easing: 'cubic-bezier(.3,.1,.4,1)', fill: 'backwards' }).onfinish = () => c.remove();
+  }
+}
+// cambia il livello (0–1) facendo sciabordare l'acqua; up = fa salire le bollicine
+function glassTo(level, up = false) { W8.target = Math.max(0, Math.min(1, level)); W8.slosh = Math.min(1.6, W8.slosh + 1); if (up) bubbles(); }
+
+// =============================================================================
+// Finestre dal basso: si chiudono con la X, toccando fuori o trascinandole giù
+// =============================================================================
+let lastFocus = null;
+const behind = () => $$('body > *').filter((el) => !el.matches('.sheet, .scrim, .toast, script, .peek, .peek-scrim'));
+function openSheet({ title, sub = '', body, onOpen }) {
+  const sh = $('#sheet');
+  // lo stesso foglio ridisegnato (una scelta cambiata): niente entrata di nuovo, stesso punto, e i
+  // selettori a segmenti restano quelli di prima, così l'indicatore finisce il suo molleggio
+  const tNow = $('#sheet-t', sh);
+  if (sh.classList.contains('on') && tNow && tNow.innerHTML === title) {
+    const y = sh.scrollTop; const h0 = sh.offsetHeight;
+    sh.getAnimations().forEach((x) => x.cancel());
+    keepSegs(sh, () => {
+      $('.sheet-b', sh).innerHTML = body; $$('.sheet-b > *', sh).forEach((x) => { x.style.animation = 'none'; });
+      const g = $('.sheet-h .grow', sh); const old = $('.sub', g);
+      if (old) old.outerHTML = sub ? `<p class="sub">${sub}</p>` : ''; else if (sub) g.insertAdjacentHTML('beforeend', `<p class="sub">${sub}</p>`);
+    });
+    sh.scrollTop = y; requestAnimationFrame(() => sqScan(sh)); segsIn(sh); onOpen?.(sh);
+    // la tendina cambia altezza con una molla morbida (mai di scatto)
+    const h1 = sh.offsetHeight;
+    if (!reduce && Math.abs(h1 - h0) > 2) { sh.style.overflow = 'hidden'; sh.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 620, easing: SPRING_SOFT }).onfinish = () => { sh.style.overflow = ''; }; }
+    return;
+  }
+  lastFocus = document.activeElement;
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+    <button type="button" class="ib tap sheet-x" data-act="close" aria-label="Chiudi">${ic('x', 18, 2)}</button>
+    <header class="sheet-h"><span class="grow"><h2 class="title" id="sheet-t">${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</span></header>
+    <div class="sheet-b">${body}</div>`;
+  $$('.sheet-b > *', sh).forEach((el, i) => el.style.setProperty('--d', i));
+  sh.style.transform = ''; sh.classList.add('on'); $('#scrim').classList.add('on'); segsIn(sh);
+  behind().forEach((el) => { el.inert = true; });
+  requestAnimationFrame(() => sqScan(sh)); onOpen?.(sh);
+}
+function closeSheet() {
+  const sh = $('#sheet'); if (!sh || !sh.classList.contains('on')) return;
+  sh.classList.remove('on'); sh.style.transform = ''; $('#scrim').classList.remove('on');
+  behind().forEach((el) => { el.inert = false; });
+  lastFocus?.focus?.({ preventScroll: true });
+}
+(function dragSheet() {
+  const sh = $('#sheet'); if (!sh) return; let st = null;
+  sh.addEventListener('pointerdown', (e) => { if (sh.scrollTop > 0 || e.target.closest('input,button,.handle')) return; st = { y: e.clientY, t: performance.now() }; });
+  sh.addEventListener('pointermove', (e) => { if (!st) return; const dy = e.clientY - st.y; if (dy <= 0) { sh.style.transform = ''; return; } sh.style.transition = 'none'; sh.style.transform = `translate(-50%, ${dy}px)`; });
+  const end = (e) => { if (!st) return; const dy = e.clientY - st.y; const v = dy / (performance.now() - st.t); st = null; sh.style.transition = ''; if (dy > 110 || v > 0.6) closeSheet(); else sh.style.transform = ''; };
+  sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
+  $('#scrim')?.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+})();
+
+// =============================================================================
+// Selettori a segmenti che sopravvivono al ridisegno: se una parte della pagina (o del foglio)
+// viene ridisegnata subito dopo una scelta, il selettore vecchio resta al suo posto e il suo
+// indicatore finisce il molleggio invece di ripartire da fermo (niente scatti).
+// =============================================================================
+function keepSegs(root, render) {
+  const old = new Map($$('.seg[data-seg]', root).map((x) => [x.dataset.seg, x]));
+  render();
+  $$('.seg[data-seg]', root).forEach((x) => {
+    const o = old.get(x.dataset.seg); if (!o || o === x) return;
+    const vNew = $$('button', x).find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.v;
+    const vOld = $$('button', o).find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.v;
+    const same = $$('button', x).map((b) => b.dataset.v).join('|') === $$('button', o).map((b) => b.dataset.v).join('|');
+    if (same && vNew === vOld) x.replaceWith(o);
+  });
+}
+const segBusy = (seg) => Boolean($('.seg-ind', seg)?.getAnimations().length);
+// i selettori dentro una tendina: l'indicatore sotto la scelta fin da subito (senza movimento)
+function segsIn(root) { $$('.seg[data-seg]', root).forEach((seg) => { if (segBusy(seg)) return; const on = $$('button', seg).find((b) => b.getAttribute('aria-pressed') === 'true'); const ind = $('.seg-ind', seg); if (!on || !ind) return; on.classList.add('on'); ind.classList.add('on'); liquid(ind, on, false); }); }
+
+// =============================================================================
+// Scelte in fila (chip e categorie): quella toccata fa un piccolo molleggio e la fila la porta
+// al centro, partendo da dove era (anche se la pagina ridisegna la fila)
+// =============================================================================
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('.chip[data-act], .cat[data-act]'); if (!c) return;
+  const row = c.closest('.chips, .cats'); const sl = row ? row.scrollLeft : 0;
+  const key = `[data-act="${c.dataset.act}"]${c.dataset.v != null ? `[data-v="${CSS.escape(c.dataset.v)}"]` : ''}`;
+  requestAnimationFrame(() => {
+    const n = document.contains(c) ? c : $(`.chips ${key}, .cats ${key}`); if (!n) return;
+    const r = n.closest('.chips, .cats');
+    if (r && r.scrollWidth > r.clientWidth + 2) {
+      if (r !== row) r.scrollLeft = sl;
+      const nb = n.getBoundingClientRect(); const rb = r.getBoundingClientRect();
+      r.scrollTo({ left: r.scrollLeft + (nb.left - rb.left) - (r.clientWidth - nb.width) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    if (!reduce) n.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.05)', offset: 0.42 }, { transform: 'none' }], { duration: 640, easing: SPRING });
+  });
+});
+
+// =============================================================================
+// Pressione lunga (come il 3D touch): su una scheda, un piatto tuo, l'allenamento in corso…
+// esce il menu accanto all'elemento. holdMenu(selettore, el => righe); le righe sono
+// { i, t, s, act, danger, data: { chiave: valore } } e i tocchi li gestisce la pagina.
+// =============================================================================
+function peekAt(el, rows) {
+  const pk = $('#peek'); if (!pk) return; pk.classList.remove('drop'); pk.style.right = '';
+  pk.innerHTML = rows.map((r) => `<button type="button" role="menuitem" data-act="${r.act}" ${r.danger ? 'class="danger"' : ''} ${Object.entries(r.data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${ic(r.i, 20)}<span><b>${esc(r.t)}</b>${r.s ? `<small>${esc(r.s)}</small>` : ''}</span></button>`).join('');
+  const b = el.getBoundingClientRect(); const h = rows.length * 64 + 12;
+  pk.style.left = `${Math.max(12, Math.min(b.left + 12, innerWidth - 252))}px`;
+  pk.style.top = `${b.top + 60 + h < innerHeight - 20 ? Math.max(12, b.top + 60) : Math.max(12, b.bottom - h - 20)}px`;
+  $('#peek-scrim').classList.add('on'); pk.classList.add('on'); requestAnimationFrame(() => sqScan(pk));
+}
+function closePeekAt() { const pk = $('#peek'); if (!pk || pk.classList.contains('drop')) return; pk.classList.remove('on'); $('#peek-scrim')?.classList.remove('on'); }
+document.addEventListener('click', (e) => { if (e.target.closest('#peek:not(.drop) [data-act]') || e.target.closest('#peek-scrim')) setTimeout(closePeekAt, 0); });
+function holdMenu(sel, rowsOf) {
+  let h = null; let swallow = false;
+  document.addEventListener('pointerdown', (e) => {
+    swallow = false; const el = e.target.closest(sel); if (!el || e.button) return;
+    const rows = rowsOf(el); if (!rows?.length) return;
+    el.classList.add('holding');
+    h = { el, x: e.clientX, y: e.clientY, t: setTimeout(() => { swallow = true; el.classList.remove('holding'); navigator.vibrate?.(12); h = null; peekAt(el, rows); }, 480) };
+  });
+  const drop = () => { if (h) { clearTimeout(h.t); h.el.classList.remove('holding'); h = null; } };
+  document.addEventListener('pointermove', (e) => { if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) drop(); });
+  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, drop));
+  addEventListener('scroll', drop, { passive: true, capture: true });
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest(sel)) e.preventDefault(); });
+  document.addEventListener('click', (e) => { if (swallow && e.target.closest(sel)) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+// =============================================================================
+// Le migliori della settimana: tre card a ventaglio (la prima al centro, davanti) e la scritta.
+// cards = [{ c: colore, inner: html }] in ordine di classifica; il tocco lo gestisce la pagina (act).
+// =============================================================================
+const fanHTML = (cards, act, title = 'Scopri le migliori della settimana') => `<button type="button" class="fan-sec tap tap-soft" data-r="28" data-act="${act}">
+    <span class="fan" aria-hidden="true">${[cards[1], cards[0], cards[2]].map((x, k) => (x ? `<span class="fc f${k}" data-r="14" style="--c:${x.c}">${x.inner}<i>${k === 1 ? 1 : k === 0 ? 2 : 3}</i></span>` : '')).join('')}</span>
+    <span class="grow"><small>${ic('trophy', 13, 2.2)}Classifica</small><b>${title}</b></span>${ic('chevR', 18, 2)}</button>`;
+
+// durante un allenamento in corso l'icona «Allenamento» della barra in basso si anima (in ogni pagina)
+function syncLiveTab() {
+  let on = false; try { on = JSON.parse(localStorage.getItem('livness-seduta-all') || 'null')?.stage === 'live'; } catch {}
+  $('.tab[data-tab="allenamento"]')?.classList.toggle('tab-live', on);
+}
+addEventListener('storage', (e) => { if (e.key === 'livness-seduta-all') syncLiveTab(); });
+addEventListener('pageshow', syncLiveTab);
+setTimeout(syncLiveTab, 0);
+
+// un gruppo di scelte (o di campi) nel suo riquadro: il titolo dentro, poi il contenuto
+const pbox = (title, inner, note = '') => `<section class="pbox"><p class="pbox-t">${title}${note ? ` <small>· ${note}</small>` : ''}</p>${inner}</section>`;
+
+// ---- avviso breve ---------------------------------------------------------------------
+let tTimer = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove('on'), 2400); }
+
+// =============================================================================
+// Liste da riordinare: si trascinano dalla maniglia a tre righe (mai frecce su/giù)
+// onDrop(nuovoOrdine) riceve gli elementi nell'ordine nuovo.
+// =============================================================================
+function dragList(list, onDrop) {
+  list.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('.handle'); if (!h) return;
+    const row = h.closest('[data-row]'); if (!row) return;
+    e.preventDefault();
+    const rows = [...list.children]; const from = rows.indexOf(row);
+    const step = row.offsetHeight + parseFloat(getComputedStyle(list).rowGap || 8);
+    const y0 = e.clientY; let to = from;
+    row.classList.add('dragging'); row.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const dy = ev.clientY - y0;
+      row.style.transform = `translateY(${dy}px) scale(1.03)`;
+      to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / step)));
+      rows.forEach((r, i) => {
+        if (r === row) return;
+        const sh = from < to && i > from && i <= to ? -step : from > to && i < from && i >= to ? step : 0;
+        r.style.transform = sh ? `translateY(${sh}px)` : '';
+      });
+    };
+    const up = () => {
+      row.removeEventListener('pointermove', move); row.removeEventListener('pointerup', up); row.removeEventListener('pointercancel', up);
+      const before = row.getBoundingClientRect().top;
+      rows.forEach((r) => { r.style.transition = 'none'; r.style.transform = ''; });
+      row.classList.remove('dragging');
+      const order = rows.filter((r) => r !== row); order.splice(to, 0, row);
+      order.forEach((r) => list.appendChild(r));
+      const after = row.getBoundingClientRect().top;
+      void list.offsetWidth;
+      rows.forEach((r) => { r.style.transition = ''; });
+      if (!reduce) row.animate([{ transform: `translateY(${before - after}px) scale(1.03)` }, { transform: 'none' }], { duration: 450, easing: SPRING });
+      onDrop?.(order);
+    };
+    row.addEventListener('pointermove', move); row.addEventListener('pointerup', up); row.addEventListener('pointercancel', up);
+  });
+}
+
+// =============================================================================
+// Aprire e chiudere una sezione (pagine «Da fare» della Home e «Il tuo piano» della Dieta).
+// Apertura (la parte che deve dare soddisfazione): la sezione si allarga con una
+// molla, i riquadri dentro entrano uno dopo l'altro scendendo e mettendosi a fuoco,
+// l'icona fa un piccolo scatto, la card «respira» e il telefono dà un tocco leggero.
+// Chiusura: rapida e pulita, i riquadri salgono e svaniscono, poi la sezione si stringe.
+// =============================================================================
+function toggleBlock(fold) {
+  const blk = $(`#${fold.dataset.fold}`); const body = $('.block-b', blk);
+  // se una sezione viene toccata mentre si sta ancora muovendo, si riparte da dove si trova
+  body.getAnimations().forEach((a) => a.cancel());
+  [...$('.block-in', blk).children].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+  const h0 = body.offsetHeight; const open = blk.classList.contains('closed');
+  blk.classList.toggle('closed', !open); fold.setAttribute('aria-expanded', String(open));
+  body.style.height = ''; const h1 = open ? body.offsetHeight : 0;
+  if (!open) body.style.height = '0px';
+  if (reduce) { if (open) body.style.height = ''; return; }
+  body.style.overflow = 'hidden';
+  if (open) {
+    navigator.vibrate?.(8);
+    const kids = [...$('.block-in', blk).children];
+    body.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 760, easing: SPRING })
+      .onfinish = () => { body.style.height = ''; body.style.overflow = ''; };
+    kids.forEach((el, i) => el.animate([
+      { opacity: 0, transform: 'translateY(-18px) scale(.94)' },
+      { opacity: 1, transform: 'none' },
+    ], { duration: 720, delay: 70 + i * 60, easing: SPRING, fill: 'backwards' }));
+    $('.sec-ic', blk).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16) rotate(-8deg)', offset: 0.35 }, { transform: 'none' }], { duration: 700, easing: SPRING });
+    blk.animate([{ transform: 'scale(.985)' }, { transform: 'none' }], { duration: 700, easing: SPRING });
+  } else {
+    const kids = [...$('.block-in', blk).children].reverse();
+    kids.forEach((el, i) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px) scale(.97)' }],
+      { duration: 200, delay: Math.min(i, 4) * 25, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }));
+    body.animate([{ height: `${h0}px` }, { height: '0px' }], { duration: 460, delay: 90, easing: 'cubic-bezier(.5,0,.15,1)', fill: 'backwards' })
+      .onfinish = () => { body.style.overflow = ''; kids.forEach((el) => el.getAnimations().forEach((a) => a.cancel())); };
+  }
+}
+
+
+// =============================================================================
+// Pagine a reel (Home e Dieta): la pagina scorre in verticale e si aggancia da sola.
+// Le pagine sono i figli .page di .reel; i puntini #pager dicono dove sei.
+// =============================================================================
+let page = 1;
+function goPage(n) {
+  const p = $$('.reel > .page')[n - 1]; if (!p) return;
+  scrollTo({ top: n === 1 ? 0 : p.offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+}
+function syncPage() {
+  let n = 1; const pages = $$('.reel > .page');
+  pages.forEach((p, i) => { if (i && scrollY > p.offsetTop - innerHeight * 0.5) n = i + 1; });
+  // arrivato dentro una pagina più alta dello schermo: niente aggancio finché non torni sopra il suo inizio
+  const cur = pages[n - 1];
+  document.documentElement.classList.toggle('reel-free', Boolean(cur && cur.offsetHeight > innerHeight + 4 && scrollY >= cur.offsetTop - 2));
+  if (n === page) return; page = n;
+  $$('#pager button').forEach((b) => { const on = Number(b.dataset.p) === n; b.classList.toggle('on', on); b.toggleAttribute('aria-current', on); });
+  document.documentElement.classList.toggle('on-p2', n > 1);
+  if (typeof onPageChange === 'function') onPageChange(n);
+}
+function initReel() {
+  document.documentElement.classList.add('reel-on');
+  let raf = 0;
+  addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(syncPage); }, { passive: true });
+  syncPage();
+}
+
+// =============================================================================
+// Barra in basso: ogni pagina dice la sua voce con <body data-tab="…">.
+// Toccare la voce della pagina in cui sei riporta in cima; le altre portano alla loro pagina
+// (quelle che non esistono ancora lo dicono, e la barra torna dov'era).
+// =============================================================================
+const TAB_PAGES = { home: 'home.html', dieta: 'dieta.html', allenamento: 'allenamento.html', profilo: 'profilo.html' };
+// arrivando da un'altra voce della barra: l'indicatore parte da quella voce e scivola sulla propria
+let tabSliding = false;
+function slideTabFrom() {
+  let from = null; try { from = sessionStorage.getItem('livness-tab-from'); sessionStorage.removeItem('livness-tab-from'); } catch {}
+  const own = $(`.tab[data-tab="${document.body.dataset.tab}"]`); const src = from && $(`.tab[data-tab="${from}"]`);
+  if (!own || !src || src === own || reduce) return;
+  liquid($('#tab-ind'), src, false);
+  requestAnimationFrame(() => requestAnimationFrame(() => liquid($('#tab-ind'), own)));
+  // via-tab resta: toglierlo farebbe ripartire le entrate «rise» della pagina
+  tabSliding = true; setTimeout(() => { tabSliding = false; }, 700);
+}
+// tornando indietro col gesto del telefono la pagina può riapparire com'era: la barra torna sulla sua voce
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  const own = $(`.tab[data-tab="${document.body.dataset.tab}"]`); if (!own) return;
+  $$('.tab').forEach((x) => { x.classList.toggle('on', x === own); x.toggleAttribute('aria-current', x === own); });
+  liquid($('#tab-ind'), own, false);
+});
+// la voce della barra della pagina in cui sei: si chiude tutto quello che sta sopra (finestre, menu,
+// profili, calendario) e si torna alla parte principale, in cima
+function closeOverlays() {
+  try { if ($('#sheet')?.classList.contains('on')) closeSheet(); } catch {}
+  try { $('#peek')?.classList.remove('on'); $('#peek-scrim')?.classList.remove('on'); if (typeof closeTopMenu === 'function') closeTopMenu(); } catch {}
+  try { if ($('#pp')?.classList.contains('on')) closePerson(); if ($('#calv')?.classList.contains('on')) closeCalV(); } catch {}
+}
+const toTop = () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+function tabTap(tab) {
+  const here = document.body.dataset.tab; const to = tab.dataset.tab;
+  if (to === here) { if (typeof goMain === 'function') goMain(); else if (typeof goPage === 'function') goPage(1); return; }
+  const setOn = (t) => { $$('.tab').forEach((x) => { x.classList.toggle('on', x === t); x.toggleAttribute('aria-current', x === t); }); liquid($('#tab-ind'), t); };
+  // pagina che esiste: si va subito; è la pagina nuova a far scivolare l'indicatore da qui
+  if (TAB_PAGES[to]) { try { sessionStorage.setItem('livness-tab-from', here); } catch {} location.href = TAB_PAGES[to] + location.search; return; }
+  setOn(tab);
+  // il Profilo non c'è ancora: per ora apre solo l'Aspetto (il tema)
+  if (to === 'profilo') sheetTheme(); else toast(`${tab.textContent.trim()}: arriva più avanti`);
+  setTimeout(() => setOn($(`.tab[data-tab="${here}"]`)), 1100);
+}
+
+// Aspetto: automatico (come il telefono), chiaro o scuro
+const THEMES = [{ v: 'auto', t: 'Automatico', s: 'Come il telefono' }, { v: 'chiaro', t: 'Chiaro', s: '' }, { v: 'scuro', t: 'Scuro', s: '' }];
+function sheetTheme() {
+  const cur = themePref();
+  openSheet({ title: 'Aspetto',
+    body: THEMES.map((x) => `<button type="button" class="opt tap tap-soft ${x.v === cur ? 'on' : ''}" data-r="20" data-act="theme" data-v="${x.v}" aria-pressed="${x.v === cur}"><span class="grow"><b>${x.t}</b>${x.s ? `<small>${x.s}</small>` : ''}</span><span class="radio"></span></button>`).join('') });
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act="theme"]'); if (!el) return;
+  setTheme(el.dataset.v);
+  $$('[data-act="theme"]').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
+});
+
+// =============================================================================
+// Tasti rapidi in alto (uguali in ogni pagina principale): avvisi, imprevisto, calendario.
+// Gli imprevisti valgono per tutta la giornata, in ogni pagina (restano salvati sul telefono).
+// Gli avvisi li scrive ogni pagina con notifRows(); visti una volta, il numerino non torna.
+// =============================================================================
+const IMPREVISTI = [{ key: 'pranzo_fuori', label: 'Pranzo fuori' }, { key: 'niente_cucina', label: 'Niente cucina' }, { key: 'poco_tempo', label: 'Poco tempo' }, { key: 'down', label: 'Giorno down' }];
+const IMP_KEY = 'livness-imprevisti'; const NTF_KEY = 'livness-avvisi-visti';
+const imprev = () => { try { return new Set(JSON.parse(localStorage.getItem(IMP_KEY) || '[]')); } catch { return new Set(); } };
+const syncImpDot = () => $$('#imp-dot, .imp-dot').forEach((d) => d.classList.toggle('on', imprev().size > 0));
+function sheetImprevisto() {
+  const on0 = imprev();
+  openSheet({ title: 'Un imprevisto?', sub: 'Tocca quello che è successo: la giornata si riorganizza da sola.',
+    body: IMPREVISTI.map((x) => { const on = on0.has(x.key); return `<button type="button" class="opt tap tap-soft ${on ? 'on' : ''}" data-r="20" data-act="imp" data-k="${x.key}" aria-pressed="${on}"><span class="grow"><b>${x.label}</b></span><span class="radio"></span></button>`; }).join('') });
+}
+function sheetNotifiche() {
+  const rows = (typeof notifRows === 'function' ? notifRows() : []).filter(Boolean);
+  openSheet({ title: 'Avvisi', body: rows.map((r) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="soon"><span class="ico">${ic(r.i, 20)}</span><span class="grow"><b>${r.t}</b><small>${r.s}</small></span>${ic('chevR', 18, 2)}</button>`).join('') || '<p class="sub">Niente di nuovo.</p>' });
+  try { sessionStorage.setItem(NTF_KEY, '1'); } catch {}
+  $('#ntf-n')?.classList.add('off'); $('#b-ntf')?.setAttribute('aria-label', 'Avvisi');
+}
+// Azioni rapide contestuali: la campanella resta sempre (prima); le altre cambiano con la
+// pagina o con la parte in cui sei. list = [{ ic, label, act, id?, dot?, text? }]; i tocchi li gestisce la pagina
+// (tranne imprevisto e calendario, che sono uguali ovunque: topImp e topCal).
+// REGOLA: il box ha sempre la stessa misura, tre posti (campanella + due). Un'azione con la scritta
+// (es. «Salva» con la spunta) occupa due posti: così non serve inventare un'icona in più.
+function setTopActions(list, animate = true) {
+  const box = $('#acts-ctx'); if (!box) return;
+  const key = list.map((a) => a.act + (a.on ? '1' : '')).join('|'); if (box.dataset.key === key) return; box.dataset.key = key;
+  box.innerHTML = list.map((a) => `<button type="button" class="tap ${a.on ? 'on' : ''} ${a.text ? 'wide' : ''}" ${a.text ? 'data-r="14"' : ''} data-act="${a.act}" ${a.id ? `id="${a.id}"` : ''} aria-label="${esc(a.label)}"${a.on != null ? ` aria-pressed="${Boolean(a.on)}"` : ''}>${ic(a.ic, a.text ? 18 : 22, a.text ? 2.6 : 1.75)}${a.text ? `<span>${esc(a.text)}</span>` : ''}${a.dot ? '<span class="dot" id="imp-dot"></span>' : ''}</button>`).join('');
+  syncImpDot(); sqScan(box);
+  if (animate && !reduce) $$('button', box).forEach((b, i) => b.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 50, easing: SPRING, fill: 'backwards' }));
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act="topImp"], [data-act="topCal"]'); if (!el) return;
+  if (el.dataset.act === 'topImp') sheetImprevisto(); else openCal();
+});
+// i tre puntini: un menu che scende dal box in alto (lo stesso menu della pressione lunga),
+// allineato a destra sotto il tasto. rows = [{ i, t, s, act, off }]; il tocco lo gestisce la pagina.
+function openTopMenu(btn, rows) {
+  const pk = $('#peek'); if (!pk || !btn) return;
+  pk.innerHTML = rows.map((r) => `<button type="button" role="menuitem" data-act="${r.act}" ${r.danger ? 'class="danger"' : ''} ${r.off ? 'disabled' : ''}>${ic(r.i, 20)}<span><b>${esc(r.t)}</b>${r.s ? `<small>${esc(r.s)}</small>` : ''}</span></button>`).join('');
+  const box = btn.closest('.acts') || btn; const r = box.getBoundingClientRect();
+  pk.classList.add('drop'); pk.style.left = ''; pk.style.right = `${innerWidth - r.right}px`; pk.style.top = `${r.bottom + 8}px`;
+  $('#peek-scrim').classList.add('on'); pk.classList.add('on'); btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => sqScan(pk));
+}
+function closeTopMenu() {
+  const pk = $('#peek'); if (!pk || !pk.classList.contains('drop')) return;
+  pk.classList.remove('on'); $('#peek-scrim').classList.remove('on');
+  setTimeout(() => { if (!pk.classList.contains('on')) { pk.classList.remove('drop'); pk.style.right = ''; } }, 300);
+  $$('#acts-ctx button[aria-expanded]').forEach((b) => { b.classList.remove('on'); b.removeAttribute('aria-expanded'); });
+}
+// una voce del menu, o il tocco fuori: il menu si chiude (la voce la esegue la pagina)
+document.addEventListener('click', (e) => { if (e.target.closest('#peek.drop [data-act]') || e.target.closest('#peek-scrim')) setTimeout(closeTopMenu, 0); });
+function initTopBar() {
+  $('#b-ntf')?.addEventListener('click', sheetNotifiche);
+  let seen = false; try { seen = sessionStorage.getItem(NTF_KEY) === '1'; } catch {}
+  if (seen) { $('#ntf-n')?.classList.add('off'); $('#b-ntf')?.setAttribute('aria-label', 'Avvisi'); }
+  syncImpDot();
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act="imp"]'); if (!el) return;
+  const set = imprev(); const k = el.dataset.k;
+  if (set.has(k)) set.delete(k); else set.add(k);
+  try { localStorage.setItem(IMP_KEY, JSON.stringify([...set])); } catch {}
+  const on = set.has(k); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); syncImpDot();
+});
+
+
+// =============================================================================
+// LE PERSONE — chi pubblica nelle community. Il profilo pubblico di ognuno: foto, nome, le sue
+// foto (al massimo 9) e quello che ha pubblicato. Due tasti: Segui e Scrivi. Niente numeri di
+// follower. Chi segui finisce in cima ai «Per te» delle community.
+// =============================================================================
+const PEOPLE = [
+  { n: 'Sara L.', since: '3 febbraio', c: 'var(--sc-2)', posts: [['Sentiero degli Dei', 'Allenamento', 'allenamento.html#post=t1']] },
+  { n: 'Giulia M.', since: '18 marzo', c: 'var(--sc-6)', posts: [['Gambe in 25 minuti, senza attrezzi', 'Allenamento', 'allenamento.html#post=t2']] },
+  { n: 'Marco, personal trainer', since: '2 gennaio', c: 'var(--sc-4)', posts: [['Stacco rumeno: la schiena giusta', 'Allenamento', 'allenamento.html#post=t3']] },
+  { n: 'Luca P.', since: '9 aprile', c: 'var(--sc-1)', posts: [['Anello di Monte Morello', 'Allenamento', 'allenamento.html#post=t4'], ['Pasta integrale con ragù di lenticchie', 'Dieta', 'dieta.html#post=c-2']] },
+  { n: 'Andrea B.', since: '21 maggio', c: 'var(--sc-5)', posts: [['Salite brevi per correre più forte', 'Allenamento', 'allenamento.html#post=t5']] },
+  { n: 'Elena R.', since: '30 giugno', c: 'var(--sc-3)', posts: [['Dalla prima alla decima trazione', 'Allenamento', 'allenamento.html#post=t6']] },
+  { n: 'Davide C.', since: '14 luglio', c: 'var(--sc-3)', posts: [["Lungotevere all'alba", 'Allenamento', 'allenamento.html#post=t7']] },
+  { n: 'Chiara F.', since: '2 agosto', c: 'var(--sc-3)', posts: [['Piramide in vasca da 1.500 m', 'Allenamento', 'allenamento.html#post=t8']] },
+  { n: 'Martina R.', since: '11 marzo', c: 'var(--m-colazione)', posts: [['Bowl di yogurt greco, mirtilli e granola', 'Dieta', 'dieta.html#post=c-1']] },
+  { n: 'Sofia B.', since: '5 maggio', c: 'var(--m-cena)', posts: [['Frittata al forno con spinaci', 'Dieta', 'dieta.html#post=c-3']] },
+  { n: 'Andrea C.', since: '17 aprile', c: 'var(--m-colazione)', posts: [['Toast di pane integrale, avocado e uovo', 'Dieta', 'dieta.html#post=c-4']] },
+  { n: 'Giorgia T.', since: '28 febbraio', c: 'var(--m-cena)', posts: [['Salmone, riso basmati e zucchine', 'Dieta', 'dieta.html#post=c-5']] },
+  { n: 'Paolo M.', since: '8 giugno', c: 'var(--m-spuntino)', posts: [["Shake banana e burro d'arachidi", 'Dieta', 'dieta.html#post=c-6']] },
+  { n: 'Elisa F.', since: '22 gennaio', c: 'var(--m-pranzo)', posts: [['Insalata di ceci, pomodorini e feta', 'Dieta', 'dieta.html#post=c-7']] },
+];
+const person = (n) => PEOPLE.find((p) => p.n === n);
+const FOLLOW_KEY = 'livness-seguiti';
+const following = () => { try { return JSON.parse(localStorage.getItem(FOLLOW_KEY) || 'null') ?? ['Marco, personal trainer', 'Luca P.']; } catch { return ['Marco, personal trainer', 'Luca P.']; } };
+const isFollowing = (n) => following().includes(n);
+function setFollow(n, on) { const f = following().filter((x) => x !== n); if (on) f.push(n); try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(f)); } catch {} document.dispatchEvent(new CustomEvent('follow', { detail: { n, on } })); }
+const avHTML = (n, c, size = 40) => `<span class="pav" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px;background:${c || 'var(--g-soft)'}">${esc(n.charAt(0))}</span>`;
+// il profilo pubblico di una persona (o il tuo, visto dagli altri: me = true)
+function openPerson(n, me = null) {
+  const p = me || person(n) || { n, since: '', c: 'var(--g-soft)', posts: [] };
+  let v = $('#pp'); if (!v) { document.body.insertAdjacentHTML('beforeend', '<div class="pp" id="pp" role="dialog" aria-modal="true" aria-label="Profilo"></div>'); v = $('#pp'); }
+  const on = !me && isFollowing(p.n);
+  const gal = (p.gallery || Array.from({ length: 6 }, (_, k) => ({ c: [p.c, 'var(--s2)', 'var(--sc-3)', 'var(--sc-1)', 'var(--sc-2)', 'var(--sc-4)'][k % 6] }))).slice(0, 9);
+  v.innerHTML = `<div class="pp-in">
+    <button type="button" class="back on glassbox tap pp-x" data-r="17" data-act="ppClose" aria-label="Chiudi">${ic('back', 22, 2)}</button>
+    <header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}<h2 class="display">${esc(p.n)}</h2>${p.since ? `<p class="sub">Con LIVnESS dal ${esc(p.since)}</p>` : ''}
+      ${me ? '<p class="pp-note">Così ti vedono gli altri</p>' : `<div class="pp-b"><button type="button" class="btn ${on ? 'tonal' : 'green'} tap" data-r="20" data-act="ppFollow" data-n="${esc(p.n)}">${on ? `${ic('check', 18, 2.4)}Segui già` : `${ic('plus', 18, 2.4)}Segui`}</button><a class="btn tonal tap" data-r="20" href="profilo.html${location.search}#chat=${encodeURIComponent(p.n)}">${ic('chat', 18, 2)}Scrivi</a></div>`}</header>
+    <section class="pp-sec"><div class="pp-gal">${gal.map((g) => (g.src ? `<span class="pp-ph" style="background-image:url(${g.src})"></span>` : `<span class="pp-ph" style="background:${g.c}"></span>`)).join('')}</div></section>
+    <section class="pp-sec"><h3 class="title">Pubblicati</h3>${p.posts?.length ? p.posts.map(([t, w, href]) => `<a class="prow tap tap-soft" href="${href.replace('#', `${location.search}#`)}"><span class="pico">${ic(w === 'Dieta' ? 'leaf' : 'pulse', 19, 2)}</span><span class="grow"><b>${esc(t)}</b><small>Community · ${w}</small></span>${ic('chevR', 16, 2.2)}</a>`).join('') : '<p class="sub">Ancora niente.</p>'}</section></div>`;
+  if (!v.classList.contains('on')) navPush(closePersonV);
+  v.classList.add('on'); document.documentElement.classList.add('pp-on'); sqScan(v); v.scrollTop = 0;
+  if (!reduce) [...$('.pp-in', v).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 60, easing: SPRING_SOFT, fill: 'backwards' }));
+}
+function closePersonV() { $('#pp')?.classList.remove('on'); document.documentElement.classList.remove('pp-on'); }
+function closePerson() { if (!$('#pp')?.classList.contains('on')) return; navDrop((f) => f === closePersonV); closePersonV(); }
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act="ppClose"], [data-act="ppFollow"], [data-act="person"]'); if (!el) return;
+  e.stopPropagation();
+  if (el.dataset.act === 'ppClose') { navBack(closePerson); return; }
+  if (el.dataset.act === 'person') { openPerson(el.dataset.n); return; }
+  const n = el.dataset.n; const on = !isFollowing(n); setFollow(n, on);
+  el.className = `btn ${on ? 'tonal' : 'green'} tap`; el.innerHTML = on ? `${ic('check', 18, 2.4)}Segui già` : `${ic('plus', 18, 2.4)}Segui`;
+  toast(on ? `Segui ${n}: i suoi spunti in cima ai «Per te»` : `Non segui più ${n}`);
+}, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePerson(); });
+
+// =============================================================================
+// WIDGET SPOSTABILI — «Modifica widget»: le sezioni tremano appena; tieni premuta una sezione
+// un attimo e trascinala sopra o sotto (le altre le fanno posto). Ognuna ha il «−» per toglierla;
+// in alto + (aggiungi un widget) e la spunta (fine), che c'è anche in fondo alla pagina.
+// wDrag(contenitore, ordine => …) va chiamata una volta; wEditOn(contenitore, sì/no) accende la modifica.
+// =============================================================================
+function wEditOn(box, on) {
+  box.classList.toggle('w-edit', on);
+  $$(':scope > [data-w]', box).forEach((w, k) => { w.style.setProperty('--wk', k % 3); if (on && !$('.w-x', w)) w.insertAdjacentHTML('afterbegin', `<button type="button" class="w-x tap" data-act="wHide" data-w="${w.dataset.w}" aria-label="Togli il widget">${ic('minus', 16, 3)}</button>`); if (!on) $('.w-x', w)?.remove(); });
+}
+function wDrag(box, onOrder) {
+  let st = null;
+  const widgets = () => $$(':scope > [data-w]', box).filter((w) => !w.hidden);
+  box.addEventListener('pointerdown', (e) => {
+    if (!box.classList.contains('w-edit') || e.button) return;
+    const w = e.target.closest('[data-w]'); if (!w || w.parentElement !== box || e.target.closest('.w-x')) return;
+    st = { w, y0: e.clientY, id: e.pointerId, on: false, t: setTimeout(() => {
+      if (!st) return; st.on = true; st.base = st.y0; w.classList.add('w-drag'); try { w.setPointerCapture(st.id); } catch {} navigator.vibrate?.(10);
+    }, 170) };
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!st) return; const { w } = st;
+    if (!st.on) { if (Math.abs(e.clientY - st.y0) > 8) { clearTimeout(st.t); st = null; } return; }
+    let dy = e.clientY - st.base;
+    const list = widgets(); const i = list.indexOf(w); const nx = list[i + 1]; const pv = list[i - 1];
+    const swap = (other, down) => {
+      const before = other.getBoundingClientRect().top; const t0 = w.offsetTop;
+      if (down) box.insertBefore(other, w); else box.insertBefore(w, other);
+      st.base += w.offsetTop - t0; dy = e.clientY - st.base;
+      const after = other.getBoundingClientRect().top;
+      if (!reduce) other.animate([{ transform: `translateY(${before - after}px)` }, { transform: 'none' }], { duration: 380, easing: SPRING_SOFT });
+    };
+    if (nx && dy > nx.offsetHeight / 2) swap(nx, true);
+    else if (pv && dy < -pv.offsetHeight / 2) swap(pv, false);
+    w.style.transform = `translateY(${dy}px) scale(1.02)`;
+  });
+  const end = () => {
+    if (!st) return; const { w, on } = st; clearTimeout(st.t); st = null; if (!on) return;
+    const from = w.style.transform; w.style.transform = ''; w.classList.remove('w-drag');
+    if (!reduce && from) w.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: SPRING });
+    onOrder(widgets().map((x) => x.dataset.w));
+    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', stop, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', stop, { capture: true }), 350);
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  // durante il trascinamento la pagina non scorre
+  box.addEventListener('touchmove', (e) => { if (st?.on) e.preventDefault(); }, { passive: false });
+  // in modifica i tocchi dentro le sezioni non aprono niente (solo il «−»)
+  box.addEventListener('click', (e) => { if (box.classList.contains('w-edit') && e.target.closest('[data-w]') && !e.target.closest('.w-x')) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+
+// =============================================================================
+// INDIETRO VERO — ogni cosa che si apre sopra (un piatto, una scheda, una chat, un profilo,
+// l'allenamento) lascia un passo nella cronologia: «indietro» (il tasto in alto o il gesto del
+// telefono) chiude l'ultima aperta. Senza niente aperto, «indietro» torna alla pagina di prima.
+// =============================================================================
+const NAV = []; let navSkip = 0;
+function navPush(fn) { NAV.push(fn); try { history.pushState({ lv: NAV.length }, ''); } catch {} }
+// chiusa dal codice (non con indietro): toglie anche i suoi passi dalla cronologia
+function navDrop(pred) { let n = 0; while (NAV.length && pred(NAV[NAV.length - 1])) { NAV.pop(); n += 1; } if (n) { navSkip += 1; history.go(-n); } }
+addEventListener('popstate', () => { if (navSkip) { navSkip -= 1; return; } const f = NAV.pop(); f?.(true); });
+const fromApp = () => { try { return new URL(document.referrer).origin === location.origin; } catch { return false; } };
+function navBack(fallback) { if (NAV.length || fromApp()) history.back(); else fallback?.(); }
+
+
+// =============================================================================
+// GLI AGGIORNAMENTI DI CHI SEGUI — come le storie: un cerchio per persona (colorato se c'è
+// qualcosa di nuovo, grigio se l'hai già visto). Toccando si aprono a tutto schermo, una dopo
+// l'altra: piatti, allenamenti, percorsi, foto. Tocchi a destra (avanti) o a sinistra (indietro),
+// tieni premuto per fermare, «Apri» porta al post.
+// =============================================================================
+const POSTVIS = {
+  'c-1': { img: 'colazione', ago: '2 ore fa' }, 'c-2': { img: 'pranzo', ago: '5 ore fa' }, 'c-3': { img: 'cena', ago: 'Ieri' }, 'c-4': { img: 'colazione', ago: '3 ore fa' },
+  'c-5': { img: 'cena', ago: 'Ieri' }, 'c-6': { img: 'spuntino', ago: '1 ora fa' }, 'c-7': { img: 'pranzo', ago: '6 ore fa' },
+  t1: { ic: 'route', ago: '4 ore fa', k: 'Percorso' }, t2: { ic: 'list', ago: '1 ora fa', k: 'Allenamento' }, t3: { ic: 'video', ago: '30 minuti fa', k: 'Esecuzione' }, t4: { ic: 'route', ago: 'Ieri', k: 'Percorso' },
+  t5: { ic: 'list', ago: '3 ore fa', k: 'Allenamento' }, t6: { ic: 'video', ago: '2 ore fa', k: 'Esecuzione' }, t7: { ic: 'route', ago: 'Ieri', k: 'Percorso' }, t8: { ic: 'list', ago: '5 ore fa', k: 'Allenamento' },
+};
+const SEEN_KEY = 'livness-storie-viste';
+const seenSet = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); } catch { return new Set(); } };
+const storyId = (href) => (/#post=([\w-]+)/.exec(href) || [])[1];
+const storiesOf = (n) => (person(n)?.posts || []).map(([t, w, href]) => ({ n, t, w, href, id: storyId(href), ...(POSTVIS[storyId(href)] || {}) }));
+const allSeen = (n) => { const s = seenSet(); return storiesOf(n).every((x) => s.has(x.id)); };
+let SV = null;
+function openStories(names, start = 0) {
+  const seq = names.flatMap((n) => storiesOf(n)); if (!seq.length) return;
+  const first = seq.findIndex((x) => x.n === names[start]);
+  let v = $('#sv'); if (!v) { document.body.insertAdjacentHTML('beforeend', '<div class="sv" id="sv" role="dialog" aria-modal="true" aria-label="Aggiornamenti"></div>'); v = $('#sv'); }
+  SV = { seq, i: Math.max(0, first), t0: 0, paused: false, raf: 0, el: v, dur: 5200, acc: 0 };
+  v.classList.add('on'); document.documentElement.classList.add('sv-on'); navPush(closeStoriesV);
+  svShow();
+}
+function svShow() {
+  const { seq, i, el } = SV; const x = seq[i]; const pc = person(x.n)?.c || 'var(--g-soft)';
+  const mine = seq.filter((y) => y.n === x.n); const k = mine.indexOf(x);
+  el.style.setProperty('--svc', x.w === 'Dieta' ? `var(--m-${x.img === 'spuntino' ? 'spuntino' : x.img || 'pranzo'})` : pc);
+  el.innerHTML = `<div class="sv-in">
+    <div class="sv-bars">${mine.map((_, j) => `<span><i style="transform:scaleX(${j < k ? 1 : 0})" ${j === k ? 'id="sv-p"' : ''}></i></span>`).join('')}</div>
+    <div class="sv-h">${avHTML(x.n, '#fff', 36)}<span class="grow"><b>${esc(x.n)}</b><small>${esc(x.ago || '')} · ${esc(x.k || x.w)}</small></span><button type="button" class="sv-x tap" data-act="svClose" aria-label="Chiudi">${ic('x', 22, 2.2)}</button></div>
+    <div class="sv-art">${x.img ? `<img src="immagini/piatti/${x.img === 'spuntino' ? 'spuntino_02_nastro' : x.img}.png" alt="">` : `<span class="sv-ic">${ic(x.ic || 'pulse', 64, 1.5)}</span>`}</div>
+    <div class="sv-f"><small>${esc(x.k || x.w)} · Community ${esc(x.w)}</small><b>${esc(x.t)}</b>
+      <a class="btn sv-go tap" data-r="20" href="${x.href.replace('#', `${location.search}#`)}">Apri${ic('chevR', 18, 2.4)}</a></div>
+    <button type="button" class="sv-tap l" data-act="svPrev" aria-label="Indietro"></button><button type="button" class="sv-tap r" data-act="svNext" aria-label="Avanti"></button></div>`;
+  sqScan(el);
+  const s = seenSet(); s.add(x.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...s])); } catch {}
+  if (!reduce) $('.sv-art', el).animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: SPRING_SOFT });
+  SV.acc = 0; SV.t0 = performance.now(); cancelAnimationFrame(SV.raf); svTick();
+}
+function svTick() {
+  if (!SV) return;
+  const now = performance.now(); if (!SV.paused) SV.acc += now - SV.t0; SV.t0 = now;
+  const f = Math.min(1, SV.acc / SV.dur); const bar = $('#sv-p'); if (bar) bar.style.transform = `scaleX(${f})`;
+  if (f >= 1) { svGo(1); return; }
+  SV.raf = requestAnimationFrame(svTick);
+}
+function svGo(d) { if (!SV) return; const n = SV.i + d; if (n < 0) { SV.acc = 0; return; } if (n >= SV.seq.length) { navBack(closeStoriesV); return; } SV.i = n; svShow(); }
+function closeStoriesV() { if (!SV) return; cancelAnimationFrame(SV.raf); SV.el.classList.remove('on'); document.documentElement.classList.remove('sv-on'); SV = null; document.dispatchEvent(new CustomEvent('stories')); }
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act="svClose"], [data-act="svPrev"], [data-act="svNext"]'); if (!el || !SV) return; e.stopPropagation();
+  if (SV.held) { SV.held = false; return; }
+  if (el.dataset.act === 'svClose') navBack(closeStoriesV); else svGo(el.dataset.act === 'svNext' ? 1 : -1);
+}, true);
+// tenuto premuto: si ferma (e il tocco che lo rilascia non va avanti)
+document.addEventListener('pointerdown', (e) => { if (!SV || !e.target.closest('.sv-tap')) return; SV.hold = setTimeout(() => { if (SV) { SV.paused = true; SV.held = true; } }, 220); });
+document.addEventListener('pointerup', () => { if (!SV) return; clearTimeout(SV.hold); SV.paused = false; });
+document.addEventListener('keydown', (e) => { if (!SV) return; if (e.key === 'ArrowRight') svGo(1); if (e.key === 'ArrowLeft') svGo(-1); if (e.key === 'Escape') navBack(closeStoriesV); });
+
+
+// =============================================================================
+// IL CALENDARIO — uguale da ogni pagina (tasto in alto). Tre viste: Giorni (la settimana),
+// Mese (la griglia) e Settimana tipo (cosa fai ogni giorno: allenamento e alimentazione,
+// anche a settimane alternate). Sotto i giorni: allenamento, pasti, impegni e visite del giorno.
+// Impegni e visite: aggiungi, modifica, nascondi, elimina.
+// =============================================================================
+const CAL_EV = 'livness-impegni'; const CAL_WK = 'livness-settimana-tipo';
+const WD_S = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+const WD_L = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+const CAL_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dOf = (k) => new Date(`${k}T12:00:00`);
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const wdOf = (d) => (d.getDay() + 6) % 7; // lunedì = 0
+const calToday = () => ymd(new Date());
+const calLoad = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? def; } catch { return def; } };
+const calSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+// le schede (quelle salvate in Allenamento, altrimenti quelle di partenza)
+const calSchede = () => { const l = calLoad('livness-schede', null); return (l && l.length ? l : [{ id: 'A', name: 'Scheda A', sport: 'palestra' }, { id: 'B', name: 'Scheda B', sport: 'palestra' }, { id: 'corsa', name: 'Ripetute in pista', sport: 'corsa' }, { id: 'nuoto', name: 'Nuoto in vasca', sport: 'nuoto' }]).map((x) => ({ id: x.id, name: x.name, sport: x.sport, note: x.note || '' })); };
+const SPORT_IC = { palestra: 'dumbbell', corsa: 'run', nuoto: 'swim', bici: 'bike', escursione: 'mountain' };
+const FOOD = { all: { t: 'Giorno di allenamento', k: 3000 }, rip: { t: 'Giorno di riposo', k: 2600 }, lib: { t: 'Giorno libero', k: null } };
+const WK0 = [{ tr: 'A', at: '18:30', fo: 'all' }, { tr: null, fo: 'rip' }, { tr: 'B', at: '18:30', fo: 'all' }, { tr: 'corsa', at: '18:30', fo: 'all' }, { tr: null, fo: 'rip' }, { tr: 'nuoto', at: '10:00', fo: 'all' }, { tr: null, fo: 'lib' }];
+let CALW = calLoad(CAL_WK, null) || {};
+if (!CALW.A) CALW.A = WK0;
+if (CALW.same == null) CALW.same = true;
+if (!CALW.W) CALW.W = [0, 1, 2, 3].map(() => CALW.A.map((p) => ({ ...p })));
+delete CALW.alt; delete CALW.B;
+let CALE = calLoad(CAL_EV, null);
+if (!CALE) { const t = new Date(); CALE = [{ id: 'e1', d: ymd(addD(t, 1)), t: '09:00', title: 'Visita dal nutrizionista', k: 'visita' }, { id: 'e2', d: ymd(addD(t, 4)), t: '20:00', title: 'Cena di compleanno', k: 'impegno' }, { id: 'e3', d: ymd(addD(t, 12)), t: '16:30', title: 'Dentista', k: 'visita' }]; }
+const saveCalE = () => calSave(CAL_EV, CALE); const saveCalW = () => calSave(CAL_WK, CALW);
+// la settimana del mese (1ª–4ª; dal 29 in poi conta come la 4ª)
+const wom = (d) => Math.min(3, Math.floor((d.getDate() - 1) / 7));
+const planOf = (d) => (CALW.same ? CALW.A : CALW.W[wom(d)])[wdOf(d)];
+const kcalOf = (p) => p.k ?? FOOD[p.fo].k;
+const calK = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const MEALS_ROT = [['Avena, yogurt e frutti di bosco', 'Pasta, ceci e spinaci', 'Yogurt greco e noci', 'Salmone, patate e zucchine'], ['Pane, uova e avocado', 'Riso, tofu e verdure saltate', 'Banana e burro d\'arachidi', 'Vellutata di lenticchie e crostini'], ['Pancake d\'avena e miele', 'Pasta di lenticchie al pomodoro', 'Fiocchi di latte e frutta', 'Pollo, riso e broccoli']];
+const MEAL_N = [['colazione', 'Colazione'], ['pranzo', 'Pranzo'], ['spuntino', 'Spuntino'], ['cena', 'Cena']];
+// come va la dieta in un giorno (dal prototipo): il piano di sempre, oppure un modo diverso su alcuni pasti
+const DIET_MODES = [
+  { k: 'normale', l: 'Piano normale', s: 'Segui il piano di sempre', i: 'plate', c: '--c-meal' },
+  { k: 'fuori', l: 'Sono fuori', s: 'Mangi fuori casa', i: 'pin', c: '--c-sleep', meals: ['pranzo', 'cena'] },
+  { k: 'sgarro', l: 'Sgarro', s: 'Un pasto libero, il resto normale', i: 'star', c: '--c-mood', meals: ['cena'] },
+  { k: 'poco_tempo', l: 'Poco tempo per cucinare', s: 'Ricette da 10 minuti', i: 'clock', c: '--c-kcal', meals: ['pranzo', 'cena'] },
+  { k: 'minimo', l: 'Non posso seguirlo bene', s: 'Solo il minimo: una proteina, nessun pasto saltato', i: 'leaf', c: '--c-train', meals: ['colazione', 'pranzo', 'spuntino', 'cena'] },
+  { k: 'down', l: 'Giorno down', s: 'Solo le 3 regole minime', i: 'down', c: '--c-prot' },
+];
+const DMODE = Object.fromEntries(DIET_MODES.map((m) => [m.k, m]));
+const QUICK = ['Yogurt greco, muesli e mela', 'Piadina, tonno e insalata', 'Mandorle e una mela', 'Uova strapazzate, pane e verdure'];
+const DOWN_RULES = ['Colazione grande', 'Lo shake', 'Un pasto che non richiede di cucinare'];
+const CAL_DAY = 'livness-giorni';
+let DAYO = calLoad(CAL_DAY, {});
+Object.values(DAYO).forEach((o) => { delete o.meals; delete o.fo; delete o.k; });
+const saveDayO = () => calSave(CAL_DAY, DAYO);
+const dayO = (k) => DAYO[k] || {};
+const setDayO = (k, patch) => { const o = { ...dayO(k), ...patch }; Object.keys(o).forEach((x) => o[x] === undefined && delete o[x]); if (Object.keys(o).length) DAYO[k] = o; else delete DAYO[k]; saveDayO(); };
+// il piano di quel giorno: la settimana tipo, più i cambi fatti solo per lui
+function planDay(k) { const b = planOf(dOf(k)); const o = dayO(k); const p = { ...b };
+  if ('tr' in o) { p.tr = o.tr; p.at = o.at; }
+  return { ...p, modTr: 'tr' in o, dm: o.dm || 'normale', dmeals: o.dmeals || [] }; }
+// i pasti del giorno, già cambiati dal modo della dieta
+function mealsOf(k) {
+  const p = planDay(k); const rot = MEALS_ROT[dOf(k).getDate() % 3];
+  return MEAL_N.map(([m, l], i) => { const on = p.dmeals.includes(m);
+    if (p.free === m && p.dm === 'normale') return { m, l, t: 'Pasto libero', s: l, ch: true };
+    if (!on) return { m, l, t: rot[i], s: l };
+    if (p.dm === 'fuori') return { m, l, t: 'Fuori casa', s: `${l} · scegli tu, con la regola del piatto`, ch: true };
+    if (p.dm === 'sgarro') return { m, l, t: 'Pasto libero', s: l, ch: true };
+    if (p.dm === 'poco_tempo') return { m, l, t: QUICK[i], s: `${l} · 10 minuti`, ch: true };
+    return { m, l, t: 'Libero, con una proteina', s: l, ch: true }; });
+}
+const mealWhich = (ms) => { const n = MEAL_N.filter(([m]) => ms.includes(m)).map(([, l]) => l.toLowerCase()); return n.length === 4 ? 'tutta la giornata' : n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n.at(-1)}` : n[0] || ''; };
+const evOf = (k) => CALE.filter((e) => e.d === k).sort((a, b) => a.t.localeCompare(b.t));
+
+let CAL = null;
+function openCal(day) {
+  let v = $('#calv'); if (!v) { document.body.insertAdjacentHTML('beforeend', '<div class="pp calv" id="calv" role="dialog" aria-modal="true" aria-label="Calendario"></div>'); v = $('#calv'); }
+  const k = day || calToday(); CAL = { view: 'giorni', sel: k, month: k.slice(0, 7), wk: wom(dOf(k)) };
+  renderCal(true);
+  if (!v.classList.contains('on')) navPush(closeCalV);
+  v.classList.add('on'); document.documentElement.classList.add('pp-on'); v.scrollTop = 0;
+}
+function closeCalV() { $('#calv')?.classList.remove('on'); if (!$('#pp')?.classList.contains('on')) document.documentElement.classList.remove('pp-on'); }
+const calSegHTML = (name, opts, val) => `<div class="seg" role="group" data-seg="${name}"><span class="seg-ind" aria-hidden="true"></span>${opts.map(([v, l]) => `<button type="button" class="tap" data-act="calSeg" data-name="${name}" data-v="${v}" aria-pressed="${v === val}">${l}</button>`).join('')}</div>`;
+const dayName = (k) => { const d = dOf(k); const t = calToday(); const diff = Math.round((d - dOf(t)) / 864e5); const base = `${WD_L[wdOf(d)]} ${d.getDate()} ${CAL_MESI[d.getMonth()]}`; return diff === 0 ? `Oggi · ${base}` : diff === 1 ? `Domani · ${base}` : diff === -1 ? `Ieri · ${base}` : base; };
+function dotsOf(k) { const p = planDay(k); const ev = evOf(k).filter((e) => !e.hide); return `${p.tr ? '<i class="cd tr"></i>' : ''}${p.dm !== 'normale' ? '<i class="cd cdm"></i>' : ''}${ev.length ? '<i class="cd ev"></i>' : ''}`; }
+function weekHTML() {
+  const d = dOf(CAL.sel); const mon = addD(d, -wdOf(d)); const t = calToday();
+  const days = Array.from({ length: 7 }, (_, i) => ymd(addD(mon, i)));
+  const sun = addD(mon, 6); const lab = mon.getMonth() === sun.getMonth() ? `${mon.getDate()}–${sun.getDate()} ${CAL_MESI[sun.getMonth()]}` : `${mon.getDate()} ${CAL_MESI[mon.getMonth()].slice(0, 3)} – ${sun.getDate()} ${CAL_MESI[sun.getMonth()].slice(0, 3)}`;
+  return `<div class="cal-nav"><button type="button" class="cal-arr tap" data-act="calStep" data-n="-7" aria-label="Settimana prima">${ic('chevR', 20, 2.2)}</button><b>${lab}</b><button type="button" class="cal-arr tap" data-act="calStep" data-n="7" aria-label="Settimana dopo">${ic('chevR', 20, 2.2)}</button></div>
+    <div class="cal-week">${days.map((k, i) => `<button type="button" class="cal-d tap ${k === CAL.sel ? 'sel' : ''} ${k === t ? 'today' : ''}" data-act="calDay" data-k="${k}" aria-pressed="${k === CAL.sel}" aria-label="${dayName(k)}"><small>${WD_S[i]}</small><b class="num">${dOf(k).getDate()}</b><span class="cdots">${dotsOf(k)}</span></button>`).join('')}</div>`;
+}
+function monthHTML() {
+  const [y, m] = CAL.month.split('-').map(Number); const first = new Date(y, m - 1, 1, 12); const n = new Date(y, m, 0).getDate(); const pad = wdOf(first); const t = calToday();
+  const cells = [...Array(pad).fill(''), ...Array.from({ length: n }, (_, i) => ymd(new Date(y, m - 1, i + 1, 12)))];
+  return `<div class="cal-nav"><button type="button" class="cal-arr tap" data-act="calMonth" data-n="-1" aria-label="Mese prima">${ic('chevR', 20, 2.2)}</button><b>${CAL_MESI[m - 1].replace(/^./, (c) => c.toUpperCase())} ${y}</b><button type="button" class="cal-arr tap" data-act="calMonth" data-n="1" aria-label="Mese dopo">${ic('chevR', 20, 2.2)}</button></div>
+    <div class="cal-month"><div class="cal-wh">${WD_S.map((w) => `<span>${w.charAt(0)}</span>`).join('')}</div><div class="cal-grid">${cells.map((k) => (k ? `<button type="button" class="cal-c tap ${k === CAL.sel ? 'sel' : ''} ${k === t ? 'today' : ''} ${k < t ? 'past' : ''}" data-act="calDay" data-k="${k}" aria-pressed="${k === CAL.sel}" aria-label="${dayName(k)}"><b class="num">${dOf(k).getDate()}</b><span class="cdots">${dotsOf(k)}</span></button>` : '<span></span>')).join('')}</div>
+    <p class="cal-leg"><span><i class="cd tr"></i>Allenamento</span><span><i class="cd cdm"></i>Dieta cambiata</span><span><i class="cd ev"></i>Impegni</span></p></div>`;
+}
+function agendaHTML() {
+  const k = CAL.sel; const p = planDay(k); const sk = p.tr && calSchede().find((x) => x.id === p.tr); const ev = evOf(k); const past = k < calToday();
+  const dm = DMODE[p.dm]; const kc = kcalOf(p); const ms = mealsOf(k);
+  const foSub = p.dm === 'normale' ? (kc ? `${calK(kc)} kcal` : FOOD[p.fo].t) : p.dm === 'down' ? '3 regole minime' : mealWhich(p.dmeals).replace(/^./, (c) => c.toUpperCase());
+  const tile = (act, c, i, lab, t, sub, mod) => `<button type="button" class="dtile tap" data-r="24" data-act="${act}" style="--c:var(${c})" ${past ? 'disabled' : ''}><small>${ic(i, 15, 2.2)}${lab}</small><b>${esc(t)}</b><span class="dt-s">${esc(sub)}</span>${past ? '' : `<span class="dt-chg">${ic('pencil', 13, 2.2)}${mod ? 'Cambiato' : 'Cambia'}</span>`}</button>`;
+  return `<h3 class="cal-dn">${dayName(k)}</h3>
+    <div class="dtiles">${tile('cdTr', sk ? '--c-train' : '--c-sleep', sk ? (SPORT_IC[sk.sport] || 'pulse') : 'sun', 'Allenamento', sk ? sk.name : 'Riposo', sk ? (p.at ? `Alle ${p.at}` : 'Quando vuoi') : 'Recupero', p.modTr)}
+      ${tile('cdFo', dm.c, dm.i, 'Alimentazione', p.dm === 'normale' ? (p.fo === 'lib' ? 'Giorno libero' : 'Piano normale') : dm.l, foSub, p.dm !== 'normale')}</div>
+    <section class="pp-sec"><h3 class="title">${p.dm === 'down' ? 'Le 3 regole di oggi' : 'Pasti'}</h3>${p.dm === 'down'
+      ? DOWN_RULES.map((r, i) => `<div class="prow"><span class="pico cal-meal" style="background:var(--c-prot)"><b class="num">${i + 1}</b></span><span class="grow"><b>${r}</b></span></div>`).join('')
+      : ms.map((x, i) => `<a class="prow tap tap-soft" href="dieta.html${location.search}"><span class="pico cal-meal" style="background:var(--m-${x.m}, var(--s2))">${ic(x.ch && x.t === 'Pasto libero' ? 'star' : x.ch && x.t === 'Fuori casa' ? 'pin' : i === 2 ? 'apple' : 'bowl', 19, 2)}</span><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${ic('chevR', 16, 2.2)}</a>`).join('')}
+      ${p.note ? `<p class="cal-dnote">${esc(p.note)}</p>` : ''}</section>
+    <section class="pp-sec"><h3 class="title">Impegni e visite</h3>
+      ${ev.map((e) => `<button type="button" class="prow tap tap-soft ${e.hide ? 'hid' : ''}" data-act="calEv" data-id="${e.id}"><span class="pico cal-meal" style="background:var(${e.k === 'visita' ? '--sc-6' : '--sc-3'})">${ic(e.k === 'visita' ? 'pill' : 'pin', 19, 2)}</span><span class="grow"><b>${esc(e.title)}</b><small>Alle ${e.t} · ${e.k === 'visita' ? 'Visita' : 'Impegno'}${e.hide ? ' · nascosto' : ''}</small></span>${ic('pencil', 16, 2)}</button>`).join('')}
+      <button type="button" class="btn tonal block tap" data-r="18" data-act="calAdd" style="margin-top:${ev.length ? 8 : 2}px">${ic('plus', 18, 2.4)}Aggiungi un impegno</button></section>`;
+}
+const dShort = (k) => { const d = dOf(k); return `${WD_L[wdOf(d)]} ${d.getDate()}`.toLowerCase(); };
+const optRow = (act, v, on, ico, t, sub) => `<button type="button" class="opt tap tap-soft ${on ? 'on' : ''}" data-r="20" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}"><span class="ico">${ic(ico, 20, 2)}</span><span class="grow"><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="opt-ck">${ic('check', 16, 3)}</span></button>`;
+let CDD = null;
+// l'allenamento di un giorno: le schede (con la loro nota), riposo, e l'ora
+function sheetDayTr() {
+  const k = CAL.sel; const p = planDay(k); const base = planOf(dOf(k)); const sch = calSchede(); CDD = { tr: p.tr || '' };
+  const bsk = base.tr && sch.find((x) => x.id === base.tr);
+  openSheet({ title: 'Allenamento', sub: `${dShort(k).replace(/^./, (c) => c.toUpperCase())} · settimana tipo: ${bsk ? `${bsk.name}${base.at ? ` alle ${base.at}` : ''}` : 'riposo'}`,
+    body: `<div class="opts" id="cd-opts">${optRow('cdTrPick', '', !CDD.tr, 'sun', 'Riposo', 'Nessun allenamento')}${sch.map((x) => optRow('cdTrPick', x.id, CDD.tr === x.id, SPORT_IC[x.sport] || 'pulse', x.name, x.note)).join('')}</div>
+      <div class="cd-at" ${CDD.tr ? '' : 'hidden'}>${pbox('A che ora', `<div class="fields one"><label class="fld" data-r="18"><span>Ora</span><input type="time" id="cd-at" value="${p.at || base.at || '18:30'}"></label></div>`)}</div>
+      <button type="button" class="btn green block tap" data-r="20" data-act="cdTrSave">${ic('check', 18, 2.4)}Conferma</button>` });
+}
+// l'alimentazione di un giorno: il modo, su quali pasti, per quanti giorni
+function sheetDayFo() {
+  const k = CAL.sel; const p = planDay(k); CDD = { dm: p.dm, meals: [...p.dmeals], range: 'oggi', from: k, to: k };
+  openSheet({ title: 'Alimentazione', sub: dShort(k).replace(/^./, (c) => c.toUpperCase()), body: `<div id="cd-fo" class="cd-fo">${foBody()}</div>` });
+}
+function foBody() {
+  const k = CAL.sel; const needs = Boolean(DMODE[CDD.dm].meals); const all = MEAL_N.every(([m]) => CDD.meals.includes(m));
+  const sun = ymd(addD(dOf(k), 6 - wdOf(dOf(k)))); const ranges = [['oggi', 'Solo questo giorno'], ['2', '2 giorni'], ['3', '3 giorni']];
+  if (sun > ymd(addD(dOf(k), 2))) ranges.push(['dom', 'Fino a domenica']); ranges.push(['date', 'Scegli le date']);
+  const chip = (act, v, l, on) => `<button type="button" class="chip tap ${on ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+  return `<div class="opts">${DIET_MODES.map((m) => optRow('cdDm', m.k, CDD.dm === m.k, m.i, m.l, m.s)).join('')}</div>
+    ${needs ? pbox('Su quali pasti?', `<div class="chips">${MEAL_N.map(([m, l]) => chip('cdMeal', m, l, CDD.meals.includes(m))).join('')}${chip('cdMealAll', '', 'Tutta la giornata', all)}</div>`) : ''}
+    ${pbox('Per quanti giorni?', `<div class="chips">${ranges.map(([v, l]) => chip('cdRange', v, l, CDD.range === v)).join('')}</div>
+      ${CDD.range === 'date' ? `<div class="fields"><label class="fld" data-r="18"><span>Dal</span><input type="date" id="cd-from" value="${CDD.from}" min="${k}"></label><label class="fld" data-r="18"><span>Al</span><input type="date" id="cd-to" value="${CDD.to}" min="${CDD.from}"></label></div>` : ''}`)}
+    <button type="button" class="btn green block tap" data-r="20" data-act="cdFoSave" ${needs && !CDD.meals.length ? 'disabled' : ''}>${ic('check', 18, 2.4)}Conferma</button>`;
+}
+// ridisegna il foglio dell'alimentazione tenendo il punto in cui eri
+function foRedraw() { const b = $('.sheet .sheet-b') || $('.sheet [data-sheet-body]') || $('#cd-fo'); const box = $('#cd-fo'); if (!box) return; const y = box.closest('.sheet')?.scrollTop || 0; box.innerHTML = foBody(); sqScan(box); if (box.closest('.sheet')) box.closest('.sheet').scrollTop = y; }
+function rangeDays() {
+  const k = CAL.sel; const r = CDD.range; const out = [];
+  if (r === 'oggi') return [k];
+  if (r === '2' || r === '3') { for (let i = 0; i < +r; i += 1) out.push(ymd(addD(dOf(k), i))); return out; }
+  const end = r === 'dom' ? ymd(addD(dOf(k), 6 - wdOf(dOf(k)))) : ($('#cd-to')?.value || CDD.to); const start = r === 'dom' ? k : ($('#cd-from')?.value || CDD.from);
+  for (let x = start; x <= (end < start ? start : end) && out.length < 62; x = ymd(addD(dOf(x), 1))) out.push(x);
+  return out;
+}
+function calAfter(msg) { closeSheet(); const y = $('#calv').scrollTop; keepSegs($('#calv'), () => renderCal()); $('#calv').scrollTop = y; const ag = $('#calv .cal-ag'); if (ag && !reduce) ag.animate([{ opacity: 0.4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: SPRING_SOFT }); toast(msg); }
+function weekTplHTML() {
+  const w = CALW.same ? CALW.A : CALW.W[CAL.wk]; const sch = calSchede(); const now = wom(new Date());
+  return `<section class="pp-sec"><button type="button" class="cal-chk tap" role="checkbox" aria-checked="${CALW.same}" data-act="calSame"><span class="ck ${CALW.same ? 'on' : ''}">${ic('check', 16, 3)}</span><span class="grow"><b>Settimane tutte uguali</b><small>${CALW.same ? 'Togli la spunta per un mese tipo di 4 settimane' : 'Ogni settimana del mese è diversa'}</small></span></button>
+      ${CALW.same ? '' : `<div class="seg-w full" style="margin-top:12px">${calSegHTML('calwk', [0, 1, 2, 3].map((n) => [String(n), `${n + 1}ª${n === now ? ' · ora' : ''}`]), String(CAL.wk))}</div>`}</section>
+    <section class="pp-sec"><h3 class="title">${CALW.same ? 'Ogni settimana' : `La ${CAL.wk + 1}ª settimana`}</h3>${w.map((p, i) => { const sk = p.tr && sch.find((x) => x.id === p.tr); const extra = [p.k ? `${calK(p.k)} kcal` : '', p.free ? (p.free === 'cena' ? 'cena libera' : 'pranzo libero') : '', p.sp ? 'spesa' : ''].filter(Boolean).join(' · ');
+      return `<button type="button" class="prow tap tap-soft" data-act="calTpl" data-i="${i}"><span class="pico cal-wd">${WD_S[i]}</span><span class="grow"><b>${sk ? esc(sk.name) : 'Riposo'}${sk && p.at ? ` <em>· ${p.at}</em>` : ''}</b><small>${FOOD[p.fo].t}${extra ? ` · ${extra}` : ''}</small></span>${ic('pencil', 16, 2)}</button>`; }).join('')}</section>`;
+}
+function renderCal(first = false) {
+  const v = $('#calv'); if (!v) return; const y = v.scrollTop;
+  const body = CAL.view === 'tipo' ? weekTplHTML() : `<section class="pp-sec cal-top">${CAL.view === 'mese' ? monthHTML() : weekHTML()}</section><div class="cal-ag">${agendaHTML()}</div>`;
+  v.innerHTML = `<div class="pp-in">
+    <div class="cal-bar"><button type="button" class="back on glassbox tap" data-r="17" data-act="calClose" aria-label="Chiudi">${ic('back', 22, 2)}</button>
+      <div class="acts glassbox" data-r="17"><button type="button" class="tap" data-act="calNtf" aria-label="Avvisi">${ic('bell', 22, 1.75)}</button><button type="button" class="tap" data-act="topImp" aria-label="Un imprevisto">${ic('bolt', 22, 1.75)}<span class="dot imp-dot ${imprev().size ? 'on' : ''}"></span></button><button type="button" class="tap" data-act="calAdd" aria-label="Aggiungi un impegno">${ic('plus', 22, 1.75)}</button></div></div>
+    <h2 class="display cal-h">Calendario</h2>
+    <div class="seg-w full">${calSegHTML('calv', [['giorni', 'Giorni'], ['mese', 'Mese'], ['tipo', 'Settimana tipo']], CAL.view)}</div>
+    ${body}</div>`;
+  sqScan(v); segsIn(v); v.scrollTop = y;
+  if (first && !reduce) [...$('.pp-in', v).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 60, easing: SPRING_SOFT, fill: 'backwards' }));
+}
+// solo la parte dei giorni (la selezione del giorno non ridisegna tutto)
+function calSelect(k) {
+  CAL.sel = k; CAL.month = k.slice(0, 7);
+  $$('#calv [data-act="calDay"]').forEach((b) => { const on = b.dataset.k === k; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); });
+  const ag = $('#calv .cal-ag'); ag.innerHTML = agendaHTML(); sqScan(ag);
+  if (!reduce) ag.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: SPRING_SOFT });
+}
+// il foglio di un impegno: nuovo o da modificare
+let CALD = null;
+function sheetEv(id) {
+  const e = id ? CALE.find((x) => x.id === id) : null;
+  CALD = e ? { ...e } : { id: null, d: CAL.sel, t: '10:00', title: '', k: 'impegno' };
+  const chips = [['impegno', 'Impegno', 'pin'], ['visita', 'Visita', 'pill']];
+  openSheet({ title: e ? 'Modifica l\'impegno' : 'Un impegno nuovo',
+    body: `${pbox('Che cosa', `<input class="input" id="ce-t" placeholder="Es. visita dal medico" value="${esc(CALD.title)}" autocomplete="off" aria-label="Che cosa">`)}
+      ${pbox('Tipo', `<div class="chips">${chips.map(([v, l, i]) => `<button type="button" class="chip tap ${CALD.k === v ? 'on' : ''}" data-act="ceK" data-v="${v}" aria-pressed="${CALD.k === v}">${ic(i, 16, 2)} ${l}</button>`).join('')}</div>`)}
+      ${pbox('Quando', `<div class="fields"><label class="fld" data-r="18"><span>Giorno</span><input type="date" id="ce-d" value="${CALD.d}"></label><label class="fld" data-r="18"><span>Ora</span><input type="time" id="ce-h" value="${CALD.t}"></label></div>`)}
+      <button type="button" class="btn green block tap" data-r="20" data-act="ceSave">${ic('check', 18, 2.4)}Salva</button>
+      ${e ? `<div class="cal-2"><button type="button" class="btn tonal tap" data-r="20" data-act="ceHide">${ic('eye', 18, 2)}${e.hide ? 'Mostra' : 'Nascondi'}</button><button type="button" class="btn danger tap" data-r="20" data-act="ceDel">${ic('trash', 18, 2)}Elimina</button></div>` : ''}`,
+    onOpen: () => { if (!e) setTimeout(() => $('#ce-t')?.focus(), 360); } });
+}
+// il foglio di un giorno della settimana tipo
+let CALT = null;
+function sheetTpl(i) {
+  const wk = CALW.same ? null : CAL.wk; const src = wk == null ? CALW.A : CALW.W[wk]; CALT = { wk, i, ...src[i] };
+  const sch = calSchede(); const more = wk != null;
+  const ch = (act, v, l, on) => `<button type="button" class="chip tap ${on ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+  const body = `${pbox('Allenamento', `<div class="chips">${ch('ctTr', '', 'Riposo', !CALT.tr)}${sch.map((x) => ch('ctTr', esc(x.id), esc(x.name), CALT.tr === x.id)).join('')}</div>
+      <div class="fields one ct-at" ${CALT.tr ? '' : 'hidden'}><label class="fld" data-r="18"><span>Ora</span><input type="time" id="ct-at" value="${CALT.at || '18:30'}"></label></div>`)}
+    ${pbox('Alimentazione', `<div class="chips">${Object.entries(FOOD).map(([v, f]) => ch('ctFo', v, f.t.replace('Giorno di ', '').replace('Giorno ', '').replace(/^./, (c) => c.toUpperCase()), CALT.fo === v)).join('')}</div>
+      ${more ? `<div class="fields one"><label class="fld" data-r="18"><span>Calorie del giorno</span><input id="ct-k" inputmode="numeric" placeholder="${FOOD[CALT.fo].k ? calK(FOOD[CALT.fo].k) : '–'}" value="${CALT.k ?? ''}" autocomplete="off"></label></div>` : ''}`)}
+    ${more ? `${pbox('Pasto libero', `<div class="chips">${[['', 'Nessuno'], ['pranzo', 'Pranzo'], ['cena', 'Cena']].map(([v, l]) => ch('ctFree', v, l, (CALT.free || '') === v)).join('')}</div>`)}
+      ${pbox('Altro', `<button type="button" class="cal-chk tap" role="checkbox" aria-checked="${Boolean(CALT.sp)}" data-act="ctSp"><span class="ck ${CALT.sp ? 'on' : ''}">${ic('check', 16, 3)}</span><span class="grow"><b>Giorno della spesa</b></span></button>
+        <input class="input" id="ct-note" placeholder="Una nota per questo giorno" value="${esc(CALT.note || '')}" autocomplete="off" aria-label="Nota">`)}` : ''}
+    <button type="button" class="btn green block tap" data-r="20" data-act="ctSave">${ic('check', 18, 2.4)}Salva</button>`;
+  openSheet({ title: `${WD_L[i]}${more ? ` · ${wk + 1}ª settimana` : ''}`, body });
+}
+const chipPick = (el) => $$('.chip', el.parentElement).forEach((c) => { const on = c === el; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act^="cal"], [data-act^="ce"], [data-act^="ct"], [data-act^="cd"]'); if (!el || !el.closest('#calv, .sheet')) return;
+  const a = el.dataset.act; if (!/^(cal(Close|Ntf|Seg|Step|Month|Day|Ev|Add|Same|Tpl)|cd(Tr|Fo|TrPick|TrSave|Dm|Meal|MealAll|Range|FoSave)|ce(K|Save|Hide|Del)|ct(Tr|Fo|Free|Sp|Save))$/.test(a)) return;
+  e.stopPropagation();
+  switch (a) {
+    case 'calClose': navBack(() => { navDrop((f) => f === closeCalV); closeCalV(); }); break;
+    case 'calSeg': {
+      const seg = el.closest('.seg'); if (segBusy(seg)) return; $$('button', seg).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); liquid($('.seg-ind', seg), el);
+      if (el.dataset.name === 'calv') { CAL.view = el.dataset.v; setTimeout(() => keepSegs($('#calv'), () => renderCal()), 180); }
+      else { CAL.wk = +el.dataset.v; setTimeout(() => keepSegs($('#calv'), () => renderCal()), 180); }
+      break; }
+    case 'calStep': CAL.sel = ymd(addD(dOf(CAL.sel), +el.dataset.n)); CAL.month = CAL.sel.slice(0, 7); keepSegs($('#calv'), () => renderCal()); break;
+    case 'calMonth': { const [y, m] = CAL.month.split('-').map(Number); const d = new Date(y, m - 1 + +el.dataset.n, 1, 12); CAL.month = ymd(d).slice(0, 7); const t = calToday(); CAL.sel = CAL.month === t.slice(0, 7) ? t : ymd(d); keepSegs($('#calv'), () => renderCal()); break; }
+    case 'calDay': calSelect(el.dataset.k); break;
+    case 'calEv': sheetEv(el.dataset.id); break;
+    case 'calNtf': sheetNotifiche(); break;
+    case 'calAdd': sheetEv(null); break;
+    case 'calSame': CALW.same = !CALW.same; saveCalW(); $('.ck', el).classList.toggle('on', CALW.same); el.setAttribute('aria-checked', String(CALW.same)); CAL.wk = wom(dOf(CAL.sel)); setTimeout(() => keepSegs($('#calv'), () => renderCal()), 240); break;
+    case 'ctSp': CALT.sp = !CALT.sp; $('.ck', el).classList.toggle('on', CALT.sp); el.setAttribute('aria-checked', String(CALT.sp)); break;
+    case 'ctFree': CALT.free = el.dataset.v || null; chipPick(el); break;
+    case 'calTpl': sheetTpl(+el.dataset.i); break;
+    case 'cdTr': if (!el.disabled) sheetDayTr(); break;
+    case 'cdFo': if (!el.disabled) sheetDayFo(); break;
+    case 'cdTrPick': CDD.tr = el.dataset.v; $$('#cd-opts .opt').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); { const a = $('.sheet .cd-at'); if (a) a.hidden = !CDD.tr; } break;
+    case 'cdTrSave': { const k = CAL.sel; const base = planOf(dOf(k)); const at = CDD.tr ? ($('#cd-at')?.value || '18:30') : undefined;
+      if ((CDD.tr || null) === (base.tr || null) && (!CDD.tr || at === base.at)) { const o = { ...dayO(k) }; delete o.tr; delete o.at; DAYO[k] = o; setDayO(k, {}); } else setDayO(k, { tr: CDD.tr || null, at });
+      calAfter('Allenamento aggiornato'); break; }
+    case 'cdDm': CDD.dm = el.dataset.v; CDD.meals = [...(DMODE[CDD.dm].meals || [])]; foRedraw(); break;
+    case 'cdMeal': CDD.meals = CDD.meals.includes(el.dataset.v) ? CDD.meals.filter((x) => x !== el.dataset.v) : [...CDD.meals, el.dataset.v]; foRedraw(); break;
+    case 'cdMealAll': CDD.meals = MEAL_N.every(([m]) => CDD.meals.includes(m)) ? [] : MEAL_N.map(([m]) => m); foRedraw(); break;
+    case 'cdRange': CDD.from = $('#cd-from')?.value || CDD.from; CDD.to = $('#cd-to')?.value || CDD.to; CDD.range = el.dataset.v; foRedraw(); break;
+    case 'cdFoSave': { const days = rangeDays(); const needs = Boolean(DMODE[CDD.dm].meals);
+      days.forEach((d) => { if (CDD.dm === 'normale') { const o = { ...dayO(d) }; delete o.dm; delete o.dmeals; DAYO[d] = o; setDayO(d, {}); } else setDayO(d, { dm: CDD.dm, dmeals: needs ? MEAL_N.map(([m]) => m).filter((m) => CDD.meals.includes(m)) : undefined }); });
+      calAfter(days.length === 1 ? 'Giornata aggiornata' : `Aggiornati ${days.length} giorni`); break; }
+    case 'ceK': CALD.k = el.dataset.v; chipPick(el); break;
+    case 'ceSave': {
+      const t = $('#ce-t').value.trim(); if (!t) { $('#ce-t').focus(); toast('Scrivi che cosa'); return; }
+      Object.assign(CALD, { title: t, d: $('#ce-d').value || CALD.d, t: $('#ce-h').value || CALD.t });
+      if (CALD.id) Object.assign(CALE.find((x) => x.id === CALD.id), CALD); else CALE.push({ ...CALD, id: `e${Date.now()}` });
+      saveCalE(); closeSheet(); CAL.sel = CALD.d; CAL.month = CALD.d.slice(0, 7); keepSegs($('#calv'), () => renderCal()); toast(CALD.id ? 'Impegno aggiornato' : 'Impegno aggiunto'); break; }
+    case 'ceHide': { const x = CALE.find((y) => y.id === CALD.id); x.hide = !x.hide; saveCalE(); closeSheet(); calSelect(CAL.sel); toast(x.hide ? 'Nascosto: resta qui, ma non in Home' : 'Di nuovo visibile'); break; }
+    case 'ceDel': CALE = CALE.filter((x) => x.id !== CALD.id); saveCalE(); closeSheet(); keepSegs($('#calv'), () => renderCal()); toast('Impegno eliminato'); break;
+    case 'ctTr': CALT.tr = el.dataset.v || null; chipPick(el); { const f = $('.sheet .ct-at'); if (f) f.hidden = !CALT.tr; } break;
+    case 'ctFo': { CALT.fo = el.dataset.v; chipPick(el); const k = $('#ct-k'); if (k) k.placeholder = FOOD[CALT.fo].k ? calK(FOOD[CALT.fo].k) : '–'; break; }
+    case 'ctSave': { const at = $('#ct-at')?.value; const kv = Number(($('#ct-k')?.value || '').replace(/\D/g, '')) || null; const note = ($('#ct-note')?.value || '').trim();
+      const p = { tr: CALT.tr, at: CALT.tr ? (at || '18:30') : undefined, fo: CALT.fo };
+      if (CALT.wk != null) Object.assign(p, { k: kv || undefined, free: CALT.free || undefined, sp: CALT.sp || undefined, note: note || undefined });
+      (CALT.wk == null ? CALW.A : CALW.W[CALT.wk])[CALT.i] = p; saveCalW(); closeSheet(); keepSegs($('#calv'), () => renderCal()); toast(`${WD_L[CALT.i]} aggiornato`); break; }
+    default: break;
+  }
+}, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#calv')?.classList.contains('on') && !document.querySelector('.sheet.on')) navBack(closeCalV); });
+
+
+// =============================================================================
+// BARRE A CAPSULA — un grafico a barre morbido: ogni barra è una capsula che si riempie
+// dal basso (il binario pieno = l'obiettivo). Toccandola esce il valore in una nuvoletta;
+// oggi (se c'è) è a righe, perché la giornata non è finita. Il colore lo dà --c.
+// =============================================================================
+function pillBars(vals, { goal = null, labels = [], fmt = (v) => v, today = -1, color = 'var(--g)', unit = '', every = 1, skip = [] } = {}) {
+  const max = goal || Math.max(...vals) * 1.08 || 1;
+  return `<div class="tpills" style="--c:${color}">${vals.map((v, i) => { const ok = goal && v >= goal * 0.95 && i !== today;
+    return `<button type="button" class="tp tap ${i === today ? 'today' : ''} ${ok ? 'ok' : ''} ${skip.includes(i) ? 'skp' : ''}" data-act="tpill" style="--i:${i}" aria-label="${esc(labels[i] || '')}: ${fmt(v)} ${unit}"><span class="tp-bub num">${fmt(v)}</span><span class="tp-tr">${skip.includes(i) ? `<span class="tp-sk" title="Saltato">${ic('x', 11, 2.8)}</span>` : ''}<i style="height:${v ? Math.max(8, Math.min(1, v / max) * 100) : 0}%"></i>${ok ? `<span class="tp-ok">${ic('check', 11, 3.2)}</span>` : ''}</span><span class="tp-d">${i % every === 0 || i === vals.length - 1 ? esc(labels[i] || '') : ''}</span></button>`; }).join('')}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act="tpill"]'); if (!el) return; e.stopPropagation();
+  const on = !el.classList.contains('sel'); $$('.tp', el.parentElement).forEach((b) => b.classList.toggle('sel', on && b === el));
+}, true);

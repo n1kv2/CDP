@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>LIVnESS · Benvenuto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css">
+<script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
+(function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
+  if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
+<style>
+/* =============================================================================
+   L'ACCESSO — benvenuto, account, cinque domande essenziali, e il momento in cui
+   l'app prepara la giornata. Tutto il resto (il questionario lungo) è facoltativo:
+   si compila quando vuoi, oppure prima di una visita con un professionista.
+   ============================================================================= */
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); }
+.acc { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; overflow: hidden; }
+
+/* l'aurora: tre luci sfocate che respirano dietro a tutto */
+.aur { position: absolute; inset: -20%; pointer-events: none; filter: blur(70px); opacity: .55; transition: opacity 1.2s var(--ease-out), transform 1.6s var(--ease-out); }
+.aur i { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen; animation: aurA 18s ease-in-out infinite alternate; }
+.aur i:nth-child(1) { left: 0; top: 4%; background: radial-gradient(circle, var(--g) 0, transparent 66%); }
+.aur i:nth-child(2) { right: -4%; top: 18%; background: radial-gradient(circle, var(--m-cena) 0, transparent 66%); animation-name: aurB; animation-duration: 22s; }
+.aur i:nth-child(3) { left: 18%; bottom: 6%; background: radial-gradient(circle, var(--m-colazione) 0, transparent 66%); animation-name: aurC; animation-duration: 26s; opacity: .7; }
+:root[data-theme="light"] .aur { opacity: .4; }
+:root[data-theme="light"] .aur i { mix-blend-mode: multiply; }
+@keyframes aurA { to { transform: translate(28%, 18%) scale(1.25); } }
+@keyframes aurB { to { transform: translate(-30%, 26%) scale(.85); } }
+@keyframes aurC { to { transform: translate(14%, -34%) scale(1.2); } }
+.acc[data-s]:not([data-s="splash"]) .aur { opacity: .22; transform: translateY(-18%) scale(1.1); }
+.acc[data-s="magia"] .aur { opacity: .5; transform: none; }
+
+/* in alto: indietro e i passi */
+.acc-top { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 14px); left: var(--gut); right: var(--gut); height: 50px; display: flex; align-items: center; gap: 14px; pointer-events: none; }
+.acc-top .back { position: static; opacity: 0; transform: scale(.7); transition: opacity .3s, transform .5s var(--spring); }
+.acc-top .back.on { opacity: 1; transform: none; pointer-events: auto; }
+.asteps { flex: 1; display: flex; gap: 6px; max-width: 220px; margin: 0 auto 0 4px; opacity: 0; transition: opacity .4s; }
+.asteps.on { opacity: 1; }
+.asteps i { flex: 1; height: 5px; border-radius: 3px; background: var(--s3); overflow: hidden; }
+.asteps i::after { content: ''; display: block; height: 100%; background: var(--g); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform .8s var(--spring); }
+.asteps i.on::after { transform: none; }
+
+/* le schermate: una alla volta, scivolano */
+.scr { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 92px) var(--gut) calc(env(safe-area-inset-bottom) + 22px); overflow-y: auto; scrollbar-width: none; visibility: hidden; }
+.scr::-webkit-scrollbar { display: none; }
+.scr.on { visibility: visible; }
+.scr .grow { flex: 1; }
+.h1 { font: 400 40px/1.06 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.02em; margin: 0; }
+.h1 em { font-style: normal; color: var(--g); }
+.lead { margin: 12px 0 0; font-size: 16.5px; line-height: 1.45; color: var(--tx2); max-width: 34ch; }
+.w { display: inline-block; }
+.cta { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.btn.ghost2 { background: var(--ghost); color: var(--tx); }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+.btn.go { transition: opacity .3s, transform .5s var(--spring); }
+.legal { margin: 6px 0 0; text-align: center; font-size: 12.5px; color: var(--tx3); line-height: 1.5; }
+.legal u, .link { text-decoration: none; color: var(--tx2); font-weight: 600; }
+.link { color: var(--g); font-size: 15px; padding: 8px 2px; }
+.foot { margin-top: 18px; text-align: center; font-size: 15px; color: var(--tx2); }
+
+/* ---- Benvenuto: il marchio, la giornata che si accende, poche parole ------------- */
+.sp-logo { width: 30px; height: 33px; color: var(--g); }
+.sp-logo svg { width: 100%; height: 100%; display: block; }
+.sp-word { font: 600 17px/1 var(--f-body); letter-spacing: .01em; }
+/* la giornata: una linea sottile che si riempie piano, i pasti si accendono quando ci passa */
+/* L'INGRESSO: tre anelli, come quelli degli obiettivi. Si chiudono uno dopo l'altro mentre compaiono
+   le tre frasi (mangia, muoviti, stai bene); chiuso l'ultimo, un'onda di luce e il marchio si accende. */
+.sp-rings { position: relative; flex: 1; min-height: 250px; display: grid; place-items: center; margin: -30px 0 8px; }
+.sp-rings svg { width: min(250px, 66vw); height: auto; aspect-ratio: 1; overflow: visible; }
+.sp-rings .rg { transform-origin: 120px 120px; }
+.sp-rings .tr { fill: none; stroke: var(--c); stroke-width: 17; opacity: .14; }
+.sp-rings .ar { fill: none; stroke: var(--c); stroke-width: 17; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 120px 120px; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--c) 55%, transparent)); }
+.sp-rings .wave { fill: none; stroke: var(--g); stroke-width: 2; opacity: 0; }
+.sp-mark { position: absolute; width: 50px; height: 56px; color: var(--g); opacity: 0; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--g) 60%, transparent)); }
+.sp-mark svg { width: 100%; height: 100%; display: block; }
+.sp-word { position: absolute; left: 0; top: -46px; font: 600 17px/1 var(--f-body); letter-spacing: .01em; color: var(--tx2); }
+.sp-tx .h1 .l1 { color: var(--tx); } .sp-tx .h1 .l2 { color: var(--tx); }
+.sp-tx .h1 { font-size: 46px; }
+.pro-l { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px auto 0; font-size: 14px; color: var(--tx2); }
+.pro-l b { color: var(--tx); font-weight: 600; }
+
+/* ---- Campi ------------------------------------------------------------------- */
+.form { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
+.f { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 11px 16px 12px; background: var(--s1); transition: background .3s; --sq-sw: 1.5px; }
+.f:focus-within { background: var(--s2); --sq-stroke: color-mix(in srgb, var(--g) 65%, transparent); }
+.f > span { font-size: 12.5px; font-weight: 600; color: var(--tx2); }
+.f input { width: 100%; padding: 0; border: 0; background: none; color: var(--tx); font: 500 18px/1.3 var(--f-body); caret-color: var(--g); }
+.f input:focus { outline: none; }
+.f input::placeholder { color: var(--tx3); }
+.f .eye { position: absolute; right: 8px; top: 50%; margin-top: -22px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--tx2); }
+.f.bad { --sq-stroke: var(--red); background: var(--red-soft); animation: shake .5s; }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.err { min-height: 0; margin: 0 4px; font-size: 14px; color: var(--red); }
+.err:empty { display: none; }
+.pw-meter { display: flex; align-items: center; gap: 10px; margin: 2px 4px 0; font-size: 12.5px; color: var(--tx2); }
+.pw-meter .pwb { flex: 1; display: flex; gap: 4px; }
+.pw-meter .pwb i { flex: 1; height: 4px; border-radius: 2px; background: var(--s3); transition: background .4s; }
+.pw-meter[data-l="1"] .pwb i:nth-child(-n+1) { background: var(--red); }
+.pw-meter[data-l="2"] .pwb i:nth-child(-n+2) { background: var(--m-colazione); }
+.pw-meter[data-l="3"] .pwb i:nth-child(-n+3) { background: var(--g); }
+.pw-meter[data-l="4"] .pwb i { background: var(--g); }
+.consent { display: flex; gap: 12px; align-items: flex-start; padding: 6px 4px; text-align: left; font-size: 14px; line-height: 1.45; color: var(--tx2); }
+.consent .box { width: 24px; height: 24px; flex: none; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--tx) 14%, transparent); color: var(--g-ink); transition: background .3s, transform .5s var(--spring); }
+.consent.on .box { background: var(--g); transform: scale(1.06); }
+.consent .box svg { opacity: 0; transform: scale(.4); transition: opacity .2s, transform .5s var(--spring); }
+.consent.on .box svg { opacity: 1; transform: none; }
+.social { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
+.btn.soc { background: var(--s1); color: var(--tx); font-weight: 600; }
+.btn.soc.apple { background: var(--tx); color: var(--bg); }
+.btn.soc svg { flex: none; }
+.or { display: flex; align-items: center; gap: 12px; margin: 22px 4px 0; font-size: 13px; color: var(--tx3); }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--hair); box-shadow: 0 0 0 .5px var(--s3); }
+.spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Il codice: otto caselle --------------------------------------------------- */
+.otp { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; margin-top: 28px; }
+.otp input { position: absolute; inset: 0; opacity: 0; font-size: 16px; caret-color: transparent; }
+.otp span { aspect-ratio: .78; --sq-sw: 1.5px; position: relative; display: grid; place-items: center; background: var(--s1); font: 400 30px/1 var(--f-title); font-variation-settings: var(--f-title-var); transition: background .3s, box-shadow .3s, transform .45s var(--spring); }
+.otp span.cur { --sq-stroke: var(--g); }
+.otp span.cur::after { content: ''; width: 2px; height: 26px; background: var(--g); animation: blink 1s steps(2) infinite; }
+.otp span.fill { background: var(--s2); transform: scale(1.04); }
+.otp.ok span { background: var(--g); color: var(--g-ink); --sq-stroke: transparent; }
+.otp.bad span { --sq-stroke: var(--red); background: var(--red-soft); }
+.otp.bad { animation: shake .5s; }
+@keyframes blink { 50% { opacity: 0; } }
+.twins { display: flex; justify-content: space-between; margin-top: 14px; }
+.twins .link[disabled] { color: var(--tx3); pointer-events: none; }
+.note { display: flex; gap: 10px; align-items: center; margin-top: 18px; padding: 14px 16px; background: var(--s1); font-size: 14px; color: var(--tx2); }
+.note svg { flex: none; color: var(--g); }
+
+/* ---- Il nome: si scrive nel titolo ---------------------------------------------- */
+.big-in { width: 100%; margin-top: 30px; padding: 0 0 10px; border: 0; border-bottom: 2px solid var(--s3); background: none; color: var(--tx); font: 400 44px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.02em; caret-color: var(--g); transition: border-color .4s; }
+.big-in:focus { outline: none; border-color: var(--g); }
+.big-in::placeholder { color: var(--tx3); }
+.ahello { min-height: 30px; margin-top: 18px; font-size: 17px; color: var(--tx2); }
+.ahello b { color: var(--tx); font-weight: 600; }
+.ahello .w { animation: wIn .6s var(--spring) backwards; }
+@keyframes wIn { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+
+/* ---- La data di nascita ----------------------------------------------------------- */
+.dob { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; margin-top: 30px; }
+.dob .f input { font: 400 34px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); text-align: center; }
+.dob .f > span { text-align: center; }
+.age { display: flex; align-items: baseline; gap: 10px; min-height: 60px; margin-top: 22px; }
+.age b { font: 400 54px/1 var(--f-title); font-variation-settings: var(--f-title-var); color: var(--g); }
+.age span { color: var(--tx2); }
+
+/* ---- Il corpo: due righelli da trascinare ------------------------------------------- */
+.segx { position: relative; display: flex; padding: 4px; margin-top: 26px; background: var(--s1); }
+.segx button { position: relative; z-index: 1; flex: 1; height: 46px; font-weight: 600; color: var(--tx2); transition: color .35s; }
+.segx button.on { color: var(--g-ink); }
+.segx .ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; background: var(--g); border-radius: 14px; transition: transform .6s var(--spring), width .6s var(--spring), opacity .3s; opacity: 0; }
+.segx-note { margin: 8px 4px 0; font-size: 13px; color: var(--tx3); }
+.rul-box { margin-top: 14px; padding: 16px 0 12px; background: var(--s1); }
+.rul-h { display: flex; align-items: baseline; justify-content: space-between; padding: 0 18px; }
+.rul-h span { font-size: 14px; font-weight: 600; color: var(--tx2); }
+.rul-h b { font: 400 46px/1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.rul-h b small { margin-left: 4px; font: 500 16px var(--f-body); color: var(--tx2); }
+.rul { position: relative; height: 64px; margin-top: 8px; }
+.rul-s { height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior: contain; cursor: grab; touch-action: pan-x;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.rul-s::-webkit-scrollbar { display: none; }
+.rul-t { position: relative; height: 100%; }
+.rul-t .tk { position: absolute; bottom: 22px; height: 100%; }
+.rul-t::before { content: ''; position: absolute; left: var(--pad); right: var(--pad); top: 6px; height: 18px; background: repeating-linear-gradient(90deg, var(--tx3) 0 1.5px, transparent 1.5px 10px); opacity: .7; }
+.rul-t i { position: absolute; top: 2px; width: 2px; height: 28px; margin-left: -.25px; background: var(--tx2); border-radius: 1px; }
+.rul-t em { position: absolute; top: 36px; transform: translateX(-50%); font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--tx3); font-variant-numeric: tabular-nums; }
+.rul .needle { position: absolute; left: 50%; top: -2px; width: 4px; height: 38px; margin-left: -2px; border-radius: 2px; background: var(--g); box-shadow: 0 0 18px color-mix(in srgb, var(--g) 70%, transparent); pointer-events: none; }
+
+/* ---- Le scelte grandi (direzione, ritmo) ----------------------------------------------- */
+.picks { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
+.pick { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; background: var(--s1); text-align: left; transition: background .35s, transform .55s var(--spring); }
+.pick .pi { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); transition: transform .6s var(--spring); }
+.pick .grow { display: flex; flex-direction: column; gap: 2px; }
+.pick b { font-size: 16.5px; font-weight: 600; }
+.pick small { font-size: 13.5px; color: var(--tx2); }
+.pick .radio { width: 24px; height: 24px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--s3); transition: box-shadow .45s var(--spring); }
+.pick.on { background: var(--s2); }
+.pick.on .pi { transform: scale(1.08); }
+.pick.on .radio { box-shadow: inset 0 0 0 7px var(--g); }
+.pick:active { transform: scale(.97); }
+/* il ritmo: quattro barrette dritte, appoggiate sulla stessa linea */
+.ritb { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.ritb i { width: 4px; border-radius: 2px; background: currentColor; opacity: .22; transition: opacity .4s; }
+.ritb i:nth-child(1) { height: 6px; } .ritb i:nth-child(2) { height: 10px; } .ritb i:nth-child(3) { height: 14px; } .ritb i:nth-child(4) { height: 18px; }
+.ritb i.on { opacity: 1; }
+
+/* ---- La fine: il tuo spazio, pronto e vuoto ----------------------------------------------- */
+.mg { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+/* i quattro posti della giornata: vuoti, ma accesi */
+.mg-day { position: relative; height: 64px; margin: 0 26px; transition: transform 1s var(--spring), margin 1s var(--spring); }
+.mg-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--s3); transform-origin: left; }
+.mg-slot { position: absolute; top: 50%; left: var(--x); width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; color: var(--c); }
+.mg-slot svg { position: absolute; inset: 0; overflow: visible; }
+.mg-slot circle { fill: color-mix(in srgb, var(--c) 10%, var(--s1)); stroke: color-mix(in srgb, var(--c) 70%, transparent); stroke-width: 1.5; stroke-dasharray: 4 5; transform-origin: center; animation: slotTurn 24s linear infinite; }
+.mg-slot > span { position: relative; width: 22px; height: 22px; display: grid; place-items: center; opacity: .9; }
+@keyframes slotTurn { to { transform: rotate(360deg); } }
+.mg-step { height: 24px; margin-top: 34px; text-align: center; font-size: 16px; color: var(--tx2); }
+.mg-step span { display: block; animation: wIn .6s var(--spring); }
+.mg-done { display: none; width: 100%; }
+.mg.done { justify-content: flex-start; }
+.mg.done .mg-day { transform: scale(.72); margin: 4px 0 0; }
+.mg.done .mg-step { display: none; }
+.mg.done .mg-done { display: block; }
+.mg-done .h1 { margin-top: 26px; font-size: 46px; }
+.dir { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding: 14px 16px; background: var(--s1); animation: tileIn .8s var(--spring) .25s backwards; }
+.dir .pi { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.dir b { display: block; font-size: 15px; font-weight: 600; }
+.dir small { display: block; font-size: 13px; color: var(--tx2); line-height: 1.4; }
+@keyframes tileIn { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+.nexts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.anx { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; background: var(--s1); text-align: left; animation: tileIn .8s var(--spring) backwards; }
+.anx .pi { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--g-soft); color: var(--g); }
+.anx .grow { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.anx b { font-size: 15.5px; font-weight: 600; }
+.anx small { font-size: 13px; color: var(--tx2); }
+.anx .tag { padding: 4px 9px; border-radius: 999px; background: var(--s2); font-size: 11.5px; font-weight: 600; color: var(--tx2); }
+.nx-l { margin: 26px 4px 2px; }
+/* l'ingresso nell'app: un cerchio verde che si allarga */
+.wipe { position: fixed; z-index: 90; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: var(--g); transform: scale(0); pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="acc" id="acc" data-s="splash">
+  <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="acc-top">
+    <button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button>
+    <div class="asteps" id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- 1 · Benvenuto -->
+  <section class="scr" data-s="splash" aria-label="Benvenuto">
+    <div class="sp-rings" id="sp-rings" aria-hidden="true"><span class="sp-word">LIVnESS</span>
+      <svg viewBox="0 0 240 240"><g class="rg"><circle class="tr" cx="120" cy="120" r="98" style="--c:var(--m-pranzo)"/><circle class="ar" cx="120" cy="120" r="98" pathLength="100" style="--c:var(--m-pranzo)"/></g><g class="rg"><circle class="tr" cx="120" cy="120" r="76" style="--c:var(--sc-5)"/><circle class="ar" cx="120" cy="120" r="76" pathLength="100" style="--c:var(--sc-5)"/></g><g class="rg"><circle class="tr" cx="120" cy="120" r="54" style="--c:var(--m-cena)"/><circle class="ar" cx="120" cy="120" r="54" pathLength="100" style="--c:var(--m-cena)"/></g><circle class="wave" cx="120" cy="120" r="30"/></svg>
+      <span class="sp-mark" id="sp-mark"><svg viewBox="594 681 451 502"><path fill="currentColor" d="M1039.8 685.0C1039.8 685.0 1040.9 684.1 1040.5 687.4C1040.1 690.6 1038.8 698.1 1037.5 704.5C1036.1 710.9 1034.0 719.9 1032.5 725.5C1031.0 731.1 1029.9 733.7 1028.3 738.0C1026.8 742.3 1026.6 744.1 1023.1 751.5C1019.6 758.9 1011.9 773.7 1007.1 782.5C1002.2 791.3 999.2 796.3 994.0 804.5C988.9 812.7 982.0 823.3 976.0 831.5C970.1 839.7 962.5 847.8 958.2 853.5C953.8 859.2 960.0 852.4 950.0 865.5C940.0 878.6 898.1 932.0 898.1 932.0C898.1 932.0 893.0 933.1 899.5 932.8C906.0 932.6 920.1 931.1 937.0 930.3C953.9 929.4 985.8 927.9 1001.0 927.6C1016.2 927.2 1022.9 928.1 1028.5 928.1C1034.1 928.1 1033.2 927.5 1034.5 927.5C1035.8 927.5 1036.4 928.0 1036.4 928.0C1036.4 928.0 1037.0 929.5 1037.0 929.5C1037.0 929.5 1039.3 928.3 1034.5 933.6C1029.7 938.8 1016.9 952.5 1008.0 960.9C999.1 969.3 992.2 975.1 981.3 984.0C970.4 992.9 958.0 1001.7 942.5 1014.3C927.0 1026.9 902.6 1047.9 888.0 1059.6C873.4 1071.4 861.8 1079.5 855.0 1084.8C848.2 1090.1 850.9 1089.0 847.5 1091.5C844.0 1094.0 843.7 1092.9 834.5 1100.0C825.3 1107.1 802.1 1126.5 792.4 1134.0C782.8 1141.5 782.6 1140.6 776.5 1145.2C770.4 1149.8 761.7 1156.6 755.6 1161.5C749.5 1166.4 744.0 1171.6 740.1 1174.5C736.3 1177.4 732.5 1178.8 732.5 1178.8C732.5 1178.8 729.0 1176.9 729.0 1176.9C729.0 1176.9 723.5 1181.6 729.3 1173.5C735.2 1165.4 747.3 1148.2 764.3 1128.5C781.3 1108.8 815.2 1072.6 831.3 1055.5C847.5 1038.4 851.3 1035.8 861.0 1025.7C870.7 1015.7 889.4 995.0 889.4 995.0C889.4 995.0 894.9 993.5 887.5 994.2C880.1 995.0 859.2 997.4 845.0 999.6C830.8 1001.8 814.2 1005.1 802.0 1007.6C789.8 1010.0 777.4 1013.4 771.5 1014.5C765.6 1015.6 766.9 1014.0 766.9 1014.0C766.9 1014.0 765.0 1012.0 766.8 1009.0C768.6 1006.0 771.7 1002.3 777.5 996.1C783.3 990.0 793.4 979.8 801.6 972.0C809.9 964.2 812.3 963.7 827.0 949.6C841.7 935.5 872.3 904.5 890.1 887.5C907.9 870.5 933.8 847.5 933.8 847.5C933.8 847.5 934.3 846.7 933.0 847.1C931.7 847.5 930.7 847.7 926.0 849.9C921.3 852.1 911.0 857.6 905.0 860.4C899.0 863.1 896.5 864.0 890.0 866.3C883.5 868.7 871.8 872.6 866.0 874.4C860.2 876.1 861.9 874.8 855.5 876.7C849.1 878.5 836.3 883.2 827.5 885.5C818.7 887.8 813.3 888.1 802.5 890.7C791.7 893.2 774.4 897.3 762.5 900.7C750.6 904.0 739.4 907.7 731.0 910.9C722.6 914.0 717.8 916.8 712.0 919.8C706.2 922.8 700.4 926.1 696.0 928.8C691.6 931.6 690.6 932.1 685.5 936.2C680.4 940.3 670.6 948.5 665.1 953.5C659.6 958.5 656.0 962.2 652.5 966.1C649.0 970.0 646.4 973.2 644.0 976.7C641.6 980.2 640.7 981.8 637.8 987.0C635.0 992.2 629.4 1002.8 626.8 1008.0C624.3 1013.2 623.8 1015.1 622.7 1018.5C621.5 1021.9 620.5 1024.8 619.7 1028.5C618.8 1032.2 617.9 1037.1 617.6 1041.0C617.2 1044.9 617.4 1049.7 617.6 1052.0C617.7 1054.3 618.2 1051.8 618.5 1055.0C618.9 1058.2 618.7 1065.2 619.6 1071.5C620.5 1077.8 622.2 1086.9 623.8 1093.0C625.3 1099.1 626.0 1101.7 628.7 1108.0C631.5 1114.3 638.3 1126.9 640.2 1131.0C642.2 1135.1 640.4 1132.5 640.4 1132.5C640.4 1132.5 639.0 1132.5 639.0 1132.5C639.0 1132.5 627.8 1117.9 624.1 1112.5C620.3 1107.1 619.1 1104.6 616.8 1100.0C614.4 1095.4 612.3 1091.2 609.8 1085.0C607.3 1078.8 603.6 1069.2 601.8 1063.0C599.9 1056.8 599.2 1051.3 598.6 1047.5C598.1 1043.7 598.7 1041.8 598.5 1040.0C598.4 1038.2 597.7 1043.4 597.6 1037.0C597.4 1030.6 596.9 1010.9 597.6 1001.5C598.2 992.1 599.4 988.2 601.7 980.5C603.9 972.8 608.1 961.6 610.8 955.0C613.5 948.4 615.3 945.3 617.8 941.0C620.3 936.7 622.3 933.6 625.8 929.0C629.4 924.4 634.1 919.1 639.2 913.5C644.2 907.9 651.4 900.2 656.1 895.5C660.9 890.8 662.9 888.9 667.5 885.2C672.1 881.5 678.2 876.7 683.5 873.2C688.8 869.6 690.8 868.2 699.0 863.8C707.2 859.5 722.4 851.5 733.0 846.9C743.6 842.2 755.8 837.9 762.5 835.7C769.2 833.5 766.8 835.2 773.5 833.6C780.2 831.9 793.7 827.8 802.5 825.7C811.3 823.7 820.3 822.9 826.5 821.5C832.7 820.2 835.5 818.7 839.5 817.7C843.5 816.7 845.7 816.8 850.5 815.5C855.3 814.2 863.1 811.2 868.5 809.7C873.9 808.2 873.9 809.2 883.0 806.4C892.1 803.5 912.7 796.2 923.0 792.4C933.3 788.5 939.3 786.0 945.0 783.5C950.7 781.0 953.8 779.1 957.0 777.4C960.2 775.6 958.4 777.1 964.5 773.1C970.6 769.0 987.2 757.4 993.5 753.0C999.8 748.6 999.3 749.0 1002.0 746.6C1004.7 744.3 1007.1 741.7 1009.6 739.0C1012.1 736.3 1014.3 734.3 1017.0 730.5C1019.8 726.7 1023.6 720.8 1026.3 716.0C1029.1 711.2 1031.1 707.2 1033.3 702.0C1035.6 696.8 1039.8 685.0 1039.8 685.0Z"/></svg></span></div>
+    <div class="sp-tx">
+      <h1 class="h1" id="sp-h"><span class="ln">Mangia bene.</span><br><span class="ln">Muoviti meglio.</span><br><span class="ln"><em>Stai bene.</em></span></h1>
+    </div>
+    <div class="cta">
+      <button type="button" class="btn green block tap" data-r="20" data-act="to" data-to="crea">Inizia</button>
+      <button type="button" class="btn ghost2 block tap" data-r="20" data-act="to" data-to="entra">Ho già un account</button>
+      <button type="button" class="pro-l tap" data-act="pro"></button>
+      <p class="legal">Continuando accetti i <u>Termini</u> e l'<u>Informativa privacy</u>.</p>
+    </div>
+  </section>
+
+  <!-- 2 · Crea l'account -->
+  <section class="scr" data-s="crea" aria-label="Crea l'account">
+    <h1 class="h1">Creiamo il tuo <em>spazio</em>.</h1>
+    <p class="lead">Un minuto, promesso. Ti chiediamo solo l'essenziale.</p>
+    <div class="social" data-soc></div>
+    <div class="or">oppure con l'email</div>
+    <form class="form" id="f-crea" novalidate>
+      <label class="f" data-r="20" data-stroke><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@email.it"></label>
+      <label class="f" data-r="20" data-stroke><span>Password</span><input name="pw" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri"><button type="button" class="eye tap" data-act="eye" aria-label="Mostra la password"></button></label>
+      <div class="pw-meter" id="pw-m" data-l="0"><span class="pwb"><i></i><i></i><i></i><i></i></span><span id="pw-l">Scegli una password</span></div>
+      <button type="button" class="consent tap" data-act="consent" id="consent" aria-pressed="false"><span class="box" data-r="8"></span><span>Ho almeno 18 anni e ho letto l'<u>Informativa privacy</u>: i miei dati li vedo io, e un professionista solo se lo scelgo io.</span></button>
+      <p class="err" id="e-crea"></p>
+      <button type="submit" class="btn green block tap go" data-r="20">Continua</button>
+    </form>
+    <p class="foot">Hai già un account? <button type="button" class="link tap" data-act="to" data-to="entra">Accedi</button></p>
+  </section>
+
+  <!-- 3 · Il codice -->
+  <section class="scr" data-s="codice" aria-label="Conferma l'email">
+    <h1 class="h1">Controlla la <em>posta</em>.</h1>
+    <p class="lead" id="cod-lead">Ti abbiamo scritto un codice di 8 cifre.</p>
+    <label class="otp" id="otp"><input id="otp-in" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-label="Codice di 8 cifre"><span data-r="16" data-stroke></span><span data-r="16" data-stroke></span><span data-r="16" data-stroke></span><span data-r="16" data-stroke></span><span data-r="16" data-stroke></span><span data-r="16" data-stroke></span><span data-r="16" data-stroke></span><span data-r="16" data-stroke></span></label>
+    <p class="err" id="e-cod" style="margin-top:12px"></p>
+    <div class="twins"><button type="button" class="link tap" data-act="resend" id="resend">Rimanda il codice</button><button type="button" class="link tap" data-act="back">Cambia email</button></div>
+    <p class="note" data-r="20"><span data-i="clock"></span><span>Non lo trovi? Guarda nella posta indesiderata.</span></p>
+  </section>
+
+  <!-- 4 · Il nome -->
+  <section class="scr" data-s="nome" aria-label="Il tuo nome">
+    <span class="eyebrow">1 di 5</span>
+    <h1 class="h1" style="margin-top:10px">Come ti <em>chiami</em>?</h1>
+    <input class="big-in" id="in-nome" autocomplete="given-name" autocapitalize="words" maxlength="30" placeholder="Il tuo nome" aria-label="Il tuo nome">
+    <p class="ahello" id="hello"></p>
+    <span class="grow"></span>
+    <div class="cta"><button type="button" class="btn green block tap go" data-r="20" data-act="next" data-to="nascita" id="go-nome" disabled>Continua</button></div>
+  </section>
+
+  <!-- 5 · La data di nascita -->
+  <section class="scr" data-s="nascita" aria-label="La data di nascita">
+    <span class="eyebrow">2 di 5</span>
+    <h1 class="h1" style="margin-top:10px" id="nas-h">Quando è il tuo <em>compleanno</em>?</h1>
+    <div class="dob">
+      <label class="f" data-r="20" data-stroke><span>Giorno</span><input id="d-g" inputmode="numeric" maxlength="2" placeholder="15" autocomplete="bday-day"></label>
+      <label class="f" data-r="20" data-stroke><span>Mese</span><input id="d-m" inputmode="numeric" maxlength="2" placeholder="06" autocomplete="bday-month"></label>
+      <label class="f" data-r="20" data-stroke><span>Anno</span><input id="d-a" inputmode="numeric" maxlength="4" placeholder="1995" autocomplete="bday-year"></label>
+    </div>
+    <div class="age" id="age"></div>
+    <p class="err" id="e-dob"></p>
+    <span class="grow"></span>
+    <div class="cta"><button type="button" class="btn green block tap go" data-r="20" data-act="next" data-to="corpo" id="go-dob" disabled>Continua</button></div>
+  </section>
+
+  <!-- 6 · Il corpo -->
+  <section class="scr" data-s="corpo" aria-label="Il tuo corpo">
+    <span class="eyebrow">3 di 5</span>
+    <h1 class="h1" style="margin-top:10px">Il tuo <em>corpo</em>.</h1>
+    <p class="lead">Serve solo a stimare l'energia di cui hai bisogno.</p>
+    <div class="segx" data-r="18" id="sex"><span class="ind" data-r="14"></span><button type="button" data-act="sex" data-v="M">Uomo</button><button type="button" data-act="sex" data-v="F">Donna</button><button type="button" data-act="sex" data-v="X">Non dirlo</button></div>
+    <p class="segx-note">Il sesso biologico cambia il calcolo. Puoi anche non dirlo.</p>
+    <div class="rul-box" data-r="22"><div class="rul-h"><span>Altezza</span><b id="v-alt">175<small>cm</small></b></div><div class="rul" id="r-alt"></div></div>
+    <div class="rul-box" data-r="22"><div class="rul-h"><span>Peso di oggi</span><b id="v-peso">70,0<small>kg</small></b></div><div class="rul" id="r-peso"></div></div>
+    <span class="grow" style="min-height:20px"></span>
+    <div class="cta"><button type="button" class="btn green block tap go" data-r="20" data-act="next" data-to="obiettivo" id="go-corpo" disabled>Continua</button></div>
+  </section>
+
+  <!-- 7 · L'obiettivo -->
+  <section class="scr" data-s="obiettivo" aria-label="La tua direzione">
+    <span class="eyebrow">4 di 5</span>
+    <h1 class="h1" style="margin-top:10px">Dove vuoi <em>andare</em>?</h1>
+    <p class="lead">È solo una direzione. L'obiettivo vero lo fissi tu, nell'app, con i nostri consigli.</p>
+    <div class="picks" id="p-obi"></div>
+    <span class="grow" style="min-height:20px"></span>
+    <div class="cta"><button type="button" class="btn green block tap go" data-r="20" data-act="next" data-to="ritmo" id="go-obi" disabled>Continua</button></div>
+  </section>
+
+  <!-- 8 · Quanto ti muovi -->
+  <section class="scr" data-s="ritmo" aria-label="Quanto ti muovi">
+    <span class="eyebrow">5 di 5</span>
+    <h1 class="h1" style="margin-top:10px">Quanto ti <em>muovi</em>?</h1>
+    <p class="lead">In una settimana normale, lavoro compreso.</p>
+    <div class="picks" id="p-rit"></div>
+    <span class="grow" style="min-height:20px"></span>
+    <div class="cta"><button type="button" class="btn green block tap go" data-r="20" data-act="magia" id="go-rit" disabled>Prepara il mio spazio</button></div>
+  </section>
+
+  <!-- 9 · La magia -->
+  <section class="scr" data-s="magia" aria-label="Il tuo spazio è pronto">
+    <div class="mg" id="mg">
+      <div class="mg-day" id="mg-day" aria-hidden="true"><span class="mg-line"></span></div>
+      <p class="mg-step" id="mg-step"></p>
+      <div class="mg-done" id="mg-done"></div>
+    </div>
+  </section>
+
+  <!-- Accedi -->
+  <section class="scr" data-s="entra" aria-label="Accedi">
+    <h1 class="h1">Che bello <em>rivederti</em><span id="ben-x"></span>.</h1>
+    <p class="lead">La tua giornata ti aspetta.</p>
+    <div class="social" data-soc></div>
+    <div class="or">oppure con l'email</div>
+    <form class="form" id="f-entra" novalidate>
+      <label class="f" data-r="20" data-stroke><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@email.it"></label>
+      <label class="f" data-r="20" data-stroke><span>Password</span><input name="pw" type="password" autocomplete="current-password" placeholder="La tua password"><button type="button" class="eye tap" data-act="eye" aria-label="Mostra la password"></button></label>
+      <button type="button" class="link tap" data-act="to" data-to="recupera" style="align-self:flex-end">Password dimenticata?</button>
+      <p class="err" id="e-entra"></p>
+      <button type="submit" class="btn green block tap go" data-r="20">Entra</button>
+    </form>
+    <p class="foot">Non hai un account? <button type="button" class="link tap" data-act="to" data-to="crea">Creane uno</button></p>
+  </section>
+
+  <!-- Password dimenticata -->
+  <section class="scr" data-s="recupera" aria-label="Password dimenticata">
+    <h1 class="h1">Capita a <em>tutti</em>.</h1>
+    <p class="lead">Scrivi la tua email: ti mandiamo un codice per sceglierne una nuova.</p>
+    <form class="form" id="f-rec" novalidate>
+      <label class="f" data-r="20" data-stroke><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@email.it"></label>
+      <p class="err" id="e-rec"></p>
+      <button type="submit" class="btn green block tap go" data-r="20">Mandami il codice</button>
+    </form>
+  </section>
+
+  <!-- Nuova password -->
+  <section class="scr" data-s="nuova" aria-label="Nuova password">
+    <h1 class="h1">Una password <em>nuova</em>.</h1>
+    <p class="lead" id="nuova-lead">Scrivi il codice che ti abbiamo mandato e scegli la password.</p>
+    <form class="form" id="f-nuova" novalidate>
+      <label class="f" data-r="20" data-stroke><span>Codice</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="8 cifre"></label>
+      <label class="f" data-r="20" data-stroke><span>Nuova password</span><input name="pw" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri"><button type="button" class="eye tap" data-act="eye" aria-label="Mostra la password"></button></label>
+      <p class="err" id="e-nuova"></p>
+      <button type="submit" class="btn green block tap go" data-r="20">Salva ed entra</button>
+    </form>
+  </section>
+
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
+<div class="peek-scrim" id="peek-scrim"></div>
+<div class="peek" data-r="20" id="peek" role="menu"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="ds.js"></script>
+<script>
+'use strict';
+// =============================================================================
+// Lo stato dell'accesso. Nel prototipo l'account vive nel telefono (localStorage):
+// con Supabase diventa Auth (email + codice, Apple, Google) e la tabella profiles.
+// =============================================================================
+const ACC_KEY = 'livness-account';
+const A = { email: '', nome: '', dob: null, sesso: null, alt: 175, peso: 70, obi: null, rit: null, via: 'email' };
+const STEP_OF = { nome: 1, nascita: 2, corpo: 3, obiettivo: 4, ritmo: 5 };
+const OBI = [
+  { k: 'perdere', d: 'perdere peso', l: 'Perdere peso', s: 'Con calma, senza rinunce inutili', i: 'down', c: 'var(--m-spuntino)' },
+  { k: 'definire', d: 'definirti', l: 'Definirmi', s: 'Meno grasso, più tono', i: 'flame', c: 'var(--m-colazione)' },
+  { k: 'massa', d: 'mettere massa', l: 'Mettere massa', s: 'Più forza e più muscoli', i: 'dumbbell', c: 'var(--g)' },
+  { k: 'mantenere', d: 'mantenerti in forma', l: 'Mantenermi in forma', s: 'Restare come sto, ma meglio', i: 'equal', c: 'var(--m-cena)' },
+  { k: 'benessere', d: 'stare meglio', l: 'Stare meglio', s: 'Più energia, dormire meglio, mangiare sereno', i: 'sun', c: 'var(--c-pomeriggio)' },
+];
+const RIT = [
+  { k: 'poco', l: 'Poco', s: 'Lavoro seduto, quasi niente sport', n: 1, f: 1.3 },
+  { k: 'unpo', l: 'Un po\'', s: '1–2 allenamenti o tante camminate', n: 2, f: 1.45 },
+  { k: 'abb', l: 'Abbastanza', s: '3–4 allenamenti a settimana', n: 3, f: 1.6 },
+  { k: 'tanto', l: 'Tanto', s: '5 o più, oppure un lavoro fisico', n: 4, f: 1.75 },
+];
+
+// =============================================================================
+// Le schermate: una alla volta. Avanti scivola da destra, indietro da sinistra;
+// i titoli entrano parola per parola.
+// =============================================================================
+const acc = $('#acc'); let cur = 'splash'; const hist = [];
+function go(to, { back = false, push = true } = {}) {
+  if (to === cur) return;
+  const a = $(`.scr[data-s="${cur}"]`); const b = $(`.scr[data-s="${to}"]`); if (!b) return;
+  if (push && !back) hist.push(cur);
+  const dx = back ? -1 : 1;
+  // ci si può spostare in fretta (avanti, indietro): le animazioni di prima si fermano, e una schermata
+  // si spegne solo se nel frattempo non è tornata quella attiva
+  $$('.scr').forEach((x) => { x.getAnimations().forEach((an) => an.cancel()); $$(':scope > *', x).forEach((c) => c.getAnimations().forEach((an) => an.cancel())); if (x !== a && x !== b) x.classList.remove('on'); });
+  b.classList.add('on'); b.scrollTop = 0;
+  if (!reduce) {
+    a.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dx * 60}px)` }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { if (cur !== a.dataset.s) a.classList.remove('on'); };
+    b.animate([{ opacity: 0, transform: `translateX(${dx * 80}px)` }, { opacity: 1, transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    $$(':scope > *', b).forEach((el, k) => { if (el.classList.contains('grow')) return; el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 60 + k * 55, easing: SPRING_SOFT, fill: 'backwards' }); });
+  } else a.classList.remove('on');
+  cur = to; acc.dataset.s = to;
+  $('#b-back').classList.toggle('on', to !== 'splash' && to !== 'magia');
+  const n = STEP_OF[to]; $('#steps').classList.toggle('on', Boolean(n)); $$('#steps i').forEach((i, k) => i.classList.toggle('on', n && k < n));
+  ENTER[to]?.();
+}
+function back() {
+  if (cur === 'nome' && ['codice'].includes(hist.at(-1))) { hist.pop(); }
+  const to = hist.pop(); if (to) go(to, { back: true, push: false });
+}
+const ENTER = {
+  nome: () => setTimeout(() => $('#in-nome').focus({ preventScroll: true }), 450),
+  codice: () => { $('#cod-lead').innerHTML = `Abbiamo scritto a <b>${esc(A.email)}</b> un codice di 8 cifre.`; resetOtp(); setTimeout(() => $('#otp-in').focus({ preventScroll: true }), 450); startResend(); },
+  nascita: () => setTimeout(() => $('#d-g').focus({ preventScroll: true }), 450),
+  corpo: () => { requestAnimationFrame(() => { RUL.alt.set(A.alt); RUL.peso.set(A.peso); }); placeSex(false); },
+  entra: () => { const old = account(); $('#ben-x').textContent = old?.nome ? `, ${old.nome}` : ''; if (old?.email) $('#f-entra [name=email]').value = old.email; },
+};
+
+// =============================================================================
+// Benvenuto: poche cose. Il marchio, le parole che salgono, e una linea sottile che è la
+// giornata: si riempie piano, e ogni pasto (e l'allenamento) si accende quando ci passa.
+// =============================================================================
+function splash() {
+  const arcs = $$('#sp-rings .ar'); const groups = $$('#sp-rings .rg'); const lines = $$('#sp-h .ln');
+  const mark = $('#sp-mark'); const wave = $('#sp-rings .wave'); const cta = $$('[data-s="splash"] .cta > *'); const word = $('#sp-rings .sp-word');
+  if (reduce) { arcs.forEach((a) => { a.style.strokeDashoffset = '0'; }); mark.style.opacity = '1'; return; }
+  const T0 = 350; const STEP = 520; const RUN = 1150; const CLOSE = T0 + STEP * 2 + RUN;
+  // ogni anello si chiude, e intanto sale la sua frase
+  arcs.forEach((a, k) => {
+    a.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: RUN, delay: T0 + k * STEP, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'both' });
+    groups[k].animate([{ transform: 'scale(.86)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, delay: T0 + k * STEP - 200, easing: SPRING_SOFT, fill: 'both' });
+    lines[k].animate([{ opacity: 0, transform: 'translateY(24px)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 900, delay: T0 + k * STEP + 150, easing: SPRING_SOFT, fill: 'both' });
+    // la frase si accende del colore del suo anello mentre l'anello si chiude
+    lines[k].animate([{ color: getComputedStyle(arcs[k]).stroke }, { color: getComputedStyle(arcs[k]).stroke, offset: 0.6 }, { color: k === 2 ? getComputedStyle(document.documentElement).getPropertyValue('--g') : getComputedStyle(document.documentElement).getPropertyValue('--tx') }], { duration: RUN + 600, delay: T0 + k * STEP, easing: 'ease-out', fill: 'both' });
+  });
+  // tutti chiusi: un battito, un'onda di luce, il marchio
+  groups.forEach((g, k) => g.animate([{ transform: 'none' }, { transform: `scale(${1.07 - k * 0.01})` }, { transform: 'none' }], { duration: 650, delay: CLOSE + k * 40, easing: SPRING, composite: 'replace' }));
+  wave.animate([{ opacity: 0.9, r: 30, strokeWidth: 6 }, { opacity: 0, r: 160, strokeWidth: 1 }], { duration: 1000, delay: CLOSE + 60, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  mark.animate([{ opacity: 0, transform: 'scale(.3) rotate(-30deg)' }, { opacity: 1, transform: 'scale(1.15) rotate(4deg)', offset: 0.6 }, { opacity: 1, transform: 'none' }], { duration: 900, delay: CLOSE, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+  setTimeout(() => navigator.vibrate?.([10, 40, 16]), CLOSE);
+  word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: CLOSE + 200, fill: 'both' });
+  cta.forEach((el, k) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: CLOSE + 250 + k * 90, easing: SPRING_SOFT, fill: 'both' }));
+}
+
+// =============================================================================
+// Account: email e password (con il misuratore), Apple, Google, il consenso
+// =============================================================================
+const APPLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c.02 2.4 2.1 3.2 2.13 3.21-.02.06-.33 1.14-1.1 2.26-.66.97-1.35 1.94-2.43 1.96-1.06.02-1.4-.63-2.62-.63-1.21 0-1.6.61-2.6.65-1.05.04-1.85-1.05-2.52-2.02-1.37-1.98-2.42-5.6-1.01-8.04.7-1.21 1.95-1.98 3.3-2 1.03-.02 2 .7 2.63.7.63 0 1.81-.86 3.05-.73.52.02 1.98.21 2.92 1.58-.08.05-1.74 1.02-1.75 3.06M14.37 5.42c.56-.68.93-1.62.83-2.56-.8.03-1.78.54-2.35 1.21-.52.6-.97 1.56-.85 2.48.9.07 1.81-.45 2.37-1.13"/></svg>';
+const GOOGLE = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.9a5.05 5.05 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.24-4.74 3.24-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.15-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.85 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9l3.67-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.6 10.6 0 0 0 12 1a11 11 0 0 0-9.82 6.05l3.67 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>';
+$$('[data-soc]').forEach((el) => { el.innerHTML = `<button type="button" class="btn soc apple block tap" data-r="20" data-act="social" data-v="Apple">${APPLE}Continua con Apple</button><button type="button" class="btn soc block tap" data-r="20" data-act="social" data-v="Google">${GOOGLE}Continua con Google</button>`; });
+const okMail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+function bad(input, msg, errId) { const f = input.closest('.f'); f.classList.remove('bad'); void f.offsetWidth; f.classList.add('bad'); $(`#${errId}`).textContent = msg; navigator.vibrate?.([10, 40, 10]); input.focus(); }
+const clearErr = (form) => { $$('.f', form).forEach((f) => f.classList.remove('bad')); $('.err', form).textContent = ''; };
+function pwLevel(v) { if (!v) return 0; let n = 0; if (v.length >= 8) n++; if (v.length >= 12) n++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) n++; if (/\d/.test(v) || /[^\w]/.test(v)) n++; return Math.max(1, Math.min(4, n)); }
+$('#f-crea [name=pw]').addEventListener('input', (e) => { const l = pwLevel(e.target.value); $('#pw-m').dataset.l = l; $('#pw-l').textContent = ['Scegli una password', 'Troppo corta', 'Così così', 'Buona', 'Ottima'][l] + (l === 1 && e.target.value.length >= 8 ? '' : ''); });
+// un tasto che pensa: la rotellina al posto della scritta, poi si va avanti
+function busy(btn, ms, then) { const html = btn.innerHTML; btn.innerHTML = '<span class="spin"></span>'; btn.disabled = true; setTimeout(() => { btn.innerHTML = html; btn.disabled = false; then(); }, ms); }
+$('#f-crea').addEventListener('submit', (e) => {
+  e.preventDefault(); const f = e.target; clearErr(f); const em = f.email.value.trim(); const pw = f.pw.value;
+  if (!okMail(em)) return bad(f.email, 'Controlla l\'email: sembra incompleta.', 'e-crea');
+  if (pw.length < 8) return bad(f.pw, 'La password deve avere almeno 8 caratteri.', 'e-crea');
+  if (!$('#consent').classList.contains('on')) { const c = $('#consent'); c.animate([{ transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'none' }], { duration: 400 }); $('#e-crea').textContent = 'Serve la tua conferma qui sopra.'; return; }
+  A.email = em; A.via = 'email'; busy(e.submitter || $('button[type=submit]', f), 700, () => go('codice'));
+});
+$('#f-entra').addEventListener('submit', (e) => {
+  e.preventDefault(); const f = e.target; clearErr(f); const em = f.email.value.trim();
+  if (!okMail(em)) return bad(f.email, 'Controlla l\'email.', 'e-entra');
+  if (f.pw.value.length < 8) return bad(f.pw, 'La password ha almeno 8 caratteri.', 'e-entra');
+  busy(e.submitter || $('button[type=submit]', f), 800, () => { const old = account(); enterApp(old && old.email === em ? { ...old, fuori: false } : { ...demoAccount(), email: em }); });
+});
+$('#f-rec').addEventListener('submit', (e) => {
+  e.preventDefault(); const f = e.target; clearErr(f); const em = f.email.value.trim();
+  if (!okMail(em)) return bad(f.email, 'Controlla l\'email.', 'e-rec');
+  A.email = em; busy(e.submitter || $('button[type=submit]', f), 700, () => { $('#nuova-lead').innerHTML = `Scrivi il codice che abbiamo mandato a <b>${esc(em)}</b> e scegli la password.`; go('nuova'); });
+});
+$('#f-nuova').addEventListener('submit', (e) => {
+  e.preventDefault(); const f = e.target; clearErr(f);
+  if (!/^\d{8}$/.test(f.code.value.trim())) return bad(f.code, 'Il codice ha 8 cifre.', 'e-nuova');
+  if (f.pw.value.length < 8) return bad(f.pw, 'Almeno 8 caratteri.', 'e-nuova');
+  busy(e.submitter || $('button[type=submit]', f), 800, () => { toast('Password cambiata'); const old = account(); enterApp(old && old.email === A.email ? { ...old, fuori: false } : { ...demoAccount(), email: A.email }); });
+});
+
+// =============================================================================
+// Il codice: otto caselle, si incolla anche tutto insieme. Nel prototipo va bene
+// qualsiasi codice di 8 cifre, tranne 00000000 (per vedere l'errore).
+// =============================================================================
+const otpIn = $('#otp-in');
+function paintOtp() {
+  const v = otpIn.value.replace(/\D/g, '').slice(0, 8); otpIn.value = v;
+  $$('#otp span').forEach((s, k) => { s.textContent = v[k] || ''; s.classList.toggle('fill', k < v.length); s.classList.toggle('cur', k === v.length && document.activeElement === otpIn); });
+  $('#otp').classList.remove('bad'); $('#e-cod').textContent = '';
+  if (v.length === 8) checkOtp(v);
+}
+function resetOtp() { otpIn.value = ''; $('#otp').classList.remove('ok', 'bad'); paintOtp(); }
+function checkOtp(v) {
+  otpIn.blur();
+  setTimeout(() => {
+    if (v === '00000000') { $('#otp').classList.add('bad'); $('#e-cod').textContent = 'Il codice non è giusto. Riprova o fattene mandare uno nuovo.'; navigator.vibrate?.([10, 40, 10]); setTimeout(() => { otpIn.value = ''; paintOtp(); otpIn.focus(); }, 900); return; }
+    $('#otp').classList.add('ok'); navigator.vibrate?.(14);
+    if (!reduce) $$('#otp span').forEach((s, k) => s.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18) translateY(-6px)' }, { transform: 'none' }], { duration: 500, delay: k * 45, easing: SPRING }));
+    setTimeout(() => go('nome'), 900);
+  }, 250);
+}
+otpIn.addEventListener('input', paintOtp); otpIn.addEventListener('focus', paintOtp); otpIn.addEventListener('blur', () => $$('#otp span').forEach((s) => s.classList.remove('cur')));
+let resendT = null;
+function startResend() {
+  const b = $('#resend'); let n = 30; clearInterval(resendT); b.disabled = true; b.setAttribute('disabled', '');
+  const paint = () => { b.textContent = n > 0 ? `Rimanda tra ${n} s` : 'Rimanda il codice'; if (n <= 0) { b.disabled = false; b.removeAttribute('disabled'); clearInterval(resendT); } n--; };
+  paint(); resendT = setInterval(paint, 1000);
+}
+
+// =============================================================================
+// Le cinque domande
+// =============================================================================
+// il nome: un saluto che cambia mentre scrivi
+const cap = (s) => s.replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+let helloT = null;
+$('#in-nome').addEventListener('input', (e) => {
+  const v = cap(e.target.value.trimStart()); if (v !== e.target.value) e.target.value = v; A.nome = v.trim();
+  $('#go-nome').disabled = A.nome.length < 2;
+  clearTimeout(helloT); helloT = setTimeout(() => { $('#hello').innerHTML = A.nome.length >= 2 ? `<span class="w">Piacere</span> <span class="w" style="animation-delay:.08s">di</span> <span class="w" style="animation-delay:.16s">conoscerti,</span> <b class="w" style="animation-delay:.24s">${esc(A.nome)}</b><span class="w" style="animation-delay:.32s">.</span>` : ''; }, 380);
+});
+$('#in-nome').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('#go-nome').disabled) $('#go-nome').click(); });
+
+// la data: tre campi che si passano il turno, l'età che compare
+const dobF = ['#d-g', '#d-m', '#d-a'].map((s) => $(s));
+const TODAY = new Date('2026-12-10T12:00:00');
+function readDob() {
+  const [g, m, a] = dobF.map((i) => Number(i.value)); $('#e-dob').textContent = ''; $('#go-dob').disabled = true; $('#age').innerHTML = '';
+  if (!g || !m || String(a).length !== 4) return;
+  const d = new Date(a, m - 1, g); if (d.getMonth() !== m - 1 || d.getDate() !== g || a < 1900) { $('#e-dob').textContent = 'Questa data non esiste: controlla giorno e mese.'; return; }
+  let age = TODAY.getFullYear() - a; if (TODAY.getMonth() < m - 1 || (TODAY.getMonth() === m - 1 && TODAY.getDate() < g)) age--;
+  if (age < 18) { $('#e-dob').textContent = 'LIVnESS per ora è solo per chi ha almeno 18 anni.'; return; }
+  if (age > 110) { $('#e-dob').textContent = 'Controlla l\'anno.'; return; }
+  A.dob = `${a}-${String(m).padStart(2, '0')}-${String(g).padStart(2, '0')}`; A.age = age;
+  $('#age').innerHTML = `<b class="num">${age}</b><span>anni${(m - 1 === TODAY.getMonth() && g === TODAY.getDate()) ? ' · e oggi è il tuo compleanno!' : ''}</span>`;
+  if (!reduce) $('#age b').animate([{ opacity: 0, transform: 'translateY(20px) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: SPRING });
+  $('#go-dob').disabled = false;
+}
+dobF.forEach((inp, k) => {
+  inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); if (inp.value.length === Number(inp.maxLength) && dobF[k + 1]) dobF[k + 1].focus(); readDob(); });
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !inp.value && dobF[k - 1]) { dobF[k - 1].focus(); } if (e.key === 'Enter' && !$('#go-dob').disabled) $('#go-dob').click(); });
+  inp.addEventListener('blur', () => { if (k < 2 && inp.value.length === 1) { inp.value = `0${inp.value}`; readDob(); } });
+});
+
+// il corpo: il sesso in un selettore che scivola, altezza e peso su due righelli
+function placeSex(anim = true) {
+  const on = $(`#sex button[data-v="${A.sesso}"]`); const ind = $('#sex .ind'); if (!on) { ind.style.opacity = '0'; return; }
+  if (!anim) ind.style.transition = 'none';
+  ind.style.opacity = '1'; ind.style.width = `${on.offsetWidth}px`; ind.style.transform = `translateX(${on.offsetLeft - 4}px)`;
+  if (!anim) requestAnimationFrame(() => { ind.style.transition = ''; });
+  $$('#sex button').forEach((b) => b.classList.toggle('on', b === on));
+}
+function ruler(el, { min, max, step, big, fmt, onChange }) {
+  const PX = 10; const n = Math.round((max - min) / step);
+  el.innerHTML = `<div class="rul-s"><div class="rul-t"></div></div><span class="needle"></span>`;
+  const sc = $('.rul-s', el); const tr = $('.rul-t', el);
+  const pad = () => sc.clientWidth / 2;
+  const layout = () => { const p = pad(); tr.style.width = `${n * PX + p * 2}px`; tr.style.setProperty('--pad', `${p}px`);
+    let h = ''; for (let i = 0; i <= n; i += big) h += `<i style="left:${p + i * PX}px"></i><em style="left:${p + i * PX}px">${fmt(min + i * step, true)}</em>`; tr.innerHTML = h; };
+  let val = min; let lastI = -1;
+  const read = () => { const i = Math.max(0, Math.min(n, Math.round(sc.scrollLeft / PX))); if (i !== lastI) { lastI = i; val = +(min + i * step).toFixed(2); onChange(val); if (sc._user) navigator.vibrate?.(1); } };
+  sc.addEventListener('scroll', read, { passive: true });
+  let snapT = null; sc.addEventListener('scroll', () => { clearTimeout(snapT); snapT = setTimeout(() => sc.scrollTo({ left: lastI * PX, behavior: 'smooth' }), 120); }, { passive: true });
+  sc.addEventListener('pointerdown', () => { sc._user = true; }); sc.addEventListener('wheel', () => { sc._user = true; }, { passive: true });
+  // col mouse: si trascina
+  let drag = null;
+  sc.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; drag = { x: e.clientX, l: sc.scrollLeft }; sc.setPointerCapture(e.pointerId); sc.style.cursor = 'grabbing'; });
+  sc.addEventListener('pointermove', (e) => { if (drag) sc.scrollLeft = drag.l - (e.clientX - drag.x); });
+  sc.addEventListener('pointerup', () => { drag = null; sc.style.cursor = ''; });
+  return { set(v) { layout(); sc.scrollLeft = Math.round((v - min) / step) * PX; lastI = -1; read(); }, get: () => val };
+}
+const fmtKg = (v) => v.toFixed(1).replace('.', ',');
+const RUL = {
+  alt: ruler($('#r-alt'), { min: 130, max: 220, step: 1, big: 10, fmt: (v) => String(v), onChange: (v) => { A.alt = v; $('#v-alt').innerHTML = `${v}<small>cm</small>`; } }),
+  peso: ruler($('#r-peso'), { min: 35, max: 200, step: 0.1, big: 10, fmt: (v) => String(Math.round(v)), onChange: (v) => { A.peso = v; $('#v-peso').innerHTML = `${fmtKg(v)}<small>kg</small>`; } }),
+};
+
+// le scelte grandi: obiettivo e ritmo
+$('#p-obi').innerHTML = OBI.map((o) => `<button type="button" class="pick tap" data-r="22" data-act="obi" data-v="${o.k}" style="--c:${o.c}" aria-pressed="false"><span class="pi">${ic(o.i, 22, 2)}</span><span class="grow"><b>${o.l}</b><small>${o.s}</small></span><span class="radio"></span></button>`).join('');
+$('#p-rit').innerHTML = RIT.map((o) => `<button type="button" class="pick tap" data-r="22" data-act="rit" data-v="${o.k}" style="--c:var(--g)" aria-pressed="false"><span class="pi"><span class="ritb">${[1, 2, 3, 4].map((k) => `<i class="${k <= o.n ? 'on' : ''}"></i>`).join('')}</span></span><span class="grow"><b>${o.l}</b><small>${o.s}</small></span><span class="radio"></span></button>`).join('');
+function pick(list, el) { $$('.pick', list).forEach((p) => { const on = p === el; p.classList.toggle('on', on); p.setAttribute('aria-pressed', String(on)); }); if (!reduce) $('.pi', el).animate([{ transform: 'scale(.82)' }, { transform: 'scale(1.08)' }], { duration: 650, easing: SPRING }); navigator.vibrate?.(6); }
+
+// =============================================================================
+// La fine: niente numeri inventati. Il tuo spazio nasce vuoto (la dieta e gli allenamenti
+// li costruisci tu, con i consigli dell'app, oppure con un professionista): qui si vedono i
+// posti della giornata che si preparano, pronti da riempire.
+// =============================================================================
+const SLOTS = [['colazione', 'cup', 0], ['pranzo', 'bowl', 0.36], ['spuntino', 'apple', 0.68], ['cena', 'plate', 1]];
+function magia() {
+  go('magia');
+  const mg = $('#mg'); mg.classList.remove('done'); $('#mg-done').innerHTML = '';
+  const day = $('#mg-day'); $$('.mg-slot', day).forEach((x) => x.remove());
+  day.insertAdjacentHTML('beforeend', SLOTS.map(([k, i, x]) => `<span class="mg-slot" style="--x:${x * 100}%;--c:var(--m-${k})"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="27"/></svg><span>${ic(i, 20, 1.9)}</span></span>`).join(''));
+  const ms = reduce ? 0 : 3000;
+  if (!reduce) {
+    $('.mg-line', day).animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 1400, delay: 250, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'backwards' });
+    $$('.mg-slot', day).forEach((x, n) => x.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 350 + n * 330, easing: SPRING, fill: 'backwards' }));
+  }
+  const steps = [`Preparo il tuo spazio, ${A.nome}…`, 'Ogni cosa al suo posto…', 'Pronto. Ora tocca a te.'];
+  steps.forEach((t, k) => setTimeout(() => { $('#mg-step').innerHTML = `<span>${esc(t)}</span>`; }, (ms / 3) * k));
+  setTimeout(() => {
+    navigator.vibrate?.([10, 50, 14]);
+    mg.classList.add('done');
+    const o = OBI.find((x) => x.k === A.obi) || OBI[4];
+    $('#mg-done').innerHTML = `<h1 class="h1"><span class="w">Ci</span> <span class="w">sei,</span> <span class="w"><em>${esc(A.nome)}</em>.</span></h1>
+      <p class="lead">Il tuo spazio è pronto, e per ora è vuoto: la dieta e gli allenamenti li costruisci tu, con i nostri consigli.</p>
+      <div class="dir" data-r="22" style="--c:${o.c}"><span class="pi">${ic(o.i, 20, 2)}</span><span><b>La tua direzione: ${o.d}</b><small>Quando crei la dieta ti suggeriamo da dove partire. L'obiettivo lo decidi tu.</small></span></div>
+      <p class="eyebrow nx-l">Da dove vuoi iniziare?</p>
+      <div class="nexts">
+        <button type="button" class="anx tap" data-r="22" data-act="enter" data-to="dieta" style="animation-delay:.4s"><span class="pi">${ic('leaf', 20, 2)}</span><span class="grow"><b>Crea la tua dieta</b><small>Pasti, orari e piatti, con i nostri suggerimenti</small></span>${ic('chevR', 18, 2)}</button>
+        <button type="button" class="anx tap" data-r="22" data-act="enter" data-to="allenamento" style="animation-delay:.48s"><span class="pi">${ic('dumbbell', 20, 2)}</span><span class="grow"><b>Crea il tuo allenamento</b><small>Le tue schede, o lo sport che fai già</small></span>${ic('chevR', 18, 2)}</button>
+        <button type="button" class="anx tap" data-r="22" data-act="later" data-v="pro" style="animation-delay:.56s"><span class="pi">${ic('users', 20, 2)}</span><span class="grow"><b>Fatti seguire da un professionista</b><small>Un nutrizionista o un trainer ti prepara il piano e ti segue passo passo</small></span>${ic('chevR', 18, 2)}</button>
+        <button type="button" class="anx tap" data-r="22" data-act="later" data-v="profilo" style="animation-delay:.64s"><span class="pi">${ic('list', 20, 2)}</span><span class="grow"><b>Racconta di più di te</b><small>Gusti, abitudini, salute: ci aiuta a consigliarti meglio</small></span><span class="tag">Facoltativo</span></button>
+      </div>
+      <div class="cta"><button type="button" class="btn green block tap" data-r="20" data-act="enter" data-to="home">Entra in LIVnESS</button></div>`;
+    sqScan($('#mg-done'));
+    if (!reduce) $$('#mg-done .h1 .w').forEach((w, k) => w.animate([{ opacity: 0, transform: 'translateY(22px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 900, delay: k * 110, easing: SPRING_SOFT, fill: 'backwards' }));
+  }, ms + 300);
+}
+
+// =============================================================================
+// Dentro l'app: salvo l'account e un cerchio verde si apre sulla Home
+// =============================================================================
+const account = () => { try { return JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); } catch { return null; } };
+// l'account d'esempio (Nik, con la sua dieta e le sue schede): solo per chi entra con un'email mai vista nel prototipo
+const demoAccount = () => ({ nome: 'Nik', dob: '1996-03-14', age: 30, sesso: 'M', alt: 180, peso: 76.4, obi: 'definire', rit: 'abb', demo: true });
+function enterApp(acc0 = null, origin = null, to = 'home') {
+  // un account nuovo nasce vuoto: nessuna dieta, nessuna scheda (nuovo: true)
+  const data = acc0 || { email: A.email, via: A.via, nome: A.nome, dob: A.dob, age: A.age, sesso: A.sesso, alt: A.alt, peso: A.peso, obi: A.obi, rit: A.rit, nuovo: true, creato: new Date().toISOString().slice(0, 10) };
+  try { localStorage.setItem(ACC_KEY, JSON.stringify(data)); localStorage.removeItem('livness-saluto'); } catch {}
+  try { if (data.nuovo) ['livness-giornata', 'livness-schede', 'livness-settimana', 'livness-spesa', 'livness-modifiche', 'livness-seduta-all', 'livness-imprevisti-pasti', 'livness-profilo', 'livness-dieta-mia', 'livness-acqua', 'livness-misure', 'livness-chat', 'livness-foto-percorso', 'livness-leghe-viste', 'livness-orari'].forEach((k) => localStorage.removeItem(k)); } catch {}
+  const url = `${to}.html${location.search.replace(/[?&]passo=\w+/, '')}`;
+  if (reduce) { location.href = url; return; }
+  const w = document.createElement('div'); w.className = 'wipe'; document.body.appendChild(w);
+  const r = (origin || $('.scr.on .btn.green'))?.getBoundingClientRect(); if (r) { w.style.left = `${r.left + r.width / 2}px`; w.style.top = `${r.top + r.height / 2}px`; }
+  const k = Math.hypot(innerWidth, innerHeight) / 20 + 2;
+  w.animate([{ transform: 'scale(0)' }, { transform: `scale(${k})` }], { duration: 650, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).onfinish = () => { location.href = url; };
+}
+
+// =============================================================================
+// Tocchi
+// =============================================================================
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
+  switch (d.act) {
+    case 'to': go(d.to); break;
+    case 'back': back(); break;
+    case 'next': go(d.to); break;
+    case 'eye': { const inp = $('input', el.closest('.f')); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.innerHTML = ic(show ? 'eye' : 'eye', 20, 1.9); el.style.color = show ? 'var(--g)' : ''; el.setAttribute('aria-label', show ? 'Nascondi la password' : 'Mostra la password'); break; }
+    case 'consent': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); if (on) $('#e-crea').textContent = ''; break; }
+    case 'social': {
+      // Apple o Google: nel prototipo si finge l'accesso; il nome lo chiediamo comunque (Apple può nasconderlo)
+      const html = el.innerHTML; el.innerHTML = '<span class="spin"></span>'; el.disabled = true;
+      setTimeout(() => { el.innerHTML = html; el.disabled = false; A.via = d.v; A.email = A.email || (d.v === 'Apple' ? 'nascosta@privaterelay.appleid.com' : 'tuo.nome@gmail.com');
+        if (cur === 'entra') { const old = account(); enterApp(old ? { ...old, fuori: false } : { ...demoAccount(), email: A.email }, el); } else go('nome'); }, 900);
+      break; }
+    case 'resend': toast(`Nuovo codice mandato a ${A.email}`); startResend(); resetOtp(); otpIn.focus(); break;
+    case 'sex': A.sesso = d.v; placeSex(); navigator.vibrate?.(6); $('#go-corpo').disabled = false; break;
+    case 'obi': A.obi = d.v; pick($('#p-obi'), el); $('#go-obi').disabled = false; break;
+    case 'rit': A.rit = d.v; pick($('#p-rit'), el); $('#go-rit').disabled = false; break;
+    case 'magia': magia(); break;
+    case 'later': toast(d.v === 'profilo' ? 'Lo trovi nel Profilo, quando vuoi' : 'Dal Profilo: «Collega un professionista»'); break;
+    case 'enter': enterApp(null, el, d.to || 'home'); break;
+    case 'pro': openSheet({ title: 'Sei un professionista?', sub: 'Nutrizionisti e personal trainer',
+      body: `<p class="sub" style="margin:0 2px 14px;line-height:1.5;font-size:15px">Con <b style="color:var(--tx)">LIVnESS Studio</b> prepari diete e schede strutturate, vedi tutti i dati dei tuoi clienti e li segui passo passo. Si usa dal computer.</p>
+        <button type="button" class="btn green block tap" data-r="20" data-act="studio">Vai a LIVnESS Studio</button>` }); break;
+    case 'studio': closeSheet(); toast('LIVnESS Studio arriva presto'); break;
+    default: break;
+  }
+});
+// Invio nei passi con le scelte; Esc torna indietro
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('.sheet.on')) back(); });
+
+// =============================================================================
+// Avvio: il saluto per chi torna, altrimenti il benvenuto. ?passo=nome per provare un punto.
+// =============================================================================
+$('#b-back').innerHTML = ic('back', 22, 2);
+$$('[data-i]').forEach((el) => { el.outerHTML = ic(el.dataset.i, 18, 2); });
+$$('.eye').forEach((el) => { el.innerHTML = ic('eye', 20, 1.9); });
+$('#consent .box').innerHTML = ic('check', 15, 3);
+$('[data-act="pro"]').innerHTML = `${ic('users', 16, 2)}<span>Sei un nutrizionista o un trainer? <b>Scopri Studio</b></span>`;
+$('.scr[data-s="splash"]').classList.add('on');
+sqScan();
+splash();
+const startAt = new URLSearchParams(location.search).get('passo') || (account()?.fuori ? 'entra' : null);
+if (startAt && $(`.scr[data-s="${startAt}"]`)) { if (!A.nome) A.nome = 'Nik'; go(startAt); }
+document.fonts?.ready.then(() => sqScan());
+</script>
+</body>
+</html>

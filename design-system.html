@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>LIVnESS · Design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
+<!-- lo STESSO foglio di stile della Home: quello che vedi qui è quello che c'è nell'app -->
+<link rel="stylesheet" href="ds.css">
+<script>/* tema: ?tema=chiaro|scuro, altrimenti quello scelto nella Home, altrimenti il sistema */
+(function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
+  if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
+<style>
+/* solo l'impaginazione di questo foglio (non fa parte dell'app) */
+.ds { max-width: 1060px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 40px) var(--gut) 140px; }
+.ds-head .display { margin-top: 14px; }
+.ds-head p { color: var(--tx2); max-width: 620px; margin: 14px 0 0; font-size: 17px; }
+.ds-nav { position: sticky; top: 0; z-index: 10; margin: 28px calc(-1 * var(--gut)) 0; padding: 12px var(--gut); background: rgba(0, 0, 0, .72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow-x: auto; scrollbar-width: none; }
+.ds-nav .chips { flex-wrap: nowrap; }
+.ds-nav a { text-decoration: none; display: inline-grid; place-items: center; white-space: nowrap; }
+.ds-sec { margin-top: 80px; scroll-margin-top: 80px; }
+.ds-h2 { font: 400 34px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.015em; margin: 0; }
+.ds-lead { color: var(--tx2); margin: 10px 0 24px; max-width: 640px; }
+.ds-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); }
+.ds-grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+.ds-card { background: var(--s1); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.ds-card > .eyebrow { color: var(--tx3); }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ds-spec { font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--tx2); }
+.ds-spec b { color: var(--tx); font-weight: 500; }
+.ds-note { font-size: 14px; color: var(--tx2); margin: 0; }
+.ds-stage { background: var(--bg); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+/* colori */
+.sw { display: flex; flex-direction: column; gap: 8px; }
+.sw-c { height: 76px; }
+.sw-c.line { clip-path: none !important; border-radius: 18px; border: 1.5px dashed var(--tx3); }
+#colori .ds-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+#colori .sw-c { height: 64px; }
+.sw b { font-size: 15px; font-weight: 600; }
+.sw small { font: 12px ui-monospace, Menlo, monospace; color: var(--tx2); }
+.sw p { margin: 0; font-size: 13px; color: var(--tx2); }
+/* tipografia */
+.ty { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--hair); }
+.ty:first-child { border-top: 0; }
+@media (max-width: 560px) { .ty { grid-template-columns: 1fr; gap: 6px; } }
+/* forme */
+.rad { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rad i { display: block; width: 96px; height: 96px; background: var(--s3); }
+.rad i.cmp { background: none; box-shadow: inset 0 0 0 1.5px var(--g); }
+/* esempi fermi di elementi che nell'app sono fissati allo schermo */
+.tabbar.ds-static, .toast.ds-static, .peek.ds-static { position: relative; left: auto; right: auto; bottom: auto; top: auto; transform: none; }
+.tabbar.ds-static { width: 100%; max-width: 404px; }
+.toast.ds-static { opacity: 1; display: inline-block; }
+.peek.ds-static { opacity: 1; pointer-events: auto; }
+.ds-bar { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 18px 14px; background: linear-gradient(120deg, #3a2a20, #1d2a22 50%, #22203a); }
+.ds-bar .back { visibility: visible; }
+.sheet-mock { background: var(--s1); padding: 10px 20px 20px; }
+.ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ic-grid div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 6px; background: var(--s1); border-radius: 18px; color: var(--tx); font-size: 12px; }
+.ic-grid span { color: var(--tx2); }
+.mot-box { width: 56px; height: 56px; background: var(--g); }
+.mot-track { height: 72px; display: flex; align-items: center; background: var(--s2); padding: 0 8px; }
+.rules { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.rule { display: flex; gap: 12px; padding: 16px; background: var(--s1); }
+.rule .k { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
+.rule.si .k { background: var(--g); color: var(--g-ink); }
+.rule.no .k { background: var(--red-soft); color: var(--red); }
+.rule p { margin: 0; font-size: 15px; }
+.rule small { display: block; color: var(--tx2); font-size: 13px; margin-top: 3px; }
+</style>
+</head>
+<body>
+
+<main class="ds">
+  <header class="ds-head">
+    <span class="eyebrow">LIVnESS · v. 19 novembre 2026</span>
+    <h1 class="display">Design system</h1>
+    <p>Un unico foglio con tutto quello che serve per costruire ogni schermata: colori, caratteri, forme, tasti, chip, controlli, componenti e movimento. Usa lo stesso file di stile dell'app (<code class="ds-spec">ds.css</code>) e le stesse funzioni (<code class="ds-spec">ds.js</code>): se qualcosa cambia qui, cambia ovunque.</p>
+  </header>
+
+  <nav class="ds-nav" aria-label="Indice">
+    <div class="chips">
+      <a class="chip" href="#regole">Regole</a>
+      <a class="chip" href="#colori">Colori</a>
+      <a class="chip" href="#caratteri">Caratteri</a>
+      <a class="chip" href="#forme">Forme e spazi</a>
+      <a class="chip" href="#tasti">Tasti</a>
+      <a class="chip" href="#sottotasti">Sottotasti</a>
+      <a class="chip" href="#chip">Chip</a>
+      <a class="chip" href="#controlli">Controlli</a>
+      <a class="chip" href="#componenti">Componenti</a>
+      <a class="chip" href="#navigazione">Navigazione</a>
+      <a class="chip" href="#finestre">Finestre</a>
+      <a class="chip" href="#movimento">Movimento</a>
+      <a class="chip" href="#icone">Icone</a>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== REGOLE -->
+  <section class="ds-sec" id="regole">
+    <h2 class="ds-h2">Regole</h2>
+    <p class="ds-lead">Prima di disegnare una schermata. Valgono sempre, in ogni pagina.</p>
+    <div class="rules" id="rules"></div>
+  </section>
+
+  <!-- ===================================================================== COLORI -->
+  <section class="ds-sec" id="colori">
+    <h2 class="ds-h2">Colori</h2>
+    <p class="ds-lead">Due temi, scuro e chiaro: di base segue il telefono, si cambia dal Profilo (Aspetto). Nel chiaro il verde si scurisce e il testo sopra il verde diventa bianco. Il verde è il colore del marchio e si usa per agire (tasti, spunte, progressi, icone). Gli altri colori raccontano le cose: i pasti prendono il colore della loro ora, l'acqua è blu. I valori qui sotto sono letti dal foglio di stile.</p>
+    <h3 class="eyebrow">Superfici</h3>
+    <div class="ds-grid" id="sw-sup" style="margin:12px 0 28px"></div>
+    <h3 class="eyebrow">Testo</h3>
+    <div class="ds-grid" id="sw-tx" style="margin:12px 0 28px"></div>
+    <h3 class="eyebrow">Marchio e stati</h3>
+    <div class="ds-grid" id="sw-brand" style="margin:12px 0 28px"></div>
+    <h3 class="eyebrow">Le ore del giorno (i pasti)</h3>
+    <div class="ds-grid" id="sw-day" style="margin:12px 0 28px"></div>
+    <h3 class="eyebrow">Acqua</h3>
+    <div class="ds-grid" id="sw-water" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ===================================================================== CARATTERI -->
+  <section class="ds-sec" id="caratteri">
+    <h2 class="ds-h2">Caratteri</h2>
+    <p class="ds-lead"><b>Fraunces</b> (morbido, organico) per titoli e numeri importanti, sempre di peso normale. <b>Figtree</b> per tutto il resto. Numeri sempre a larghezza fissa dove cambiano (orari, litri, conteggi).</p>
+    <div class="ds-card" data-r="28" id="type"></div>
+  </section>
+
+  <!-- ===================================================================== FORME -->
+  <section class="ds-sec" id="forme">
+    <h2 class="ds-h2">Forme e spazi</h2>
+    <p class="ds-lead">Ogni riquadro ha l'arrotondamento continuo al 100% (come le icone di iOS), non il semplice angolo tondo. Si ottiene con <code class="ds-spec">data-r="raggio"</code>. Pillole e cerchi (chip, segmenti, spunte) restano tondi.</p>
+    <div class="ds-grid">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Raggi</span>
+        <div class="ds-row" id="radii" style="gap:20px"></div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Continuo e normale a confronto</span>
+        <div class="ds-row" style="gap:24px">
+          <div class="rad"><i data-r="30"></i><span class="ds-spec">continuo</span></div>
+          <div class="rad"><i class="cmp" style="border-radius:30px"></i><span class="ds-spec">normale</span></div>
+        </div>
+        <p class="ds-note">Il continuo comincia a curvare prima e finisce più morbido: niente «gomito».</p>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Spazi</span>
+        <div class="ds-spec" id="spaces"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== TASTI -->
+  <section class="ds-sec" id="tasti">
+    <h2 class="ds-h2">Tasti principali</h2>
+    <p class="ds-lead">Una sola azione principale per riquadro. Alti 56, raggio 20, testo 16 semibold. L'icona compare solo quando serve a capire (o quando l'azione è fatta: «Mangiato» prende la spunta solo dopo).</p>
+    <div class="ds-grid wide">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Principale · verde</span>
+        <button type="button" class="btn green block tap" data-r="20" data-act="demoToast" data-msg="Tasto principale">Aggiungi a oggi</button>
+        <div class="ds-spec"><b>.btn.green</b> · sfondo --g, testo --g-ink · per confermare, salvare, continuare</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Principale · sopra un colore</span>
+        <div class="meal" data-r="28" style="margin:0;--mc:var(--c-pomeriggio)"><div class="meal-in" style="padding:18px">
+          <div class="meal-acts">
+            <button type="button" class="btn ink tap" data-r="20" data-act="demoEat">Mangiato</button>
+            <button type="button" class="ib on-c tap" data-r="20" aria-label="Aggiungi">${plus}</button>
+          </div></div></div>
+        <div class="ds-spec"><b>.btn.ink</b> · sfondo inchiostro, testo del colore sotto · fatto: <b>.done</b> (tocca per provare)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== SOTTOTASTI -->
+  <section class="ds-sec" id="sottotasti">
+    <h2 class="ds-h2">Sottotasti</h2>
+    <p class="ds-lead">Azioni secondarie: si vedono come tasti veri (mai frasi cliccabili, mai barre grigie con scritte).</p>
+    <div class="ds-grid wide">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Tonale · aggiungere</span>
+        <button type="button" class="btn tonal block tap" data-r="20" data-act="demoToast" data-msg="Tasto tonale">${plus}Aggiungi un task</button>
+        <div class="ds-spec"><b>.btn.tonal</b> · verde trasparente · per aggiungere qualcosa a una lista</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Discreto · in fondo a ogni pagina</span>
+        <button type="button" class="btn ghost edit-w tap" data-act="demoToast" data-msg="Modifica widget" style="margin:0">${grid}Modifica widget</button>
+        <div class="ds-spec"><b>.btn.ghost.edit-w</b> · pillola alta 42, bianco trasparente, icona e testo bianchi · centrato, largo quanto il testo · «Modifica widget» c'è in ogni schermata</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Pericolo · eliminare</span>
+        <button type="button" class="btn danger block tap" data-r="20" data-act="demoToast" data-msg="Tasto di eliminazione">Elimina il task</button>
+        <div class="ds-spec"><b>.btn.danger</b> · alto 46 · ogni cosa creata dall'utente si può eliminare con un tasto così</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Tasti icona</span>
+        <div class="ds-row">
+          <button type="button" class="ib tap" data-r="15" aria-label="Chiudi">${x}</button>
+          <button type="button" class="ib s3 tap" data-r="15" aria-label="Togli">${minus}</button>
+          <button type="button" class="ib tap" data-r="15" style="background:var(--g);color:var(--g-ink)" aria-label="Aggiungi">${plus}</button>
+          <span class="water" data-r="18" style="padding:10px;gap:10px"><span class="water-btns" style="flex-direction:row">
+            <button type="button" class="ib plus tap" data-r="16" aria-label="Aggiungi">${plus}</button>
+            <button type="button" class="ib tap" data-r="16" aria-label="Togli">${minus}</button></span></span>
+        </div>
+        <div class="ds-spec"><b>.ib</b> 44×44 raggio 15 · <b>.s3</b> dentro un riquadro · verde per l'azione positiva · sul blu: bianco pieno e bianco trasparente</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== CHIP -->
+  <section class="ds-sec" id="chip">
+    <h2 class="ds-h2">Chip</h2>
+    <p class="ds-lead">Pillole alte 38. Libere: grigio pieno. Scelte: verde pieno. Mai bianco su bianco, mai ombre. Una chip non è un tasto d'azione: filtra o sceglie.</p>
+    <div class="ds-grid wide">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Scelta singola</span>
+        <div class="chips" data-chips="one"><button type="button" class="chip on tap">Tutti</button><button type="button" class="chip tap">Colazione</button><button type="button" class="chip tap">Pranzo</button><button type="button" class="chip tap">Spuntini</button><button type="button" class="chip tap">Cena</button></div>
+        <div class="ds-spec"><b>.chip</b> / <b>.chip.on</b></div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Etichette piccole</span>
+        <div class="ds-row"><span class="pt">+1</span><span class="pt on">+1</span><span class="chip-time num" style="background:var(--s2)">${clock}15 min</span><span class="eyebrow">Etichetta</span></div>
+        <div class="ds-spec"><b>.pt</b> punti (grigio da fare, verde fatto) · <b>.chip-time</b> tempo · <b>.eyebrow</b> maiuscolo spaziato</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== CONTROLLI -->
+  <section class="ds-sec" id="controlli">
+    <h2 class="ds-h2">Controlli</h2>
+    <p class="ds-lead">Tutti si toccano: provali.</p>
+    <div class="ds-grid wide">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Segmenti (indicatore liquido)</span>
+        <div class="seg-w" id="seg1"></div>
+        <div class="seg-w" id="seg2"></div>
+        <div class="ds-spec"><b>segHTML(nome, opzioni, valore)</b> · largo quanto il contenuto, mai su tutta la riga · scale 1–5 per ogni domanda di intensità</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Spunte</span>
+        <div class="ds-row">
+          <button type="button" class="check tap" data-act="demoCheck" aria-pressed="false" aria-label="Da fare">${check}</button>
+          <button type="button" class="check on tap" data-act="demoCheck" aria-pressed="true" aria-label="Fatto">${check}</button>
+          <button type="button" class="check sm tap" data-act="demoCheck" aria-pressed="false" aria-label="Da fare">${checkSm}</button>
+          <button type="button" class="check sm on tap" data-act="demoCheck" aria-pressed="true" aria-label="Fatto">${checkSm}</button>
+        </div>
+        <div class="ds-spec"><b>.check</b> 32 · <b>.check.sm</b> 24 per i sottotask · quando diventa fatta «scatta» (pop)</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Interruttore</span>
+        <div class="ds-row" id="switches"></div>
+        <div class="ds-spec"><b>switchHTML(acceso)</b> · per mostrare/nascondere e per le preferenze</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Opzioni (scelta in una finestra)</span>
+        <div class="sheet-b" data-opts="one" style="gap:8px">
+          <button type="button" class="opt tap tap-soft on" data-r="20"><span class="t num">14:30</span><span class="grow"><b>Spuntino dopo pranzo</b><small>Adesso</small></span><span class="radio"></span></button>
+          <button type="button" class="opt tap tap-soft" data-r="20"><span class="t num">17:30</span><span class="grow"><b>Spuntino prima di cena</b><small>Se l'hai mangiato prima</small></span><span class="radio"></span></button>
+        </div>
+        <div class="ds-spec"><b>.opt</b> con <b>.radio</b> · scelta = sfondo verde trasparente</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Campi</span>
+        <input class="input" placeholder="Es. pulire casa, fare la spesa" aria-label="Esempio di campo">
+        <div class="sub-add"><input class="input" placeholder="Aggiungi un sottotask" aria-label="Esempio di campo con tasto"><button type="button" class="ib tap" data-r="14" aria-label="Aggiungi">${plus}</button></div>
+        <div class="ds-spec"><b>.input</b> 54 · campo + tasto <b>.sub-add</b> 46 su <b>--s3</b> (il solo modo per aggiungere un sottotask, nel riquadro e nella finestra) · attivo = grigio appena più chiaro, cursore verde (mai bordi o anelli colorati)</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Lista da riordinare</span>
+        <div class="rlist" id="rlist"></div>
+        <div class="ds-spec">maniglia a tre righe <b>.handle</b> trascinata (mai frecce su/giù) · <b>dragList(lista, onDrop)</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== COMPONENTI -->
+  <section class="ds-sec" id="componenti">
+    <h2 class="ds-h2">Componenti</h2>
+    <p class="ds-lead">I mattoni delle schermate. Sezioni chiuse all'apertura; i task si aprono toccando il riquadro intero; niente icone sui singoli task.</p>
+    <div class="ds-grid wide">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Sezione (tocca la testata)</span>
+        <div class="ds-stage" data-r="24">
+          <section class="block closed" data-r="30" id="demo-sec" style="margin:0">
+            <button type="button" class="block-h" data-fold="demo-sec" aria-expanded="false">
+              <span class="sec-ic" id="demo-ring"></span>
+              <span class="grow"><h2 class="title">Task di oggi</h2><p class="sub">2 di 4 fatti · +2 punti</p></span>
+              <span class="chev">${chevD}</span>
+            </button>
+            <div class="block-b"><div class="block-in">
+              <div class="tile" data-r="22"><div class="trow"><span class="row-t"><b>Creatina 3–5 g</b><small>Con un pasto</small></span><span class="pt">+1</span><button type="button" class="check tap" data-act="demoCheck" aria-label="Creatina">${check}</button></div></div>
+              <div class="tile done" data-r="22"><div class="trow"><span class="row-t"><b>Spuntino</b><small>Herboxa in acqua · 16:00</small></span><span class="pt on">+1</span><button type="button" class="check on tap" data-act="demoCheck" aria-label="Spuntino">${check}</button></div></div>
+            </div></div>
+          </section>
+        </div>
+        <div class="ds-spec"><b>.block</b> raggio 30 su <b>--s1</b> · icona con anello del progresso <b>ringHTML / setRing</b> · chiusa di base (<b>.closed</b>)</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Acqua</span>
+        <div class="tile water" data-r="24" id="demo-water"></div>
+        <div class="ds-spec"><b>.tile.water</b> gradiente blu · contenitore a capsula con tacche <b>glassSVG(bicchieri)</b> · <b>glassTo(livello)</b> fa sciabordare</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Card del pasto (colore dell'ora)</span>
+        <div class="meal" data-r="32" id="demo-meal" style="margin:0"><div class="meal-in">
+          <div class="meal-top"><span class="eyebrow" id="demo-meal-k">Prossimo · Pranzo · 12:00</span><span class="chip-time num">${clock}15 min</span></div>
+          <span class="meal-name" id="demo-meal-n">Insalata di pasta con ceci, finocchio e arancia</span>
+          <div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="demoEat">Mangiato</button><span class="ib on-c" data-r="20">${plus}</span><span class="ib on-c" data-r="20">${camera}</span></div>
+        </div></div>
+        <div class="chips" data-chips="meal"></div>
+        <div class="ds-spec"><b>.meal</b> raggio 32 · colore <b>--mc = --m-{tipo}</b> (colazione giallino, spuntino azzurro, pranzo verde, cena viola: come il piatto) · testo <b>--ink</b> · solo testo, nessuna immagine · tieni premuto «Mangiato» per «Saltato»</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Task con sottotask</span>
+        <div class="ds-stage" data-r="24">
+          <div class="tile exp open" data-r="22">
+            <div class="trow"><span class="row-t"><b>Pulire casa</b><small>1 di 2 fatti</small></span><button type="button" class="check tap" data-act="demoCheck" aria-label="Pulire casa">${check}</button></div>
+            <div class="subs"><div class="subs-in">
+              <div class="sub-i done"><button type="button" class="sub-tg"><span class="check sm on">${checkSm}</span><span class="tx"><b>Bagno</b></span></button><button type="button" class="sub-x" aria-label="Togli">${xs}</button></div>
+              <div class="sub-i"><button type="button" class="sub-tg"><span class="check sm">${checkSm}</span><span class="tx"><b>Cucina</b></span></button><button type="button" class="sub-x" aria-label="Togli">${xs}</button></div>
+              <div class="sub-add"><input class="input" placeholder="Aggiungi un sottotask" aria-label="Nuovo sottotask"><button type="button" class="ib" data-r="14" aria-label="Aggiungi">${plus}</button></div>
+              <button type="button" class="btn danger block" data-r="20">Elimina il task</button>
+            </div></div>
+          </div>
+        </div>
+        <div class="ds-spec"><b>.tile.exp</b> si apre toccandolo tutto · dentro: sottotask, campo per aggiungerne, Elimina</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== NAVIGAZIONE -->
+  <section class="ds-sec" id="navigazione">
+    <h2 class="ds-h2">Navigazione</h2>
+    <p class="ds-lead">In alto: indietro a sinistra (in ogni pagina tranne la Home) e le azioni unite in un solo box traslucido a destra; restano fisse quando scorri. Il logo sta in alto a sinistra e scorre via. In basso: la barra traslucida con l'indicatore liquido.</p>
+    <div class="ds-grid wide">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Barra in alto</span>
+        <div class="ds-bar" data-r="24">
+          <button type="button" class="back on glassbox tap" data-r="17" aria-label="Indietro">${back}</button>
+          <div class="acts glassbox" data-r="17" style="margin:0">
+            <button type="button" class="tap" aria-label="Avvisi">${bell}<span class="count">3</span></button>
+            <button type="button" class="tap" aria-label="Imprevisto">${bolt}</button>
+            <button type="button" class="tap" aria-label="Calendario">${calendar}</button>
+          </div>
+        </div>
+        <div class="ds-spec"><b>.back.glassbox</b> 50×50 · <b>.acts.glassbox</b> alto 50 · vetro <b>--glass</b> + sfocatura 22</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Barra in basso (tocca)</span>
+        <nav class="tabbar ds-static" data-r="26" id="demo-tabs" aria-label="Esempio">
+          <span class="tab-ind" aria-hidden="true"></span>
+          <button type="button" class="tab on tap">${home}Home</button>
+          <button type="button" class="tab tap">${leaf}Dieta</button>
+          <button type="button" class="tab tap">${pulse}Allenamento</button>
+          <button type="button" class="tab tap">${user}Profilo</button>
+        </nav>
+        <div class="ds-spec"><b>.tabbar</b> alta 70 raggio 26 · quattro voci fisse · scelta = pillola verde che si allunga e si assesta</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== FINESTRE -->
+  <section class="ds-sec" id="finestre">
+    <h2 class="ds-h2">Finestre e avvisi</h2>
+    <p class="ds-lead">Ogni finestra sale dal basso sopra la barra: si chiude con la X, toccando fuori o trascinandola giù. Gli avvisi brevi compaiono sopra la barra e spariscono da soli.</p>
+    <div class="ds-grid wide">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Finestra dal basso</span>
+        <div class="ds-stage" data-r="24" style="padding-bottom:0"><div class="sheet-mock" data-r="28">
+          <div class="grab" aria-hidden="true"></div>
+          <header class="sheet-h" style="margin-bottom:14px"><span class="grow"><h3 class="title" style="font-size:25px">Un imprevisto?</h3><p class="sub">Tocca quello che è successo</p></span><span class="ib" data-r="14">${x}</span></header>
+          <div class="opt" data-r="20"><span class="grow"><b>Pranzo fuori</b></span><span class="radio"></span></div>
+        </div></div>
+        <button type="button" class="btn green block tap" data-r="20" data-act="demoSheet">Apri una finestra</button>
+        <div class="ds-spec"><b>openSheet({ title, sub, body })</b> · raggio 32 · titolo Fraunces 25</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Menu a pressione lunga</span>
+        <div class="peek ds-static" data-r="20"><button type="button">${skip}<span><b>Saltato</b><small>Non l'ho mangiato</small></span></button></div>
+        <span class="eyebrow" style="margin-top:6px">Avviso breve</span>
+        <div><span class="toast ds-static">Pranzo segnato · buon appetito</span></div>
+        <button type="button" class="btn tonal block tap" data-r="20" data-act="demoToast" data-msg="Ecco un avviso breve">Mostra un avviso</button>
+        <div class="ds-spec">tieni premuto 0,5 s → vibrazione leggera, la card si alza, tutto il resto si scurisce · <b>toast(testo)</b> 2,4 s</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== MOVIMENTO -->
+  <section class="ds-sec" id="movimento">
+    <h2 class="ds-h2">Movimento</h2>
+    <p class="ds-lead">Movimenti «liquidi» a molla, mai effetto vetro sui riquadri. Niente che si muova da solo all'infinito (fa venire mal di testa): si anima solo quello che l'utente tocca o che entra in pagina. Chi ha attivato «riduci movimento» non vede animazioni.</p>
+    <div class="ds-grid wide">
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Curve</span>
+        <div class="mot-track" data-r="20"><i class="mot-box" data-r="16" id="mb1"></i></div>
+        <div class="ds-row">
+          <button type="button" class="btn tonal tap" data-r="18" data-act="demoMove" data-e="spring" style="height:44px">Molla</button>
+          <button type="button" class="btn tonal tap" data-r="18" data-act="demoMove" data-e="soft" style="height:44px">Molla morbida</button>
+          <button type="button" class="btn tonal tap" data-r="18" data-act="demoMove" data-e="out" style="height:44px">Uscita</button>
+        </div>
+        <div class="ds-spec"><b>--spring</b> rimbalzo 8% · indicatori, spunte, interruttori, pressione<br><b>--spring-soft</b> · altezze, finestre<br><b>--ease-out</b> · entrate, colori · <b>--ease-io</b> · disegni</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Entrata in pagina</span>
+        <div class="ds-row" id="rise-demo"><span class="pt on rise" style="--d:0">uno</span><span class="pt on rise" style="--d:1">due</span><span class="pt on rise" style="--d:2">tre</span><span class="pt on rise" style="--d:3">quattro</span></div>
+        <button type="button" class="btn tonal tap" data-r="18" data-act="demoRise" style="height:44px;align-self:flex-start">Rivedi</button>
+        <div class="ds-spec"><b>.rise</b> + <b>--d</b> · sale di 18, da sfocato a nitido, 90 ms tra un elemento e l'altro</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Pressione</span>
+        <button type="button" class="btn green tap" data-r="20" style="align-self:flex-start">Tienimi premuto</button>
+        <div class="ds-spec"><b>.tap</b> → 95% in 120 ms, torna con la molla · riquadri grandi <b>.tap-soft</b> 98,5%</div>
+      </div>
+      <div class="ds-card" data-r="28">
+        <span class="eyebrow">Tempi</span>
+        <div class="ds-spec">indicatore liquido 760 ms · altezze 640 ms · cambio pasto 560 ms · finestra 750 ms · spunta 600 ms · avviso 2,4 s</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== ICONE -->
+  <section class="ds-sec" id="icone">
+    <h2 class="ds-h2">Icone</h2>
+    <p class="ds-lead">Tratto 1,75 (2 nelle icone piccole), punte e angoli arrotondati, 22 px di base. Sempre la stessa icona per la stessa cosa, in tutte le pagine. Si scrivono con <code class="ds-spec">ic('nome', misura)</code>.</p>
+    <div class="ic-grid" id="icons"></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="ds.js"></script>
+<script>
+'use strict';
+// ---- le icone dentro i ${...} dell'HTML qui sopra ---------------------------------
+const I = { plus: ic('plus', 22, 2), minus: ic('minus', 22, 2), x: ic('x', 18, 2), xs: ic('x', 15, 2), grid: `<span class="ic">${ic('grid', 18, 1.9)}</span>`, clock: ic('clock', 14, 2), check: ic('check', 16, 2.6), checkSm: ic('check', 13, 2.6), chevD: ic('chevD', 18, 2), camera: ic('camera', 22), back: ic('back', 22, 2), bell: ic('bell', 22), bolt: ic('bolt', 22), calendar: ic('calendar', 22), home: ic('home', 22), leaf: ic('leaf', 22), pulse: ic('pulse', 22), user: ic('user', 22), skip: ic('skip', 20) };
+const mainEl = $('main');
+mainEl.innerHTML = mainEl.innerHTML.replace(/\$\{(\w+)\}/g, (m, k) => I[k] ?? m);
+
+// ---- regole -----------------------------------------------------------------------
+const RULES = [
+  ['si', 'Due temi: scuro e chiaro', 'Di base come il telefono; ogni colore passa da un token, mai valori scritti a mano.'],
+  ['si', 'Verde per agire', 'Tasti, spunte, progressi, icone. Gli altri colori solo per le cose (pasti, acqua).'],
+  ['si', 'Arrotondamento continuo', 'Ogni riquadro con data-r; pillole e cerchi restano tondi.'],
+  ['si', 'Indietro sempre', 'In alto a sinistra in ogni pagina, tranne la Home.'],
+  ['si', 'Un solo box di azioni in alto', 'Traslucido, fisso quando scorri.'],
+  ['si', '«Modifica widget» in fondo', 'In ogni schermata, traslucido e poco evidente: mostra, nascondi e riordina le sezioni. Le parti principali (giornata, pasto) restano fisse.'],
+  ['si', 'Sezioni chiuse all\'apertura', 'Si aprono toccando la testata; quelle completate spariscono.'],
+  ['si', 'Ogni cosa creata si elimina', 'Con un tasto «Elimina» vero, rosso tenue.'],
+  ['si', 'Liste: maniglia a tre righe', 'Si trascina; mai frecce su e giù.'],
+  ['si', 'Domande di intensità: scala 1–5', 'Segmenti larghi quanto il contenuto.'],
+  ['no', 'Niente icone sui singoli task', 'L\'icona sta solo nella testata della sezione.'],
+  ['no', 'Niente freccette per aprire i task', 'Si apre toccando tutto il riquadro.'],
+  ['no', 'Niente frasi cliccabili', 'Tutto ciò che si tocca ha l\'aspetto di un tasto.'],
+  ['no', 'Niente cose che si muovono da sole', 'Niente pulsazioni infinite, niente sfondi animati.'],
+  ['no', 'Niente bordi colorati attorno ai campi', 'Il campo attivo diventa solo un po\' più chiaro.'],
+  ['no', 'Niente sfumature decorative', 'Gradienti solo nell\'acqua. Niente saluti con sfumature dietro.'],
+  ['no', 'Non solo palestra', 'Si scrive «allenamento» o «sport», mai «palestra» nelle etichette generali.'],
+];
+$('#rules').innerHTML = RULES.map(([k, t, s]) => `<div class="rule ${k}" data-r="20"><span class="k">${ic(k === 'si' ? 'check' : 'x', 14, 2.6)}</span><p>${t}<small>${s}</small></p></div>`).join('');
+
+// ---- colori: letti dal foglio di stile, così sono sempre quelli veri --------------------
+const v = (n) => css.getPropertyValue(n).trim();
+const sw = (n, label, use, line = false) => `<div class="sw"><span class="sw-c ${line ? 'line' : ''}" data-r="18" style="background:var(${n})"></span><b>${label}</b><small>${n} · ${v(n)}</small><p>${use}</p></div>`;
+$('#sw-sup').innerHTML = [
+  ['--bg', 'Sfondo', 'Il fondo di ogni pagina', true], ['--s1', 'Superficie 1', 'Sezioni, card, finestre'], ['--s2', 'Superficie 2', 'Riquadri dentro le sezioni, chip libere'],
+  ['--s3', 'Superficie 3', 'Controlli dentro i riquadri'], ['--glass', 'Vetro', 'Solo barre fisse (in alto, in basso) + sfocatura'],
+].map((a) => sw(...a)).join('');
+$('#sw-tx').innerHTML = [['--tx', 'Testo', 'Titoli e testo principale'], ['--tx2', 'Testo 2', 'Sottotitoli, descrizioni'], ['--tx3', 'Testo 3', 'Spento: fatto, segnaposto']].map((a) => sw(...a)).join('');
+$('#sw-brand').innerHTML = [['--g', 'Verde', 'Il colore del marchio: agire'], ['--g-ink', 'Inchiostro verde', 'Testo sopra il verde'], ['--g-soft', 'Verde tenue', 'Tasti tonali, scelte, sfondi icona'], ['--red', 'Rosso', 'Solo per eliminare'], ['--red-soft', 'Rosso tenue', 'Sfondo del tasto Elimina'], ['--ink', 'Inchiostro', 'Testo sopra i colori pastello']].map((a) => sw(...a)).join('');
+$('#sw-day').innerHTML = [['--c-alba', 'Alba · 5:00', 'Prima di colazione'], ['--c-mattino', 'Mattino · 7:00', 'Colazione'], ['--c-mezzogiorno', 'Mezzogiorno · 12:00', 'Pranzo'], ['--c-pomeriggio', 'Pomeriggio · 16:00', 'Spuntino'], ['--c-sera', 'Sera · 19:00', 'Cena'], ['--c-notte', 'Notte · 22:00', 'Dopo cena']].map((a) => sw(...a)).join('');
+$('#sw-water').innerHTML = `<div class="sw"><span class="sw-c" data-r="18" style="background:linear-gradient(150deg,var(--water-1),var(--water-2))"></span><b>Riquadro acqua</b><small>--water-1 ${v('--water-1')} → --water-2 ${v('--water-2')}</small><p>L'unico riquadro con gradiente</p></div>
+  <div class="sw"><span class="sw-c" data-r="18" style="background:linear-gradient(#a6e0ff,#3a8ee0)"></span><b>Acqua nel contenitore</b><small>#a6e0ff → #3a8ee0</small><p>Il liquido, con l'onda</p></div>`;
+
+// ---- tipografia -----------------------------------------------------------------------
+const TY = [
+  ['Saluto', 'Fraunces 44 · normale · −2%', '<span class="display">Buon pomeriggio</span>'],
+  ['Nome del piatto', 'Fraunces 30 · −1,5%', '<span class="meal-name" style="color:var(--tx);margin:0">Hamburger di legumi</span>'],
+  ['Titolo finestra', 'Fraunces 25', '<span class="title" style="font-size:25px">Che pasto è?</span>'],
+  ['Titolo sezione', 'Fraunces 21 · −1%', '<span class="title">Task di oggi</span>'],
+  ['Numero grande', 'Fraunces 34', '<span class="water-v num">1,5<small style="color:var(--tx2)"> di 2 L</small></span>'],
+  ['Testo', 'Figtree 16 · 500 nei riquadri', '<span style="font-size:16px;font-weight:500">Prepara le cose per domani</span>'],
+  ['Sottotitolo', 'Figtree 14 · --tx2', '<span class="sub" style="margin:0">Herboxa in acqua · 16:00</span>'],
+  ['Piccolo', 'Figtree 13 · --tx2', '<span style="font-size:13px;color:var(--tx2)">Spuntino di domani</span>'],
+  ['Etichetta', 'Figtree 12 · 600 · maiuscolo · +14%', '<span class="eyebrow">Giovedì 10 dicembre</span>'],
+  ['Tasto', 'Figtree 16 · 600', '<span style="font-size:16px;font-weight:600">Aggiungi a oggi</span>'],
+];
+$('#type').innerHTML = `<div>${TY.map(([n, s, ex]) => `<div class="ty"><div><b style="font-size:14px">${n}</b><div class="ds-spec">${s}</div></div><div>${ex}</div></div>`).join('')}</div>`;
+
+// ---- forme e spazi ----------------------------------------------------------------------
+$('#radii').innerHTML = [[14, 'chiudi'], [15, 'tasto icona'], [16, 'campo'], [18, 'colore, opzione piccola'], [20, 'tasto, opzione'], [22, 'riquadro'], [24, 'acqua'], [26, 'barra'], [30, 'sezione'], [32, 'card, finestra']]
+  .map(([r, n]) => `<div class="rad"><i data-r="${r}" style="width:72px;height:72px"></i><span class="ds-spec"><b>${r}</b> ${n}</span></div>`).join('');
+$('#spaces').innerHTML = [['Margine laterale', '18 (--gut)'], ['Tra le sezioni', '16 (--gap)'], ['Tra i riquadri', '8'], ['Dentro un riquadro', '16'], ['Testata sezione', '20 · 18'], ['Dentro la card', '24'], ['Sopra la data', '44'], ['Larghezza massima', '440'], ['Tocco minimo', '44 × 44']]
+  .map(([a, b]) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--hair)"><span>${a}</span><b>${b}</b></div>`).join('');
+
+// ---- controlli -------------------------------------------------------------------------------
+const SEGV = { sleep: '7–8', mot: 4 };
+$('#seg1').innerHTML = segHTML('sleep', ['Meno di 6', '6–7', '7–8', 'Più di 8'], SEGV.sleep);
+$('#seg2').innerHTML = `${segHTML('mot', [1, 2, 3, 4, 5], SEGV.mot)}<div class="seg-ends"><span>Poca</span><span>Tanta</span></div>`;
+function syncSegs(animate) {
+  $$('.seg').forEach((seg) => {
+    const val = String(SEGV[seg.dataset.seg]);
+    const btns = $$('button', seg); const on = btns.find((b) => b.dataset.v === val);
+    btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-pressed', String(b === on)); });
+    const ind = $('.seg-ind', seg); ind.classList.add('on'); if (on) liquid(ind, on, animate);
+  });
+}
+$('#switches').innerHTML = `${switchHTML(true, 'data-act="demoSwitch" aria-label="Acceso"')}${switchHTML(false, 'data-act="demoSwitch" aria-label="Spento"')}`;
+$('#rlist').innerHTML = ['La tua giornata', 'Il pasto', 'Task di oggi'].map((t, i) => `<div class="rrow" data-r="20" data-row="${i}"><span class="handle" role="button" aria-label="Trascina ${t}">${ic('grip', 20, 2)}</span><span class="grow"><b>${t}</b></span>${switchHTML(true, `data-act="demoSwitch" aria-label="Mostra ${t}"`)}</div>`).join('');
+dragList($('#rlist'));
+
+// ---- componenti -------------------------------------------------------------------------------
+$('#demo-ring').innerHTML = ringHTML('checks'); setRing($('#demo-ring'), 0.5);
+let demoWater = 5;
+$('#demo-water').innerHTML = `${glassSVG(8)}
+  <div class="water-c"><span class="lbl">Acqua <span class="pt">+1</span></span><span class="water-v num"><span id="dw-v"></span><small> di 2 L</small></span><span class="hint num" id="dw-h"></span></div>
+  <div class="water-btns"><button type="button" class="ib plus tap" data-r="16" data-act="demoWater" data-d="1" aria-label="Aggiungi un bicchiere">${ic('plus', 22, 2.2)}</button><button type="button" class="ib tap" data-r="16" data-act="demoWater" data-d="-1" aria-label="Togli un bicchiere">${ic('minus', 22, 2.2)}</button></div>`;
+function syncWater() { $('#dw-v').textContent = String(demoWater / 4).replace('.', ','); $('#dw-h').textContent = `${demoWater} bicchieri su 8`; }
+W8.target = demoWater / 8; syncWater();
+const HOURS = [['Colazione', '7:15', 435, 'Bowl di yogurt greco'], ['Pranzo', '12:00', 720, 'Insalata di pasta con ceci, finocchio e arancia'], ['Spuntino', '16:00', 960, 'Herboxa in acqua'], ['Cena', '19:00', 1140, 'Hamburger di legumi con patate o pane']];
+$('[data-chips="meal"]').innerHTML = HOURS.map(([n], i) => `<button type="button" class="chip tap ${i === 1 ? 'on' : ''}" data-hour="${i}">${n}</button>`).join('');
+function setMeal(i) { const [n, t, m, dish] = HOURS[i]; $('#demo-meal').style.setProperty('--mc', colorAt(m)); $('#demo-meal-k').textContent = `Prossimo · ${n} · ${t}`; $('#demo-meal-n').textContent = dish; }
+setMeal(1);
+
+// ---- icone ------------------------------------------------------------------------------------
+$('#icons').innerHTML = Object.keys(P).map((k) => `<div>${ic(k, 24)}<span>${k}</span></div>`).join('');
+
+// ---- tocchi -----------------------------------------------------------------------------------
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip && chip.tagName === 'BUTTON') {
+    $$('.chip', chip.parentElement).forEach((c) => c.classList.toggle('on', c === chip));
+    if (chip.dataset.hour) setMeal(+chip.dataset.hour);
+    return;
+  }
+  const opt = e.target.closest('[data-opts] .opt');
+  if (opt) { $$('.opt', opt.parentElement).forEach((o) => o.classList.toggle('on', o === opt)); return; }
+  const tab = e.target.closest('#demo-tabs .tab');
+  if (tab) { $$('#demo-tabs .tab').forEach((t) => t.classList.toggle('on', t === tab)); liquid($('#demo-tabs .tab-ind'), tab); return; }
+  const fold = e.target.closest('[data-fold]');
+  if (fold) {
+    const blk = $(`#${fold.dataset.fold}`); const body = $('.block-b', blk);
+    const h0 = body.offsetHeight; const shut = !blk.classList.contains('closed');
+    blk.classList.toggle('closed', shut); fold.setAttribute('aria-expanded', String(!shut));
+    body.style.height = ''; const h1 = shut ? 0 : body.offsetHeight;
+    if (shut) body.style.height = '0px';
+    morphHeight(body, h0, h1, () => { if (!shut) body.style.height = ''; });
+    return;
+  }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const d = el.dataset;
+  switch (d.act) {
+    case 'seg': SEGV[d.name] = d.name === 'sleep' ? d.v : Number(d.v); syncSegs(true); break;
+    case 'demoCheck': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); if (on) popCheck(el); break; }
+    case 'demoSwitch': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); break; }
+    case 'demoEat': { const on = !el.classList.contains('done'); el.classList.toggle('done', on); el.innerHTML = `${on ? ic('check', 20, 2.2) : ''}Mangiato`; break; }
+    case 'demoWater': { const before = demoWater; demoWater = Math.max(0, Math.min(8, demoWater + Number(d.d))); if (demoWater !== before) glassTo(demoWater / 8, demoWater > before); syncWater(); break; }
+    case 'demoToast': toast(d.msg); break;
+    case 'demoSheet': openSheet({ title: 'Che pasto è?', sub: 'Poi aggiungi foto e alimenti', body: `<button type="button" class="opt tap tap-soft on" data-r="20"><span class="t num">14:30</span><span class="grow"><b>Spuntino dopo pranzo</b><small>Adesso</small></span><span class="radio"></span></button><button type="button" class="btn green block tap" data-r="20" data-act="close" style="margin-top:8px">Continua</button>` }); break;
+    case 'close': closeSheet(); break;
+    case 'demoMove': {
+      const b = $('#mb1'); const track = b.parentElement; const dist = track.clientWidth - b.offsetWidth - 16;
+      const ease = d.e === 'spring' ? SPRING : d.e === 'soft' ? SPRING_SOFT : 'cubic-bezier(.2,.8,.2,1)';
+      const at = b._at ? 0 : dist; b._at = !b._at;
+      b.animate([{ transform: `translateX(${at ? 0 : dist}px)` }, { transform: `translateX(${at}px)` }], { duration: 800, easing: ease, fill: 'forwards' });
+      break;
+    }
+    case 'demoRise': $$('#rise-demo .rise').forEach((x) => { x.style.animation = 'none'; void x.offsetWidth; x.style.animation = ''; }); break;
+    default:
+  }
+});
+
+// ---- avvio ---------------------------------------------------------------------------------------
+sqScan();
+syncSegs(false);
+liquid($('#demo-tabs .tab-ind'), $('#demo-tabs .tab.on'), false);
+document.fonts?.ready.then(() => { sqScan(); syncSegs(false); liquid($('#demo-tabs .tab-ind'), $('#demo-tabs .tab.on'), false); });
+addEventListener('resize', () => { syncSegs(false); liquid($('#demo-tabs .tab-ind'), $('#demo-tabs .tab.on'), false); });
+</script>
+</body>
+</html>
