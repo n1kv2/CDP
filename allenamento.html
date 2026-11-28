@@ -122,7 +122,7 @@ const mmss = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); const h = M
 // ---- l'archivio degli esercizi (per aggiungerli a una scheda) e come si eseguono ---------
 const ESERCIZI = [
   ['Leg press', 'Gambe'], ['Squat con bilanciere', 'Gambe'], ['Squat goblet con manubrio', 'Gambe'], ['Squat bulgaro con manubri', 'Gambe'],
-  ['Affondi con manubri', 'Gambe'], ['Leg curl', 'Gambe'], ['Leg extension', 'Gambe'], ['Stacco rumeno con manubri', 'Gambe'],
+  ['Squat al multipower', 'Gambe'], ['Adduttori alla macchina', 'Gambe'], ['Abduttori alla macchina', 'Gambe'], ['Squat isometrico alla parete', 'Gambe'], ['Affondi con manubri', 'Gambe'], ['Leg curl', 'Gambe'], ['Leg extension', 'Gambe'], ['Stacco rumeno con manubri', 'Gambe'],
   ['Stacco da terra', 'Gambe'], ['Hip thrust', 'Glutei'], ['Ponte per i glutei', 'Glutei'], ['Calf raise in piedi', 'Polpacci'],
   ['Panca piana con manubri', 'Petto'], ['Panca piana con bilanciere', 'Petto'], ['Panca inclinata con manubri', 'Petto'], ['Croci ai cavi', 'Petto'],
   ['Chest press', 'Petto'], ['Flessioni', 'Petto'], ['Dip alle parallele', 'Petto'],
@@ -142,6 +142,13 @@ const KP = {
   'Alzate laterali': ['Gomiti appena piegati', "Sali fino all'altezza delle spalle, non oltre", 'Scendi lento, senza slancio'],
   'Curl con manubri': ['Gomiti fermi accanto al busto', "Sali ruotando il palmo verso l'alto", 'Scendi fino in fondo, piano'],
   'Addominali: plank + crunch': ['Plank: corpo in linea, glutei stretti', 'Crunch: stacca solo le spalle, il mento lontano dal petto', 'Non trattenere il fiato'],
+  'Squat goblet con manubrio': ['Manubrio stretto al petto, gomiti in basso', 'Piedi larghi come le spalle, punte leggermente aperte', 'Scendi con la schiena dritta, risali spingendo coi talloni'],
+  'Squat al multipower': ['Piedi leggermente avanti rispetto alla barra', 'Scendi finché le cosce sono quasi parallele al pavimento', 'Ginocchia in linea con le punte dei piedi, risali senza bloccarle'],
+  'Leg extension': ['Schienale regolato: il ginocchio è in linea col perno', 'Stendi le gambe senza scatto, un attimo di pausa in alto', 'Scendi lento, senza far cadere il peso'],
+  'Adduttori alla macchina': ['Schiena appoggiata, peso leggero', 'Chiudi le gambe piano, senza strappi', 'Riapri lentamente, controllando'],
+  'Abduttori alla macchina': ['Schiena appoggiata, peso leggero', 'Apri le gambe spingendo con le ginocchia', 'Torna lento, senza far battere i pesi'],
+  'Calf raise in piedi': ['Appoggio sulle punte, talloni nel vuoto', 'Sali più in alto che puoi, pausa di un secondo', 'Scendi lento fino a sentire tirare il polpaccio'],
+  'Squat isometrico alla parete': ['Schiena appoggiata al muro, cosce parallele al pavimento', 'Ginocchia sopra le caviglie, non oltre le punte', 'Respira piano: è la posizione dello sciatore, tienila'],
   'Squat bulgaro con manubri': ['Piede dietro su una panca, passo lungo', 'Scendi dritto: il ginocchio davanti resta sopra il piede', 'Risali spingendo col tallone della gamba davanti'],
   'Panca inclinata con manubri': ['Schienale a 30° circa, non di più', 'Scendi lento, gomiti più vicini al busto', 'Spingi in alto senza far battere i manubri'],
   'Rematore con petto in appoggio': ['Petto fermo sullo schienale', 'Tira i gomiti indietro, vicini ai fianchi', 'In alto stringi le scapole per un attimo'],
@@ -185,6 +192,12 @@ const SK0 = [
     it('Riscaldamento', 1, '10 minuti', 0, { warm: true, steps: ['Corsa leggera intorno al campo', 'Mobilità di anche e caviglie', 'Passaggi corti a coppie'] }),
     it('Slalom tra i coni', 5, 'andata e ritorno', '45"', { tips: ['Coni a 1,5 m', 'Tocchi corti con interno ed esterno', 'Testa alta appena puoi'] }),
     it('Passaggi al muro', 3, '2 minuti', '60"'), it('Tiri in porta', 4, '5 tiri', '60"'), it('Partitella', 1, '30 minuti', 0)] },
+  { id: 'sci', name: 'Gambe per la sciata', sport: 'palestra', c: 3, fav: true, note: 'Gambe · circa 1 ora · macchinari e squat semplici', items: [
+    it('Riscaldamento sul tapis roulant', 1, '10 minuti', 0, { warm: true, steps: ['5 minuti di camminata veloce', '5 minuti in leggera salita (pendenza 4–6%)', 'Mobilità di anche e caviglie'] }),
+    it('Squat goblet con manubrio', 3, '12', "90\""), it('Squat al multipower', 3, '10', "2'"), it('Leg extension', 3, '12–15', "90\""),
+    it('Leg curl', 3, '12', "90\""), it('Adduttori alla macchina', 2, '15', '60"'), it('Abduttori alla macchina', 2, '15', '60"'),
+    it('Calf raise in piedi', 3, '15', '60"'), it('Squat isometrico alla parete', 3, '40 secondi', '60"'),
+    it('Stretching gambe', 1, '5 minuti', 0, { steps: ['Quadricipiti e dietro le cosce, 30 secondi per lato', 'Polpacci e glutei', 'Respira lento'] })] },
   { id: 'min', name: 'Versione minima', sport: 'palestra', c: 6, note: '20 minuti · conta come allenamento fatto', items: [
     it('Riscaldamento e mobilità del collo', 1, '3 minuti', 0, { warm: true, steps: ['Rotazioni lente del collo', 'Spalle avanti e indietro', '20 secondi di saltelli leggeri'] }),
     it('Leg press', 2, '10', '60"'), it('Panca piana con manubri', 2, '10', '60"'), it('Trazioni presa prona (assistite se serve)', 2, '10', '60"')] },
@@ -199,6 +212,7 @@ SK0.forEach((sk) => sk.items.forEach((x) => { x.id ||= nid('i'); }));
 let SK = load('livness-schede', null) || (NUOVO ? [] : SK0);
 if (!SK.some((x) => 'fav' in x)) SK.forEach((x) => { x.fav = ['A', 'B', 'corsa', 'nuoto'].includes(x.id); });
 const saveSK = () => save('livness-schede', SK);
+if (!NUOVO && !load('livness-sci-aggiunta', false)) { const n = SK0.find((x) => x.id === 'sci'); if (!SK.some((x) => x.id === 'sci')) SK.push(JSON.parse(JSON.stringify(n))); save('livness-sci-aggiunta', true); saveSK(); }
 const sk = (id) => SK.find((x) => x.id === id);
 const activeSK = () => SK.filter((x) => !x.archived);
 // oggi è riposo; domani la Scheda B (la settimana tipo la decide il calendario)
