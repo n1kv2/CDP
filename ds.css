@@ -55,7 +55,7 @@
   /* colore di ogni tipo di pasto (lo stesso del suo piatto): riquadro grande e fila */
   --m-colazione: #f4d58a;
   --m-spuntino: #a9cdf3;
-  --m-pranzo: #9fe3a5;
+  --m-pranzo: #c4dc8f; /* un verdino salvia: non il verde dei tasti, non i colori delle schede */
   --m-cena: #b7a7f2;
 
   /* caratteri */
@@ -1140,7 +1140,7 @@ html.via-tab .rise { animation: none; }
    sport: vasche, giri, chilometri, slalom…) da fare in ordine.
    ============================================================================= */
 :root {
-  --sc-1: #9fe3a5; --sc-2: #f4d58a; --sc-3: #a9cdf3; --sc-4: #b7a7f2; --sc-5: #f5ae8c; --sc-6: #d9a1c0;
+  --sc-1: #f2a59c; --sc-2: #f4d58a; --sc-3: #a9cdf3; --sc-4: #b7a7f2; --sc-5: #f5ae8c; --sc-6: #d9a1c0;
 }
 .allena { padding: calc(env(safe-area-inset-top) + 14px) var(--gut) calc(130px + env(safe-area-inset-bottom)); }
 .apart[hidden] { display: none; }

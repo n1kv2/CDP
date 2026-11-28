@@ -406,6 +406,11 @@ const ST0 = [
 const demoEx = (skId, back, extra = {}) => { const s0 = SK0.find((x) => x.id === skId); return s0.items.filter((x) => !x.warm).map((x) => { const unit = /secondi/.test(x.reps) ? 's' : ''; const kgs = KG[x.name]; const kg = kgs ? kgs[Math.max(0, kgs.length - 1 - back)] : ''; const lr = LASTREPS[x.name] || []; const low = /^\d+/.exec(x.reps)?.[0] || '';
   const sk2 = extra.skip === x.name;
   return { name: x.name, kind: 'gym', unit, target: x.reps, done: !sk2, skipped: sk2, added: false, note: '', sets: Array.from({ length: x.sets }, (_, j) => ({ kg: unit ? '' : kg, reps: String(unit ? low : lr[j] ?? low), done: !sk2, skip: false, add: false, lap: null })) }; }); };
+// gli sport d'esempio: i blocchi fatti e, dove ci sono i giri, i tempi di ognuno
+const demoExSport = (skId, seed) => SK0.find((x) => x.id === skId).items.filter((x) => !x.warm).map((x, k) => (x.sets > 1
+  ? { name: x.name, kind: 'rounds', unit: '', target: x.reps, done: true, skipped: false, added: false, note: '', sets: Array.from({ length: x.sets }, (_, j) => ({ kg: '', reps: '', done: true, skip: false, add: false, lap: (((seed + j * 7 + k * 13) % 30) + 80) * 1000 })) }
+  : { name: x.name, kind: 'block', unit: '', target: x.reps, done: true, skipped: false, added: false, note: '', sets: [] }));
+ST0.forEach((h) => { if (h.ex) return; if (h.id === 'h2') h.ex = demoExSport('corsa', 3); if (h.id === 'h5') h.ex = demoExSport('nuoto', 5); if (h.id === 'h6') h.ex = demoExSport('calcio', 9); });
 ST0.forEach((h) => { if (h.ex) return; if (h.id === 'h1') h.ex = demoEx('A', 0); if (h.id === 'h4') h.ex = demoEx('A', 2, { skip: 'Curl con manubri' }); if (h.id === 'h3') { h.ex = demoEx('B', 1); h.ex.push({ name: 'Calf raise in piedi', kind: 'gym', unit: '', target: '15', done: true, skipped: false, added: true, note: '', sets: [{ kg: 40, reps: '15', done: true }, { kg: 40, reps: '15', done: true }].map((o) => ({ ...o, skip: false, add: false, lap: null })) }); } });
 let ST = load('livness-storico-all', null) || ST0;
 // chi ha già lo storico salvato: gli esempi prendono il dettaglio (una volta)
