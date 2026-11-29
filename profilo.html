@@ -361,6 +361,7 @@ function openSettings() {
     <section class="mr-sec" data-r="28"><div class="plist">
       ${row('user', 'Account', 'Nome, email, password, esci', 'account')}</div></section>
     <section class="mr-sec" data-r="28"><div class="plist">
+      ${row('users', 'LIVnESS Studio', 'Solo nel prototipo: l\'app per nutrizionisti e trainer', 'toStudio')}
       <div class="prow"><span class="pico">${ic('bulb', 19, 2)}</span><span class="grow"><b>Dati di prova</b><small>Solo nel prototipo: riempie l'app con dieta, schede e storico d'esempio</small></span>${switchHTML(!ACC?.nuovo, 'data-act="demoData" aria-label="Dati di prova"')}</div></div></section></div>`;
   showMreel([{ ic: 'sun', label: 'Aspetto', act: 'theme0' }, { ic: 'user', label: 'Account', act: 'account' }]);
 }
@@ -590,6 +591,7 @@ document.addEventListener('click', (e) => {
     case 'medal': openMedal(d.k); break;
     case 'promoOk': { const p = $('.promo'); p.classList.remove('on'); setTimeout(() => p.remove(), 400); break; }
     case 'settings': openSettings(); break;
+    case 'toStudio': location.href = 'studio.html'; break;
     case 'demoData': { const on = Boolean(ACC?.nuovo); accSave({ nuovo: !on }); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); toast(on ? 'Dati di prova accesi' : 'Dati di prova spenti: l\'app torna vuota'); setTimeout(() => location.reload(), 900); break; }
     case 'pub': openPublic(); break;
     case 'wEdit': setWEdit(true); break;

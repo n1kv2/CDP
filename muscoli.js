@@ -85,6 +85,7 @@ const MAP = [
   [/riscaldamento|mobilità/i, { p: ['trapezio'], s: ['deltoidi'] }],
 ];
 function muscleOf(name) {
+  if (typeof MUSC_X !== 'undefined' && MUSC_X[name]) return MUSC_X[name];
   for (const [re, m] of MAP) if (re.test(name)) return m;
   return { p: [], s: [] };
 }

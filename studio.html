@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>LIVnESS Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css">
+<script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
+(function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
+  if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
+<style>
+/* =============================================================================
+   LIVnESS STUDIO · mobile — l'app dei professionisti (nutrizionisti e trainer).
+   Stesso design system dell'app dei clienti: card colorate, riquadri, tasti verdi.
+   Quattro parti nella barra in basso: Oggi, Clienti, Agenda, Messaggi.
+   ============================================================================= */
+.st-h { padding: 4px 4px 0; }
+.st-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--g); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.st-brand svg { width: 22px; height: 24px; }
+.st-h .display { margin: 14px 0 0; font-size: 34px; }
+.st-h .sub { margin: 6px 0 0; }
+.stv { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.stv[hidden] { display: none; }
+/* i quattro numeri di oggi */
+.sn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sn button { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; background: var(--s1); text-align: left; color: var(--tx); }
+.sn .ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); }
+.sn b { font: 400 30px/1 var(--f-title); font-variation-settings: var(--f-title-var); font-variant-numeric: tabular-nums; }
+.sn small { font-size: 13px; color: var(--tx2); }
+/* la prossima visita: una card colorata come il pasto della Home */
+.nv { --mc: var(--sc-3); background: var(--mc); color: var(--ink); }
+.nv .meal-in { padding: 20px 20px 18px; }
+.nv .who { display: flex; align-items: center; gap: 12px; margin: 14px 0 18px; }
+.nv .who b { display: block; font: 400 26px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); }
+.nv .who small { font-size: 14px; opacity: .7; }
+.nv .pav { box-shadow: 0 0 0 2px rgba(18, 19, 15, .1); color: var(--ink); }
+/* righe dei clienti */
+.cl { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; text-align: left; color: var(--tx); }
+.cl + .cl { box-shadow: 0 -1px 0 var(--hair); }
+.cl .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cl b { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl small { font-size: 13px; color: var(--tx2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl .why { color: var(--warn, #e8a33d); }
+.cl .bar { height: 5px; border-radius: 3px; background: var(--s3); overflow: hidden; margin-top: 4px; }
+.cl .bar i { display: block; height: 100%; border-radius: 3px; background: var(--g); }
+.cl .bar i.lo { background: #e8a33d; }
+.cl .udot { width: 9px; height: 9px; border-radius: 50%; background: var(--g); flex: none; }
+.cl > svg { color: var(--tx3); flex: none; }
+.pav { flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ink); font-weight: 700; }
+.chips.scroll { margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut); }
+.chip .n { margin-left: 6px; opacity: .6; font-variant-numeric: tabular-nums; }
+.srch { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 48px; background: var(--s1); color: var(--tx3); }
+.srch input { flex: 1; min-width: 0; border: 0; background: none; color: var(--tx); font: 500 15px var(--f-body); }
+.srch input:focus { outline: none; }
+/* agenda: i giorni della settimana e le visite */
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.days button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: var(--s1); color: var(--tx2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; position: relative; }
+.days button b { font: 400 22px/1 var(--f-title); font-variation-settings: var(--f-title-var); color: var(--tx); text-transform: none; letter-spacing: 0; }
+.days button.on { background: var(--g); color: var(--g-ink); } .days button.on b { color: var(--g-ink); }
+.days button i { position: absolute; bottom: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--g); }
+.days button.on i { background: var(--g-ink); }
+.vis { display: flex; gap: 14px; align-items: stretch; width: 100%; padding: 14px; background: var(--s1); text-align: left; color: var(--tx); }
+.vis .t { width: 52px; flex: none; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.vis .t b { font-size: 17px; font-weight: 700; } .vis .t small { font-size: 12px; color: var(--tx3); }
+.vis .ln { width: 4px; flex: none; border-radius: 2px; background: var(--c); }
+.vis .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.vis .grow b { font-size: 16px; font-weight: 600; } .vis .grow small { font-size: 13px; color: var(--tx2); }
+.vis.mine .ln { background: var(--tx3); }
+.empty { padding: 26px 20px; background: var(--s1); text-align: center; color: var(--tx2); font-size: 14.5px; line-height: 1.45; }
+/* la scheda del cliente: la card in alto, poi le parti */
+.ch { background: var(--sc); color: var(--ink); }
+.ch .meal-in { padding: 22px 20px 18px; text-align: center; }
+.ch .pav { margin: 4px auto 0; box-shadow: 0 0 0 3px rgba(18, 19, 15, .1); }
+.ch h2 { margin: 12px 0 4px; font: 400 30px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); }
+.ch .tag { font-size: 14px; font-weight: 600; opacity: .65; }
+.ch .mr-chips { margin: 14px 0 16px; }
+.ch .chip-time { color: var(--ink); }
+.req { display: flex; flex-direction: column; gap: 10px; }
+.req p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--tx2); }
+.req q { color: var(--tx); font-style: italic; }
+.spark { width: 100%; height: 86px; display: block; }
+.spark .l { fill: none; stroke: var(--g); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.spark .a { fill: color-mix(in srgb, var(--g) 14%, transparent); }
+.spark circle { fill: var(--g); }
+.d7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 96px; }
+.d7 span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--tx3); }
+.d7 i { width: 100%; max-width: 26px; border-radius: 8px; background: var(--g); }
+.d7 i.lo { background: #e8a33d; }
+.mrow { display: flex; align-items: center; gap: 12px; padding: 10px 2px; }
+.mrow + .mrow { box-shadow: 0 -1px 0 var(--hair); }
+.mrow .dot { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); }
+.mrow .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mrow small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); }
+.mrow b { font-size: 15px; font-weight: 600; }
+.mrow .st { font-size: 12.5px; font-weight: 600; color: var(--tx2); }
+.mrow .st.ok { color: var(--g); } .mrow .st.no { color: #e8a33d; }
+.note { padding: 12px 14px; border-radius: 16px; background: var(--s2); font-size: 14.5px; line-height: 1.45; display: flex; gap: 10px; align-items: flex-start; }
+.note span { flex: 1; } .note small { display: block; margin-top: 4px; color: var(--tx3); font-size: 12px; }
+.note button { color: var(--tx3); }
+textarea.input { width: 100%; min-height: 80px; padding: 12px 14px; resize: none; font: 400 15px/1.4 var(--f-body); }
+.code { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px; border-radius: 22px; background: var(--g-soft); color: var(--g); font: 700 26px var(--f-body); letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-tab="studio">
+
+<div class="bar-pos">
+  <div class="bar-in">
+    <button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button>
+    <div class="acts glassbox" data-r="17">
+      <button type="button" class="tap" data-ic="bell" id="b-ntf" aria-label="Avvisi"><span class="count" id="ntf-n">3</span></button>
+      <span id="acts-ctx"></span>
+    </div>
+  </div>
+</div>
+
+<main class="app allena" id="studio">
+  <header class="top"><span class="st-brand"><svg viewBox="594 681 451 502" aria-hidden="true"><path fill="currentColor" d="M1039.8 685C1039.8 685 1040.9 684.1 1040.5 687.4C1040.1 690.6 1038.8 698.1 1037.5 704.5C1036.1 710.9 1034 719.9 1032.5 725.5C1031 731.1 1029.9 733.7 1028.3 738C1026.8 742.3 1026.6 744.1 1023.1 751.5C1019.6 758.9 1011.9 773.7 1007.1 782.5C1002.2 791.3 999.2 796.3 994 804.5C988.9 812.7 982 823.3 976 831.5C970.1 839.7 962.5 847.8 958.2 853.5C953.8 859.2 960 852.4 950 865.5C940 878.6 898.1 932 898.1 932C898.1 932 893 933.1 899.5 932.8C906 932.6 920.1 931.1 937 930.3C953.9 929.4 985.8 927.9 1001 927.6C1016.2 927.2 1022.9 928.1 1028.5 928.1C1034.1 928.1 1033.2 927.5 1034.5 927.5C1035.8 927.5 1036.4 928 1036.4 928C1036.4 928 1037 929.5 1037 929.5C1037 929.5 1039.3 928.3 1034.5 933.6C1029.7 938.8 1016.9 952.5 1008 960.9C999.1 969.3 992.2 975.1 981.3 984C970.4 992.9 958 1001.7 942.5 1014.3C927 1026.9 902.6 1047.9 888 1059.6C873.4 1071.4 861.8 1079.5 855 1084.8C848.2 1090.1 850.9 1089 847.5 1091.5C844 1094 843.7 1092.9 834.5 1100C825.3 1107.1 802.1 1126.5 792.4 1134C782.8 1141.5 782.6 1140.6 776.5 1145.2C770.4 1149.8 761.7 1156.6 755.6 1161.5C749.5 1166.4 744 1171.6 740.1 1174.5C736.3 1177.4 732.5 1178.8 732.5 1178.8L729 1176.9C729 1176.9 723.5 1181.6 729.3 1173.5C735.2 1165.4 747.3 1148.2 764.3 1128.5C781.3 1108.8 815.2 1072.6 831.3 1055.5C847.5 1038.4 851.3 1035.8 861 1025.7C870.7 1015.7 889.4 995 889.4 995C889.4 995 894.9 993.5 887.5 994.2C880.1 995 859.2 997.4 845 999.6C830.8 1001.8 814.2 1005.1 802 1007.6C789.8 1010 777.4 1013.4 771.5 1014.5C765.6 1015.6 766.9 1014 766.9 1014L766.8 1009C768.6 1006 771.7 1002.3 777.5 996.1C783.3 990 793.4 979.8 801.6 972C809.9 964.2 812.3 963.7 827 949.6C841.7 935.5 872.3 904.5 890.1 887.5C907.9 870.5 933.8 847.5 933.8 847.5L926 849.9C921.3 852.1 911 857.6 905 860.4C899 863.1 896.5 864 890 866.3C883.5 868.7 871.8 872.6 866 874.4C860.2 876.1 861.9 874.8 855.5 876.7C849.1 878.5 836.3 883.2 827.5 885.5C818.7 887.8 813.3 888.1 802.5 890.7C791.7 893.2 774.4 897.3 762.5 900.7C750.6 904 739.4 907.7 731 910.9C722.6 914 717.8 916.8 712 919.8C706.2 922.8 700.4 926.1 696 928.8C691.6 931.6 690.6 932.1 685.5 936.2C680.4 940.3 670.6 948.5 665.1 953.5C659.6 958.5 656 962.2 652.5 966.1C649 970 646.4 973.2 644 976.7C641.6 980.2 640.7 981.8 637.8 987C635 992.2 629.4 1002.8 626.8 1008C624.3 1013.2 623.8 1015.1 622.7 1018.5C621.5 1021.9 620.5 1024.8 619.7 1028.5C618.8 1032.2 617.9 1037.1 617.6 1041C617.2 1044.9 617.4 1049.7 617.6 1052C617.7 1054.3 618.2 1051.8 618.5 1055C618.9 1058.2 618.7 1065.2 619.6 1071.5C620.5 1077.8 622.2 1086.9 623.8 1093C625.3 1099.1 626 1101.7 628.7 1108C631.5 1114.3 638.3 1126.9 640.2 1131L640.4 1132.5L639 1132.5C639 1132.5 627.8 1117.9 624.1 1112.5C620.3 1107.1 619.1 1104.6 616.8 1100C614.4 1095.4 612.3 1091.2 609.8 1085C607.3 1078.8 603.6 1069.2 601.8 1063C599.9 1056.8 599.2 1051.3 598.6 1047.5C598.1 1043.7 598.7 1041.8 598.5 1040C598.4 1038.2 597.7 1043.4 597.6 1037C597.4 1030.6 596.9 1010.9 597.6 1001.5C598.2 992.1 599.4 988.2 601.7 980.5C603.9 972.8 608.1 961.6 610.8 955C613.5 948.4 615.3 945.3 617.8 941C620.3 936.7 622.3 933.6 625.8 929C629.4 924.4 634.1 919.1 639.2 913.5C644.2 907.9 651.4 900.2 656.1 895.5C660.9 890.8 662.9 888.9 667.5 885.2C672.1 881.5 678.2 876.7 683.5 873.2C688.8 869.6 690.8 868.2 699 863.8C707.2 859.5 722.4 851.5 733 846.9C743.6 842.2 755.8 837.9 762.5 835.7C769.2 833.5 766.8 835.2 773.5 833.6C780.2 831.9 793.7 827.8 802.5 825.7C811.3 823.7 820.3 822.9 826.5 821.5C832.7 820.2 835.5 818.7 839.5 817.7C843.5 816.7 845.7 816.8 850.5 815.5C855.3 814.2 863.1 811.2 868.5 809.7C873.9 808.2 873.9 809.2 883 806.4C892.1 803.5 912.7 796.2 923 792.4C933.3 788.5 939.3 786 945 783.5C950.7 781 953.8 779.1 957 777.4C960.2 775.6 958.4 777.1 964.5 773.1C970.6 769 987.2 757.4 993.5 753C999.8 748.6 999.3 749 1002 746.6C1004.7 744.3 1007.1 741.7 1009.6 739C1012.1 736.3 1014.3 734.3 1017 730.5C1019.8 726.7 1023.6 720.8 1026.3 716C1029.1 711.2 1031.1 707.2 1033.3 702C1035.6 696.8 1039.8 685 1039.8 685Z"/></svg>Studio</span></header>
+  <section class="stv" id="v-oggi" aria-label="Oggi"></section>
+  <section class="stv" id="v-clienti" hidden aria-label="Clienti"></section>
+  <section class="stv" id="v-agenda" hidden aria-label="Agenda"></section>
+  <section class="stv" id="v-messaggi" hidden aria-label="Messaggi"></section>
+</main>
+
+<div class="mreel" id="mreel" role="dialog" aria-modal="true" aria-label="Cliente"></div>
+<div class="chatv" id="chatv" role="dialog" aria-modal="true" aria-label="Conversazione"></div>
+
+<nav class="tabbar" data-r="26" id="tabbar" aria-label="Sezioni">
+  <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
+  <button type="button" class="tab on tap" data-st="oggi" aria-current="page"><span data-ic="home"></span>Oggi</button>
+  <button type="button" class="tab tap" data-st="clienti"><span data-ic="users"></span>Clienti</button>
+  <button type="button" class="tab tap" data-st="agenda"><span data-ic="calendar"></span>Agenda</button>
+  <button type="button" class="tab tap" data-st="messaggi"><span data-ic="chat"></span>Messaggi</button>
+</nav>
+
+<div class="peek-scrim" id="peek-scrim"></div>
+<div class="peek" data-r="20" id="peek" role="menu"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="ds.js"></script>
+<script>
+'use strict';
+// =============================================================================
+// LIVnESS STUDIO · mobile. Nel prototipo i dati vivono nel telefono (localStorage, chiave
+// «livness-studio»); con Supabase diventano links, visits, messages, pro_notes, body_logs…
+// =============================================================================
+const KEY = 'livness-studio';
+const TODAY = new Date(2026, 11, 10); // giovedì 10 dicembre, la stessa giornata dell'app
+const WD = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const C = (n) => `var(--sc-${n})`;
+const SLOT = { colazione: ['Colazione', 'cup', 'var(--m-colazione)'], pranzo: ['Pranzo', 'bowl', 'var(--m-pranzo)'], spuntino: ['Spuntino', 'apple', 'var(--m-spuntino)'], cena: ['Cena', 'plate', 'var(--m-cena)'] };
+const DISHES = {
+  colazione: ['Yogurt greco, frutta e miele', 'Pane integrale, ricotta e marmellata', "Porridge d'avena con frutta", 'Latte, fette biscottate e frutta'],
+  pranzo: ['Pasta al pomodoro e basilico', 'Riso con zucchine e gamberi', 'Pasta e fagioli', 'Insalata di farro, pomodorini e mozzarella'],
+  spuntino: ['Frutta di stagione e mandorle', 'Yogurt bianco e noci', 'Pane e pomodoro', 'Crackers integrali e parmigiano'],
+  cena: ['Pesce al forno, patate e insalata', 'Pollo alla griglia, verdure e pane', 'Frittata di verdure e pane', 'Zuppa di legumi e crostini'],
+};
+const SCHEDE = ['Total body A', 'Total body B', 'Gambe complete', 'Push', 'Pull', 'Corsa: fondo e allunghi', 'Yoga e mobilità'];
+const day = (k, cur) => cur.find((x) => x.d === k);
+
+// i clienti d'esempio: chi segui, chi chiede, chi aspetta la prima visita, gli archiviati
+const DEMO = () => ({
+  pro: { nome: 'Giulia', cognome: 'Ferri', tipo: 'Nutrizionista' },
+  clients: [
+    { id: 'c1', n: 'Nik Rossi', tag: 'nik', age: 30, goal: 'Definirsi', since: 'ottobre', c: 3, st: 'seguito', adh: [100, 75, 100, 100, 50, 100, 75], wk: [3, 3], w: [78.2, 77.9, 77.6, 77.8, 77.1, 76.9, 76.6, 76.4], unread: 1, why: '', meals: [['colazione', 'Porridge con latte', 'ok'], ['pranzo', 'Insalata di pasta con ceci', ''], ['spuntino', 'Yogurt greco e una banana', ''], ['cena', 'Seitan alla piastra, patate e pane', '']], sess: [['Martedì 8', 'Scheda A', '58 min', 'up'], ['Domenica 6', 'Ripetute in pista', '41 min', 'equal'], ['Venerdì 4', 'Scheda B', '61 min', 'up']], notes: [{ t: 'Il pranzo del martedì gli pesa: alleggerito.', d: '3 dicembre' }] },
+    { id: 'c2', n: 'Martina Bianchi', tag: 'martina.eats', age: 27, goal: 'Stare meglio', since: 'settembre', c: 2, st: 'seguito', adh: [50, 25, 50, 75, 25, 50, 50], wk: [1, 3], w: [64.1, 64.3, 64, 64.4, 64.2, 64.5, 64.3, 64.4], unread: 0, why: 'Segna pochi pasti da una settimana', meals: [['colazione', 'Yogurt greco, frutta e miele', 'no'], ['pranzo', 'Pasta e fagioli', ''], ['cena', 'Frittata di verdure e pane', '']], sess: [['Lunedì 7', 'Yoga e mobilità', '25 min', 'equal']], notes: [] },
+    { id: 'c3', n: 'Luca Conti', tag: 'luca.trail', age: 35, goal: 'Mettere massa', since: 'agosto', c: 5, st: 'seguito', adh: [100, 100, 75, 100, 100, 100, 100], wk: [4, 4], w: [71, 71.3, 71.6, 71.8, 72.1, 72.4, 72.6, 72.9], unread: 2, why: '', meals: [['colazione', "Porridge d'avena con frutta", 'ok'], ['pranzo', 'Riso con zucchine e gamberi', 'ok'], ['spuntino', 'Pane e pomodoro', ''], ['cena', 'Pollo alla griglia, verdure e pane', '']], sess: [['Mercoledì 9', 'Push', '64 min', 'up'], ['Lunedì 7', 'Pull', '59 min', 'up']], notes: [{ t: 'Vuole arrivare a 75 kg entro marzo.', d: '20 novembre' }] },
+    { id: 'c4', n: 'Sara Lupi', tag: 'sara.lupi', age: 41, goal: 'Perdere peso', since: 'luglio', c: 6, st: 'seguito', adh: [75, 100, 75, 75, 100, 75, 100], wk: [2, 3], w: [82.4, 81.9, 81.5, 81.6, 80.8, 80.4, 80.1, 79.7], unread: 0, why: 'Il percorso scade fra 6 giorni', meals: [['colazione', 'Latte, fette biscottate e frutta', 'ok'], ['pranzo', 'Insalata di farro, pomodorini e mozzarella', ''], ['cena', 'Pesce al forno, patate e insalata', '']], sess: [['Martedì 8', 'Corsa: fondo e allunghi', '48 min', 'up']], notes: [] },
+    { id: 'c5', n: 'Andrea Galli', tag: 'andrea.runs', age: 33, goal: 'Mantenersi in forma', since: '', c: 1, st: 'richiesta', ask: 'Ciao, corro tre volte a settimana e vorrei una dieta che mi aiuti a recuperare meglio. Preferisco il martedì sera.', adh: [], wk: [0, 0], w: [], unread: 0, meals: [], sess: [], notes: [] },
+    { id: 'c6', n: 'Elena Riva', tag: 'elena.pullup', age: 29, goal: 'Definirsi', since: '', c: 4, st: 'richiesta', ask: 'Mi alleno in palestra e vorrei sistemare l\'alimentazione. Disponibile la mattina.', adh: [], wk: [0, 0], w: [], unread: 0, meals: [], sess: [], notes: [] },
+    { id: 'c7', n: 'Paolo Marini', tag: 'paolo.shake', age: 45, goal: 'Perdere peso', since: '', c: 2, st: 'attesa', adh: [], wk: [0, 0], w: [92.4], unread: 0, meals: [], sess: [], notes: [] },
+    { id: 'c8', n: 'Chiara Fontana', tag: 'chiara.swim', age: 38, goal: 'Stare meglio', since: 'marzo', c: 3, st: 'archiviato', adh: [], wk: [0, 0], w: [60.2, 59.8], unread: 0, meals: [], sess: [], notes: [] },
+  ],
+  // le visite: giorno (0 = oggi), ora, cliente (o un impegno tuo), tipo, dove
+  visits: [
+    { id: 'v1', d: 0, h: '11:30', cl: 'c1', ty: 'Controllo', wh: 'Studio' },
+    { id: 'v2', d: 0, h: '15:00', cl: 'c7', ty: 'Prima visita', wh: 'Online' },
+    { id: 'v3', d: 0, h: '18:00', own: 'Aggiornare le diete del mese', ty: 'Impegno', wh: '' },
+    { id: 'v4', d: 1, h: '9:30', cl: 'c3', ty: 'Misure', wh: 'Studio' },
+    { id: 'v5', d: 2, h: '10:00', cl: 'c4', ty: 'Controllo', wh: 'Online' },
+    { id: 'v6', d: 4, h: '17:30', cl: 'c2', ty: 'Controllo', wh: 'Studio' },
+  ],
+  msgs: {
+    c1: [{ me: false, t: 'Il pranzo del martedì mi pesa un po\'', at: 'Ieri' }, { me: true, t: 'Te l\'ho cambiato: più leggero, stesse proteine', at: 'Ieri' }, { me: false, t: 'Perfetto, grazie! Ci vediamo alle 11:30', at: '08:12' }],
+    c3: [{ me: false, t: 'Oggi ho fatto la Push: +2,5 kg alla panca', at: '07:40' }, { me: false, t: 'Posso aggiungere uno spuntino la sera?', at: '07:41' }],
+    c4: [{ me: true, t: 'Brava Sara, -0,4 questa settimana', at: 'Ieri' }],
+  },
+});
+let S = (() => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || DEMO(); } catch { return DEMO(); } })();
+const saveS = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const cl = (id) => S.clients.find((x) => x.id === id);
+const avg = (a) => (a.length ? Math.round(a.reduce((n, v) => n + v, 0) / a.length) : 0);
+const fmt = (n) => String(n).replace('.', ',');
+const dDate = (k) => { const d = new Date(TODAY); d.setDate(d.getDate() + k); return d; };
+const dLabel = (k) => (k === 0 ? 'Oggi' : k === 1 ? 'Domani' : `${['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'][dDate(k).getDay()]} ${dDate(k).getDate()}`);
+const ui = { part: 'oggi', cf: 'seguito', q: '', ad: 0, ctab: 'panoramica', cur: null, chat: null };
+
+// =============================================================================
+// OGGI — il saluto, quattro numeri, la prossima visita, chi guardare, le richieste
+// =============================================================================
+function renderOggi() {
+  const seg = S.clients.filter((x) => x.st === 'seguito'); const req = S.clients.filter((x) => x.st === 'richiesta');
+  const unread = S.clients.reduce((n, x) => n + (x.unread || 0), 0); const watch = seg.filter((x) => x.why);
+  const nx = S.visits.filter((v) => v.d === 0 && v.cl).sort((a, b) => a.h.localeCompare(b.h))[0]; const nc = nx && cl(nx.cl);
+  const h = new Date().getHours(); const hi = h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera';
+  $('#v-oggi').innerHTML = `<header class="st-h"><span class="eyebrow">Giovedì 10 dicembre</span><h1 class="display">${hi}, ${esc(S.pro.nome)}</h1></header>
+    <div class="sn">
+      <button type="button" class="tap" data-r="24" data-act="goCl" data-f="seguito" style="--c:var(--g)"><span class="ico">${ic('users', 18, 2)}</span><b>${seg.length}</b><small>Clienti seguiti</small></button>
+      <button type="button" class="tap" data-r="24" data-act="goCl" data-f="richiesta" style="--c:var(--sc-2)"><span class="ico">${ic('plus', 18, 2.2)}</span><b>${req.length}</b><small>Richieste nuove</small></button>
+      <button type="button" class="tap" data-r="24" data-act="goPart" data-v="messaggi" style="--c:var(--sc-3)"><span class="ico">${ic('chat', 18, 2)}</span><b>${unread}</b><small>Messaggi da leggere</small></button>
+      <button type="button" class="tap" data-r="24" data-act="goPart" data-v="agenda" style="--c:var(--sc-4)"><span class="ico">${ic('calendar', 18, 2)}</span><b>${S.visits.filter((v) => v.d === 0).length}</b><small>Impegni di oggi</small></button>
+    </div>
+    ${nc ? `<article class="meal nv" data-r="32" style="--mc:${C(nc.c)}"><div class="meal-in">
+      <div class="meal-top"><span class="eyebrow">Prossima visita · ${nx.h}</span><span class="chip-time">${ic(nx.wh === 'Online' ? 'video' : 'pin', 14, 2)}${nx.wh}</span></div>
+      <div class="who">${avHTML(nc.n, 'rgba(255,255,255,.45)', 52)}<span><b>${esc(nc.n)}</b><small>${nx.ty}${nc.goal ? ` · ${nc.goal.toLowerCase()}` : ''}</small></span></div>
+      <div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="openCl" data-id="${nc.id}">${ic('user', 18, 2)}Apri la scheda</button><button type="button" class="ib on-c tap" data-r="20" data-act="chat" data-id="${nc.id}" aria-label="Scrivi a ${esc(nc.n)}">${ic('chat', 22)}</button></div></div></article>` : ''}
+    ${watch.length ? `<section class="mr-sec" data-r="28"><h3 class="title">Da guardare</h3>${watch.map((x) => `<button type="button" class="cl tap tap-soft" data-act="openCl" data-id="${x.id}">${avHTML(x.n, C(x.c), 42)}<span class="grow"><b>${esc(x.n)}</b><small class="why">${esc(x.why)}</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</section>` : ''}
+    ${req.length ? `<section class="mr-sec" data-r="28"><h3 class="title">Richieste</h3>${req.map((x) => `<button type="button" class="cl tap tap-soft" data-act="openCl" data-id="${x.id}">${avHTML(x.n, C(x.c), 42)}<span class="grow"><b>${esc(x.n)}</b><small>${esc(x.goal)} · @${esc(x.tag)}</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</section>` : ''}`;
+}
+
+// =============================================================================
+// CLIENTI — per fase (seguiti, richieste, in attesa, archiviati), la ricerca, i numeri
+// =============================================================================
+const PH = [['seguito', 'Seguiti'], ['richiesta', 'Richieste'], ['attesa', 'In attesa'], ['archiviato', 'Archiviati']];
+function clRow(x) {
+  const a = avg(x.adh); const sub = x.st === 'seguito' ? `${x.goal} · dieta ${a}% · ${x.wk[0]} di ${x.wk[1]} allenamenti` : x.st === 'richiesta' ? `Richiesta · ${x.goal}` : x.st === 'attesa' ? 'Aspetta la prima visita' : `Seguito fino a ${x.since || '—'}`;
+  return `<button type="button" class="cl tap tap-soft" data-act="openCl" data-id="${x.id}">${avHTML(x.n, C(x.c), 44)}<span class="grow"><b>${esc(x.n)}</b><small>${esc(sub)}</small>${x.st === 'seguito' ? `<span class="bar"><i class="${a < 60 ? 'lo' : ''}" style="width:${a}%"></i></span>` : ''}</span>${x.unread ? '<span class="udot" aria-label="Messaggi nuovi"></span>' : ''}${ic('chevR', 16, 2.2)}</button>`;
+}
+function renderClienti() {
+  const q = ui.q.trim().toLowerCase(); const list = S.clients.filter((x) => x.st === ui.cf && (!q || `${x.n} ${x.tag}`.toLowerCase().includes(q.replace(/^@/, ''))));
+  $('#v-clienti').innerHTML = `<header class="st-h"><h1 class="display">Clienti</h1></header>
+    <label class="srch" data-r="18">${ic('search', 18, 2)}<input id="cl-q" type="search" placeholder="Cerca per nome o @livtag" value="${esc(ui.q)}" autocomplete="off" aria-label="Cerca un cliente"></label>
+    <div class="chips scroll sm">${PH.map(([k, l]) => `<button type="button" class="chip tap ${ui.cf === k ? 'on' : ''}" data-act="cf" data-v="${k}" aria-pressed="${ui.cf === k}">${l}<span class="n">${S.clients.filter((x) => x.st === k).length}</span></button>`).join('')}</div>
+    ${list.length ? `<section class="mr-sec" data-r="28" style="padding-top:6px;padding-bottom:6px">${list.map(clRow).join('')}</section>` : `<p class="empty" data-r="24">${q ? `Nessun cliente con «${esc(ui.q)}».` : ui.cf === 'richiesta' ? 'Nessuna richiesta nuova.' : 'Nessuno qui.'}</p>`}`;
+}
+
+// =============================================================================
+// AGENDA — la settimana in alto, le visite del giorno sotto; + per una nuova visita
+// =============================================================================
+function renderAgenda() {
+  const list = S.visits.filter((v) => v.d === ui.ad).sort((a, b) => a.h.padStart(5, '0').localeCompare(b.h.padStart(5, '0')));
+  $('#v-agenda').innerHTML = `<header class="st-h"><h1 class="display">Agenda</h1><p class="sub">${dLabel(ui.ad)} · ${dDate(ui.ad).getDate()} ${MESI[dDate(ui.ad).getMonth()]}</p></header>
+    <div class="days">${Array.from({ length: 7 }, (_, k) => `<button type="button" class="tap ${ui.ad === k ? 'on' : ''}" data-r="16" data-act="ad" data-v="${k}" aria-pressed="${ui.ad === k}">${WD[dDate(k).getDay()]}<b>${dDate(k).getDate()}</b>${S.visits.some((v) => v.d === k) ? '<i></i>' : ''}</button>`).join('')}</div>
+    ${list.length ? list.map((v) => { const x = v.cl && cl(v.cl); return `<button type="button" class="vis tap tap-soft ${x ? '' : 'mine'}" data-r="22" data-act="${x ? 'openCl' : 'visOwn'}" data-id="${x ? x.id : v.id}" style="--c:${x ? C(x.c) : 'var(--tx3)'}"><span class="t"><b>${v.h}</b><small>${v.ty === 'Prima visita' ? '60 min' : v.ty === 'Impegno' ? '' : '30 min'}</small></span><span class="ln"></span><span class="grow"><b>${esc(x ? x.n : v.own)}</b><small>${v.ty}${v.wh ? ` · ${v.wh}` : ''}</small></span>${ic('chevR', 16, 2.2)}</button>`; }).join('')
+      : `<p class="empty" data-r="24">Niente in agenda. Tocca + per una visita o un impegno.</p>`}`;
+}
+function sheetVisit(clId = null) {
+  ui.nv = { cl: clId || S.clients.find((x) => x.st === 'seguito')?.id, ty: 'Controllo', wh: 'Studio', d: ui.part === 'agenda' ? ui.ad : 0 };
+  const opts = S.clients.filter((x) => x.st !== 'archiviato');
+  openSheet({ title: 'Nuova visita', sub: 'Al cliente arriva un messaggio in chat',
+    body: `${pbox('Con chi', `<div class="chips sm">${opts.map((x) => `<button type="button" class="chip tap ${ui.nv.cl === x.id ? 'on' : ''}" data-act="nvCl" data-v="${x.id}">${esc(x.n.split(' ')[0])}</button>`).join('')}</div>`)}
+      ${pbox('Quando', `<div class="chips sm">${Array.from({ length: 7 }, (_, k) => `<button type="button" class="chip tap ${ui.nv.d === k ? 'on' : ''}" data-act="nvD" data-v="${k}">${dLabel(k)}</button>`).join('')}</div><input type="time" class="input" id="nv-h" value="10:00" step="900" style="margin-top:10px" aria-label="Ora">`)}
+      ${pbox('Che visita', `<div class="chips sm">${['Prima visita', 'Controllo', 'Misure'].map((t) => `<button type="button" class="chip tap ${ui.nv.ty === t ? 'on' : ''}" data-act="nvTy" data-v="${t}">${t}</button>`).join('')}</div>`)}
+      ${pbox('Dove', `<div class="chips sm">${['Studio', 'Online'].map((t) => `<button type="button" class="chip tap ${ui.nv.wh === t ? 'on' : ''}" data-act="nvWh" data-v="${t}">${t}</button>`).join('')}</div>`)}
+      <button type="button" class="btn green block tap" data-r="20" data-act="nvSave">${ic('check', 18, 2.4)}Fissa la visita</button>` });
+}
+
+// =============================================================================
+// MESSAGGI — le chat coi clienti (non letti in cima) e la conversazione
+// =============================================================================
+function renderMessaggi() {
+  const list = S.clients.filter((x) => x.st !== 'archiviato' && (S.msgs[x.id]?.length || x.unread)).sort((a, b) => (b.unread || 0) - (a.unread || 0));
+  $('#v-messaggi').innerHTML = `<header class="st-h"><h1 class="display">Messaggi</h1></header>
+    ${list.length ? `<section class="mr-sec" data-r="28" style="padding-top:6px;padding-bottom:6px">${list.map((x) => { const m = (S.msgs[x.id] || []).at(-1); return `<button type="button" class="cl tap tap-soft" data-act="chat" data-id="${x.id}">${avHTML(x.n, C(x.c), 44)}<span class="grow"><b>${esc(x.n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : ''}</small></span>${x.unread ? '<span class="udot"></span>' : `<small>${m?.at || ''}</small>`}</button>`; }).join('')}</section>`
+      : '<p class="empty" data-r="24">Nessuna chat. Dalla scheda di un cliente tocca «Scrivi».</p>'}`;
+}
+function openChat(id) {
+  const x = cl(id); if (!x) return; ui.chat = id; x.unread = 0; saveS();
+  const v = $('#chatv'); const ms = S.msgs[id] || [];
+  v.innerHTML = `<header class="cv-h" data-r="24">${avHTML(x.n, C(x.c), 44)}<span class="grow"><b>${esc(x.n)}</b><small>@${esc(x.tag)} · ${esc(x.goal)}</small></span></header>
+    <div class="cv-m" id="cv-m">${ms.map((m) => `<div class="bub ${m.me ? 'me' : ''}"><span class="bt">${esc(m.t)}</span><small class="bat num">${m.at}</small></div>`).join('') || `<p class="sub cv-empty">Scrivi il primo messaggio a ${esc(x.n.split(' ')[0])}.</p>`}</div>
+    <form class="cv-in" id="cv-form"><input class="input" id="cv-t" placeholder="Scrivi un messaggio" autocomplete="off" aria-label="Messaggio"><button type="submit" class="ib tap" data-r="16" aria-label="Invia">${ic('send', 20, 2)}</button></form>`;
+  if (!v.classList.contains('on')) navPush(closeChatV);
+  sqScan(v); v.classList.add('on'); document.documentElement.classList.add('chat-on'); $('#b-back').classList.add('on');
+  setTopActions([{ ic: 'user', label: 'La sua scheda', act: 'chatCl' }], false);
+  const m = $('#cv-m'); m.scrollTop = m.scrollHeight;
+}
+function closeChatV() { const v = $('#chatv'); if (!v.classList.contains('on')) return; v.classList.remove('on'); document.documentElement.classList.remove('chat-on'); if (!$('#mreel').classList.contains('on')) $('#b-back').classList.remove('on'); ui.chat = null; topFor(); RENDER[ui.part](); }
+function say(id, t) { const at = new Date().toTimeString().slice(0, 5); (S.msgs[id] ||= []).push({ me: true, t, at }); saveS(); }
+
+// =============================================================================
+// LA SCHEDA DEL CLIENTE — la card in alto (chi è, cosa vuole, da quando), poi le parti:
+// panoramica, dieta, allenamento, corpo, note. Una richiesta: prendi in carico o rifiuta.
+// =============================================================================
+const CT = [['panoramica', 'Panoramica'], ['dieta', 'Dieta'], ['allenamento', 'Allenamento'], ['corpo', 'Corpo'], ['note', 'Note']];
+function spark(w) {
+  if (w.length < 2) return '<p class="sub" style="margin:0">Ancora poche misure.</p>';
+  const mn = Math.min(...w); const mx = Math.max(...w); const W = 300; const H = 80; const sx = (i) => 8 + (i * (W - 16)) / (w.length - 1); const sy = (v) => 10 + (H - 20) * (1 - (v - mn) / Math.max(0.1, mx - mn));
+  const pts = w.map((v, i) => `${sx(i)},${sy(v)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon class="a" points="${sx(0)},${H} ${pts} ${sx(w.length - 1)},${H}"/><polyline class="l" points="${pts}"/><circle cx="${sx(w.length - 1)}" cy="${sy(w.at(-1))}" r="4"/></svg>`;
+}
+function clBody(x) {
+  if (x.st === 'richiesta') return `<section class="mr-sec req" data-r="28"><h3 class="title">La richiesta</h3><p><q>${esc(x.ask)}</q></p><p>Obiettivo: <b style="color:var(--tx)">${esc(x.goal.toLowerCase())}</b> · ${x.age} anni</p>
+      <button type="button" class="btn green block tap" data-r="20" data-act="take" data-id="${x.id}">${ic('check', 18, 2.4)}Prendi in carico</button>
+      <button type="button" class="btn tonal block tap" data-r="20" data-act="refuse" data-id="${x.id}">Rifiuta</button></section>`;
+  if (x.st === 'attesa') return `<section class="mr-sec req" data-r="28"><h3 class="title">Aspetta la prima visita</h3><p>Dopo la visita attivi il percorso: da lì vedi i suoi dati e gli mandi dieta e schede.</p>
+      <button type="button" class="btn green block tap" data-r="20" data-act="activate" data-id="${x.id}">${ic('play', 18)}Attiva il percorso</button>
+      <button type="button" class="btn tonal block tap" data-r="20" data-act="visit" data-id="${x.id}">${ic('calendar', 18, 2)}Fissa la visita</button></section>`;
+  const tab = ui.ctab;
+  const tabs = `<div class="chips scroll sm">${CT.map(([k, l]) => `<button type="button" class="chip tap ${tab === k ? 'on' : ''}" data-act="ctab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (tab === 'panoramica') {
+    const dw = x.w.length > 1 ? x.w.at(-1) - x.w[0] : 0;
+    body = `<div class="stats"><div class="stat" data-r="22"><small>Dieta · 7 giorni</small><b class="num">${avg(x.adh)}<em>%</em></b></div><div class="stat" data-r="22"><small>Allenamenti</small><b class="num">${x.wk[0]}<em>di ${x.wk[1]}</em></b></div>
+        <div class="stat" data-r="22"><small>Peso</small><b class="num">${x.w.length ? fmt(x.w.at(-1)) : '–'}<em>kg</em></b></div><div class="stat" data-r="22"><small>In 8 settimane</small><b class="num">${dw ? `${dw > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dw * 10) / 10))}` : '–'}<em>kg</em></b></div></div>
+      <section class="mr-sec" data-r="28"><h3 class="title">Il peso</h3>${spark(x.w)}</section>
+      <section class="mr-sec" data-r="28"><h3 class="title">Questa settimana</h3><div class="d7">${x.adh.map((v, i) => `<span><i class="${v < 60 ? 'lo' : ''}" style="height:${Math.max(8, v * 0.7)}px"></i>${WD[dDate(i - 6).getDay()]}</span>`).join('')}</div><p class="sub" style="margin:12px 2px 0">Quanto ha seguito la dieta, giorno per giorno.</p></section>`;
+  } else if (tab === 'dieta') {
+    body = `<section class="mr-sec" data-r="28"><h3 class="title">Oggi</h3>${x.meals.map(([s, d, st], i) => `<div class="mrow" style="--c:${SLOT[s][2]}"><span class="dot">${ic(SLOT[s][1], 17, 2)}</span><span class="grow"><small>${SLOT[s][0]}</small><b>${esc(d)}</b></span><span class="st ${st}">${st === 'ok' ? 'Mangiato' : st === 'no' ? 'Saltato' : 'Più tardi'}</span><button type="button" class="ib tap" data-r="14" data-act="mealEdit" data-i="${i}" aria-label="Cambia il piatto">${ic('pencil', 16, 2)}</button></div>`).join('') || '<p class="sub" style="margin:0">Ancora nessuna dieta.</p>'}</section>
+      <button type="button" class="btn green block tap" data-r="20" data-act="dietSend" data-id="${x.id}">${ic('send', 18, 2)}Manda la dieta aggiornata</button>`;
+  } else if (tab === 'allenamento') {
+    body = `<section class="mr-sec" data-r="28"><h3 class="title">Ultime sedute</h3>${x.sess.map(([d, n, m, t]) => `<div class="mrow" style="--c:var(--sc-5)"><span class="dot">${ic('dumbbell', 17, 2)}</span><span class="grow"><small>${esc(d)}</small><b>${esc(n)}</b></span><span class="st">${m}</span><span class="trend ${t}">${ic(t, 15, 2.6)}</span></div>`).join('') || '<p class="sub" style="margin:0">Ancora nessuna seduta.</p>'}</section>
+      <button type="button" class="btn green block tap" data-r="20" data-act="schedaSend" data-id="${x.id}">${ic('send', 18, 2)}Manda una scheda</button>`;
+  } else if (tab === 'corpo') {
+    body = `<section class="mr-sec" data-r="28"><h3 class="title">Il peso</h3>${spark(x.w)}${x.w.slice().reverse().slice(0, 6).map((v, i) => `<div class="mrow"><span class="grow"><small>${i === 0 ? 'Ultima misura' : `${i} ${i === 1 ? 'settimana' : 'settimane'} fa`}</small><b class="num">${fmt(v)} kg</b></span></div>`).join('')}</section>
+      <button type="button" class="btn green block tap" data-r="20" data-act="misura" data-id="${x.id}">${ic('plus', 18, 2.4)}Aggiungi una misura</button>`;
+  } else {
+    body = `<section class="mr-sec" data-r="28" style="display:flex;flex-direction:column;gap:10px"><h3 class="title" style="margin-bottom:4px">Note private</h3><p class="sub" style="margin:-4px 2px 4px">Le vedi solo tu.</p>
+      <textarea class="input" id="nt-t" maxlength="400" placeholder="Scrivi una nota su ${esc(x.n.split(' ')[0])}"></textarea><button type="button" class="btn tonal tap" data-r="18" data-act="noteAdd" data-id="${x.id}" style="align-self:flex-end">${ic('plus', 16, 2.4)}Aggiungi</button>
+      ${x.notes.map((n, i) => `<div class="note"><span>${esc(n.t)}<small>${esc(n.d)}</small></span><button type="button" class="tap" data-act="noteDel" data-i="${i}" aria-label="Elimina la nota">${ic('trash', 16, 2)}</button></div>`).join('')}</section>`;
+  }
+  return tabs + body;
+}
+function clPage(x) {
+  const st = { seguito: `Ti segue da ${x.since}`, richiesta: 'Richiesta nuova', attesa: 'In attesa della prima visita', archiviato: 'Archiviato' }[x.st];
+  return `<div class="mr"><article class="meal ch" data-r="32" style="--sc:${C(x.c)}"><div class="meal-in">
+      ${avHTML(x.n, 'rgba(255,255,255,.45)', 76)}<h2>${esc(x.n)}</h2><span class="tag">@${esc(x.tag)}</span>
+      <div class="mr-chips"><span class="chip-time">${x.age} anni</span><span class="chip-time">${esc(x.goal)}</span><span class="chip-time">${st}</span></div>
+      ${x.st === 'seguito' ? `<div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="chat" data-id="${x.id}">${ic('chat', 18, 2)}Scrivi</button><button type="button" class="ib on-c tap" data-r="20" data-act="visit" data-id="${x.id}" aria-label="Fissa una visita">${ic('calendar', 22)}</button></div>` : ''}
+    </div></article><div class="stv" style="margin-top:12px">${clBody(x)}</div></div>`;
+}
+function openCl(id, tab = null) {
+  const x = cl(id); if (!x) return; if (ui.cur !== id) ui.ctab = tab || 'panoramica'; ui.cur = id;
+  const el = $('#mreel'); el.innerHTML = clPage(x); sqScan(el);
+  if (!el.classList.contains('on')) { navPush(closeClV); el.scrollTop = 0; if (!reduce) [...$('.mr', el).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 60, easing: SPRING_SOFT, fill: 'backwards' })); }
+  el.classList.add('on'); document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('det-on'); $('#b-back').classList.add('on');
+  setTopActions([{ ic: 'more', label: 'Altro', act: 'clMore' }], false);
+}
+function reCl() { const el = $('#mreel'); const y = el.scrollTop; openCl(ui.cur); el.scrollTop = y; }
+function closeClV() { const el = $('#mreel'); if (!el.classList.contains('on')) return; el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); ui.cur = null; topFor(); RENDER[ui.part](); }
+
+// =============================================================================
+// le parti, i tasti in alto, gli avvisi
+// =============================================================================
+const PARTS = ['oggi', 'clienti', 'agenda', 'messaggi'];
+const RENDER = { oggi: renderOggi, clienti: renderClienti, agenda: renderAgenda, messaggi: renderMessaggi };
+function topFor() {
+  const p = ui.part;
+  setTopActions(p === 'agenda' ? [{ ic: 'plus', label: 'Nuova visita', act: 'newVisit' }, { ic: 'more', label: 'Altro', act: 'more' }]
+    : p === 'clienti' ? [{ ic: 'plus', label: 'Nuovo cliente', act: 'newCl' }, { ic: 'more', label: 'Altro', act: 'more' }]
+      : [{ ic: 'plus', label: 'Nuovo cliente', act: 'newCl' }, { ic: 'more', label: 'Altro', act: 'more' }], false);
+}
+function showPart(v, anim = true) {
+  if (!PARTS.includes(v)) v = 'oggi'; const from = ui.part; ui.part = v;
+  PARTS.forEach((k) => { $(`#v-${k}`).hidden = k !== v; }); RENDER[v](); sqScan($(`#v-${k2(v)}`)); topFor();
+  $$('.tab').forEach((t) => { const on = t.dataset.st === v; t.classList.toggle('on', on); t.toggleAttribute('aria-current', on); });
+  liquid($('#tab-ind'), $('.tab.on'), anim && from !== v);
+  if (anim && from !== v) { scrollTo({ top: 0 }); if (!reduce) [...$(`#v-${v}`).children].slice(0, 6).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: i * 40, easing: SPRING_SOFT, fill: 'backwards' })); }
+  history.replaceState(null, '', v === 'oggi' ? location.pathname + location.search : `#${v}`);
+}
+const k2 = (v) => v;
+function notifRows() {
+  const req = S.clients.filter((x) => x.st === 'richiesta'); const un = S.clients.filter((x) => x.unread);
+  return [...req.map((x) => ({ i: 'users', t: 'Richiesta nuova', s: x.n })), ...un.map((x) => ({ i: 'chat', t: 'Messaggio nuovo', s: `Da ${x.n}` }))];
+}
+
+// =============================================================================
+// Tocchi
+// =============================================================================
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('.tab[data-st]'); if (tab) { if (ui.cur) navBack(closeClV); if (ui.chat) closeChatV(); showPart(tab.dataset.st); return; }
+  const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset; const x = ui.cur ? cl(ui.cur) : null;
+  switch (d.act) {
+    case 'back': navBack(() => { if ($('#chatv').classList.contains('on')) closeChatV(); else closeClV(); }); break;
+    case 'goPart': showPart(d.v); break;
+    case 'goCl': ui.cf = d.f; showPart('clienti'); break;
+    case 'cf': ui.cf = d.v; renderClienti(); sqScan($('#v-clienti')); break;
+    case 'ad': ui.ad = Number(d.v); renderAgenda(); sqScan($('#v-agenda')); break;
+    case 'openCl': openCl(d.id); break;
+    case 'chat': openChat(d.id); break;
+    case 'chatCl': { const id = ui.chat; navBack(closeChatV); setTimeout(() => openCl(id), 300); break; }
+    case 'ctab': ui.ctab = d.v; reCl(); break;
+    case 'take': { const c = cl(d.id); c.st = 'attesa'; S.visits.push({ id: `v${Date.now()}`, d: 5, h: '18:30', cl: c.id, ty: 'Prima visita', wh: 'Studio' }); say(c.id, `Ciao ${c.n.split(' ')[0]}, ti seguo volentieri! Ti ho fissato la prima visita: ${dLabel(5).toLowerCase()} alle 18:30.`); saveS(); reCl(); toast(`${c.n}: preso in carico, prima visita fissata`); break; }
+    case 'refuse': { const c = cl(d.id); S.clients = S.clients.filter((y) => y !== c); saveS(); navBack(closeClV); toast(`Richiesta di ${c.n} rifiutata`); break; }
+    case 'activate': { const c = cl(d.id); c.st = 'seguito'; c.since = 'dicembre'; c.adh = [100, 100, 100]; c.wk = [0, 3]; c.meals = [['colazione', DISHES.colazione[0], ''], ['pranzo', DISHES.pranzo[0], ''], ['cena', DISHES.cena[0], '']]; saveS(); reCl(); toast(`Percorso di ${c.n} attivo`); break; }
+    case 'visit': sheetVisit(d.id); break;
+    case 'newVisit': sheetVisit(); break;
+    case 'nvCl': case 'nvD': case 'nvTy': case 'nvWh': { const k = { nvCl: 'cl', nvD: 'd', nvTy: 'ty', nvWh: 'wh' }[d.act]; ui.nv[k] = k === 'd' ? Number(d.v) : d.v; $$(`#sheet [data-act="${d.act}"]`).forEach((b) => b.classList.toggle('on', b === el)); break; }
+    case 'nvSave': { const nv = ui.nv; const h = ($('#nv-h').value || '10:00').replace(/^0(\d)/, '$1'); S.visits.push({ id: `v${Date.now()}`, d: nv.d, h, cl: nv.cl, ty: nv.ty, wh: nv.wh }); say(nv.cl, `Ti ho fissato una visita (${nv.ty.toLowerCase()}, ${nv.wh.toLowerCase()}): ${dLabel(nv.d).toLowerCase()} alle ${h}.`); saveS(); closeSheet(); ui.ad = nv.d; RENDER[ui.part](); toast(`Visita fissata: ${dLabel(nv.d).toLowerCase()} alle ${h}`); break; }
+    case 'visOwn': toast('Un tuo impegno'); break;
+    case 'mealEdit': { const i = Number(d.i); const [s] = x.meals[i]; openSheet({ title: `Cambia ${SLOT[s][0].toLowerCase()}`, sub: `Per ${esc(x.n.split(' ')[0])}: lo vede subito nella sua dieta`, body: DISHES[s].map((n) => `<button type="button" class="opt tap tap-soft ${x.meals[i][1] === n ? 'on' : ''}" data-r="20" data-act="mealPick" data-i="${i}" data-n="${esc(n)}"><span class="grow"><b>${esc(n)}</b></span><span class="radio"></span></button>`).join('') }); break; }
+    case 'mealPick': { const i = Number(d.i); x.meals[i][1] = d.n; say(x.id, `Ti ho cambiato ${SLOT[x.meals[i][0]][0].toLowerCase()}: ${d.n}.`); saveS(); closeSheet(); reCl(); toast('Piatto cambiato: gli è arrivato in chat'); break; }
+    case 'dietSend': say(x.id, 'Ti ho mandato la dieta aggiornata: la trovi nella tua app.'); saveS(); toast(`Dieta mandata a ${x.n.split(' ')[0]}`); break;
+    case 'schedaSend': openSheet({ title: 'Manda una scheda', sub: `A ${esc(x.n)}`, body: SCHEDE.map((n) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="schedaPick" data-n="${esc(n)}"><span class="ico">${ic('dumbbell', 20)}</span><span class="grow"><b>${esc(n)}</b></span>${ic('send', 18, 2)}</button>`).join('') }); break;
+    case 'schedaPick': say(x.id, `Ti ho mandato una scheda nuova: ${d.n}.`); saveS(); closeSheet(); toast(`${d.n}: mandata a ${x.n.split(' ')[0]}`); break;
+    case 'misura': openSheet({ title: 'Nuova misura', sub: esc(x.n), body: `<label class="fld" data-r="18"><span>Peso (kg)</span><input id="ms-kg" inputmode="decimal" placeholder="${x.w.length ? fmt(x.w.at(-1)) : '70,0'}" autocomplete="off"></label><button type="button" class="btn green block tap" data-r="20" data-act="misuraOk" style="margin-top:12px">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#ms-kg')?.focus(), 300) }); break;
+    case 'misuraOk': { const v = Number(String($('#ms-kg').value).replace(',', '.')); if (!v || v < 30 || v > 250) { toast('Scrivi un peso valido'); break; } x.w.push(v); saveS(); closeSheet(); reCl(); toast('Misura salvata'); break; }
+    case 'noteAdd': { const t = $('#nt-t').value.trim(); if (!t) { $('#nt-t').focus(); break; } x.notes.unshift({ t, d: `${TODAY.getDate()} ${MESI[TODAY.getMonth()]}` }); saveS(); reCl(); toast('Nota salvata'); break; }
+    case 'noteDel': x.notes.splice(Number(d.i), 1); saveS(); reCl(); toast('Nota eliminata'); break;
+    case 'clMore': openTopMenu(el, [{ i: 'chat', t: 'Scrivi', act: 'chatX' }, { i: 'calendar', t: 'Fissa una visita', act: 'visitX' }, ...(x.st === 'seguito' ? [{ i: 'archive', t: 'Archivia', s: 'Il percorso finisce', act: 'archX', danger: true }] : x.st === 'archiviato' ? [{ i: 'undo', t: 'Riprendi', s: 'Lo segui di nuovo', act: 'riprX' }] : [])]); break;
+    case 'chatX': openChat(x.id); break;
+    case 'visitX': sheetVisit(x.id); break;
+    case 'archX': x.st = 'archiviato'; saveS(); reCl(); toast(`${x.n}: archiviato`); break;
+    case 'riprX': x.st = 'seguito'; saveS(); reCl(); toast(`${x.n}: lo segui di nuovo`); break;
+    case 'newCl': openSheet({ title: 'Nuovo cliente', sub: 'Gli dai un codice: lo scrive nella sua app e siete collegati', body: `<input class="input" id="nc-n" maxlength="40" placeholder="Nome e cognome" autocomplete="off" aria-label="Nome e cognome"><button type="button" class="btn green block tap" data-r="20" data-act="newClOk" style="margin-top:12px">Crea il codice</button>`, onOpen: () => setTimeout(() => $('#nc-n')?.focus(), 300) }); break;
+    case 'newClOk': { const n = $('#nc-n').value.trim(); if (n.length < 3) { toast('Scrivi nome e cognome'); break; } const code = `LV-${Math.floor(1000 + Math.random() * 9000)}-${n.slice(0, 2).toUpperCase()}`; S.clients.push({ id: `c${Date.now()}`, n, tag: n.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 12), age: '–', goal: 'Da definire', since: '', c: 1 + (S.clients.length % 6), st: 'attesa', adh: [], wk: [0, 0], w: [], unread: 0, meals: [], sess: [], notes: [] }); saveS(); closeSheet(); setTimeout(() => openSheet({ title: 'Il codice per ' + esc(n), sub: 'Copialo e mandalo: vale 7 giorni', body: `<div class="code" data-r="22">${code}</div><button type="button" class="btn green block tap" data-r="20" data-act="copy" data-v="${code}" style="margin-top:12px">${ic('copy', 18, 2)}Copia il codice</button>` }), 280); ui.cf = 'attesa'; RENDER[ui.part](); break; }
+    case 'copy': navigator.clipboard?.writeText(d.v).then(() => toast('Codice copiato'), () => toast(d.v)); closeSheet(); break;
+    case 'more': openTopMenu(el, [{ i: 'home', t: 'Torna all\'app', s: 'LIVnESS per te', act: 'toApp' }, { i: 'undo', t: 'Ricomincia la prova', s: 'Rimette i clienti d\'esempio', act: 'resetS', danger: true }]); break;
+    case 'toApp': location.href = 'home.html'; break;
+    case 'resetS': S = DEMO(); saveS(); RENDER[ui.part](); toast('Studio d\'esempio rimesso'); break;
+    default:
+  }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'cl-q') { ui.q = e.target.value; const c = e.target.selectionStart; renderClienti(); const i = $('#cl-q'); i.focus(); i.setSelectionRange(c, c); sqScan($('#v-clienti')); } });
+document.addEventListener('submit', (e) => { if (e.target.id !== 'cv-form') return; e.preventDefault(); const i = $('#cv-t'); const t = i.value.trim(); if (!t || !ui.chat) return; say(ui.chat, t); i.value = ''; $('.cv-empty')?.remove(); $('#cv-m').insertAdjacentHTML('beforeend', `<div class="bub me"><span class="bt">${esc(t)}</span><small class="bat num">${S.msgs[ui.chat].at(-1).at}</small></div>`); $('#cv-m').scrollTop = $('#cv-m').scrollHeight; });
+
+// =============================================================================
+// Avvio
+// =============================================================================
+$$('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic, 22)));
+$('#b-back').innerHTML = ic('back', 22, 2);
+initTopBar();
+showPart(location.hash.slice(1), false);
+sqScan();
+const placeTab = () => liquid($('#tab-ind'), $('.tab.on'), false);
+placeTab(); addEventListener('resize', placeTab);
+document.fonts?.ready.then(() => { placeTab(); sqScan(); });
+</script>
+</body>
+</html>

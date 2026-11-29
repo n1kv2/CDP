@@ -194,6 +194,11 @@ html.reel-on.reel-free { scroll-snap-type: none; }
   min-height: 100svh; display: flex; flex-direction: column;
   padding: calc(env(safe-area-inset-top) + 14px) 0 calc(96px + env(safe-area-inset-bottom));
 }
+/* la prima pagina arriva fino in fondo allo schermo, anche sotto la barra del browser (che è trasparente):
+   così sotto la barra non si vede l'inizio della pagina dopo. Il contenuto resta sopra la barra */
+@supports (height: 100lvh) {
+  .p1 { min-height: 100lvh; padding-bottom: calc(96px + env(safe-area-inset-bottom) + (100lvh - 100svh)); }
+}
 .p1 .hello { margin-top: 14px; }
 .p1 .hello .display { font-size: 34px; }
 .breath { flex: 1; min-height: 40px; }
