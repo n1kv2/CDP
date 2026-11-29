@@ -410,7 +410,7 @@ a.btn { text-decoration: none; }
 .seg-ind.on { opacity: 1; }
 .seg button { position: relative; z-index: 1; height: 42px; min-width: 44px; padding: 0 13px; border-radius: 21px; font-size: 15px; font-weight: 600; color: var(--tx2); white-space: nowrap; transition: color .3s; }
 .seg button.on { color: var(--g-ink); }
-.seg-ends { display: flex; justify-content: space-between; padding: 0 8px; font-size: 12px; color: var(--tx3); }
+.seg-ends { display: flex; justify-content: space-between; margin-top: 6px; padding: 0 8px; font-size: 12px; color: var(--tx3); }
 
 /* ---- tasto «Modifica widget»: in fondo a ogni schermata ------------------------- */
 .btn .ic { display: grid; place-items: center; }

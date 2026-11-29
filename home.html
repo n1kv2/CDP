@@ -45,18 +45,19 @@ html.day-off .dm.skipped .dm-bg { filter: saturate(.15); }
 /* il registro giornaliero: un pop-up davanti a tutto (non una tendina) */
 .rpop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 18px; background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); opacity: 0; transition: opacity .4s var(--ease-out); }
 .rpop.on { opacity: 1; }
-.rpop-card { width: min(400px, 100%); max-height: calc(100svh - 36px); overflow-y: auto; padding: 22px 18px 12px; background: var(--s1); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); transform: translateY(22px) scale(.94); transition: transform .7s var(--spring); }
+.rpop-card { width: min(400px, 100%); max-height: calc(100svh - 36px); overflow-y: auto; padding: 22px 18px 18px; background: var(--s1); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); transform: translateY(22px) scale(.94); transition: transform .7s var(--spring); }
 .rpop.on .rpop-card { transform: none; }
 .rpop-top { display: flex; align-items: center; gap: 10px; }
 .rpop-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--g-soft); color: var(--g); }
 .rpop-h { margin: 16px 2px 4px; font: 400 30px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.01em; }
-.rpop-s { margin: 0 2px 16px; }
-.rpop-q { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+.rpop-s { margin: 0 2px 22px; }
+.rpop-q { display: flex; flex-direction: column; gap: 18px; margin-bottom: 22px; }
+.rpop-card .btn + .btn { margin-top: 10px; }
 .rq-l { display: flex; align-items: center; gap: 6px; margin: 0 2px 8px; }
 .rq-l b { font-size: 15px; font-weight: 600; }
 .rq-l small { font-size: 12.5px; color: var(--tx2); }
 .rq-l .check { margin-left: auto; }
-.rpop-later { margin-top: 4px; color: var(--tx2); }
+.rpop-later { color: var(--tx2); }
 .rpop-card .btn:disabled { opacity: .38; pointer-events: none; }
 html.rpop-on { overflow: hidden; }
 </style>
@@ -686,7 +687,7 @@ const saveReg = () => { try { localStorage.setItem(REG_KEY, JSON.stringify(REG))
 const regDone = (k) => REGQ[k].q.filter(([n]) => REG[k][n] != null).length;
 // quale registro va nella sezione in basso: quello rimandato e non ancora completo
 const regPending = () => (['pm', 'am'].find((k) => REG[`${k}S`] === 'later'));
-const regQHTML = (k, pre) => REGQ[k].q.map(([n, l, opts, ends, unit]) => `<div class="rq"><div class="rq-l"><b>${l}</b>${unit ? `<small>${unit}</small>` : ''}<span class="check sm ${REG[k][n] != null ? 'on' : ''}" data-ok="${pre}${n}" aria-hidden="true">${checkSvg(13)}</span></div>
+const regQHTML = (k, pre) => REGQ[k].q.map(([n, l, opts, ends, unit]) => `<div class="rq"><div class="rq-l"><b>${l}</b>${unit ? `<small>${unit}</small>` : ''}</div>
   <div class="seg-w full">${segHTML(`${pre}${n}`, opts, REG[k][n])}${ends ? `<div class="seg-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>` : ''}</div></div>`).join('');
 // le seg di un registro: quello scelto, il pallino che scivola, la spunta
 function regSync(root, k, pre, animate = true) {
@@ -719,7 +720,7 @@ function renderReg() {
   const w = S.widgets.find((x) => x.key === 'registro');
   reg.hidden = !k || (w && !w.on); if (!k) return;
   $('#r-when').textContent = REGQ[k].when;
-  $('#reg-list').innerHTML = REGQ[k].q.map(([n, l, opts, ends, unit]) => `<div class="tile reg" data-r="22"><div class="reg-l">${l}${unit ? ` <small>(${unit})</small>` : ''}<span class="check sm ${REG[k][n] != null ? 'on' : ''}" data-ok="rs-${n}" aria-hidden="true">${checkSvg(13)}</span></div>
+  $('#reg-list').innerHTML = REGQ[k].q.map(([n, l, opts, ends, unit]) => `<div class="tile reg" data-r="22"><div class="reg-l">${l}${unit ? ` <small>(${unit})</small>` : ''}</div>
     <div class="seg-w">${segHTML(`rs-${n}`, opts, REG[k][n])}${ends ? `<div class="seg-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>` : ''}</div></div>`).join('');
   sqScan(reg); syncReg(false);
 }
