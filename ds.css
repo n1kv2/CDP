@@ -1056,10 +1056,12 @@ html.via-tab .rise { animation: none; }
   background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
   --sq-stroke: var(--hair); --sq-sw: 1px; padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr);
 }
-body:has(.tabbar)::after { content: ""; position: fixed; z-index: 19; left: 0; right: 0; bottom: 0; height: calc(104px + env(safe-area-inset-bottom)); pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 78%, transparent) 45%, var(--bg) 82%);
+/* sotto la barra: dal contenuto si sfuma nel colore dello sfondo, poi tinta piena fino in fondo — anche
+   oltre il bordo della pagina, sotto la barra trasparente di Safari (lì la pagina continua a vedersi) */
+body:has(.tabbar)::after { content: ""; position: fixed; z-index: 19; left: 0; right: 0; bottom: -240px; height: calc(110px + env(safe-area-inset-bottom) + 240px); pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--bg) 82%, transparent) 46px, var(--bg) 86px, var(--bg) 100%);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%); mask-image: linear-gradient(to bottom, transparent, #000 40%); }
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 46px); mask-image: linear-gradient(to bottom, transparent 0, #000 46px); }
 .tab-ind { position: absolute; top: 6px; bottom: 6px; left: 0; width: 0; border-radius: 21px; background: var(--g); }
 .tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--tx2); transition: color .35s; }
 .tab.on { color: var(--g-ink); }
