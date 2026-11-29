@@ -264,7 +264,7 @@ const PARTS = ['dieta', 'spesa', 'piatti', 'community'];
 let part = 'dieta';
 const ui = { dview: 'piatti', rtab: 'ingr', mfOpen: null, craveOpen: false, sedit: null, q: { spesa: '', piatti: '', community: '' }, search: false, sview: 'areas', pcat: '', ccat: '', crave: null, voglia: null, unit: 'pz', where: '', iarea: 'altro' };
 const TOP = {
-  dieta: () => [{ ic: 'bolt', label: 'Un imprevisto', act: 'topImp', id: 'b-imp', dot: true }, { ic: 'more', label: 'Il tuo piano: gusti e orari', act: 'menuDieta' }],
+  dieta: () => [{ ic: 'calendar', label: 'Calendario', act: 'topCal' }, { ic: 'more', label: 'Il tuo piano: gusti e orari', act: 'menuDieta' }],
   // al massimo tre tasti in alto (campanella compresa): «Aggiungi alla spesa» sta nei tre puntini, e si aggiunge anche dalla ricerca
   spesa: () => [{ ic: 'search', label: 'Cerca un alimento', act: 'search', on: ui.search }, { ic: 'more', label: 'Altro della spesa', act: 'menuSpesa' }],
   piatti: () => [{ ic: 'search', label: 'Cerca un piatto', act: 'search', on: ui.search }, { ic: 'plus', label: 'Crea un piatto', act: 'create' }],
@@ -455,7 +455,7 @@ function dayDetail(wd, slot) {
     : m.changed ? `<button type="button" class="btn tonal block tap" data-r="18" data-act="unswapDay" data-wd="${wd}" data-slot="${slot}">${ic('undo', 18, 2)}Torna al piatto del piano</button>` : ''}
     ${recipeSec(r, `day:${wd}:${slot}`)}
     ${alts.length ? `<section class="mr-sec" data-r="28"><h3 class="title">Cambia piatto</h3><p class="sub">Solo questa settimana, oppure ogni ${WD[wd].toLowerCase()}</p>
-      <div class="alts">${alts.map((x) => { const dk = x.kcal - r.kcal; return `<button type="button" class="alt tap tap-soft" data-r="22" data-act="swapDay" data-wd="${wd}" data-slot="${slot}" data-id="${x.id}"><img src="${plateSrc(m)}" alt="" width="44" height="44"><b>${esc(x.name)}</b><small>${fmtK(x.kcal)} kcal · ${x.prot} g <span class="d">· ${dk > 0 ? '+' : dk < 0 ? '−' : '±'}${fmtK(Math.abs(dk))}</span></small></button>`; }).join('')}</div></section>` : ''}
+      <div class="alts">${alts.map((x) => { const dk = x.kcal - r.kcal; return `<button type="button" class="alt tap tap-soft" data-r="22" data-stroke data-act="swapDay" data-wd="${wd}" data-slot="${slot}" data-id="${x.id}"><img src="${plateSrc(m)}" alt="" width="44" height="44"><b>${esc(x.name)}</b><small>${fmtK(x.kcal)} kcal · ${x.prot} g <span class="d">· ${dk > 0 ? '+' : dk < 0 ? '−' : '±'}${fmtK(Math.abs(dk))}</span></small></button>`; }).join('')}</div></section>` : ''}
     `;
 }
 function sheetSwapDay(wd, slot, id) {
@@ -482,10 +482,7 @@ function applySwapDay(wd, slot, id, how) {
 // alternative (solo oggi / ogni giovedì), il pasto dopo.
 // =============================================================================
 let DET = null; // { kind: 'meal'|'dish'|'post', id, src }
-// l'imprevisto segnato dalla Home (mangiato fuori, piatto veloce, poca fame): resta scritto anche qui
-const IMP_L = { fuori: 'mangiato fuori', tempo: 'piatto veloce', fame: 'poca fame' };
-const impTagOf = (slot) => { try { const k = [].concat(JSON.parse(localStorage.getItem('livness-imprevisti-pasti') || '{}')[slot] || [])[0]; return IMP_L[k] || ''; } catch { return ''; } };
-const mrState = (m) => { const nx = nextMeal(); return `${m.status === 'eaten' ? 'Mangiato' : m.status === 'skipped' ? 'Saltato' : nx && nx.slot === m.slot ? 'Prossimo' : 'Più tardi'} · ${m.label} · ${m.time}${impTagOf(m.slot) ? ` · ${impTagOf(m.slot)}` : ''}`; };
+const mrState = (m) => { const nx = nextMeal(); return `${m.status === 'eaten' ? 'Mangiato' : m.status === 'skipped' ? 'Saltato' : nx && nx.slot === m.slot ? 'Prossimo' : 'Più tardi'} · ${m.label} · ${m.time}`; };
 const chipsHTML = (r) => `<div class="mr-chips"><span class="chip-time num">${fmtK(r.kcal)} kcal</span><span class="chip-time num">${r.prot} g proteine</span>${r.min ? `<span class="chip-time num">${ic('clock', 14, 2)}${r.min} min</span>` : ''}</div>`;
 const plateImg = (src, photo) => (photo ? `<span class="mr-photo mr-plate" style="background-image:url(${photo})"></span>` : `<img class="mr-plate" src="${src}" alt="" width="196" height="196" draggable="false">`);
 const ingSec = (list, key) => `<section class="mr-sec" data-r="28"><h3 class="title">Ingredienti</h3><p class="sub">${key ? 'Spunta quello che hai già pronto · «Manca?» lo mette nella spesa' : '«Manca?» lo mette nella spesa'}</p>
@@ -506,7 +503,7 @@ function mealDetail(m) {
       ${m.orig ? `<button type="button" class="btn tonal block tap" data-r="18" data-act="unswap" data-slot="${m.slot}" style="height:46px;margin-top:10px;font-size:15px">${ic('undo', 18, 2)}Torna al piatto del piano</button>` : ''}</section>
     ${recipeSec(r, `meal:${m.slot}`)}
     ${alts.length ? `<section class="mr-sec" data-r="28"><h3 class="title">Cambia piatto</h3><p class="sub">Stesso pasto, stesse regole del piano</p>
-      <div class="alts">${alts.map((x) => { const dk = x.kcal - r.kcal; return `<button type="button" class="alt tap tap-soft" data-r="22" data-act="swap" data-slot="${m.slot}" data-id="${x.id}"><img src="${plateSrc(m)}" alt="" width="44" height="44"><b>${esc(x.name)}</b><small>${fmtK(x.kcal)} kcal · ${x.prot} g <span class="d">· ${dk > 0 ? '+' : dk < 0 ? '−' : '±'}${fmtK(Math.abs(dk))}</span></small></button>`; }).join('')}</div></section>` : ''}
+      <div class="alts">${alts.map((x) => { const dk = x.kcal - r.kcal; return `<button type="button" class="alt tap tap-soft" data-r="22" data-stroke data-act="swap" data-slot="${m.slot}" data-id="${x.id}"><img src="${plateSrc(m)}" alt="" width="44" height="44"><b>${esc(x.name)}</b><small>${fmtK(x.kcal)} kcal · ${x.prot} g <span class="d">· ${dk > 0 ? '+' : dk < 0 ? '−' : '±'}${fmtK(Math.abs(dk))}</span></small></button>`; }).join('')}</div></section>` : ''}
     `;
 }
 function dishDetail(r) {
@@ -648,6 +645,10 @@ const SP = load('livness-spesa', null) || {
   miss: [],
 };
 const saveSP = () => save('livness-spesa', SP);
+SP.low ||= [];
+// «Aggiunti»: la categoria (in cima) di quello che arriva dai piatti senza essere nella lista
+function ensureAggiunti() { if (!SP.areas.some((a) => a.k === 'aggiunti')) SP.areas.unshift({ k: 'aggiunti', l: 'Aggiunti', i: 'plus' }); }
+if (SP.items.some((i) => i.area === 'aggiunti')) ensureAggiunti();
 const shopName = (k) => SP.shops.find((s) => s.k === k)?.l || '';
 const sortRows = (rows) => rows.slice().sort((a, b) => Number(a.done) - Number(b.done));
 const openGroups = {};
@@ -674,7 +675,7 @@ function groupHTML(g) {
 function renderSpesa() {
   const all = SP.items; const done = all.filter((i) => i.done).length; const left = all.length - done;
   let groups = [];
-  if (ui.sview === 'areas') groups = SP.areas.map((a) => ({ key: `a-${a.k}`, k: KCAT[a.k] ? a.k : 'altro', label: a.l, rows: all.filter((i) => (i.area || 'altro') === a.k), add: `data-act="sAddIn" data-area="${a.k}"`, manage: `data-act="sName" data-kind="area" data-k="${a.k}"`, empty: 'Ancora niente qui.' }))
+  if (ui.sview === 'areas') groups = SP.areas.map((a) => ({ key: `a-${a.k}`, k: KCAT[a.k] ? a.k : 'altro', label: a.l, sub: a.k === 'aggiunti' ? 'Dai piatti · tieni premuto per spostarli' : '', rows: all.filter((i) => (i.area || 'altro') === a.k), add: `data-act="sAddIn" data-area="${a.k}"`, manage: `data-act="sName" data-kind="area" data-k="${a.k}"`, empty: 'Ancora niente qui.' }))
     .filter((g) => g.rows.length || g.key.startsWith('a-mio') || ui.sedit === '*');
   else if (ui.sview === 'all') groups = [{ key: 'tutto', k: 'altro', label: 'Tutto insieme', rows: all.slice().sort((a, b) => a.name.localeCompare(b.name)), add: 'data-act="sAddIn" data-area="altro"', empty: 'La lista è vuota.' }];
   else groups = [...SP.shops.map((s2) => ({ key: `s-${s2.k}`, k: 'negozio', label: s2.l, rows: all.filter((i) => i.shop === s2.k), add: `data-act="sAddIn" data-shop="${s2.k}"`, manage: `data-act="sName" data-kind="shop" data-k="${s2.k}"`, empty: 'Ancora niente qui: dagli altri, tocca il carrello accanto a un alimento.' })),
@@ -839,13 +840,22 @@ document.addEventListener('contextmenu', (e) => { if (e.target.closest('.stile')
 document.addEventListener('click', (e) => { if (swallowClick && e.target.closest('.stile')) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
 function openPeek(btn) {
   const it = SP.items.find((i) => i.id === btn.dataset.id); peekId = it.id; const pk = $('#peek'); pk.classList.remove('drop'); pk.style.right = '';
-  pk.innerHTML = `<button type="button" role="menuitem" data-act="pkEdit">${ic('pencil', 20)}<span><b>Modifica</b><small>Quanto, reparto, preferenza</small></span></button>
+  const lowOn = isLow(it.name);
+  pk.innerHTML = `<button type="button" role="menuitem" data-act="pkLow">${ic('clock', 20)}<span><b>${lowOn ? 'Non sta più per finire' : 'Sta per finire'}</b><small>${lowOn ? 'Lo togli dall\'avviso' : 'Te lo ricordano le ricette'}</small></span></button>
+    <button type="button" role="menuitem" data-act="pkArea">${ic('list', 20)}<span><b>Sposta in un reparto</b><small>${esc(SP.areas.find((a) => a.k === (it.area || 'altro'))?.l || 'Altro')}</small></span></button>
+    <button type="button" role="menuitem" data-act="pkEdit">${ic('pencil', 20)}<span><b>Modifica</b><small>Quanto, reparto, preferenza</small></span></button>
     <button type="button" role="menuitem" data-act="pkMove">${ic('cart', 20)}<span><b>Dove lo compri</b><small>${it.shop ? shopName(it.shop) : 'Ovunque'}</small></span></button>
     <button type="button" role="menuitem" class="danger" data-act="pkDel">${ic('trash', 20)}<span><b>Togli dalla lista</b><small>${esc(it.name)}</small></span></button>`;
   const r = btn.getBoundingClientRect();
   pk.style.left = `${Math.min(r.left + 8, innerWidth - 252)}px`;
-  pk.style.top = `${r.bottom + 200 < innerHeight ? r.bottom + 8 : Math.max(12, r.top - 200)}px`;
+  const ph = pk.offsetHeight || 330; pk.style.top = `${r.bottom + ph + 20 < innerHeight ? r.bottom + 8 : Math.max(12, r.top - ph - 8)}px`;
   $('#peek-scrim').classList.add('on'); pk.classList.add('on'); requestAnimationFrame(() => sqScan(pk));
+}
+// sposta un alimento in un altro reparto (es. dagli «Aggiunti» alla Verdura)
+function sheetArea(id) {
+  const it = SP.items.find((i) => i.id === id); if (!it) return;
+  openSheet({ title: 'Sposta in un reparto', sub: esc(it.name),
+    body: SP.areas.filter((a) => a.k !== 'aggiunti').map((a) => { const on = (it.area || 'altro') === a.k; return `<button type="button" class="opt tap tap-soft ${on ? 'on' : ''}" data-r="20" data-act="toArea" data-id="${id}" data-k="${a.k}" aria-pressed="${on}"><span class="grow"><b>${esc(a.l)}</b>${it.from === a.k ? '<small>Consigliato</small>' : ''}</span><span class="radio"></span></button>`; }).join('') });
 }
 function closePeek() { $('#peek').classList.remove('on'); $('#peek-scrim').classList.remove('on'); }
 
@@ -1069,7 +1079,7 @@ function sheetOrari() {
 // gli avvisi della Dieta (il foglio è in ds.js)
 function notifRows() {
   const nx = nextMeal(); const left = SP.items.filter((x) => !x.done).length;
-  return [{ i: 'chat', t: '1 messaggio nuovo', s: 'Dal tuo nutrizionista' }, nx && { i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${dish(nx).name} · alle ${nx.time}` }, left && { i: 'cart', t: `${left} ${left === 1 ? 'cosa' : 'cose'} da comprare`, s: 'Lista della spesa' }];
+  return [nx && { i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${dish(nx).name} · alle ${nx.time}`, go: '' }, left && { i: 'cart', t: `${left} ${left === 1 ? 'cosa' : 'cose'} da comprare`, s: 'Lista della spesa', go: 'dieta.html#spesa' }];
 }
 // «Modifica widget»: mostra o nascondi, e riordina trascinando la maniglia
 function sheetWidgets() {
@@ -1090,7 +1100,7 @@ function applyWidgets() {
 // Valgono per i reparti della spesa, gli ingredienti dei piatti e i gruppi di «Crea un piatto».
 // =============================================================================
 const KCAT = { frutta: ['Frutta', 'apple'], verdura: ['Verdura', 'leaf'], proteine: ['Proteine', 'plate'], latticini: ['Latticini', 'cup'], cereali: ['Cereali', 'bowl'],
-  grassi: ['Grassi', 'drop'], dispensa: ['Dispensa', 'box'], integratori: ['Integratori', 'pill'], altro: ['Altro', 'list'], manca: ['Cosa manca', 'bolt'], finire: ['Sta per finire', 'clock'], negozio: ['Supermercato', 'cart'] };
+  grassi: ['Grassi', 'drop'], dispensa: ['Dispensa', 'box'], integratori: ['Integratori', 'pill'], altro: ['Altro', 'list'], manca: ['Cosa manca', 'bolt'], finire: ['Sta per finire', 'clock'], aggiunti: ['Aggiunti', 'plus'], negozio: ['Supermercato', 'cart'] };
 const kdot = (k, size = 40) => `<span class="kdot" style="--k:var(--k-${KCAT[k] ? k : 'altro'});width:${size}px;height:${size}px">${ic((KCAT[k] || KCAT.altro)[1], Math.round(size * 0.45), 2)}</span>`;
 const kOfName = (n) => { const f = findFood(n); return !f || f.g === 'fuori' ? 'altro' : f.g; };
 
@@ -1127,7 +1137,7 @@ const isLow = (n) => SP.low.some((m) => sameFood(m, n));
 function pantrySet(n, to) {
   const it = listItemOf(n); const g = kOfName(n);
   if (to === 'no') { if (it) SP.items = SP.items.filter((x) => x !== it); if (!SP.miss.some((m) => sameFood(m, n))) SP.miss.push(n); }
-  else { SP.miss = SP.miss.filter((m) => !sameFood(m, n)); if (it) it.done = true; else SP.items.push({ id: `u${++SUID}`, name: n, qty: '', area: GROUP_AREA[g] || 'altro', shop: '', pref: '', done: true }); }
+  else { SP.miss = SP.miss.filter((m) => !sameFood(m, n)); if (it) it.done = true; else { ensureAggiunti(); SP.items.push({ id: `u${++SUID}`, name: n, qty: '', area: 'aggiunti', shop: '', pref: '', done: true, from: GROUP_AREA[g] || 'altro' }); } }
   saveSP();
 }
 const PT_IC = { ok: ['check', 'C\'è'], q: ['', 'Nella lista, da prendere'], no: ['x', 'Manca'], '': ['', 'Non lo sappiamo: tocca per segnare'] };
@@ -1551,7 +1561,7 @@ function decorateCard() {
     <div class="mc-shade"></div>${DET.kind === 'create' ? '' : `<button type="button" class="mc-open tap" data-act="mOpen" aria-label="Apri a tutto schermo">${ic('expand', 18, 2.2)}</button>`}`);
   if (list.length > 1) {
     card.classList.add('has-stack');
-    card.insertAdjacentHTML('beforeend', `<div class="mc-stack" aria-label="${list.length} foto e video">${list.map((m, k) => `<button type="button" class="sk" data-r="14" data-act="stack" data-i="${k}" aria-label="${m.t === 'video' ? 'Video' : 'Foto'} ${k + 1}">${thumb(m)}</button>`).join('')}<span class="sk-n num">${list.length}</span></div>`);
+    card.insertAdjacentHTML('beforeend', `<div class="mc-stack" aria-label="${list.length} foto e video">${list.map((m, k) => `<button type="button" class="sk" data-r="14" data-stroke data-act="stack" data-i="${k}" aria-label="${m.t === 'video' ? 'Video' : 'Foto'} ${k + 1}">${thumb(m)}</button>`).join('')}<span class="sk-n num">${list.length}</span></div>`);
     syncStack(); placeStack();
   }
   sqScan(card);
@@ -1842,6 +1852,9 @@ document.addEventListener('click', (e) => {
     case 'siWhere': ui.where = d.v; pick(el, '#si-w .chip'); break;
     case 'siSave': siSave(d.id || null); break;
     case 'pkEdit': closePeek(); setTimeout(() => sheetItem({ id: peekId }), 150); break;
+    case 'pkLow': { closePeek(); const it = SP.items.find((i) => i.id === peekId); if (!it) break; const on = isLow(it.name); SP.low = on ? SP.low.filter((m) => !sameFood(m, it.name)) : [...SP.low, it.name]; saveSP(); renderSpesa(); toast(on ? `${it.name}: non sta più per finire` : `${it.name}: sta per finire, te lo ricordano le ricette`); break; }
+    case 'pkArea': closePeek(); setTimeout(() => sheetArea(peekId), 150); break;
+    case 'toArea': { const it = SP.items.find((i) => i.id === d.id); if (!it) break; it.area = d.k; delete it.from; if (!SP.items.some((i) => i.area === 'aggiunti')) SP.areas = SP.areas.filter((a) => a.k !== 'aggiunti'); saveSP(); closeSheet(); renderSpesa(); toast(`${it.name}: in «${SP.areas.find((a) => a.k === d.k)?.l}»`); break; }
     case 'pkMove': closePeek(); setTimeout(() => sheetAssign(peekId), 150); break;
     case 'pkDel': closePeek(); setTimeout(() => sDelete(peekId), 150); break;
     case 'asTo': { SP.items.find((i) => i.id === d.id).shop = d.k; saveSP(); closeSheet(); toast(d.k ? `Si compra da ${shopName(d.k)}` : 'Si compra ovunque'); setTimeout(renderSpesa, 200); break; }

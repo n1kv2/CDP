@@ -52,7 +52,8 @@ html.live-on #b-ntf { display: none; }
 .lc-r .ic { width: 38px; height: 38px; margin-bottom: 8px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--tx2); transition: background .3s, color .3s; }
 .lc-r b { font-size: 16px; font-weight: 600; }
 .lc-r small { font-size: 12.5px; line-height: 1.35; color: var(--tx2); }
-.lc-r.on { background: var(--g-soft); box-shadow: inset 0 0 0 2px var(--g); }
+.lc-r { --sq-stroke: transparent; --sq-sw: 2px; }
+.lc-r.on { background: var(--g-soft); --sq-stroke: var(--g); }
 .lc-r.on .ic { background: var(--g); color: var(--g-ink); }
 .lc-sum { margin: 18px 4px 14px; font-size: 15px; line-height: 1.45; color: var(--tx2); }
 .lc-sum b { color: var(--tx); }
@@ -192,6 +193,91 @@ html.live-on #b-ntf { display: none; }
 .vid-g + .vid-g { margin-top: 18px; }
 .vid-g > p { margin: 0 2px 8px; font-size: 15px; font-weight: 600; }
 .vid-g > p small { font-weight: 400; color: var(--tx3); }
+
+/* l'icona della scheda: il pacchetto tra cui scegliere */
+.ic-pick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.icp { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); color: var(--tx); transition: background .25s, color .25s, transform .4s var(--spring); }
+.icp.on { background: var(--g); color: #12130f; transform: scale(1.06); }
+.sk-col .icp { background: rgba(18, 19, 15, .1); color: var(--ink); }
+.sk-col .icp.on { background: var(--ink); color: var(--sc); }
+.sk-col + .sk-col { border-top: 0; padding-top: 4px; }
+/* prima di iniziare, in modifica: una riga per cosa */
+.tk-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.tk-row { display: flex; align-items: center; gap: 8px; }
+.tk-row .input { flex: 1; margin: 0; }
+.tk-row .x { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); color: var(--tx2); }
+
+/* la pagina della settimana */
+.wk-rows { display: flex; flex-direction: column; gap: 8px; }
+.wrow { --sc: var(--sc-1); display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px 12px 16px; background: var(--s1); color: var(--tx); text-align: left; }
+.wrow .wr-d { flex: none; width: 40px; display: flex; flex-direction: column; }
+.wrow .wr-d b { font-size: 15px; font-weight: 700; }
+.wrow .wr-d small { font-size: 11.5px; font-weight: 700; color: var(--g); }
+.wrow .nx-ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--sc); color: #12130f; }
+.wrow.is-rest .nx-ic { background: var(--s2); color: var(--tx2); }
+.wrow .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wrow .grow b { font: 400 21px/1.15 var(--f-title); font-variation-settings: var(--f-title-var); }
+.wrow.is-rest .grow b { color: var(--tx2); }
+.wrow .grow small { font-size: 13px; color: var(--tx2); }
+.wrow .wr-go { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); color: var(--tx2); }
+/* il foglio di un giorno: le schede in griglia, poi l'ora */
+.wpicks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wpick { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px 8px 8px; background: var(--s2); color: var(--tx); text-align: left; transition: box-shadow .25s, background .25s; }
+.wpick .wp-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--sc); color: #12130f; }
+.wpick b { font-size: 14.5px; font-weight: 600; line-height: 1.2; }
+.wpick[data-v=""] .wp-ic { color: var(--tx2); }
+.wk-same { margin-top: 14px; padding: 14px 16px 14px 18px; background: var(--s1); }
+.wpick { --sq-stroke: transparent; --sq-sw: 2px; }
+.wpick.on { --sq-stroke: var(--g); background: var(--g-soft); }
+.wk-times { flex-wrap: wrap; }
+.wk-own { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 8px 8px 8px 14px; background: var(--s2); }
+.wk-own > span { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; color: var(--tx2); }
+.wk-own { --sq-stroke: transparent; --sq-sw: 2px; }
+.wk-own.on { --sq-stroke: var(--g); }
+.wk-own input { width: 112px; height: 42px; border-radius: 12px; border: 0; background: var(--s1); color: var(--tx); font: 600 17px var(--f-ui, inherit); text-align: center; }
+
+/* Schede: due sezioni compatte, chiuse col riassunto, aperte con le righe (niente box dentro box) */
+.sa { padding-top: 4px; }
+.sa-blk .block-h { padding: 14px 16px 10px; }
+.sa-blk .block-h .title { margin: 0; font-size: 22px; }
+.sa-blk .sec-ic { width: 40px; height: 40px; }
+.sa-blk .sec-ic .in { width: 36px; height: 36px; }
+.sa-blk .block-in { padding: 4px 8px 10px; gap: 6px; }
+.wk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 0 10px 12px; }
+.wkd { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 0; border-radius: 14px; color: var(--tx2); }
+.wkd small { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; }
+.wkd .wkd-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); }
+.wkd.on .wkd-ic { background: var(--sc); color: #12130f; }
+.wkd b { font-size: 11px; font-weight: 600; }
+.wkd.on b { color: var(--tx); }
+.wkd.today small { color: var(--g); }
+.wkd.today .wkd-ic { box-shadow: 0 0 0 2px var(--s1), 0 0 0 4px var(--g); }
+.sk-dots { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+.skd { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--sc); color: #12130f; }
+.skd.add { background: var(--s2); color: var(--tx2); }
+.sa-rows { display: flex; flex-direction: column; }
+.sa-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 6px 8px; color: var(--tx); text-align: left; border-radius: 14px; }
+.sa-row + .sa-row { border-top: 1px solid var(--hair); border-radius: 0; }
+.sa-row > svg { flex: none; color: var(--tx3); }
+.sa-row .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15.5px; font-weight: 600; }
+.sa-row .grow.is-rest { color: var(--tx3); font-weight: 500; }
+.sa-row .grow.is-rest ~ .sr-t { display: none; }
+.sa-row .grow small { font-size: 12.5px; font-weight: 500; color: var(--tx2); }
+.sr-d { flex: none; width: 34px; font-size: 13.5px; font-weight: 700; color: var(--tx2); }
+.sr-d.today { color: var(--g); }
+.sr-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sc, var(--s2)); color: #12130f; }
+.sr-ic.off { color: var(--tx3); }
+.sr-t { flex: none; font-size: 14px; font-weight: 600; color: var(--tx2); }
+.sk-r { padding: 0; }
+.sk-r .sr-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px 8px; text-align: left; color: var(--tx); }
+.sr-fav { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--tx3); }
+.sr-fav.on { color: var(--m-colazione); }
+.sr-new .sr-ic { background: var(--g-soft); color: var(--g); }
+.sr-new .grow { color: var(--g); }
+.sa-same { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 10px 8px 2px; border-top: 1px solid var(--hair); font-size: 14.5px; font-weight: 600; }
+.sa-same .grow { flex: 1; }
+.sa-blk .chips.scroll { margin: 0 0 6px; }
+.sa-blk .seg-w { margin-bottom: 6px; }
 </style>
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -221,7 +307,8 @@ html.live-on #b-ntf { display: none; }
   <header class="top rise" style="--d:0"><button type="button" class="loc glassbox tap" data-r="17" data-act="loc" id="loc" aria-label="Dove sei: cambia posizione e distanza"></button></header>
   <!-- il selettore al posto del titolo -->
   <nav class="dnav rise" style="--d:1" aria-label="Parti dell'Allenamento"><div class="seg" role="tablist" id="dnav"><span class="seg-ind on" aria-hidden="true"></span>
-    <button type="button" role="tab" class="tap" data-act="part" data-v="mio">Il mio allenamento</button>
+    <button type="button" role="tab" class="tap" data-act="part" data-v="mio">Allenamento</button>
+    <button type="button" role="tab" class="tap" data-act="part" data-v="schede">Schede</button>
     <button type="button" role="tab" class="tap" data-act="part" data-v="community">Community</button>
   </div></nav>
   <!-- la ricerca della community: si apre con la lente in alto -->
@@ -230,7 +317,8 @@ html.live-on #b-ntf { display: none; }
   </div></div>
 
   <!-- Il mio allenamento: una frase su oggi e le schede. Nient'altro. -->
-  <section class="apart" id="v-mio" aria-label="Il mio allenamento"></section>
+  <section class="apart" id="v-mio" aria-label="Allenamento"></section>
+  <section class="apart" id="v-schede" hidden aria-label="Schede"></section>
   <!-- Community: spunti degli altri (allenamenti, esecuzioni, percorsi) -->
   <section class="apart" id="v-community" hidden aria-label="Community"></section>
 </main>
@@ -291,6 +379,10 @@ const SPORTS = {
   altro: { l: 'Altro sport', ic: 'pulse', fields: [['dist', 'Distanza', 'km']] },
 };
 const isGym = (sk) => Boolean(SPORTS[sk.sport]?.gym);
+const skIc = (s) => s.ic || (SPORTS[s.sport] || SPORTS.altro).ic;
+// il pacchetto di icone tra cui scegliere
+const SK_ICS = ['dumbbell', 'run', 'swim', 'bike', 'ball', 'mountain', 'route', 'home', 'pulse', 'flame', 'timer', 'target', 'trophy', 'star', 'sun', 'leaf', 'drop', 'users', 'flag'];
+const iconsHTML = (cur, act) => `<div class="ic-pick">${SK_ICS.map((k) => `<button type="button" class="icp tap ${cur === k ? 'on' : ''}" data-act="${act}" data-v="${k}" aria-pressed="${cur === k}" aria-label="Icona ${k}">${ic(k, 20, 2)}</button>`).join('')}</div>`;
 const scol = (c) => `var(--sc-${((c || 1) - 1) % 6 + 1})`;
 // «2'» → 120, «90"» → 90, «30–45"» → 40
 const restSec = (t) => { if (typeof t === 'number') return t; const s = String(t || ''); const m = /(\d+)(?:[–-](\d+))?\s*(['"″′])/.exec(s); if (!m) return 0; const v = m[2] ? Math.round((+m[1] + +m[2]) / 2) : +m[1]; return /['′]/.test(m[3]) ? v * 60 : v; };
@@ -356,7 +448,7 @@ const KG = {
 const LASTREPS = { 'Leg press': [12, 11, 10], 'Panca piana con manubri': [9, 8, 8], 'Trazioni presa prona (assistite se serve)': [7, 6, 5], 'Stacco rumeno con manubri': [10, 10, 9], 'Alzate laterali': [15, 13], 'Curl con manubri': [12, 10],
   'Squat bulgaro con manubri': [10, 9, 9], 'Panca inclinata con manubri': [11, 10, 9], 'Rematore con petto in appoggio': [12, 11, 10], 'Leg curl': [12, 12, 11], Flessioni: [16, 14], 'Face pull (leggero)': [15, 15] };
 
-// ---- le schede: quelle del piano di Nik (A, B, minima, casa) e tre di sport --------------
+// ---- le schede: Scheda A e B (palestra), la corsa del mattino e il nuoto -------------------
 const WARM = { name: 'Riscaldamento', sets: 1, reps: '8–10 minuti', rest: 0, warm: true, steps: ['5 minuti di cardio leggero (bici, tapis roulant o vogatore)', 'Mobilità: spalle, anche, caviglie', '1–2 serie leggere del primo esercizio'] };
 const it = (name, sets, reps, rest, x = {}) => ({ name, sets, reps, rest: restSec(rest), ...x });
 const SK0 = [
@@ -366,7 +458,7 @@ const SK0 = [
   { id: 'B', name: 'Scheda B', sport: 'palestra', c: 2, note: 'Total body', items: [{ ...WARM },
     it('Squat bulgaro con manubri', 3, '8–10 per gamba', "2'"), it('Panca inclinata con manubri', 3, '8–12', "2'"), it('Rematore con petto in appoggio', 3, '8–12', "2'"),
     it('Leg curl', 3, '10–12', '90"'), it('Flessioni', 2, 'massimo meno 2', '90"'), it('Face pull (leggero)', 2, '15', '60"'), it('Dead bug', 3, '10 per lato', '40"'), it('Sollevamento gambe', 3, '12', '40"')] },
-  { id: 'corsa', name: 'Ripetute in pista', sport: 'corsa', c: 5, note: 'Velocità', tasks: ['Scarpe da corsa giuste', "Un bicchiere d'acqua prima di partire", 'Stretching appena finisci'], items: [
+  { id: 'corsa', name: 'Corsa mattutina', sport: 'corsa', c: 5, note: 'Ripetute · velocità', tasks: ['Scarpe da corsa giuste', "Un bicchiere d'acqua prima di partire", 'Stretching appena finisci'], items: [
     it('Riscaldamento', 1, '10 minuti', 0, { warm: true, steps: ['5 minuti di camminata veloce', 'Andature: skip, calciata, passo laterale', '2 allunghi da 80 m'] }),
     it('Corsa lenta', 1, '3 km', 0, { tips: ['Ritmo in cui riesci a parlare', 'Passo corto, appoggio sotto il bacino', 'Spalle sciolte, braccia a 90°'] }),
     it('Ripetute da 400 m', 6, '400 m', '90"', { tips: ['Veloce ma uguale: la sesta come la prima', 'Recupero camminando o al trotto', 'Se il tempo cala molto, fermati a cinque'] }),
@@ -375,49 +467,6 @@ const SK0 = [
     it('Riscaldamento in acqua', 1, '200 m misti', 0, { warm: true, steps: ['100 m stile libero lento', '50 m dorso', '50 m gambe con la tavoletta'] }),
     it('Stile libero', 1, '10 vasche', 0, { tips: ['Respira ogni tre bracciate', 'Viso in acqua, sguardo sul fondo', 'Bracciata lunga, gambe piccole e veloci'] }),
     it('Gambe con la tavoletta', 4, '50 m', '30"'), it('Braccia con il pull buoy', 4, '50 m', '30"'), it('Defaticamento a dorso', 1, '4 vasche', 0)] },
-  { id: 'calcio', name: 'Tecnica col pallone', sport: 'calcio', c: 4, note: 'Calcetto · il martedì sera', tasks: ['Scarpe da calcetto e parastinchi', '6 coni e un pallone', 'Acqua e un frutto'], items: [
-    it('Riscaldamento', 1, '10 minuti', 0, { warm: true, steps: ['Corsa leggera intorno al campo', 'Mobilità di anche e caviglie', 'Passaggi corti a coppie'] }),
-    it('Slalom tra i coni', 5, 'andata e ritorno', '45"', { tips: ['Coni a 1,5 m', 'Tocchi corti con interno ed esterno', 'Testa alta appena puoi'] }),
-    it('Passaggi al muro', 3, '2 minuti', '60"'), it('Tiri in porta', 4, '5 tiri', '60"'), it('Partitella', 1, '30 minuti', 0)] },
-  { id: 'sci', name: 'Gambe per la sciata', sport: 'palestra', c: 3, fav: true, note: 'Gambe · circa 1 ora · macchinari e squat semplici', items: [
-    it('Riscaldamento sul tapis roulant', 1, '10 minuti', 0, { warm: true, steps: ['5 minuti di camminata veloce', '5 minuti in leggera salita (pendenza 4–6%)', 'Mobilità di anche e caviglie'] }),
-    it('Squat goblet con manubrio', 3, '12', "90\""), it('Squat al multipower', 3, '10', "2'"), it('Leg extension', 3, '12–15', "90\""),
-    it('Leg curl', 3, '12', "90\""), it('Adduttori alla macchina', 2, '15', '60"'), it('Abduttori alla macchina', 2, '15', '60"'),
-    it('Calf raise in piedi', 3, '15', '60"'), it('Squat isometrico alla parete', 3, '40 secondi', '60"'),
-    it('Stretching gambe', 1, '5 minuti', 0, { steps: ['Quadricipiti e dietro le cosce, 30 secondi per lato', 'Polpacci e glutei', 'Respira lento'] })] },
-  { id: 'push', name: 'Push', sport: 'palestra', c: 4, note: 'Petto, spalle, tricipiti', items: [{ ...WARM },
-    it('Panca piana con bilanciere', 4, '6–8', "2'30\""), it('Panca inclinata con manubri', 3, '8–10', "2'"), it('Croci con manubri', 3, '12', '90"'), it('Military press', 3, '6–8', "2'"),
-    it('Alzate laterali', 3, '12–15', '60"'), it('Dip alla panca', 3, '10–12', '90"'), it('Estensioni sopra la testa', 3, '12', '60"')] },
-  { id: 'pull', name: 'Pull', sport: 'palestra', c: 6, note: 'Schiena, bicipiti', items: [{ ...WARM },
-    it('Trazioni presa prona (assistite se serve)', 4, '5–8', "2'30\""), it('Rematore con bilanciere', 3, '8', "2'"), it('Lat machine presa stretta', 3, '10', '90"'), it('Pulldown a braccia tese', 3, '12', '60"'),
-    it('Face pull (leggero)', 3, '15', '60"'), it('Curl con bilanciere', 3, '8–10', '90"'), it('Curl concentrato', 2, '12', '60"'), it('Hyperextension', 3, '12', '60"')] },
-  { id: 'legs', name: 'Gambe complete', sport: 'palestra', c: 2, note: 'Quadricipiti, femorali, glutei, polpacci', items: [{ ...WARM },
-    it('Squat con bilanciere', 4, '6–8', "2'30\""), it('Stacco rumeno con manubri', 3, '8–10', "2'"), it('Affondi indietro', 3, '10 per gamba', '90"'), it('Hip thrust', 3, '10', '90"'),
-    it('Leg curl', 3, '12', '60"'), it('Leg extension', 3, '12', '60"'), it('Calf raise in piedi', 4, '12–15', '60"'), it('Plank laterale', 3, '30 secondi', '40"')] },
-  { id: 'funz', name: 'Funzionale', sport: 'palestra', c: 5, note: 'Tutto il corpo · a circuito', items: [{ ...WARM },
-    it('Kettlebell swing', 4, '15', '45"'), it('Thruster con manubri', 4, '10', '60"'), it('Box jump', 3, '8', '60"'), it('Burpees', 3, '10', '60"'),
-    it('Farmer walk', 3, '40 secondi', '60"'), it('Mountain climber', 3, '30 secondi', '30"'), it('Russian twist', 3, '20', '30"'), it('Corda', 3, '1 minuto', '45"')] },
-  { id: 'fondo', name: 'Corsa: fondo e allunghi', sport: 'corsa', c: 5, note: 'Resistenza · circa 50 minuti', tasks: ['Scarpe da corsa', 'Una borraccia'], items: [
-    it('Riscaldamento', 1, '10 minuti', 0, { warm: true, steps: ['5 minuti di camminata veloce', 'Skip, calciata, passo laterale', 'Mobilità delle caviglie'] }),
-    it('Corsa lunga lenta', 1, '6 km', 0), it('Fartlek', 1, '15 minuti', 0), it('Allunghi', 5, '100 m', '60"'), it('Corsa in salita', 4, '200 m', '90"'), it('Stretching dei femorali', 1, '5 minuti', 0)] },
-  { id: 'bici', name: 'Bici: salite', sport: 'bici', c: 3, note: 'Forza sulle gambe · circa 2 ore', tasks: ['Casco e luci', 'Camera d\'aria di scorta', 'Due borracce e una barretta'], items: [
-    it('Riscaldamento in pianura', 1, '20 minuti', 0, { warm: true, steps: ['Rapporto agile', 'Cadenza alta, 90 pedalate al minuto'] }),
-    it('Ripetute in salita in bici', 5, '4 minuti', "3'"), it('Uscita lunga in bici', 1, '40 km', 0), it('Defaticamento', 1, '10 minuti', 0)] },
-  { id: 'nuototec', name: 'Nuoto: tecnica', sport: 'nuoto', c: 3, note: 'I quattro stili · vasca da 25 m', tasks: ['Occhialini, cuffia e ciabatte', 'Tavoletta e pull buoy'], items: [
-    it('Riscaldamento in acqua', 1, '200 m misti', 0, { warm: true, steps: ['100 m stile libero lento', '100 m dorso'] }),
-    it('Stile libero tecnica', 4, '50 m', '30"'), it('Dorso', 4, '50 m', '30"'), it('Rana', 4, '50 m', '30"'), it('Delfino', 4, '25 m', '45"'), it('Gambe a dorso con le braccia avanti', 4, '25 m', '20"'), it('Defaticamento a dorso', 1, '4 vasche', 0)] },
-  { id: 'boxe', name: 'Boxe', sport: 'altro', c: 6, note: 'Riprese da 3 minuti', tasks: ['Fasce e guantoni', 'Corda'], items: [
-    it('Corda', 3, '3 minuti', '60"', { warm: true, steps: ['Saltelli leggeri', 'Cambi di piede'] }),
-    it('Shadow boxing', 3, '3 minuti', '60"'), it('Sacco', 5, '3 minuti', '60"'), it('Burpees', 3, '10', '60"'), it('Plank', 3, '45 secondi', '30"')] },
-  { id: 'yoga', name: 'Yoga e mobilità', sport: 'casa', c: 4, note: 'Per stare sciolto · 25 minuti', items: [
-    it('Saluto al sole', 3, '1 giro', '20"'), it('Gatto e mucca', 2, '10', '20"'), it('Cane a testa in giù', 3, '30 secondi', '20"'), it('Posizione del piccione', 2, '45 secondi', '15"'),
-    it('Mobilità delle anche', 2, '10 per lato', '20"'), it('Stretching dei femorali', 2, '30 secondi', '15"')] },
-  { id: 'min', name: 'Versione minima', sport: 'palestra', c: 6, note: '20 minuti · conta come allenamento fatto', items: [
-    it('Riscaldamento e mobilità del collo', 1, '3 minuti', 0, { warm: true, steps: ['Rotazioni lente del collo', 'Spalle avanti e indietro', '20 secondi di saltelli leggeri'] }),
-    it('Leg press', 2, '10', '60"'), it('Panca piana con manubri', 2, '10', '60"'), it('Trazioni presa prona (assistite se serve)', 2, '10', '60"')] },
-  { id: 'casa', name: 'Versione casa', sport: 'casa', c: 2, note: 'Circuito da 3 giri · senza palestra', items: [
-    it('Flessioni', 3, 'massimo meno 2', '30"'), it('Squat bulgaro con il piede su una sedia', 3, '10 per gamba', '30"'), it('Rematore con lo zaino carico di libri', 3, '12', '30"'),
-    it('Ponte per i glutei', 3, '15', '30"'), it('Plank', 3, '30 secondi', '30"'), it('Trazioni, se hai una sbarra', 3, 'massimo meno 2', '60"')] },
 ];
 SK0.forEach((sk) => sk.items.forEach((x) => { x.id ||= nid('i'); }));
 // le preferite sono quelle che vedi subito nella prima pagina (le altre stanno in «Le tue schede»)
@@ -426,25 +475,33 @@ SK0.forEach((sk) => sk.items.forEach((x) => { x.id ||= nid('i'); }));
 let SK = load('livness-schede', null) || (NUOVO ? [] : SK0);
 if (!SK.some((x) => 'fav' in x)) SK.forEach((x) => { x.fav = ['A', 'B', 'corsa', 'nuoto'].includes(x.id); });
 const saveSK = () => save('livness-schede', SK);
-if (!NUOVO && !load('livness-sci-aggiunta', false)) { const n = SK0.find((x) => x.id === 'sci'); if (!SK.some((x) => x.id === 'sci')) SK.push(JSON.parse(JSON.stringify(n))); save('livness-sci-aggiunta', true); saveSK(); }
 // gli addominali «a giri» (plank + crunch, dead bug + gambe) diventano esercizi veri, con serie e tempo
 SK.forEach((x) => { x.items = x.items.flatMap((y) => {
   if (y.name === 'Addominali: plank + crunch') return [{ ...y, id: nid('i'), name: 'Plank', reps: '30 secondi' }, { ...y, id: nid('i'), name: 'Crunch', reps: '15' }];
   if (y.name === 'Addominali: dead bug + sollevamento gambe') return [{ ...y, id: nid('i'), name: 'Dead bug', reps: '10 per lato' }, { ...y, id: nid('i'), name: 'Sollevamento gambe', reps: '12' }];
   return [y]; }); });
-if (!NUOVO && !load('livness-schede-v3', false)) { ['push', 'pull', 'legs', 'funz', 'fondo', 'bici', 'nuototec', 'boxe', 'yoga'].forEach((id) => { const n = SK0.find((x) => x.id === id); if (n && !SK.some((x) => x.id === id)) SK.push(JSON.parse(JSON.stringify(n))); }); save('livness-schede-v3', true); saveSK(); }
+// via le schede di prova di una volta (restano solo A, B, la corsa e il nuoto, più quelle che hai creato tu)
+if (!load('livness-schede-v4', false)) {
+  const OUT = ['calcio', 'sci', 'push', 'pull', 'legs', 'funz', 'fondo', 'bici', 'nuototec', 'boxe', 'yoga', 'min', 'casa'];
+  SK = SK.filter((x) => !OUT.includes(x.id)); const c = SK.find((x) => x.id === 'corsa'); if (c && c.name === 'Ripetute in pista') c.name = 'Corsa mattutina';
+  save('livness-schede-v4', true); saveSK();
+}
 const sk = (id) => SK.find((x) => x.id === id);
 const activeSK = () => SK.filter((x) => !x.archived);
 // oggi è riposo; domani la Scheda B (la settimana tipo la decide il calendario)
-const NEXT = NUOVO ? { id: null, when: '', at: '', time: '' } : { id: 'corsa', when: 'Oggi', at: 'oggi alle 18:30', time: '18:30' };
+// il prossimo allenamento: dalla tua settimana (e dai cambi fatti nel calendario)
+const NEXT = (() => { const now = new Date(); const nowM = now.getHours() * 60 + now.getMinutes(); const t2m = (t) => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+  for (let i = 0; i < 8; i += 1) { const k = ymd(addD(now, i)); const p = planDay(k); if (!p.tr || !SK.some((x) => x.id === p.tr && !x.archived)) continue; if (i === 0 && t2m(p.at) < nowM - 60) continue;
+    const when = i === 0 ? 'Oggi' : i === 1 ? 'Domani' : WD_L[wdOf(addD(now, i))]; return { id: p.tr, when, at: `${when.toLowerCase()} alle ${p.at || '18:30'}`, time: p.at || '18:30' }; }
+  return { id: null, when: '', at: '', time: '' }; })();
 // le volte prima (le più recenti in cima)
 const ST0 = [
   { id: 'h1', d: 'Martedì 8 dicembre', sk: 'A', name: 'Scheda A', sport: 'palestra', c: 1, min: 58, sets: 21, vol: 5240, feel: 4 },
-  { id: 'h2', d: 'Domenica 6 dicembre', sk: 'corsa', name: 'Ripetute in pista', sport: 'corsa', c: 5, min: 41, dist: 6.2, feel: 5 },
+  { id: 'h2', d: 'Domenica 6 dicembre', sk: 'corsa', name: 'Corsa mattutina', sport: 'corsa', c: 5, min: 41, dist: 6.2, feel: 5 },
   { id: 'h3', d: 'Venerdì 4 dicembre', sk: 'B', name: 'Scheda B', sport: 'palestra', c: 2, min: 61, sets: 22, vol: 4310, feel: 3 },
   { id: 'h4', d: 'Mercoledì 2 dicembre', sk: 'A', name: 'Scheda A', sport: 'palestra', c: 1, min: 55, sets: 21, vol: 5080, feel: 4 },
   { id: 'h5', d: 'Lunedì 30 novembre', sk: 'nuoto', name: 'Nuoto in vasca', sport: 'nuoto', c: 3, min: 42, metri: 1200, feel: 4 },
-  { id: 'h6', d: 'Sabato 28 novembre', sk: 'calcio', name: 'Tecnica col pallone', sport: 'calcio', c: 4, min: 75, feel: 5 },
+  { id: 'h6', d: 'Sabato 28 novembre', sk: 'nuoto', name: 'Nuoto in vasca', sport: 'nuoto', c: 3, min: 45, metri: 1300, feel: 5 },
 ];
 // gli allenamenti di esempio: il dettaglio esercizio per esercizio, dai pesi delle volte prima
 const demoEx = (skId, back, extra = {}) => { const s0 = SK0.find((x) => x.id === skId); return s0.items.filter((x) => !x.warm).map((x) => { const unit = /secondi/.test(x.reps) ? 's' : ''; const kgs = KG[x.name]; const kg = kgs ? kgs[Math.max(0, kgs.length - 1 - back)] : ''; const lr = LASTREPS[x.name] || []; const low = /^\d+/.exec(x.reps)?.[0] || '';
@@ -454,12 +511,13 @@ const demoEx = (skId, back, extra = {}) => { const s0 = SK0.find((x) => x.id ===
 const demoExSport = (skId, seed) => SK0.find((x) => x.id === skId).items.filter((x) => !x.warm).map((x, k) => (x.sets > 1
   ? { name: x.name, kind: 'rounds', unit: '', target: x.reps, done: true, skipped: false, added: false, note: '', sets: Array.from({ length: x.sets }, (_, j) => ({ kg: '', reps: '', done: true, skip: false, add: false, lap: (((seed + j * 7 + k * 13) % 30) + 80) * 1000 })) }
   : { name: x.name, kind: 'block', unit: '', target: x.reps, done: true, skipped: false, added: false, note: '', sets: [] }));
-ST0.forEach((h) => { if (h.ex) return; if (h.id === 'h2') h.ex = demoExSport('corsa', 3); if (h.id === 'h5') h.ex = demoExSport('nuoto', 5); if (h.id === 'h6') h.ex = demoExSport('calcio', 9); });
+ST0.forEach((h) => { if (h.ex) return; if (h.id === 'h2') h.ex = demoExSport('corsa', 3); if (h.id === 'h5') h.ex = demoExSport('nuoto', 5); if (h.id === 'h6') h.ex = demoExSport('nuoto', 9); });
 ST0.forEach((h) => { if (h.ex) return; if (h.id === 'h1') h.ex = demoEx('A', 0); if (h.id === 'h4') h.ex = demoEx('A', 2, { skip: 'Curl con manubri' }); if (h.id === 'h3') { h.ex = demoEx('B', 1); h.ex.push({ name: 'Calf raise in piedi', kind: 'gym', unit: '', target: '15', done: true, skipped: false, added: true, note: '', sets: [{ kg: 40, reps: '15', done: true }, { kg: 40, reps: '15', done: true }].map((o) => ({ ...o, skip: false, add: false, lap: null })) }); } });
 let ST = load('livness-storico-all', null) || ST0;
 // chi ha già lo storico salvato: gli esempi prendono il dettaglio (una volta)
 ST.forEach((h) => { const d = ST0.find((x) => x.id === h.id); if (d && !h.ex && d.ex) h.ex = d.ex; });
 const saveST = () => save('livness-storico-all', ST);
+{ const fh = load('livness-fatti-home', []); if (fh.length) { fh.reverse().forEach((h) => { const { slot, ...r } = h; ST.unshift(r); }); saveST(); save('livness-fatti-home', []); } }
 // quanto dura, circa: i minuti scritti, i km a 6' l'uno, le vasche a 1', il resto serie per pausa
 function estMin(s) {
   const t = s.items.reduce((n, x) => {
@@ -524,7 +582,7 @@ function sheetLoc() {
       <label class="search lc-q" data-r="18">${ic('search', 18, 2)}<input class="input" id="loc-q" type="search" placeholder="Cerca un altro comune" autocomplete="off" aria-label="Cerca un comune"></label>
       <div class="lc-list" id="loc-list">${locChips(locNear())}</div>
       <p class="lc-t">Quanto lontano</p>
-      <div class="lc-grid">${RANGES.map(([k, l, sub]) => `<button type="button" class="lc-r tap ${ui.locD.range === k ? 'on' : ''}" data-r="22" data-act="locRange" data-v="${k}" aria-pressed="${ui.locD.range === k}"><span class="ic">${ic(LOC_IC[k], 20, 2)}</span><b>${l}</b><small>${sub}</small></button>`).join('')}</div>
+      <div class="lc-grid">${RANGES.map(([k, l, sub]) => `<button type="button" class="lc-r tap ${ui.locD.range === k ? 'on' : ''}" data-r="22" data-stroke data-act="locRange" data-v="${k}" aria-pressed="${ui.locD.range === k}"><span class="ic">${ic(LOC_IC[k], 20, 2)}</span><b>${l}</b><small>${sub}</small></button>`).join('')}</div>
       <p class="lc-sum" id="lc-sum">${locSum()}</p>
       <button type="button" class="btn green block tap" data-r="20" data-act="locSave">${ic('check', 18, 2.4)}Salva</button>` });
 }
@@ -535,14 +593,15 @@ const pickIn = (sel, el) => $$(sel).forEach((b) => { const on = b === el; b.clas
 // =============================================================================
 // Le parti: Il mio allenamento · Community (anche nell'indirizzo: #community)
 // =============================================================================
-const PARTS = ['mio', 'community'];
+const PARTS = ['mio', 'schede', 'community'];
 let part = 'mio';
 const ui = { q: '', search: false, ccat: '', edit: false, skI: null, start: null, pub: null, add: null };
 const TOP = {
   mio: () => [{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'more', label: 'Storico, archiviate, allenamento libero', act: 'menuMio' }],
+  schede: () => [{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'more', label: 'Storico, archiviate, allenamento libero', act: 'menuMio' }],
   community: () => [{ ic: 'search', label: 'Cerca nella community', act: 'search', on: ui.search }, { ic: 'plus', label: 'Pubblica uno spunto', act: 'publish' }],
 };
-const RENDER = { mio: () => renderMio(), community: () => renderCommunity() };
+const RENDER = { mio: () => renderMio(), schede: () => renderSchede(), community: () => renderCommunity() };
 function showPart(v, animate = true) {
   if (!PARTS.includes(v)) v = 'mio';
   const from = part; part = v;
@@ -579,7 +638,7 @@ function skCard(s, i) {
   const next = s.id === NEXT.id; const on = LIVE?.stage === 'live' && LIVE.sk === s.id;
   return `<article class="sk ${on ? 'is-live' : ''}" data-r="32" style="--sc:${scol(s.c)}" data-sk="${s.id}" aria-label="${esc(s.name)}${on ? ', allenamento in corso' : ''}">
     <button type="button" class="sk-open" data-act="openSk" data-id="${s.id}" aria-label="Apri ${esc(s.name)}">
-      <span class="sk-top"><span class="eyebrow">${sp.l}</span>${on ? `<span class="tag-n tag-live"><i class="dotlive"></i>In corso · <span id="a-live-t">${mmss(elapsed())}</span></span>` : next ? `<span class="tag-n">${NEXT.when}</span>` : ''}<span class="sk-ic">${ic(sp.ic, 20, 1.9)}</span></span>
+      <span class="sk-top"><span class="eyebrow">${sp.l}</span>${on ? `<span class="tag-n tag-live"><i class="dotlive"></i>In corso · <span id="a-live-t">${mmss(elapsed())}</span></span>` : next ? `<span class="tag-n">${NEXT.when}</span>` : ''}<span class="sk-ic">${ic(skIc(s), 20, 1.9)}</span></span>
       <span class="sk-name">${esc(s.name)}</span>
       <span class="sk-meta">${on ? `${doneLabel()}${LIVE.paused ? ' · in pausa' : ''}` : skMeta(s)}</span>
       ${on ? `<span class="sk-prog" aria-hidden="true"><i style="--p:${(() => { const r = LIVE.items.filter((y) => !y.warm); return r.length ? r.filter(doneOf).length / r.length : 0; })()}"></i></span>` : ''}
@@ -611,13 +670,76 @@ function renderMio() {
       <button type="button" class="btn green block tap" data-r="20" data-act="newSk">${ic('plus', 18, 2.4)}Crea la tua prima scheda</button>
     </section>` : '';
   $('#v-mio').innerHTML = `${hero}
-    <section class="sk-block rise" style="--d:2" data-r="30" ${hero ? 'hidden' : ''}>
-      <button type="button" class="sec-link tap tap-soft" data-act="openList"><span class="grow"><b>Le tue schede</b><small>${list.length} preferite · ${all.length} in tutto</small></span><span class="chev-r">${ic('chevR', 18, 2.2)}</span></button>
-    </section>
-    <div class="deck rise" style="--d:4" id="deck">${list.map(skCard).join('')}<button type="button" class="sk add tap" data-sk="+" data-act="${list.length < all.length ? 'openList' : 'newSk'}"><span class="ib">${ic('plus', 28, 2)}</span><b>${list.length < all.length ? 'Aggiungi alle preferite' : 'Nuova scheda'}</b>${list.length < all.length ? '<small>Dalle tue schede, con la stellina</small>' : ''}</button></div>
-    <div class="deck-ctl rise" style="--d:5"><button type="button" class="ib tap" data-r="16" data-act="skStep" data-d="-1" aria-label="Scheda prima">${ic('back', 18, 2.2)}</button><span class="num" id="deck-n"></span><button type="button" class="ib tap" data-r="16" data-act="skStep" data-d="1" aria-label="Scheda dopo">${ic('chevR', 18, 2.2)}</button></div>`;
+    <div class="deck rise" style="--d:4" id="deck">${list.map(skCard).join('')}<button type="button" class="sk add tap" data-sk="+" data-act="${list.length < all.length ? 'toSchede' : 'newSk'}"><span class="ib">${ic('plus', 28, 2)}</span><b>${list.length < all.length ? 'Aggiungi alle preferite' : 'Nuova scheda'}</b>${list.length < all.length ? '<small>Dalle tue schede, con la stellina</small>' : ''}</button></div>
+    <div class="deck-ctl rise" style="--d:5"><button type="button" class="ib tap" data-r="16" data-act="skStep" data-d="-1" aria-label="Scheda prima">${ic('back', 18, 2.2)}</button><span class="num" id="deck-n"></span><button type="button" class="ib tap" data-r="16" data-act="skStep" data-d="1" aria-label="Scheda dopo">${ic('chevR', 18, 2.2)}</button></div>
+`;
   sqScan($('#v-mio'));
   layoutDeck(); deckDrag();
+}
+// =============================================================================
+// LA TUA SETTIMANA — cosa fai ogni giorno (solo le schede salvate, e l'ora). La Home e il calendario la
+// seguono; un cambio per un giorno solo si fa dal calendario. Si salva in «livness-settimana-tipo».
+// =============================================================================
+const wkTpl = () => (CALW.same ? CALW.A : CALW.W[ui.wkN ?? wom(new Date())]);
+const wkSk = (p) => p?.tr && activeSK().find((x) => x.id === p.tr);
+// SCHEDE: due sezioni compatte. Chiuse mostrano il riassunto (la settimana in 7 giorni, le schede in
+// pallini); toccando l'intestazione si aprono (come i widget della Home) e si cambia tutto lì.
+function renderSchede() {
+  ui.saOpen ||= {};
+  const w = wkTpl(); const today = wdOf(new Date()); const all = orderedSK(); const cur = ui.wkN ?? wom(new Date());
+  const blk = (id, icn, title, sum, body) => `<section class="block sa-blk ${ui.saOpen[id] ? '' : 'closed'}" data-r="30" id="sa-${id}">
+      <button type="button" class="block-h" data-act="saFold" data-fold="sa-${id}" data-k="${id}" aria-expanded="${Boolean(ui.saOpen[id])}"><span class="sec-ic"><span class="in">${ic(icn, 19, 2)}</span></span><span class="grow"><h2 class="title">${title}</h2></span><span class="chev">${ic('chevD', 18, 2)}</span></button>
+      ${sum}<div class="block-b"><div class="block-in">${body}</div></div></section>`;
+  // la settimana: il riassunto (tocchi un giorno e lo cambi), aperta la lista con i nomi
+  const days = `<div class="wk-days">${w.map((p, i) => { const x = wkSk(p); return `<button type="button" class="wkd tap ${i === today ? 'today' : ''} ${x ? 'on' : ''}" data-act="weekDay" data-i="${i}" style="--sc:${x ? scol(x.c) : 'var(--s2)'}" aria-label="${WD_L[i]}: ${x ? `${esc(x.name)} alle ${p.at || '18:30'}` : 'riposo'}"><small>${WD_S[i].charAt(0)}</small><span class="wkd-ic">${x ? ic(skIc(x), 16, 2) : ''}</span><b class="num">${x ? p.at || '18:30' : '—'}</b></button>`; }).join('')}</div>`;
+  const wkBody = `${CALW.same ? '' : `<div class="seg-w full">${segHTML('wkN', ['1ª', '2ª', '3ª', '4ª'], `${cur + 1}ª`)}</div>`}
+    <div class="sa-rows">${w.map((p, i) => { const x = wkSk(p); return `<button type="button" class="sa-row tap tap-soft" data-act="weekDay" data-i="${i}"><span class="sr-d ${i === today ? 'today' : ''}">${WD_S[i]}</span><span class="sr-ic ${x ? '' : 'off'}" style="--sc:${x ? scol(x.c) : 'var(--s2)'}">${ic(x ? skIc(x) : 'sun', 15, 2)}</span><span class="grow ${x ? '' : 'is-rest'}">${x ? esc(x.name) : 'Riposo'}</span><span class="sr-t num">${x ? p.at || '18:30' : ''}</span>${ic('chevR', 15, 2)}</button>`; }).join('')}</div>
+    <div class="sa-same"><span class="grow">Tutte le settimane uguali</span>${switchHTML(CALW.same, 'data-act="wkSame" aria-label="Tutte le settimane uguali"')}</div>`;
+  // le schede: il riassunto in pallini, aperta la lista (filtri, preferite, nuova)
+  const dots = `<div class="sk-dots">${all.map((x) => `<button type="button" class="skd tap" data-act="openSk" data-id="${x.id}" style="--sc:${scol(x.c)}" aria-label="${esc(x.name)}">${ic(skIc(x), 16, 2)}</button>`).join('')}<button type="button" class="skd add tap" data-act="newSk" aria-label="Nuova scheda">${ic('plus', 16, 2.4)}</button></div>`;
+  const sports = [...new Set(all.filter((x) => !isGym(x)).map((x) => x.sport))];
+  const F = [['', 'Tutte', () => true], ['fav', 'Preferite', (x) => x.fav], ['gym', 'Palestra', (x) => isGym(x)], ...sports.map((k) => [k, (SPORTS[k] || SPORTS.altro).l, (x) => x.sport === k])];
+  const fc = F.find(([k]) => k === ui.lf) || F[0]; const list = all.filter(fc[2]);
+  const skBody = `<div class="chips scroll">${F.map(([k, l, f]) => `<button type="button" class="chip tap ${fc[0] === k ? 'on' : ''}" data-act="lf" data-v="${k}" aria-pressed="${fc[0] === k}">${l}<span class="n">${all.filter(f).length}</span></button>`).join('')}</div>
+    <div class="sa-rows">${list.map((x) => `<div class="sa-row sk-r"><button type="button" class="sr-main tap tap-soft" data-act="openSk" data-id="${x.id}"><span class="sr-ic" style="--sc:${scol(x.c)}">${ic(skIc(x), 15, 2)}</span><span class="grow">${esc(x.name)}<small>${skMeta(x)}</small></span></button><button type="button" class="sr-fav tap ${x.fav ? 'on' : ''}" data-act="skFav" data-id="${x.id}" aria-pressed="${Boolean(x.fav)}" aria-label="${x.fav ? 'Togli dalle preferite' : 'Metti tra le preferite'}">${ic('star', 17, 2)}</button></div>`).join('')}
+      <button type="button" class="sa-row tap tap-soft sr-new" data-act="newSk"><span class="sr-ic">${ic('plus', 15, 2.4)}</span><span class="grow">Nuova scheda</span></button></div>`;
+  $('#v-schede').innerHTML = `<div class="sa">${blk('wk', 'calendar', 'La tua settimana', days, wkBody)}${blk('sk', 'dumbbell', 'Le tue schede', dots, skBody)}</div>`;
+  sqScan($('#v-schede')); refreshSegs($('#v-schede'));
+}
+function weekPage() { return weekBody(false); }
+function weekBody(inline) {
+  const w = wkTpl(); const today = wdOf(new Date()); const cur = ui.wkN ?? wom(new Date());
+  return `<header class="lst-h ${inline ? 'sa-h' : ''}">${inline ? '<h2 class="title">La tua settimana</h2>' : '<h1 class="display">La tua settimana</h1>'}<p class="sub">Tocca un giorno: scegli la scheda e l'ora. La Home e il calendario la seguono.</p></header>
+    ${CALW.same ? '' : `<div class="seg-w full" style="margin-bottom:12px">${segHTML('wkN', ['1ª', '2ª', '3ª', '4ª'], `${cur + 1}ª`)}</div>`}
+    <div class="wk-rows">${w.map((p, i) => { const x = wkSk(p); return `<button type="button" class="wrow tap tap-soft ${x ? '' : 'is-rest'}" data-r="24" data-act="weekDay" data-i="${i}" style="--sc:${x ? scol(x.c) : 'var(--s2)'}">
+      <span class="wr-d"><b>${WD_S[i]}</b>${i === today ? '<small>oggi</small>' : ''}</span>
+      <span class="nx-ic">${x ? ic(skIc(x), 20, 1.9) : ic('sun', 20, 1.9)}</span>
+      <span class="grow"><b>${x ? esc(x.name) : 'Riposo'}</b><small>${x ? `alle ${p.at || '18:30'}` : 'Recupero'}</small></span>
+      <span class="wr-go">${ic('pencil', 15, 2)}</span></button>`; }).join('')}</div>
+    <div class="circ-all wk-same" data-r="24"><span class="grow"><b>Tutte le settimane uguali</b><small>${CALW.same ? 'Spegni per alternare 4 settimane diverse' : 'Ogni settimana del mese è diversa'}</small></span>${switchHTML(CALW.same, 'data-act="wkSame" aria-label="Tutte le settimane uguali"')}</div>`;
+}
+// il foglio di un giorno: prima la scheda (solo quelle salvate), subito sotto l'ora (orari pronti o la tua)
+const WK_TIMES = ['7:00', '8:00', '12:30', '17:30', '18:30', '19:30', '20:30'];
+let WKD = null;
+function sheetWeekDay(i) {
+  const w = wkTpl(); const p = w[i]; WKD = { i, tr: wkSk(p) ? p.tr : '', at: p.at || '18:30' };
+  openSheet({ title: WD_L[i], sub: CALW.same ? 'Ogni settimana' : `La ${(ui.wkN ?? wom(new Date())) + 1}ª settimana del mese`, body: `<div id="wkd-b">${weekDayBody()}</div>` });
+}
+function weekDayBody() {
+  const list = activeSK();
+  const pick = (id, ico, name, c) => `<button type="button" class="wpick tap ${WKD.tr === id ? 'on' : ''}" data-r="22" data-stroke data-act="wkPick" data-v="${id}" aria-pressed="${WKD.tr === id}" style="--sc:${c}"><span class="wp-ic">${ic(ico, 20, 1.9)}</span><b>${esc(name)}</b></button>`;
+  const at = WKD.at; const custom = !WK_TIMES.includes(at);
+  return `${pbox('Che allenamento', `<div class="wpicks">${pick('', 'sun', 'Riposo', 'var(--s2)')}${list.map((x) => pick(x.id, skIc(x), x.name, scol(x.c))).join('')}</div>`)}
+    ${WKD.tr ? pbox('A che ora', `<div class="chips wk-times">${WK_TIMES.map((t) => `<button type="button" class="chip tap ${at === t ? 'on' : ''}" data-act="wkAt" data-v="${t}" aria-pressed="${at === t}">${t}</button>`).join('')}</div>
+      <label class="wk-own ${custom ? 'on' : ''}" data-r="18" data-stroke><span>${ic('clock', 17, 2)}Un'altra ora</span><input type="time" id="wkd-at" value="${at.padStart(5, '0')}" step="300" aria-label="Un'altra ora"></label>`) : ''}
+    <button type="button" class="btn green block tap" data-r="20" data-act="wkSave">${ic('check', 18, 2.4)}Salva</button>`;
+}
+function weekRedraw() { const b = $('#wkd-b'); if (!b) return; b.innerHTML = weekDayBody(); sqScan(b); }
+function weekAfter(msg) {
+  saveCalW(); closeSheet();
+  if (DET?.kind === 'week') { const el = $('#mreel'); const y = el.scrollTop; renderDetail(); el.scrollTop = y; }
+  if (part === 'mio' || part === 'schede') { const y = scrollY; RENDER[part](); scrollTo(0, y); }
+  toast(msg);
 }
 // il mazzo non finisce mai: dopo l'ultima scheda c'è «Nuova scheda» (tratteggiata, uno stacco) e poi si
 // ricomincia dalla prima. Davanti la scelta, sotto sbucano le due dopo, quella prima esce a sinistra.
@@ -675,10 +797,10 @@ function skDetail(s) {
   const hist = ST.filter((h) => h.sk === s.id).slice(0, 4);
   return `<article class="meal mr-card sk-card" data-r="32" style="--sc:${scol(s.c)}"><div class="meal-in">
       <div class="meal-top"><span class="eyebrow">${sp.l}</span></div>
-      <span class="sk-ic big">${ic(sp.ic, 30, 1.7)}</span>
+      <span class="sk-ic big">${ic(skIc(s), 30, 1.7)}</span>
       ${E ? `<input class="name-in" id="sk-name" value="${esc(s.name)}" maxlength="40" aria-label="Nome della scheda" autocomplete="off">` : `<h2 class="meal-name">${esc(s.name)}</h2>`}
       <div class="mr-chips ${E ? 'edit' : ''}"><span class="chip-time num">${ic('clock', 14, 2)}circa ${estMin(s)} min</span><span class="chip-time num">${nItems(s)} ${gym ? (nItems(s) === 1 ? 'esercizio' : 'esercizi') : (nItems(s) === 1 ? 'blocco' : 'blocchi')}</span>${gym ? `<span class="chip-time num">${nSets(s)} serie</span>` : ''}</div>
-      ${E ? `<div class="sk-col"><span>Colore</span>${swatchesHTML(s.c, 'skC')}</div>` : `<div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="start" data-id="${s.id}" ${s.items.length ? '' : 'disabled'}>${ic('play', 18)}Inizia</button></div>`}
+      ${E ? `<div class="sk-col"><span>Colore</span>${swatchesHTML(s.c, 'skC')}</div><div class="sk-col"><span>Icona</span>${iconsHTML(skIc(s), 'skIc')}</div>` : `<div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="start" data-id="${s.id}" ${s.items.length ? '' : 'disabled'}>${ic('play', 18)}Inizia</button></div>`}
     </div></article>
     <section class="mr-sec" data-r="28"><h3 class="title">${gym ? 'Gli esercizi' : 'La sequenza'}</h3>${E ? '<p class="sub">Trascina per cambiare l\'ordine</p>' : ''}
       <div class="xrows" id="xrows">${s.items.map((x, k) => `<div class="xrow ${E ? '' : 'tap tap-soft'}" data-r="20" data-row="${x.id}" ${E ? '' : `role="button" tabindex="0" data-act="xInfo" data-id="${x.id}"`}>
@@ -687,6 +809,9 @@ function skDetail(s) {
           ${E ? `<button type="button" class="x tap" data-act="xDel" data-id="${x.id}" aria-label="Togli ${esc(x.name)}">${ic('x', 16, 2.4)}</button>` : ic('chevR', 18, 2)}
         </div>`).join('') || `<p class="sub" style="margin:0 4px 6px">Ancora niente: ${gym ? 'aggiungi il primo esercizio' : 'aggiungi il primo blocco (es. 10 vasche, 5 km, slalom tra i coni)'}.</p>`}</div>
       ${E ? `<button type="button" class="btn tonal block tap xrows-add" data-r="20" data-act="xAdd">${ic('plus', 18, 2.4)}${gym ? 'Aggiungi un esercizio' : 'Aggiungi un blocco'}</button>` : ''}</section>
+    ${E ? `<section class="mr-sec" data-r="28"><h3 class="title">Prima di iniziare</h3><p class="sub">Cosa preparare o ricordarti: lo vedi quando tocchi Inizia</p>
+      <div class="tk-rows">${(s.tasks || []).map((t, k) => `<div class="tk-row"><input class="input tk-in" data-k="${k}" value="${esc(t)}" maxlength="60" placeholder="Es. Borraccia, asciugamano" aria-label="Cosa da fare ${k + 1}" autocomplete="off"><button type="button" class="x tap" data-act="tkDel" data-k="${k}" aria-label="Togli">${ic('x', 16, 2.4)}</button></div>`).join('')}</div>
+      <button type="button" class="btn tonal block tap xrows-add" data-r="20" data-act="tkAdd">${ic('plus', 18, 2.4)}Aggiungi una cosa da fare</button></section>` : ''}
     ${s.tasks?.length && !E ? `<section class="mr-sec" data-r="28"><h3 class="title">Prima di iniziare</h3>${s.tasks.map((t, k) => { const on = TASKS.has(`${s.id}:${k}`); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="skTask" data-k="${s.id}:${k}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(t)}</b></span></button></div>`; }).join('')}</section>` : ''}
     ${E ? '' : `<section class="mr-sec" data-r="28"><h3 class="title">Le ultime volte</h3>${hist.length ? hist.map(histRow).join('') : '<p class="sub" style="margin:-4px 2px 4px">Ancora mai fatta.</p>'}</section>`}
     ${E ? `<button type="button" class="btn green block tap" data-r="20" data-act="editDone">${ic('check', 18, 2.4)}Fatto</button>` : ''}`;
@@ -784,17 +909,17 @@ function sheetHist(id) {
 const TASKS = new Set(load('livness-all-task', []));
 
 // i filtri: Tutte, Palestra, poi gli sport che hai
-function listPage() {
+function listPage(inline = false) {
   const all = orderedSK(); const sports = [...new Set(all.filter((x) => !isGym(x)).map((x) => x.sport))];
   const F = [['', 'Tutte', () => true], ['fav', 'Preferite', (x) => x.fav], ['gym', 'Palestra', (x) => isGym(x)], ...sports.map((k) => [k, (SPORTS[k] || SPORTS.altro).l, (x) => x.sport === k])];
   const cur = F.find(([k]) => k === ui.lf) || F[0]; const list = all.filter(cur[2]);
-  return `<header class="lst-h"><h1 class="display">Le tue schede</h1></header>
+  return `<header class="lst-h ${inline ? 'sa-h' : ''}">${inline ? '<h2 class="title">Le tue schede</h2>' : '<h1 class="display">Le tue schede</h1>'}</header>
     <div class="chips scroll">${F.map(([k, l, f]) => `<button type="button" class="chip tap ${cur[0] === k ? 'on' : ''}" data-act="lf" data-v="${k}" aria-pressed="${cur[0] === k}">${l}<span class="n">${all.filter(f).length}</span></button>`).join('')}</div>
-    <div class="lst">${list.map((x) => { const sp = SPORTS[x.sport] || SPORTS.altro; return `<div class="lwrap"><button type="button" class="lrow tap tap-soft" data-r="26" data-act="openSk" data-id="${x.id}" data-sk="${x.id}" style="--sc:${scol(x.c)}"><span class="nx-ic">${ic(sp.ic, 22, 1.9)}</span><span class="grow"><small>${sp.l}${x.id === NEXT.id ? ` · ${NEXT.when.toLowerCase()}` : ''}</small><b>${esc(x.name)}</b><em>${skMeta(x)}</em></span></button>
+    <div class="lst">${list.map((x) => { const sp = SPORTS[x.sport] || SPORTS.altro; return `<div class="lwrap"><button type="button" class="lrow tap tap-soft" data-r="26" data-act="openSk" data-id="${x.id}" data-sk="${x.id}" style="--sc:${scol(x.c)}"><span class="nx-ic">${ic(skIc(x), 22, 1.9)}</span><span class="grow"><small>${sp.l}${x.id === NEXT.id ? ` · ${NEXT.when.toLowerCase()}` : ''}</small><b>${esc(x.name)}</b><em>${skMeta(x)}</em></span></button>
         <button type="button" class="lfav tap ${x.fav ? 'on' : ''}" data-act="skFav" data-id="${x.id}" aria-pressed="${Boolean(x.fav)}" aria-label="${x.fav ? 'Togli dalle preferite' : 'Metti tra le preferite'}">${ic('star', 20, 2)}</button></div>`; }).join('')}
       <button type="button" class="lrow add tap" data-act="newSk"><span class="nx-ic">${ic('plus', 22, 2.2)}</span><span class="grow"><b>Nuova scheda</b></span></button></div>`;
 }
-function detailHTML() { if (DET.kind === 'list') return listPage(); return DET.kind === 'sk' ? skDetail(sk(DET.id)) : DET.kind === 'pub' ? pubPage() : postDetail(allPosts().find((p) => p.id === DET.id)); }
+function detailHTML() { if (DET.kind === 'list') return listPage(); if (DET.kind === 'week') return weekPage(); return DET.kind === 'sk' ? skDetail(sk(DET.id)) : DET.kind === 'pub' ? pubPage() : postDetail(allPosts().find((p) => p.id === DET.id)); }
 function renderDetail() {
   const el = $('#mreel'); el.innerHTML = `<div class="mr">${detailHTML()}</div>`; sqScan(el);
   if (DET.kind === 'sk' && ui.edit) dragList($('#xrows'), (rows) => { const s = sk(DET.id); s.items = rows.map((r) => s.items.find((x) => x.id === r.dataset.row)); saveSK(); });
@@ -802,6 +927,7 @@ function renderDetail() {
 }
 function detActions() {
   if (!DET) return;
+  if (DET.kind === 'week') { setTopActions([{ ic: 'calendar', label: 'Calendario', act: 'topCal' }], false); refreshSegs($('#mreel')); return; }
   if (DET.kind === 'list') { setTopActions([{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'more', label: 'Storico e archiviate', act: 'menuMio' }], false); return; }
   if (DET.kind === 'pub') { setTopActions([{ ic: 'check', label: 'Pubblica', act: 'pbGo' }, { ic: 'more', label: 'Altro', act: 'pubMore' }], false); return; }
   if (DET.kind === 'sk') setTopActions([{ ic: 'pencil', label: ui.edit ? 'Fine modifica' : 'Modifica la scheda', act: 'edit', on: ui.edit }, { ic: 'more', label: 'Altro della scheda', act: 'menuSk' }], false);
@@ -838,7 +964,9 @@ function closeDetailV() {
   if (typeof FROM_HOME !== 'undefined' && FROM_HOME && !LIVE_OPEN) { goHome(); return; }
   RENDER[part](); setTopActions(TOP[part](), false);
 }
-function saveName() { const inp = $('#sk-name'); if (!inp || DET?.kind !== 'sk') return; const s = sk(DET.id); if (!s) return; const v = inp.value.trim(); if (v && v !== s.name) { s.name = v; saveSK(); } }
+function saveName() { const inp = $('#sk-name'); if (!inp || DET?.kind !== 'sk') return; const s = sk(DET.id); if (!s) return; const v = inp.value.trim(); if (v && v !== s.name) { s.name = v; saveSK(); } readTasks(s, true); }
+// le cose da fare prima di iniziare, lette dai campi (le vuote si tolgono quando chiudi la modifica)
+function readTasks(s, clean = false) { const ins = $$('#mreel .tk-in'); if (!ins.length && !clean) return; if (ins.length) s.tasks = ins.map((x) => x.value.trim()); if (clean) s.tasks = (s.tasks || []).filter(Boolean); saveSK(); }
 function toggleEdit(force) {
   saveName(); ui.edit = force ?? !ui.edit;
   const el = $('#mreel'); const y = el.scrollTop; renderDetail(); el.scrollTop = y;
@@ -904,24 +1032,25 @@ function sheetStart(id) {
   const s = sk(id); const gym = isGym(s);
   ui.start ||= { id, mood: null, done: false, all: true, got: new Set(), f: {} };
   const st = ui.start; const sp = SPORTS[s.sport] || SPORTS.altro;
-  const body = gym
+  const tasks = s.tasks?.length ? pbox('Prima di iniziare', `<div class="circ">${s.tasks.map((t, k) => { const on = TASKS.has(`${s.id}:${k}`); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="skTask" data-k="${s.id}:${k}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(t)}</b></span></button></div>`; }).join('')}</div>`) : '';
+  const already = pbox('Hai già fatto questo allenamento?', `<div class="opts"><button type="button" class="opt tap tap-soft ${st.done ? '' : 'on'}" data-r="20" data-act="stDone" data-v="0" aria-pressed="${!st.done}"><span class="grow"><b>No, inizio adesso</b></span><span class="radio"></span></button>
+      <button type="button" class="opt tap tap-soft ${st.done ? 'on' : ''}" data-r="20" data-act="stDone" data-v="1" aria-pressed="${st.done}"><span class="grow"><b>Sì, l'ho già fatto</b></span><span class="radio"></span></button></div>`);
+  const doneBody = `${pbox('I numeri', fieldsHTML(s.sport, st.f))}
+        ${pbox(gym ? 'Gli esercizi' : 'Il circuito', `<div class="circ-all" data-r="18"><span class="grow"><b>Completato tutto</b></span>${switchHTML(st.all, 'data-act="stAll" aria-label="Tutto completato"')}</div>
+        ${st.all ? '' : `<div class="circ">${s.items.map((x) => { const on = st.got.has(x.id); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="stGot" data-id="${x.id}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(x.name)}</b><small>${esc(itemQ(x, gym))}</small></span></button></div>`; }).join('')}</div>`}`)}
+        <button type="button" class="btn green block tap" data-r="20" data-act="stSave">${ic('check', 18, 2.4)}Salva l'allenamento</button>`;
+  const body = `${tasks}${already}` + (st.done ? doneBody : gym
     ? `${pbox('Come stai oggi?', `<div class="seg-w full">${segHTML('mood', [1, 2, 3, 4, 5], st.mood)}<div class="seg-ends"><span>Male</span><span>Benissimo</span></div></div>
       ${st.mood && st.mood <= 2 ? `<div class="advice" data-r="18">${ic('bulb', 18, 2)}<span>Giornata storta? Togli una serie o scendi un po' col peso: anche un allenamento leggero conta.</span></div>` : st.mood >= 4 ? `<div class="advice" data-r="18">${ic('bulb', 18, 2)}<span>Bene: se la volta scorsa hai fatto tutte le ripetizioni, oggi prova a salire un po' col peso.</span></div>` : ''}`, 'facoltativo')}
       <button type="button" class="btn green block tap" data-r="20" data-act="go">${ic('play', 18)}Inizia</button>`
-    : `${pbox('Hai già fatto questo allenamento?', `<div class="opts"><button type="button" class="opt tap tap-soft ${st.done ? '' : 'on'}" data-r="20" data-act="stDone" data-v="0" aria-pressed="${!st.done}"><span class="grow"><b>No, inizio adesso</b></span><span class="radio"></span></button>
-      <button type="button" class="opt tap tap-soft ${st.done ? 'on' : ''}" data-r="20" data-act="stDone" data-v="1" aria-pressed="${st.done}"><span class="grow"><b>Sì, l'ho già fatto</b></span><span class="radio"></span></button></div>`)}
-      ${st.done ? `${pbox('I numeri', fieldsHTML(s.sport, st.f))}
-        ${pbox('Il circuito', `<div class="circ-all" data-r="18"><span class="grow"><b>Completato tutto</b></span>${switchHTML(st.all, 'data-act="stAll" aria-label="Circuito completato"')}</div>
-        ${st.all ? '' : `<div class="circ">${s.items.map((x) => { const on = st.got.has(x.id); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="stGot" data-id="${x.id}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(x.name)}</b><small>${esc(itemQ(x, false))}</small></span></button></div>`; }).join('')}</div>`}`)}
-        <button type="button" class="btn green block tap" data-r="20" data-act="stSave">${ic('check', 18, 2.4)}Salva l'allenamento</button>`
-      : `<button type="button" class="btn green block tap" data-r="20" data-act="go">${ic('play', 18)}Inizia</button>`}`;
+    : `<button type="button" class="btn green block tap" data-r="20" data-act="go">${ic('play', 18)}Inizia</button>`);
   openSheet({ title: esc(s.name), sub: skMeta(s), body });
   refreshSegs($('#sheet'));
 }
 // i numeri di uno sport: il tempo sempre, poi quelli che contano per lui
 function fieldsHTML(sport, f = {}) {
   const sp = SPORTS[sport] || SPORTS.altro; const all = [['min', 'Tempo', 'min'], ...(sp.fields || [])];
-  return `<div class="fields ${all.length === 3 ? 'three' : ''}">${all.map(([k, l, u]) => `<label class="fld" data-r="18"><span>${l}${u ? ` (${u})` : ''}</span><input data-fld="${k}" inputmode="decimal" value="${f[k] ?? ''}" placeholder="–" autocomplete="off"></label>`).join('')}</div>`;
+  return `<div class="fields ${all.length === 3 ? 'three' : all.length === 1 ? 'one' : ''}">${all.map(([k, l, u]) => `<label class="fld" data-r="18"><span>${l}${u ? ` (${u})` : ''}</span><input data-fld="${k}" inputmode="decimal" value="${f[k] ?? ''}" placeholder="–" autocomplete="off"></label>`).join('')}</div>`;
 }
 const readFields = (root) => Object.fromEntries($$('[data-fld]', root).map((i) => [i.dataset.fld, Number(String(i.value).replace(',', '.')) || null]));
 function refreshStart() { const sh = $('#sheet'); const y = sh.scrollTop; const f = readFields(sh); Object.assign(ui.start.f, Object.fromEntries(Object.entries(f).filter(([, v]) => v != null))); sheetStart(ui.start.id); $$('.sheet-b > *', sh).forEach((x) => { x.style.animation = 'none'; }); sh.scrollTop = y; sqScan(sh); }
@@ -932,7 +1061,7 @@ function saveDone() {
   const done = st.all || st.got.size === s.items.length;
   ST.unshift({ id: nid('h'), d: 'Oggi', sk: s.id, name: s.name, sport: s.sport, c: s.c, min: f.min, dist: f.dist, dplus: f.dplus, metri: f.metri || (f.vasche ? f.vasche * 25 : null), vasche: f.vasche, done, blocks: done ? s.items.length : st.got.size });
   saveST(); closeSheet(); ui.start = null;
-  setTimeout(() => toast(done ? `${s.name}: salvato, circuito completato` : `${s.name}: salvato, ${st.got.size} di ${s.items.length} blocchi`), 260);
+  setTimeout(() => toast(done ? `${s.name}: salvato, ${isGym(s) ? 'tutto fatto' : 'circuito completato'}` : `${s.name}: salvato, ${st.got.size} di ${s.items.length} ${isGym(s) ? 'esercizi' : 'blocchi'}`), 260);
   if (DET) renderDetail();
 }
 
@@ -1659,10 +1788,11 @@ function sheetNew() {
     body: `${pbox('Il nome', `<input class="input" id="ns-name" maxlength="40" placeholder="Es. Scheda C, Corsa lunga" aria-label="Nome della scheda" autocomplete="off">`)}
       ${pbox('Che sport?', `<div class="chips sm">${Object.entries(SPORTS).map(([k, v]) => `<button type="button" class="chip tap ${ui.nsk.sport === k ? 'on' : ''}" data-act="nsSp" data-v="${k}" aria-pressed="${ui.nsk.sport === k}">${v.l}</button>`).join('')}</div>`)}
       ${pbox('Il colore', swatchesHTML(ui.nsk.c, 'nsC'))}
+      ${pbox('L\'icona', iconsHTML(ui.nsk.ic || SPORTS[ui.nsk.sport].ic, 'nsIc'))}
       <button type="button" class="btn green block tap" data-r="20" data-act="nsGo">${ic('plus', 18, 2.4)}Crea la scheda</button>`,
     onOpen: () => setTimeout(() => $('#ns-name')?.focus({ preventScroll: true }), 350) });
 }
-function notifRows() { const nx = sk(NEXT.id); return [{ i: 'chat', t: '1 messaggio nuovo', s: 'Da chi ti segue' }, nx && { i: 'dumbbell', t: `${NEXT.when}: ${nx.name}`, s: `${NEXT.at[0].toUpperCase()}${NEXT.at.slice(1)}` }]; }
+function notifRows() { return []; } // gli avvisi sono quelli comuni (ds.js): allenamento di oggi, messaggi, impegni, spesa
 const refreshSegs = (root) => $$('.seg', root).forEach((seg) => { if (seg.id === 'dnav' || segBusy(seg)) return; const on = $$('button', seg).find((x) => x.getAttribute('aria-pressed') === 'true'); if (on) { on.classList.add('on'); $('.seg-ind', seg).classList.add('on'); liquid($('.seg-ind', seg), on, false); } });
 
 // =============================================================================
@@ -1676,9 +1806,18 @@ document.addEventListener('click', (e) => {
     case 'part': if (DET) closeDetail(); showPart(d.v); break;
     case 'soon': closeSheet(); toast('Questa parte arriva più avanti'); break;
     case 'back': navBack(() => (LIVE_OPEN ? closeLiveV() : closeDetailV())); break;
-    case 'openList': openDetail('list'); break;
+    case 'saFold': ui.saOpen ||= {}; ui.saOpen[d.k] = !ui.saOpen[d.k]; toggleBlock(el); break;
+    case 'openList': case 'toSchede': if (DET) closeDetail(); showPart('schede'); break;
+    case 'openWeek': if (DET) closeDetail(); showPart('schede'); break;
+    case 'weekDay': sheetWeekDay(Number(d.i)); break;
+    case 'wkPick': WKD.tr = d.v; weekRedraw(); break;
+    case 'wkAt': WKD.at = d.v; $$('[data-act="wkAt"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); { const inp = $('#wkd-at'); if (inp) inp.value = d.v.padStart(5, '0'); $('.wk-own')?.classList.remove('on'); } break;
+    case 'wkSave': { const w = wkTpl(); const p = w[WKD.i]; const x = activeSK().find((y) => y.id === WKD.tr);
+      w[WKD.i] = { ...p, tr: WKD.tr || null, at: WKD.tr ? WKD.at : undefined, fo: p.fo === 'lib' ? 'lib' : WKD.tr ? 'all' : 'rip' };
+      weekAfter(x ? `${WD_L[WKD.i]}: ${x.name} alle ${WKD.at}` : `${WD_L[WKD.i]}: riposo`); break; }
+    case 'wkSame': { CALW.same = !CALW.same; if (!CALW.same) CALW.W = [0, 1, 2, 3].map(() => CALW.A.map((p) => ({ ...p }))); saveCalW(); ui.wkN = wom(new Date()); if (DET) { const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; } else { const y = scrollY; renderSchede(); scrollTo(0, y); } toast(CALW.same ? 'Tutte le settimane uguali' : 'Ora puoi cambiare ogni settimana del mese'); break; }
     case 'skFav': { const x = sk(d.id); x.fav = !x.fav; saveSK(); el.classList.toggle('on', x.fav); el.setAttribute('aria-pressed', String(x.fav)); if (x.fav && !reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35) rotate(-12deg)', offset: 0.4 }, { transform: 'none' }], { duration: 600, easing: SPRING }); toast(x.fav ? `${x.name}: tra le preferite, la vedi subito` : `${x.name}: tolta dalle preferite`); if (ui.lf === 'fav') { const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; } break; }
-    case 'lf': { ui.lf = d.v; const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; break; }
+    case 'lf': { ui.lf = d.v; if (DET) { const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; } else { const y = scrollY; renderSchede(); scrollTo(0, y); } break; }
     case 'close': closeSheet(); break;
     case 'search': toggleSearch(); break;
     // la fila delle schede
@@ -1688,10 +1827,14 @@ document.addEventListener('click', (e) => {
     case 'newSk': ui.nsk = null; sheetNew(); break;
     case 'nsC': ui.nsk.c = Number(d.v); $$('[data-act="nsC"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break;
     case 'skC': { s.c = Number(d.v); saveSK(); const card = $('#mreel .sk-card'); card?.style.setProperty('--sc', scol(s.c)); $$('[data-act="skC"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break; }
-    case 'nsSp': ui.nsk.sport = d.v; $$('[data-act="nsSp"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break;
+    case 'nsSp': ui.nsk.sport = d.v; $$('[data-act="nsSp"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); if (!ui.nsk.ic) $$('[data-act="nsIc"]').forEach((b) => { const on = b.dataset.v === SPORTS[d.v].ic; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break;
+    case 'nsIc': ui.nsk.ic = d.v; $$('[data-act="nsIc"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break;
+    case 'skIc': { s.ic = d.v; saveSK(); const big = $('#mreel .sk-ic.big'); if (big) big.innerHTML = ic(d.v, 30, 1.7); $$('[data-act="skIc"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break; }
+    case 'tkAdd': { readTasks(s); (s.tasks ||= []).push(''); saveSK(); const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; const ins = $$('#mreel .tk-in'); ins.at(-1)?.focus({ preventScroll: true }); break; }
+    case 'tkDel': { readTasks(s); s.tasks.splice(Number(d.k), 1); saveSK(); const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; break; }
     case 'nsGo': {
       const name = $('#ns-name').value.trim() || `Scheda ${String.fromCharCode(65 + SK.filter((x) => isGym(x)).length)}`;
-      const ns = { id: nid('s'), name, sport: ui.nsk.sport, c: ui.nsk.c || 1 + (SK.length % 6), items: [], fav: true }; SK.push(ns); saveSK();
+      const ns = { id: nid('s'), name, sport: ui.nsk.sport, c: ui.nsk.c || 1 + (SK.length % 6), ...(ui.nsk.ic ? { ic: ui.nsk.ic } : {}), items: [], tasks: [], fav: true }; SK.push(ns); saveSK();
       ui.skI = favSK().findIndex((x) => x.id === ns.id); closeSheet(); setTimeout(() => openDetail('sk', ns.id, true), 260); break;
     }
     case 'menuMio': openTopMenu(el, [{ i: 'history', t: 'Storico allenamenti', s: `${ST.length} allenamenti`, act: 'storico' }, { i: 'video', t: 'I miei video', s: 'Le esecuzioni che hai registrato', act: 'videos' }, { i: 'pulse', t: 'Allenamento libero', s: 'Fatto fuori dalle schede', act: 'free' }, { i: 'archive', t: 'Schede archiviate', s: `${SK.filter((x) => x.archived).length}`, act: 'archived' }]); break;
@@ -1754,6 +1897,7 @@ document.addEventListener('click', (e) => {
       $('.seg-ind', segEl).classList.add('on'); liquid($('.seg-ind', segEl), el);
       if (d.name === 'mood') { ui.start.mood = Number(d.v); setTimeout(refreshStart, 260); }
       if (d.name === 'feel' || d.name === 'energy') { LIVE.feel[d.name] = Number(d.v); saveLive(); }
+      if (d.name === 'wkN') { ui.wkN = parseInt(d.v, 10) - 1; setTimeout(() => { if (DET) { const el2 = $('#mreel'); const y = el2.scrollTop; keepSegs(el2, () => renderDetail()); el2.scrollTop = y; } else { const y = scrollY; keepSegs($('#v-schede'), renderSchede); scrollTo(0, y); } }, 220); }
       if (d.name === 'pubType') { readPub(); ui.pub.type = { Allenamento: 'allenamento', Esecuzione: 'esecuzione', Percorso: 'percorso' }[d.v]; setTimeout(pubRender, 220); }
       break;
     }
@@ -1841,6 +1985,8 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'end-note' && LIVE) { LIVE.feel.note = e.target.value; saveLive(); }
   if (e.target.closest?.('#end-f') && LIVE) { LIVE.feel.f = readFields($('#end-f')); saveLive(); }
 });
+// l'ora scritta a mano nel foglio di un giorno della settimana
+document.addEventListener('input', (e) => { if (e.target.id !== 'wkd-at' || !WKD) return; const v = e.target.value.replace(/^0(\d)/, '$1'); if (!v) return; WKD.at = v; $$('[data-act="wkAt"]').forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); $('.wk-own')?.classList.toggle('on', !WK_TIMES.includes(v)); });
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.id === 'sk-name') saveName();
@@ -2007,6 +2153,7 @@ let FROM_HOME = false; const goHome = () => { location.href = `home.html${locati
     if (m[1] === 'scheda') openDetail('sk', m[2], false, false); else if (LIVE?.stage === 'live') openLive(false); else countdown(() => { newLive(sk(m[2]), null); openLive(false); }); return; }
   if (m[1] === 'post') { showPart('community', false); if (allPosts().some((p) => p.id === m[2])) openDetail('post', m[2], false, false); }
   else { history.replaceState(null, '', location.pathname + location.search); if (sk(m[2])) setTimeout(() => { ui.start = null; sheetStart(m[2]); }, 350); } })();
+if (ARRIVAL === '#settimana') showPart('schede', false);
 if (ARRIVAL === '#nuova') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { ui.nsk = null; sheetNew(); }, 400); }
 document.fonts?.ready.then(() => { if (!tabSliding) placeTab(); else liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); sqScan(); });
 </script>

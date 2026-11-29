@@ -572,7 +572,7 @@ function sheetMis() {
 
 function levelOf(p) { let k = 0; LEVELS.forEach(([min], i) => { if (p >= min) k = i; }); return k; }
 
-function notifRows() { const u = Object.entries(CH).filter(([, c]) => c.unread); return u.map(([n]) => ({ i: 'chat', t: 'Messaggio nuovo', s: `Da ${n}` })); }
+function notifRows() { return []; } // i messaggi non letti sono tra gli avvisi comuni (ds.js)
 
 // =============================================================================
 // Tocchi

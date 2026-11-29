@@ -198,8 +198,10 @@ html.reel-on.reel-free { scroll-snap-type: none; }
    così sotto la barra non si vede l'inizio della pagina dopo. Il contenuto resta sopra la barra */
 /* il logo in cima alla pagina 2 resta nascosto finché non ci arrivi: sotto la barra trasparente del
    browser (Safari su iPhone) si vedeva spuntare in fondo alla pagina 1 */
-.p2 > .top { transition: opacity .35s var(--ease-out); }
-html:not(.on-p2) .p2 > .top { opacity: 0; }
+/* due schermate separate: la seconda non si vede per niente (nemmeno sotto la barra del browser)
+   finché non inizi a scorrere verso di lei */
+.reel .p2 { transition: opacity .3s var(--ease-out); }
+html.reel-on:not(.p2-near) .reel .p2 { opacity: 0; pointer-events: none; }
 .p1 .hello { margin-top: 14px; }
 .p1 .hello .display { font-size: 34px; }
 .breath { flex: 1; min-height: 40px; }
@@ -537,7 +539,7 @@ a.btn { text-decoration: none; }
 .alt small { font-size: 13px; color: var(--tx2); font-variant-numeric: tabular-nums; }
 .alt .d { color: var(--tx3); }
 /* i piatti di «Cambia piatto»: col colore del pasto (tenue), così si staccano dal riquadro bianco o scuro */
-.alt { background: color-mix(in srgb, var(--mc) 26%, var(--s1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc) 45%, transparent); }
+.alt { background: color-mix(in srgb, var(--mc) 26%, var(--s1)); --sq-stroke: color-mix(in srgb, var(--mc) 45%, transparent); --sq-sw: 1px; }
 .alt img { box-shadow: 0 4px 12px rgba(0, 0, 0, .12); }
 .to-next { margin: 6px auto 0; }
 /* il piatto che vola dalla lista al reel (e ritorno) */
@@ -870,7 +872,8 @@ textarea.input { height: auto; padding: 14px 16px; resize: none; line-height: 1.
 .mc-stack .sk-n { position: absolute; z-index: 12; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center; background: var(--g); color: var(--g-ink); font-size: 12px; font-weight: 700; transition: opacity .2s; }
 /* la pila aperta: le anteprime in colonna, una sopra l'altra; tocchi quella che vuoi */
 .mc-stack.open .sk { opacity: 1; transform: translateY(calc(var(--i) * -62px)); }
-.mc-stack.open .sk.on { box-shadow: 0 0 0 3px var(--g), 0 6px 16px rgba(0, 0, 0, .35); }
+.mc-stack .sk { --sq-stroke: transparent; --sq-sw: 3px; }
+.mc-stack.open .sk.on { --sq-stroke: var(--g); }
 .mc-stack.open .sk-n { opacity: 0; }
 .mm.behind { z-index: 1; }
 /* il tuo piatto: in fondo due tasti uguali */
@@ -2263,4 +2266,4 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 .ingt .low { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-style: normal; font-size: 12px; font-weight: 700; color: #b88a12; }
 
 /* «Sta per finire» nella spesa: giallo, con l'orologio */
-:root { --k-finire: var(--m-colazione); }
+:root { --k-finire: var(--m-colazione); --k-aggiunti: #9fd8c4; }

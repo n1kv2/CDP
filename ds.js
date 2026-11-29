@@ -517,6 +517,7 @@ function goPage(n) {
 }
 function syncPage() {
   let n = 1; const pages = $$('.reel > .page');
+  document.documentElement.classList.toggle('p2-near', scrollY > 24);
   pages.forEach((p, i) => { if (i && scrollY > p.offsetTop - innerHeight * 0.5) n = i + 1; });
   // arrivato dentro una pagina più alta dello schermo: niente aggancio finché non torni sopra il suo inizio
   const cur = pages[n - 1];
@@ -591,46 +592,62 @@ document.addEventListener('click', (e) => {
 });
 
 // =============================================================================
-// Tasti rapidi in alto (uguali in ogni pagina principale): avvisi, imprevisto, calendario.
-// Gli imprevisti valgono per tutta la giornata, in ogni pagina (restano salvati sul telefono).
+// Tasti rapidi in alto (uguali in ogni pagina principale): avvisi e calendario.
 // Gli avvisi li scrive ogni pagina con notifRows(); visti una volta, il numerino non torna.
 // =============================================================================
-const IMPREVISTI = [{ key: 'pranzo_fuori', label: 'Pranzo fuori' }, { key: 'niente_cucina', label: 'Niente cucina' }, { key: 'poco_tempo', label: 'Poco tempo' }, { key: 'down', label: 'Giornata No' }, { key: 'saltata', label: 'Giornata saltata' }];
-const IMP_KEY = 'livness-imprevisti'; const NTF_KEY = 'livness-avvisi-visti';
-const imprev = () => { try { return new Set(JSON.parse(localStorage.getItem(IMP_KEY) || '[]')); } catch { return new Set(); } };
-const syncImpDot = () => $$('#imp-dot, .imp-dot').forEach((d) => d.classList.toggle('on', imprev().size > 0));
-function sheetImprevisto() {
-  const on0 = imprev();
-  openSheet({ title: 'Un imprevisto?', sub: 'Tocca quello che è successo: la giornata si riorganizza da sola.',
-    body: IMPREVISTI.map((x) => { const on = on0.has(x.key); return `<button type="button" class="opt tap tap-soft ${on ? 'on' : ''}" data-r="20" data-act="imp" data-k="${x.key}" aria-pressed="${on}"><span class="grow"><b>${x.label}</b></span><span class="radio"></span></button>`; }).join('') });
-}
+const NTF_KEY = 'livness-avvisi-visti';
 // gli avvisi eliminati restano eliminati (per testo); tenendo premuto un avviso: elimina questo, o tutti
 const NTF_DEL = 'livness-avvisi-tolti';
 const ntfGone = () => { try { return new Set(JSON.parse(localStorage.getItem(NTF_DEL) || '[]')); } catch { return new Set(); } };
 const ntfKey = (r) => `${r.t}|${r.s}`;
-const ntfRows = () => (typeof notifRows === 'function' ? notifRows() : []).filter(Boolean).filter((r) => !ntfGone().has(ntfKey(r)));
+function ntfBase() {
+  if (!TAB_PAGES[document.body.dataset.tab]) return [];
+  const out = []; const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
+  const now = new Date(); const nowM = now.getHours() * 60 + now.getMinutes(); const t2m = (t) => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+  // i messaggi non letti (chi ti segue e la community)
+  const ch = ld('livness-chat', null) || (NUOVO ? {} : { 'Giulia Rossi': { role: 'Nutrizionista', unread: 1, msgs: [{ t: 'Ho visto le foto della cena: ottimo.' }] } });
+  Object.entries(ch).filter(([, c]) => c.unread).forEach(([n, c]) => out.push({ i: 'chat', t: `${c.unread > 1 ? `${c.unread} messaggi` : 'Un messaggio'} da ${n}`, s: c.msgs?.filter((m) => !m.me).at(-1)?.t?.slice(0, 60) || c.role || 'Tocca per leggerlo', go: `profilo.html#chat=${encodeURIComponent(n)}` }));
+  // l'allenamento di oggi (se non è già passato, fatto o saltato); se oggi riposi, quello di domani
+  const k = calToday(); const day = ld('livness-giornata', {}); const sts = day.day === k ? day.wks || {} : {};
+  const sch = calSchede(); const p = planDay(k);
+  const wks = [p.tr && { id: p.tr, at: p.at, slot: 'wk' }, ...(dayO(k).wx || []).map((w) => ({ id: w.id, at: w.at, slot: w.slot }))].filter(Boolean)
+    .filter((w) => !sts[w.slot] && t2m(w.at) > nowM - 60).sort((a, b) => t2m(a.at) - t2m(b.at));
+  const w0 = wks.find((w) => sch.some((x) => x.id === w.id));
+  if (w0) { const x = sch.find((o) => o.id === w0.id); out.push({ i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Oggi alle ${w0.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
+  else if (!p.tr) { const k1 = ymd(addD(now, 1)); const p1 = planDay(k1); const x = p1.tr && sch.find((o) => o.id === p1.tr); if (x) out.push({ i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Domani alle ${p1.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
+  // gli impegni e le visite di oggi (ancora da venire) e di domani
+  const k1 = ymd(addD(now, 1));
+  CALE.filter((e) => !e.hide && ((e.d === k && t2m(e.t) >= nowM) || e.d === k1)).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t))
+    .forEach((e) => out.push({ i: e.k === 'visita' ? 'pill' : 'pin', t: e.title, s: `${e.d === k ? 'Oggi' : 'Domani'} alle ${e.t}`, go: `cal:${e.d}` }));
+  // la spesa: cosa manca e cosa sta per finire
+  const sp = ld('livness-spesa', null);
+  if (sp?.miss?.length) out.push({ i: 'cart', t: `${sp.miss.length === 1 ? 'Manca' : `Mancano ${sp.miss.length} cose:`} ${sp.miss.slice(0, 2).join(', ')}${sp.miss.length > 2 ? '…' : ''}`, s: 'Nella lista della spesa', go: 'dieta.html#spesa' });
+  if (sp?.low?.length) out.push({ i: 'clock', t: `${sp.low.length === 1 ? 'Sta per finire' : `${sp.low.length} stanno per finire:`} ${sp.low.slice(0, 2).join(', ')}${sp.low.length > 2 ? '…' : ''}`, s: 'Ricompralo con la spesa', go: 'dieta.html#spesa' });
+  return out;
+}
+const ntfRows = () => [...(typeof notifRows === 'function' ? notifRows() : []), ...ntfBase()].filter(Boolean).filter((r) => !ntfGone().has(ntfKey(r)));
 function ntfDrop(keys) { const g = ntfGone(); keys.forEach((k) => g.add(k)); try { localStorage.setItem(NTF_DEL, JSON.stringify([...g])); } catch {} const n = ntfRows().length; const c = $('#ntf-n'); if (c) { c.textContent = n; c.classList.toggle('off', !n); } }
 function sheetNotifiche() {
   const rows = ntfRows();
-  openSheet({ title: 'Avvisi', sub: rows.length ? 'Tieni premuto un avviso per eliminarlo' : '', body: rows.map((r) => `<button type="button" class="opt tap tap-soft ntf-row" data-r="20" data-act="soon" data-nk="${esc(ntfKey(r))}"><span class="ico">${ic(r.i, 20)}</span><span class="grow"><b>${r.t}</b><small>${r.s}</small></span>${ic('chevR', 18, 2)}</button>`).join('') || '<p class="sub" style="margin:0 2px">Niente di nuovo.</p>' });
+  openSheet({ title: 'Avvisi', sub: rows.length ? 'Tieni premuto un avviso per eliminarlo' : '', body: rows.map((r) => `<button type="button" class="opt tap tap-soft ntf-row" data-r="20" data-act="ntfGo" data-go="${esc(r.go || '')}" data-nk="${esc(ntfKey(r))}"><span class="ico">${ic(r.i, 20)}</span><span class="grow"><b>${r.t}</b><small>${r.s}</small></span>${ic('chevR', 18, 2)}</button>`).join('') || '<p class="sub" style="margin:0 2px">Niente di nuovo.</p>' });
   try { sessionStorage.setItem(NTF_KEY, '1'); } catch {}
   $('#ntf-n')?.classList.add('off'); $('#b-ntf')?.setAttribute('aria-label', 'Avvisi');
 }
 // Azioni rapide contestuali: la campanella resta sempre (prima); le altre cambiano con la
 // pagina o con la parte in cui sei. list = [{ ic, label, act, id?, dot?, text? }]; i tocchi li gestisce la pagina
-// (tranne imprevisto e calendario, che sono uguali ovunque: topImp e topCal).
+// (tranne il calendario, che è uguale ovunque: topCal).
 // REGOLA: il box ha sempre la stessa misura, tre posti (campanella + due). Un'azione con la scritta
 // (es. «Salva» con la spunta) occupa due posti: così non serve inventare un'icona in più.
 function setTopActions(list, animate = true) {
   const box = $('#acts-ctx'); if (!box) return;
   const key = list.map((a) => a.act + (a.on ? '1' : '')).join('|'); if (box.dataset.key === key) return; box.dataset.key = key;
-  box.innerHTML = list.map((a) => `<button type="button" class="tap ${a.on ? 'on' : ''} ${a.text ? 'wide' : ''}" ${a.text ? 'data-r="14"' : ''} data-act="${a.act}" ${a.id ? `id="${a.id}"` : ''} aria-label="${esc(a.label)}"${a.on != null ? ` aria-pressed="${Boolean(a.on)}"` : ''}>${ic(a.ic, a.text ? 18 : 22, a.text ? 2.6 : 1.75)}${a.text ? `<span>${esc(a.text)}</span>` : ''}${a.dot ? '<span class="dot" id="imp-dot"></span>' : ''}</button>`).join('');
-  syncImpDot(); sqScan(box);
+  box.innerHTML = list.map((a) => `<button type="button" class="tap ${a.on ? 'on' : ''} ${a.text ? 'wide' : ''}" ${a.text ? 'data-r="14"' : ''} data-act="${a.act}" ${a.id ? `id="${a.id}"` : ''} aria-label="${esc(a.label)}"${a.on != null ? ` aria-pressed="${Boolean(a.on)}"` : ''}>${ic(a.ic, a.text ? 18 : 22, a.text ? 2.6 : 1.75)}${a.text ? `<span>${esc(a.text)}</span>` : ''}</button>`).join('');
+  sqScan(box);
   if (animate && !reduce) $$('button', box).forEach((b, i) => b.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 50, easing: SPRING, fill: 'backwards' }));
 }
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act="topImp"], [data-act="topCal"]'); if (!el) return;
-  if (el.dataset.act === 'topImp') sheetImprevisto(); else openCal();
+  const el = e.target.closest('[data-act="topCal"]'); if (!el) return;
+  openCal();
 });
 // i tre puntini: un menu che scende dal box in alto (lo stesso menu della pressione lunga),
 // allineato a destra sotto il tasto. rows = [{ i, t, s, act, off }]; il tocco lo gestisce la pagina.
@@ -650,19 +667,26 @@ function closeTopMenu() {
 }
 // una voce del menu, o il tocco fuori: il menu si chiude (la voce la esegue la pagina)
 document.addEventListener('click', (e) => { if (e.target.closest('#peek.drop [data-act]') || e.target.closest('#peek-scrim')) setTimeout(closeTopMenu, 0); });
+// toccando un avviso: vai dove serve (una pagina, una chat, il giorno nel calendario)
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#sheet [data-act="ntfGo"]'); if (!el) return; e.stopPropagation();
+  const go = el.dataset.go; if (!go) { closeSheet(); return; }
+  if (go.startsWith('cal:')) { closeSheet(); setTimeout(() => openCal(go.slice(4)), 250); return; }
+  const [f, h] = go.split('#'); const here = location.pathname.endsWith(f);
+  if (here && h) { history.replaceState(null, '', `${f}${location.search}#${h}`); location.reload(); return; }
+  location.href = `${f}${location.search}${h ? `#${h}` : ''}`;
+}, true);
+// il numerino sulla campanella: quanti avvisi ci sono davvero (contati quando la pagina è pronta)
+function syncNtfCount() {
+  const c = $('#ntf-n'); if (!c) return; const n = ntfRows().length; let seen = false; try { seen = sessionStorage.getItem(NTF_KEY) === '1'; } catch {}
+  c.textContent = n; c.classList.toggle('off', !n || seen); $('#b-ntf')?.setAttribute('aria-label', n && !seen ? `Avvisi, ${n} ${n === 1 ? 'nuovo' : 'nuovi'}` : 'Avvisi');
+}
+addEventListener('load', syncNtfCount);
 function initTopBar() {
   $('#b-ntf')?.addEventListener('click', sheetNotifiche);
   let seen = false; try { seen = sessionStorage.getItem(NTF_KEY) === '1'; } catch {}
   if (seen) { $('#ntf-n')?.classList.add('off'); $('#b-ntf')?.setAttribute('aria-label', 'Avvisi'); }
-  syncImpDot();
 }
-document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act="imp"]'); if (!el) return;
-  const set = imprev(); const k = el.dataset.k;
-  if (set.has(k)) set.delete(k); else set.add(k);
-  try { localStorage.setItem(IMP_KEY, JSON.stringify([...set])); } catch {}
-  const on = set.has(k); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); syncImpDot();
-});
 
 
 // =============================================================================
@@ -866,9 +890,9 @@ document.addEventListener('keydown', (e) => { if (!SV) return; if (e.key === 'Ar
 
 
 // =============================================================================
-// IL CALENDARIO — uguale da ogni pagina (tasto in alto). Tre viste: Giorni (la settimana),
-// Mese (la griglia) e Settimana tipo (cosa fai ogni giorno: allenamento e alimentazione,
-// anche a settimane alternate). Sotto i giorni: allenamento, pasti, impegni e visite del giorno.
+// IL CALENDARIO — uguale da ogni pagina (tasto in alto). Due viste: Giorni (la settimana) e
+// Mese (la griglia). Sotto i giorni: allenamento, pasti, impegni e visite del giorno.
+// La settimana tipo (cosa fai ogni giorno) sta nell'Allenamento: qui si cambia solo un giorno.
 // Impegni e visite: aggiungi, modifica, nascondi, elimina.
 // =============================================================================
 const CAL_EV = 'livness-impegni'; const CAL_WK = 'livness-settimana-tipo';
@@ -883,7 +907,7 @@ const calToday = () => ymd(new Date());
 const calLoad = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? def; } catch { return def; } };
 const calSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 // le schede (quelle salvate in Allenamento, altrimenti quelle di partenza)
-const calSchede = () => { const l = calLoad('livness-schede', null); return (l && l.length ? l : [{ id: 'A', name: 'Scheda A', sport: 'palestra' }, { id: 'B', name: 'Scheda B', sport: 'palestra' }, { id: 'corsa', name: 'Ripetute in pista', sport: 'corsa' }, { id: 'nuoto', name: 'Nuoto in vasca', sport: 'nuoto' }]).map((x) => ({ id: x.id, name: x.name, sport: x.sport, note: x.note || '' })); };
+const calSchede = () => { const l = calLoad('livness-schede', null); return (l && l.length ? l : [{ id: 'A', name: 'Scheda A', sport: 'palestra' }, { id: 'B', name: 'Scheda B', sport: 'palestra' }, { id: 'corsa', name: 'Corsa mattutina', sport: 'corsa', c: 5 }, { id: 'nuoto', name: 'Nuoto in vasca', sport: 'nuoto', c: 3 }]).filter((x) => !x.archived).map((x) => ({ id: x.id, name: x.name, sport: x.sport, note: x.note || '', c: x.c, ic: x.ic, items: x.items || [] })); };
 const SPORT_IC = { palestra: 'dumbbell', corsa: 'run', nuoto: 'swim', bici: 'bike', escursione: 'mountain' };
 const FOOD = { all: { t: 'Giorno di allenamento', k: 3000 }, rip: { t: 'Giorno di riposo', k: 2600 }, lib: { t: 'Giorno libero', k: null } };
 const WK0 = [{ tr: 'A', at: '18:30', fo: 'all' }, { tr: null, fo: 'rip' }, { tr: 'B', at: '18:30', fo: 'all' }, { tr: 'corsa', at: '18:30', fo: 'all' }, { tr: null, fo: 'rip' }, { tr: 'nuoto', at: '10:00', fo: 'all' }, { tr: null, fo: 'lib' }];
@@ -938,15 +962,16 @@ function mealsOf(k) {
 const mealWhich = (ms) => { const n = MEAL_N.filter(([m]) => ms.includes(m)).map(([, l]) => l.toLowerCase()); return n.length === 4 ? 'tutta la giornata' : n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n.at(-1)}` : n[0] || ''; };
 const evOf = (k) => CALE.filter((e) => e.d === k).sort((a, b) => a.t.localeCompare(b.t));
 
-let CAL = null;
+let CAL = null; let CAL_T0 = 0;
 function openCal(day) {
+  CAL_T0 = performance.now();
   let v = $('#calv'); if (!v) { document.body.insertAdjacentHTML('beforeend', '<div class="pp calv" id="calv" role="dialog" aria-modal="true" aria-label="Calendario"></div>'); v = $('#calv'); }
   const k = day || calToday(); CAL = { view: 'giorni', sel: k, month: k.slice(0, 7), wk: wom(dOf(k)) };
   renderCal(true);
   if (!v.classList.contains('on')) navPush(closeCalV);
   v.classList.add('on'); document.documentElement.classList.add('pp-on'); v.scrollTop = 0;
 }
-function closeCalV() { $('#calv')?.classList.remove('on'); if (!$('#pp')?.classList.contains('on')) document.documentElement.classList.remove('pp-on'); }
+function closeCalV() { $('#calv')?.classList.remove('on'); if (!$('#pp')?.classList.contains('on')) document.documentElement.classList.remove('pp-on'); document.dispatchEvent(new Event('plan')); }
 const calSegHTML = (name, opts, val) => `<div class="seg" role="group" data-seg="${name}"><span class="seg-ind" aria-hidden="true"></span>${opts.map(([v, l]) => `<button type="button" class="tap" data-act="calSeg" data-name="${name}" data-v="${v}" aria-pressed="${v === val}">${l}</button>`).join('')}</div>`;
 const dayName = (k) => { const d = dOf(k); const t = calToday(); const diff = Math.round((d - dOf(t)) / 864e5); const base = `${WD_L[wdOf(d)]} ${d.getDate()} ${CAL_MESI[d.getMonth()]}`; return diff === 0 ? `Oggi · ${base}` : diff === 1 ? `Domani · ${base}` : diff === -1 ? `Ieri · ${base}` : base; };
 function dotsOf(k) { const p = planDay(k); const ev = evOf(k).filter((e) => !e.hide); return `${p.tr ? '<i class="cd tr"></i>' : ''}${p.dm !== 'normale' ? '<i class="cd cdm"></i>' : ''}${ev.length ? '<i class="cd ev"></i>' : ''}`; }
@@ -970,8 +995,9 @@ function agendaHTML() {
   const foSub = p.dm === 'normale' ? (kc ? `${calK(kc)} kcal` : FOOD[p.fo].t) : p.dm === 'down' ? '3 regole minime' : mealWhich(p.dmeals).replace(/^./, (c) => c.toUpperCase());
   const tile = (act, c, i, lab, t, sub, mod) => `<button type="button" class="dtile tap" data-r="24" data-act="${act}" style="--c:var(${c})" ${past ? 'disabled' : ''}><small>${ic(i, 15, 2.2)}${lab}</small><b>${esc(t)}</b><span class="dt-s">${esc(sub)}</span>${past ? '' : `<span class="dt-chg">${ic('pencil', 13, 2.2)}${mod ? 'Cambiato' : 'Cambia'}</span>`}</button>`;
   return `<h3 class="cal-dn">${dayName(k)}</h3>
-    <div class="dtiles">${tile('cdTr', sk ? '--c-train' : '--c-sleep', sk ? (SPORT_IC[sk.sport] || 'pulse') : 'sun', 'Allenamento', sk ? sk.name : 'Riposo', sk ? (p.at ? `Alle ${p.at}` : 'Quando vuoi') : 'Recupero', p.modTr)}
+    <div class="dtiles">${tile('cdTr', sk ? '--c-train' : '--c-sleep', sk ? (sk.ic || SPORT_IC[sk.sport] || 'pulse') : 'sun', 'Allenamento', sk ? sk.name : 'Riposo', sk ? (p.at ? `Alle ${p.at}` : 'Quando vuoi') : 'Recupero', p.modTr)}
       ${tile('cdFo', dm.c, dm.i, 'Alimentazione', p.dm === 'normale' ? (p.fo === 'lib' ? 'Giorno libero' : 'Piano normale') : dm.l, foSub, p.dm !== 'normale')}</div>
+    ${(dayO(k).wx || []).length ? `<section class="pp-sec"><h3 class="title">Anche</h3>${dayO(k).wx.map((w) => { const x = calSchede().find((o) => o.id === w.id); return x ? `<div class="prow"><span class="pico cal-meal" style="background:var(--c-train)">${ic(x.ic || SPORT_IC[x.sport] || 'pulse', 19, 2)}</span><span class="grow"><b>${esc(x.name)}</b><small>Alle ${w.at} · aggiunto dalla Home</small></span></div>` : ''; }).join('')}</section>` : ''}
     <section class="pp-sec"><h3 class="title">${p.dm === 'down' ? 'Le 3 regole di oggi' : 'Pasti'}</h3>${p.dm === 'down'
       ? DOWN_RULES.map((r, i) => `<div class="prow"><span class="pico cal-meal" style="background:var(--c-prot)"><b class="num">${i + 1}</b></span><span class="grow"><b>${r}</b></span></div>`).join('')
       : ms.map((x, i) => `<a class="prow tap tap-soft" href="dieta.html${location.search}"><span class="pico cal-meal" style="background:var(--m-${x.m}, var(--s2))">${ic(x.ch && x.t === 'Pasto libero' ? 'star' : x.ch && x.t === 'Fuori casa' ? 'pin' : i === 2 ? 'apple' : 'bowl', 19, 2)}</span><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${ic('chevR', 16, 2.2)}</a>`).join('')}
@@ -987,10 +1013,11 @@ let CDD = null;
 function sheetDayTr() {
   const k = CAL.sel; const p = planDay(k); const base = planOf(dOf(k)); const sch = calSchede(); CDD = { tr: p.tr || '' };
   const bsk = base.tr && sch.find((x) => x.id === base.tr);
-  openSheet({ title: 'Allenamento', sub: `${dShort(k).replace(/^./, (c) => c.toUpperCase())} · settimana tipo: ${bsk ? `${bsk.name}${base.at ? ` alle ${base.at}` : ''}` : 'riposo'}`,
-    body: `<div class="opts" id="cd-opts">${optRow('cdTrPick', '', !CDD.tr, 'sun', 'Riposo', 'Nessun allenamento')}${sch.map((x) => optRow('cdTrPick', x.id, CDD.tr === x.id, SPORT_IC[x.sport] || 'pulse', x.name, x.note)).join('')}</div>
+  openSheet({ title: 'Allenamento', sub: `${dShort(k).replace(/^./, (c) => c.toUpperCase())} · solo questo giorno · di solito: ${bsk ? `${bsk.name}${base.at ? ` alle ${base.at}` : ''}` : 'riposo'}`,
+    body: `<div class="opts" id="cd-opts">${optRow('cdTrPick', '', !CDD.tr, 'sun', 'Riposo', 'Nessun allenamento')}${sch.map((x) => optRow('cdTrPick', x.id, CDD.tr === x.id, x.ic || SPORT_IC[x.sport] || 'pulse', x.name, x.note)).join('')}</div>
       <div class="cd-at" ${CDD.tr ? '' : 'hidden'}>${pbox('A che ora', `<div class="fields one"><label class="fld" data-r="18"><span>Ora</span><input type="time" id="cd-at" value="${p.at || base.at || '18:30'}"></label></div>`)}</div>
-      <button type="button" class="btn green block tap" data-r="20" data-act="cdTrSave">${ic('check', 18, 2.4)}Conferma</button>` });
+      <button type="button" class="btn green block tap" data-r="20" data-act="cdTrSave">${ic('check', 18, 2.4)}Conferma</button>
+      <a class="btn ghost block tap" data-r="20" href="allenamento.html${location.search}#settimana">${ic('calendar', 18, 2)}Cambia la tua settimana</a>` });
 }
 // l'alimentazione di un giorno: il modo, su quali pasti, per quanti giorni
 function sheetDayFo() {
@@ -1019,21 +1046,14 @@ function rangeDays() {
   return out;
 }
 function calAfter(msg) { closeSheet(); const y = $('#calv').scrollTop; keepSegs($('#calv'), () => renderCal()); $('#calv').scrollTop = y; const ag = $('#calv .cal-ag'); if (ag && !reduce) ag.animate([{ opacity: 0.4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: SPRING_SOFT }); toast(msg); }
-function weekTplHTML() {
-  const w = CALW.same ? CALW.A : CALW.W[CAL.wk]; const sch = calSchede(); const now = wom(new Date());
-  return `<section class="pp-sec"><button type="button" class="cal-chk tap" role="checkbox" aria-checked="${CALW.same}" data-act="calSame"><span class="ck ${CALW.same ? 'on' : ''}">${ic('check', 16, 3)}</span><span class="grow"><b>Settimane tutte uguali</b><small>${CALW.same ? 'Togli la spunta per un mese tipo di 4 settimane' : 'Ogni settimana del mese è diversa'}</small></span></button>
-      ${CALW.same ? '' : `<div class="seg-w full" style="margin-top:12px">${calSegHTML('calwk', [0, 1, 2, 3].map((n) => [String(n), `${n + 1}ª${n === now ? ' · ora' : ''}`]), String(CAL.wk))}</div>`}</section>
-    <section class="pp-sec"><h3 class="title">${CALW.same ? 'Ogni settimana' : `La ${CAL.wk + 1}ª settimana`}</h3>${w.map((p, i) => { const sk = p.tr && sch.find((x) => x.id === p.tr); const extra = [p.k ? `${calK(p.k)} kcal` : '', p.free ? (p.free === 'cena' ? 'cena libera' : 'pranzo libero') : '', p.sp ? 'spesa' : ''].filter(Boolean).join(' · ');
-      return `<button type="button" class="prow tap tap-soft" data-act="calTpl" data-i="${i}"><span class="pico cal-wd">${WD_S[i]}</span><span class="grow"><b>${sk ? esc(sk.name) : 'Riposo'}${sk && p.at ? ` <em>· ${p.at}</em>` : ''}</b><small>${FOOD[p.fo].t}${extra ? ` · ${extra}` : ''}</small></span>${ic('pencil', 16, 2)}</button>`; }).join('')}</section>`;
-}
 function renderCal(first = false) {
   const v = $('#calv'); if (!v) return; const y = v.scrollTop;
-  const body = CAL.view === 'tipo' ? weekTplHTML() : `<section class="pp-sec cal-top">${CAL.view === 'mese' ? monthHTML() : weekHTML()}</section><div class="cal-ag">${agendaHTML()}</div>`;
+  const body = `<section class="pp-sec cal-top">${CAL.view === 'mese' ? monthHTML() : weekHTML()}</section><div class="cal-ag">${agendaHTML()}</div>`;
   v.innerHTML = `<div class="pp-in">
     <div class="cal-bar"><button type="button" class="back on glassbox tap" data-r="17" data-act="calClose" aria-label="Chiudi">${ic('back', 22, 2)}</button>
-      <div class="acts glassbox" data-r="17"><button type="button" class="tap" data-act="calNtf" aria-label="Avvisi">${ic('bell', 22, 1.75)}</button><button type="button" class="tap" data-act="topImp" aria-label="Un imprevisto">${ic('bolt', 22, 1.75)}<span class="dot imp-dot ${imprev().size ? 'on' : ''}"></span></button><button type="button" class="tap" data-act="calAdd" aria-label="Aggiungi un impegno">${ic('plus', 22, 1.75)}</button></div></div>
+      <div class="acts glassbox" data-r="17"><button type="button" class="tap" data-act="calNtf" aria-label="Avvisi">${ic('bell', 22, 1.75)}</button><button type="button" class="tap" data-act="calAdd" aria-label="Aggiungi un impegno">${ic('plus', 22, 1.75)}</button></div></div>
     <h2 class="display cal-h">Calendario</h2>
-    <div class="seg-w full">${calSegHTML('calv', [['giorni', 'Giorni'], ['mese', 'Mese'], ['tipo', 'Settimana tipo']], CAL.view)}</div>
+    <div class="seg-w full">${calSegHTML('calv', [['giorni', 'Giorni'], ['mese', 'Mese']], CAL.view)}</div>
     ${body}</div>`;
   sqScan(v); segsIn(v); v.scrollTop = y;
   if (first && !reduce) [...$('.pp-in', v).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 60, easing: SPRING_SOFT, fill: 'backwards' }));
@@ -1059,26 +1079,12 @@ function sheetEv(id) {
       ${e ? `<div class="cal-2"><button type="button" class="btn tonal tap" data-r="20" data-act="ceHide">${ic('eye', 18, 2)}${e.hide ? 'Mostra' : 'Nascondi'}</button><button type="button" class="btn danger tap" data-r="20" data-act="ceDel">${ic('trash', 18, 2)}Elimina</button></div>` : ''}`,
     onOpen: () => { if (!e) setTimeout(() => $('#ce-t')?.focus(), 360); } });
 }
-// il foglio di un giorno della settimana tipo
-let CALT = null;
-function sheetTpl(i) {
-  const wk = CALW.same ? null : CAL.wk; const src = wk == null ? CALW.A : CALW.W[wk]; CALT = { wk, i, ...src[i] };
-  const sch = calSchede(); const more = wk != null;
-  const ch = (act, v, l, on) => `<button type="button" class="chip tap ${on ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
-  const body = `${pbox('Allenamento', `<div class="chips">${ch('ctTr', '', 'Riposo', !CALT.tr)}${sch.map((x) => ch('ctTr', esc(x.id), esc(x.name), CALT.tr === x.id)).join('')}</div>
-      <div class="fields one ct-at" ${CALT.tr ? '' : 'hidden'}><label class="fld" data-r="18"><span>Ora</span><input type="time" id="ct-at" value="${CALT.at || '18:30'}"></label></div>`)}
-    ${pbox('Alimentazione', `<div class="chips">${Object.entries(FOOD).map(([v, f]) => ch('ctFo', v, f.t.replace('Giorno di ', '').replace('Giorno ', '').replace(/^./, (c) => c.toUpperCase()), CALT.fo === v)).join('')}</div>
-      ${more ? `<div class="fields one"><label class="fld" data-r="18"><span>Calorie del giorno</span><input id="ct-k" inputmode="numeric" placeholder="${FOOD[CALT.fo].k ? calK(FOOD[CALT.fo].k) : '–'}" value="${CALT.k ?? ''}" autocomplete="off"></label></div>` : ''}`)}
-    ${more ? `${pbox('Pasto libero', `<div class="chips">${[['', 'Nessuno'], ['pranzo', 'Pranzo'], ['cena', 'Cena']].map(([v, l]) => ch('ctFree', v, l, (CALT.free || '') === v)).join('')}</div>`)}
-      ${pbox('Altro', `<button type="button" class="cal-chk tap" role="checkbox" aria-checked="${Boolean(CALT.sp)}" data-act="ctSp"><span class="ck ${CALT.sp ? 'on' : ''}">${ic('check', 16, 3)}</span><span class="grow"><b>Giorno della spesa</b></span></button>
-        <input class="input" id="ct-note" placeholder="Una nota per questo giorno" value="${esc(CALT.note || '')}" autocomplete="off" aria-label="Nota">`)}` : ''}
-    <button type="button" class="btn green block tap" data-r="20" data-act="ctSave">${ic('check', 18, 2.4)}Salva</button>`;
-  openSheet({ title: `${WD_L[i]}${more ? ` · ${wk + 1}ª settimana` : ''}`, body });
-}
 const chipPick = (el) => $$('.chip', el.parentElement).forEach((c) => { const on = c === el; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
 document.addEventListener('click', (e) => {
+  // appena aperto, un secondo tocco «fantasma» (lo stesso dito) non deve premere nulla nel calendario
+  if (performance.now() - CAL_T0 < 500 && e.target.closest('#calv')) { e.stopPropagation(); e.preventDefault(); return; }
   const el = e.target.closest('[data-act^="cal"], [data-act^="ce"], [data-act^="ct"], [data-act^="cd"]'); if (!el || !el.closest('#calv, .sheet')) return;
-  const a = el.dataset.act; if (!/^(cal(Close|Ntf|Seg|Step|Month|Day|Ev|Add|Same|Tpl)|cd(Tr|Fo|TrPick|TrSave|Dm|Meal|MealAll|Range|FoSave)|ce(K|Save|Hide|Del)|ct(Tr|Fo|Free|Sp|Save))$/.test(a)) return;
+  const a = el.dataset.act; if (!/^(cal(Close|Ntf|Seg|Step|Month|Day|Ev|Add)|cd(Tr|Fo|TrPick|TrSave|Dm|Meal|MealAll|Range|FoSave)|ce(K|Save|Hide|Del))$/.test(a)) return;
   e.stopPropagation();
   switch (a) {
     case 'calClose': navBack(() => { navDrop((f) => f === closeCalV); closeCalV(); }); break;
@@ -1093,10 +1099,6 @@ document.addEventListener('click', (e) => {
     case 'calEv': sheetEv(el.dataset.id); break;
     case 'calNtf': sheetNotifiche(); break;
     case 'calAdd': sheetEv(null); break;
-    case 'calSame': CALW.same = !CALW.same; saveCalW(); $('.ck', el).classList.toggle('on', CALW.same); el.setAttribute('aria-checked', String(CALW.same)); CAL.wk = wom(dOf(CAL.sel)); setTimeout(() => keepSegs($('#calv'), () => renderCal()), 240); break;
-    case 'ctSp': CALT.sp = !CALT.sp; $('.ck', el).classList.toggle('on', CALT.sp); el.setAttribute('aria-checked', String(CALT.sp)); break;
-    case 'ctFree': CALT.free = el.dataset.v || null; chipPick(el); break;
-    case 'calTpl': sheetTpl(+el.dataset.i); break;
     case 'cdTr': if (!el.disabled) sheetDayTr(); break;
     case 'cdFo': if (!el.disabled) sheetDayFo(); break;
     case 'cdTrPick': CDD.tr = el.dataset.v; $$('#cd-opts .opt').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); { const a = $('.sheet .cd-at'); if (a) a.hidden = !CDD.tr; } break;
@@ -1118,12 +1120,6 @@ document.addEventListener('click', (e) => {
       saveCalE(); closeSheet(); CAL.sel = CALD.d; CAL.month = CALD.d.slice(0, 7); keepSegs($('#calv'), () => renderCal()); toast(CALD.id ? 'Impegno aggiornato' : 'Impegno aggiunto'); break; }
     case 'ceHide': { const x = CALE.find((y) => y.id === CALD.id); x.hide = !x.hide; saveCalE(); closeSheet(); calSelect(CAL.sel); toast(x.hide ? 'Nascosto: resta qui, ma non in Home' : 'Di nuovo visibile'); break; }
     case 'ceDel': CALE = CALE.filter((x) => x.id !== CALD.id); saveCalE(); closeSheet(); keepSegs($('#calv'), () => renderCal()); toast('Impegno eliminato'); break;
-    case 'ctTr': CALT.tr = el.dataset.v || null; chipPick(el); { const f = $('.sheet .ct-at'); if (f) f.hidden = !CALT.tr; } break;
-    case 'ctFo': { CALT.fo = el.dataset.v; chipPick(el); const k = $('#ct-k'); if (k) k.placeholder = FOOD[CALT.fo].k ? calK(FOOD[CALT.fo].k) : '–'; break; }
-    case 'ctSave': { const at = $('#ct-at')?.value; const kv = Number(($('#ct-k')?.value || '').replace(/\D/g, '')) || null; const note = ($('#ct-note')?.value || '').trim();
-      const p = { tr: CALT.tr, at: CALT.tr ? (at || '18:30') : undefined, fo: CALT.fo };
-      if (CALT.wk != null) Object.assign(p, { k: kv || undefined, free: CALT.free || undefined, sp: CALT.sp || undefined, note: note || undefined });
-      (CALT.wk == null ? CALW.A : CALW.W[CALT.wk])[CALT.i] = p; saveCalW(); closeSheet(); keepSegs($('#calv'), () => renderCal()); toast(`${WD_L[CALT.i]} aggiornato`); break; }
     default: break;
   }
 }, true);
