@@ -1579,7 +1579,7 @@ svg.body .mu.s { fill: color-mix(in srgb, var(--g) 38%, var(--s1)); }
 .sw-laps i { font-style: normal; color: var(--tx2); }
 /* le chip dentro le sezioni bianche: un tono sopra */
 .mr-sec .chip, .block .chip, .fan-sec .chip { background: var(--s2); }
-.mr-sec .chip.on { background: var(--g); }
+.mr-sec .chip.on, .block .chip.on, .fan-sec .chip.on { background: var(--g); color: var(--g-ink); }
 /* la scheda nel mazzo: tutte della stessa misura; il nome al massimo su due righe, la lista si taglia */
 .sk-open { min-height: 0; overflow: hidden; }
 .sk-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
