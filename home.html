@@ -41,6 +41,24 @@ html.day-off .dm.skipped .dm-bg { filter: saturate(.15); }
 .ib[data-stroke] { --sq-stroke: transparent; --sq-sw: 2px; }
 .ib.has-ph { background-size: cover; background-position: center; --sq-stroke: rgba(255, 255, 255, .6); }
 .meal.empty .ib.on-c { background: var(--s2); color: var(--tx); }
+
+/* il registro giornaliero: un pop-up davanti a tutto (non una tendina) */
+.rpop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 18px; background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); opacity: 0; transition: opacity .4s var(--ease-out); }
+.rpop.on { opacity: 1; }
+.rpop-card { width: min(400px, 100%); max-height: calc(100svh - 36px); overflow-y: auto; padding: 22px 18px 12px; background: var(--s1); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); transform: translateY(22px) scale(.94); transition: transform .7s var(--spring); }
+.rpop.on .rpop-card { transform: none; }
+.rpop-top { display: flex; align-items: center; gap: 10px; }
+.rpop-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--g-soft); color: var(--g); }
+.rpop-h { margin: 16px 2px 4px; font: 400 30px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.01em; }
+.rpop-s { margin: 0 2px 16px; }
+.rpop-q { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+.rq-l { display: flex; align-items: center; gap: 6px; margin: 0 2px 8px; }
+.rq-l b { font-size: 15px; font-weight: 600; }
+.rq-l small { font-size: 12.5px; color: var(--tx2); }
+.rq-l .check { margin-left: auto; }
+.rpop-later { margin-top: 4px; color: var(--tx2); }
+.rpop-card .btn:disabled { opacity: .38; pointer-events: none; }
+html.rpop-on { overflow: hidden; }
 </style>
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -103,7 +121,7 @@ html.day-off .dm.skipped .dm-bg { filter: saturate(.15); }
     <section class="block" data-r="30" id="reg" data-w="registro">
       <button type="button" class="block-h" data-fold="reg" aria-expanded="true">
         <span class="sec-ic" id="r-ring"></span>
-        <span class="grow"><h2 class="title">Registro giornaliero</h2><p class="sub">Del mattino · <span class="num" id="r-done">2</span> di 3</p></span>
+        <span class="grow"><h2 class="title">Registro giornaliero</h2><p class="sub"><span id="r-when">Del mattino</span> · <span class="num" id="r-done">0</span> di 3</p></span>
         <span class="chev" data-ic="chevD"></span>
       </button>
       <div class="block-b"><div class="block-in" id="reg-list"></div></div>
@@ -172,7 +190,6 @@ const S = {
       { t: 'Pesa 90 g di Herboxa nello shaker asciutto', s: 'Spuntino di domani', done: false },
     ] },
   ],
-  log: { sleep: '7–8', motivation: 4, mood: null },
   // i widget della Home, nell'ordine in cui compaiono; on = visibile
   // (la giornata e il pasto sono fissi in cima: non sono widget)
   widgets: (() => { const def = [{ key: 'task', on: true }, { key: 'registro', on: true }, { key: 'community', on: true }]; try { const w = JSON.parse(localStorage.getItem('livness-home-widget') || 'null'); return w && w.length === 3 ? w : def; } catch { return def; } })(),
@@ -445,7 +462,7 @@ function setStatus(m, status, msg) {
   // fatto (o saltato): dopo un attimo si passa al pasto dopo
   if (status && !isWk(m) && nextMeal()) setTimeout(() => { if (shownMeal().slot === m.slot) { const nx = nextMeal(); if (nx) { S.sel = m.slot; selectMeal(nx.slot, 1); S.sel = null; } } }, 900);
 }
-const toggleEat = () => { const m = shownMeal(); const on = m.status !== 'eaten'; setStatus(m, on ? 'eaten' : null, on ? `${m.label} segnato · buon appetito` : ''); };
+const toggleEat = () => { const m = shownMeal(); const on = m.status !== 'eaten'; setStatus(m, on ? 'eaten' : null, on ? `${m.label} segnato · buon appetito` : ''); if (on && m.kind === 'cena' && !REG.pmS) setTimeout(() => openRegPop('pm'), 1300); };
 
 // tenendo premuto (come il 3D touch) esce un piccolo menu:
 // su «Mangiato» → «Saltato»; su un pasto della fila → «Saltato» se è del piano,
@@ -653,39 +670,78 @@ function toggleTile(tile) {
 }
 
 // =============================================================================
-// Registro giornaliero (mattino)
+// IL REGISTRO GIORNALIERO — un pop-up davanti a tutto: al mattino (la prima volta che apri l'app nel
+// giorno) e alla sera (quando segni la cena). «Più tardi» lo rimanda: solo allora compare come sezione
+// in basso nella Home, finché non lo completi. Resta salvato («livness-registro»).
 // =============================================================================
+const REG_KEY = 'livness-registro';
+const REGQ = {
+  am: { t: 'Il registro del mattino', h: (n) => `Buongiorno, ${n}`, s: 'Tre tocchi e la giornata si regola su di te.', i: 'sun', when: 'Del mattino',
+    q: [['sleep', 'Quanto hai dormito', SLEEP, null, 'ore'], ['motivation', 'Motivazione', [1, 2, 3, 4, 5], ['Poca', 'Tanta']], ['mood', 'Come ti senti', [1, 2, 3, 4, 5], ['Male', 'Benissimo']]] },
+  pm: { t: 'Il registro della sera', h: (n) => `Com'è andata, ${n}?`, s: 'Un minuto per chiudere la giornata.', i: 'star', when: 'Della sera',
+    q: [['day', 'La giornata', [1, 2, 3, 4, 5], ['Male', 'Benissimo']], ['energy', 'Energia', [1, 2, 3, 4, 5], ['Poca', 'Tanta']], ['plan', 'Il piano', ['Seguito', 'Quasi', 'Saltato'], null]] },
+};
+let REG = (() => { let r = null; try { r = JSON.parse(localStorage.getItem(REG_KEY) || 'null'); } catch {} return r && r.day === calToday() ? r : { day: calToday(), am: {}, pm: {}, amS: null, pmS: null }; })();
+const saveReg = () => { try { localStorage.setItem(REG_KEY, JSON.stringify(REG)); } catch {} };
+const regDone = (k) => REGQ[k].q.filter(([n]) => REG[k][n] != null).length;
+// quale registro va nella sezione in basso: quello rimandato e non ancora completo
+const regPending = () => (['pm', 'am'].find((k) => REG[`${k}S`] === 'later'));
+const regQHTML = (k, pre) => REGQ[k].q.map(([n, l, opts, ends, unit]) => `<div class="rq"><div class="rq-l"><b>${l}</b>${unit ? `<small>${unit}</small>` : ''}<span class="check sm ${REG[k][n] != null ? 'on' : ''}" data-ok="${pre}${n}" aria-hidden="true">${checkSvg(13)}</span></div>
+  <div class="seg-w full">${segHTML(`${pre}${n}`, opts, REG[k][n])}${ends ? `<div class="seg-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>` : ''}</div></div>`).join('');
+// le seg di un registro: quello scelto, il pallino che scivola, la spunta
+function regSync(root, k, pre, animate = true) {
+  REGQ[k].q.forEach(([n]) => { const seg = $(`.seg[data-seg="${pre}${n}"]`, root); if (!seg) return; const v = REG[k][n];
+    const btns = $$('button', seg); const on = btns.find((b) => b.dataset.v === String(v)); const ind = $('.seg-ind', seg);
+    btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-pressed', String(b === on)); });
+    if (on) { const was = ind.classList.contains('on'); ind.classList.add('on'); liquid(ind, on, animate && was); } else ind.classList.remove('on');
+    const ok = $(`[data-ok="${pre}${n}"]`, root); if (ok) { if (animate && v != null && !ok.classList.contains('on')) popCheck(ok); ok.classList.toggle('on', v != null); } });
+}
+// il pop-up
+function openRegPop(k) {
+  const R = REGQ[k]; closeRegPop(true);
+  document.body.insertAdjacentHTML('beforeend', `<div class="rpop" id="rpop" role="dialog" aria-modal="true" aria-label="${R.t}" data-k="${k}"><div class="rpop-card" data-r="34">
+    <div class="rpop-top"><span class="rpop-ic">${ic(R.i, 22, 2)}</span><span class="eyebrow">${R.t}</span></div>
+    <h2 class="rpop-h">${esc(R.h(S.name))}</h2><p class="sub rpop-s">${R.s}</p>
+    <div class="rpop-q">${regQHTML(k, 'rp-')}</div>
+    <button type="button" class="btn green block tap" data-r="20" data-act="rpDone" ${regDone(k) === 3 ? '' : 'disabled'}>${ic('check', 18, 2.4)}Fatto</button>
+    <button type="button" class="btn ghost block tap rpop-later" data-act="rpLater">Più tardi</button></div></div>`);
+  const pop = $('#rpop'); sqScan(pop); document.documentElement.classList.add('rpop-on');
+  requestAnimationFrame(() => { regSync(pop, k, 'rp-', false); pop.classList.add('on'); });
+  if (!reduce) [...$('.rpop-card', pop).children].forEach((c, n) => c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 160 + n * 55, easing: SPRING, fill: 'backwards' }));
+}
+function closeRegPop(now = false) {
+  const pop = $('#rpop'); if (!pop) return; document.documentElement.classList.remove('rpop-on');
+  if (now || reduce) { pop.remove(); return; } pop.classList.remove('on'); setTimeout(() => pop.remove(), 420);
+}
+// la sezione in basso (solo se rimandato)
 function renderReg() {
-  const L = S.log;
-  const item = (key, label, ctrl) => `<div class="tile reg" data-r="22"><div class="reg-l">${label}<span class="check sm" data-ok="${key}" aria-hidden="true">${checkSvg(13)}</span></div>${ctrl}</div>`;
-  $('#reg-list').innerHTML = `
-    ${item('sleep', 'Sonno', `<div class="seg-w">${segHTML('sleep', SLEEP, L.sleep)}</div>`)}
-    ${item('motivation', 'Motivazione', `<div class="seg-w">${segHTML('motivation', [1, 2, 3, 4, 5], L.motivation)}<div class="seg-ends"><span>Poca</span><span>Tanta</span></div></div>`)}
-    ${item('mood', 'Come ti senti', `<div class="seg-w">${segHTML('mood', [1, 2, 3, 4, 5], L.mood)}<div class="seg-ends"><span>Male</span><span>Benissimo</span></div></div>`)}`;
-  sqScan($('#reg')); syncReg(false);
+  const k = regPending(); const reg = $('#reg'); if (!reg) return;
+  const w = S.widgets.find((x) => x.key === 'registro');
+  reg.hidden = !k || (w && !w.on); if (!k) return;
+  $('#r-when').textContent = REGQ[k].when;
+  $('#reg-list').innerHTML = REGQ[k].q.map(([n, l, opts, ends, unit]) => `<div class="tile reg" data-r="22"><div class="reg-l">${l}${unit ? ` <small>(${unit})</small>` : ''}<span class="check sm ${REG[k][n] != null ? 'on' : ''}" data-ok="rs-${n}" aria-hidden="true">${checkSvg(13)}</span></div>
+    <div class="seg-w">${segHTML(`rs-${n}`, opts, REG[k][n])}${ends ? `<div class="seg-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>` : ''}</div></div>`).join('');
+  sqScan(reg); syncReg(false);
 }
 function syncReg(animate = true) {
-  const L = S.log; const reg = $('#reg');
-  if (!reg) return 3; // registro completato e già tolto dalla pagina
-  $$('.seg', reg).forEach((seg) => {
-    const name = seg.dataset.seg; const v = L[name];
-    const btns = $$('button', seg); const on = btns.find((b) => b.dataset.v === String(v));
-    btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-pressed', String(b === on)); });
-    const ind = $('.seg-ind', seg);
-    if (on) { const was = ind.classList.contains('on'); ind.classList.add('on'); liquid(ind, on, animate && was); } else ind.classList.remove('on');
-    const ok = $(`[data-ok="${name}"]`);
-    if (animate && v != null && !ok.classList.contains('on')) popCheck(ok);
-    ok.classList.toggle('on', v != null);
-  });
-  const done = ['sleep', 'motivation', 'mood'].filter((k) => L[k] != null).length;
-  $('#r-done').textContent = done; setRing($('#r-ring'), done / 3);
+  const k = regPending(); const reg = $('#reg'); if (!k || !reg || reg.hidden) return 3;
+  regSync(reg, k, 'rs-', animate);
+  const done = regDone(k); $('#r-done').textContent = done; setRing($('#r-ring'), done / 3);
   return done;
 }
 function closeReg() {
   const el = $('#reg'); if (!el || el.dataset.closing) return; el.dataset.closing = '1'; const h = el.offsetHeight;
-  el.animate([{ height: `${h}px`, opacity: 1, marginTop: '16px', transform: 'scale(1)' }, { height: '0px', opacity: 0, marginTop: '0px', transform: 'scale(.96)' }], { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => el.remove();
+  el.animate([{ height: `${h}px`, opacity: 1, transform: 'scale(1)' }, { height: '0px', opacity: 0, transform: 'scale(.96)' }], { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => { el.hidden = true; delete el.dataset.closing; el.getAnimations().forEach((a) => a.cancel()); renderReg(); };
 }
-
+// una scelta nel registro (pop-up «rp-…» o sezione «rs-…»)
+function regPick(name, v0) {
+  const pre = name.slice(0, 3); const n = name.slice(3); const inPop = pre === 'rp-';
+  const k = inPop ? $('#rpop').dataset.k : regPending(); if (!k) return;
+  const isNum = typeof REGQ[k].q.find(([x]) => x === n)[2][0] === 'number'; const v = isNum ? Number(v0) : v0;
+  REG[k][n] = REG[k][n] === v ? null : v; saveReg();
+  if (inPop) { regSync($('#rpop'), k, 'rp-'); $('#rpop [data-act="rpDone"]').disabled = regDone(k) < 3; return; }
+  if (syncReg() === 3) setTimeout(() => { if (regDone(k) < 3) return; REG[`${k}S`] = 'done'; saveReg(); toast(`${REGQ[k].t.replace('Il r', 'R')} completato`); closeReg(); }, 700);
+}
 // =============================================================================
 // Finestre dal basso
 // =============================================================================
@@ -695,7 +751,7 @@ let wEdit = false;
 const saveW = () => { try { localStorage.setItem('livness-home-widget', JSON.stringify(S.widgets)); } catch {} };
 function applyWidgets(first = false) {
   const box = $('#hw');
-  S.widgets.forEach((w) => { const el = $(WIDGETS[w.key].el); if (!el) return; box.appendChild(el); el.hidden = !w.on;
+  S.widgets.forEach((w) => { const el = $(WIDGETS[w.key].el); if (!el) return; box.appendChild(el); el.hidden = !w.on || (w.key === 'registro' && !regPending());
     if (first && !w.open) { el.classList.add('closed'); $('.block-h', el)?.setAttribute('aria-expanded', 'false'); $('.block-b', el).style.height = ''; } });
 }
 // tenendo premuta l'intestazione di un widget: tenerlo sempre aperto, o tornare chiuso di default
@@ -974,12 +1030,9 @@ document.addEventListener('click', (e) => {
     }
     case 'addTask': sheetTask(); break;
     case 'sfDel': el.closest('.sub-i').remove(); break;
-    case 'seg': {
-      const k = d.name; const v = k === 'sleep' ? d.v : Number(d.v);
-      S.log[k] = k === 'sleep' && S.log[k] === v ? null : v;
-      if (syncReg() === 3) setTimeout(() => { if (!$('#reg') || $('#reg').dataset.closing || ['sleep', 'motivation', 'mood'].some((x) => S.log[x] == null)) return; toast('Registro del mattino completato'); closeReg(); }, 700);
-      break;
-    }
+    case 'seg': if (/^r[ps]-/.test(d.name)) regPick(d.name, d.v); break;
+    case 'rpDone': { const k = $('#rpop').dataset.k; REG[`${k}S`] = 'done'; saveReg(); closeRegPop(); renderReg(); toast(k === 'am' ? 'Registro del mattino fatto · buona giornata' : 'Registro della sera fatto · buona notte'); break; }
+    case 'rpLater': { const k = $('#rpop').dataset.k; REG[`${k}S`] = 'later'; saveReg(); closeRegPop(); renderReg(); toast('Lo ritrovi in basso, nella Home'); break; }
     case 'close': closeSheet(); break;
     case 'addExtra': {
       const k = $('[data-act="whichOpt"].on')?.dataset.k || NOW_EXTRA;
@@ -998,7 +1051,7 @@ document.addEventListener('click', (e) => {
     case 'editW': if (page !== 2) goPage(2); setWEdit(true); break;
     case 'wDone': setWEdit(false); break;
     case 'wAdd': sheetWAdd(); break;
-    case 'wShow': { const w = S.widgets.find((x) => x.key === d.w); w.on = true; if (d.w === 'registro' && !$('#reg')) toast('Il registro di oggi è già completo'); saveW(); applyWidgets(); closeSheet(); wEditOn($('#hw'), true); break; }
+    case 'wShow': { const w = S.widgets.find((x) => x.key === d.w); w.on = true; if (d.w === 'registro' && !regPending()) toast('Il registro compare qui solo quando lo rimandi'); saveW(); applyWidgets(); closeSheet(); wEditOn($('#hw'), true); break; }
     case 'wHide': { const w = S.widgets.find((x) => x.key === d.w); w.on = false; saveW(); const sec = el.closest('[data-w]'); const go = () => { sec.hidden = true; sec.style.opacity = ''; sec.style.scale = ''; }; if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in' }).onfinish = go; else go(); toast(`${WIDGETS[d.w].label}: tolto · lo rimetti col +`); break; }
     case 'story': openStories(following().filter((n) => person(n)), Number(d.k)); break;
     case 'hcFollow': { const on = !isFollowing(d.n); setFollow(d.n, on); toast(on ? `Segui ${d.n}` : `Non segui più ${d.n}`); break; }
@@ -1086,6 +1139,7 @@ slideTabFrom();
 let rw = 0;
 addEventListener('resize', () => { cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { placeTab(); syncReg(false); }); });
 document.fonts?.ready.then(() => { if (!tabSliding) placeTab(); syncReg(false); sqScan(); });
+if (!REG.amS && !NUOVO) setTimeout(() => openRegPop('am'), 700);
 </script>
 </body>
 </html>

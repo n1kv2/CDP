@@ -201,11 +201,6 @@ html.live-on #b-ntf { display: none; }
 .sk-col .icp { background: rgba(18, 19, 15, .1); color: var(--ink); }
 .sk-col .icp.on { background: var(--ink); color: var(--sc); }
 .sk-col + .sk-col { border-top: 0; padding-top: 4px; }
-/* prima di iniziare, in modifica: una riga per cosa */
-.tk-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.tk-row { display: flex; align-items: center; gap: 8px; }
-.tk-row .input { flex: 1; margin: 0; }
-.tk-row .x { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); color: var(--tx2); }
 
 /* la pagina della settimana */
 .wk-rows { display: flex; flex-direction: column; gap: 8px; }
@@ -252,9 +247,6 @@ html.live-on #b-ntf { display: none; }
 .wkd.on b { color: var(--tx); }
 .wkd.today small { color: var(--g); }
 .wkd.today .wkd-ic { box-shadow: 0 0 0 2px var(--s1), 0 0 0 4px var(--g); }
-.sk-dots { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
-.skd { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--sc); color: #12130f; }
-.skd.add { background: var(--s2); color: var(--tx2); }
 .sa-rows { display: flex; flex-direction: column; }
 .sa-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 6px 8px; color: var(--tx); text-align: left; border-radius: 14px; }
 .sa-row + .sa-row { border-top: 1px solid var(--hair); border-radius: 0; }
@@ -278,6 +270,41 @@ html.live-on #b-ntf { display: none; }
 .sa-same .grow { flex: 1; }
 .sa-blk .chips.scroll { margin: 0 0 6px; }
 .sa-blk .seg-w { margin-bottom: 6px; }
+
+/* il «quanto» di un esercizio o di un blocco: cosa misuri, poi il numero e l'unità */
+.q-k { margin-bottom: 10px; }
+.q-row { display: flex; align-items: stretch; gap: 8px; }
+.q-row .fld { flex: 1; min-width: 0; }
+.q-row .chips { flex: none; flex-direction: column; gap: 6px; justify-content: center; }
+.q-row .chips .chip { height: 30px; }
+.q-lim { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; background: var(--s2); }
+.q-limv, .q-kg { margin-top: 8px; }
+.q-lim .grow { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.q-lim b { font-size: 15px; font-weight: 500; }
+.q-lim small { font-size: 12.5px; color: var(--tx2); }
+/* prima di iniziare, in modifica: una lista da spuntare e un campo per aggiungere */
+.tk-list { display: flex; flex-direction: column; }
+.tk-i { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 4px 2px; }
+.tk-i + .tk-i { border-top: 1px solid var(--hair); }
+.tk-i .grow { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; }
+.tk-x { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--s2); color: var(--tx2); }
+.tk-add { margin-top: 8px; }
+/* la tastiera aperta: spazio sotto, per portare il campo in vista */
+#mreel.kb .mr { padding-bottom: 50vh; }
+
+/* le schede in anteprima: piccole card colorate che scorrono di lato */
+.skps { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 16px 14px; }
+.skps::-webkit-scrollbar { display: none; }
+.skp { flex: none; width: 148px; min-height: 128px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 12px 12px 14px; background: var(--sc); color: #12130f; text-align: left; }
+.skp-top { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: auto; }
+.skp small { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .65; }
+.skp-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(18, 19, 15, .12); }
+.skp b { font: 400 19px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); margin-top: 14px; }
+.skp em { font-style: normal; font-size: 12px; opacity: .7; white-space: nowrap; }
+.skp.add { background: var(--s2); color: var(--tx2); justify-content: center; align-items: center; gap: 8px; }
+.skp.add b { margin: 0; font: 600 14px var(--f-ui, inherit); }
+.skp.add .skp-ic { background: var(--g-soft); color: var(--g); }
+.skp.holding, .sk-r.holding { transform: scale(.97); transition: transform .3s var(--spring); }
 </style>
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -529,7 +556,7 @@ function estMin(s) {
   return Math.max(5, Math.round(t / 5) * 5);
 }
 const nSets = (s) => s.items.filter((x) => !x.warm).reduce((n, x) => n + x.sets, 0);
-const itemQ = (x, gym) => (x.warm ? x.reps : x.sets > 1 ? `${x.sets} × ${x.reps}` : x.reps) + (!x.warm && x.rest && x.sets > 1 ? ` · pausa ${fmtRest(x.rest)}` : '') + (gym && KG[x.name] ? ` · ${fmtN(KG[x.name].at(-1))} kg` : '');
+const itemQ = (x, gym) => (x.warm ? x.reps : /^giro\b/.test(x.reps) ? `${x.sets} ${x.sets === 1 ? 'giro' : 'giri'}${x.reps.slice(4)}` : x.sets > 1 ? `${x.sets} × ${x.reps}` : x.reps) + (!x.warm && x.rest && x.sets > 1 ? ` · pausa ${fmtRest(x.rest)}` : '') + (gym && KG[x.name] ? ` · ${fmtN(KG[x.name].at(-1))} kg` : '');
 const nItems = (s) => s.items.filter((x) => !x.warm).length;
 const skMeta = (s) => { const n = nItems(s); return `${n} ${isGym(s) ? (n === 1 ? 'esercizio' : 'esercizi') : (n === 1 ? 'blocco' : 'blocchi')} · circa ${estMin(s)} min`; };
 
@@ -696,12 +723,14 @@ function renderSchede() {
     <div class="sa-rows">${w.map((p, i) => { const x = wkSk(p); return `<button type="button" class="sa-row tap tap-soft" data-act="weekDay" data-i="${i}"><span class="sr-d ${i === today ? 'today' : ''}">${WD_S[i]}</span><span class="sr-ic ${x ? '' : 'off'}" style="--sc:${x ? scol(x.c) : 'var(--s2)'}">${ic(x ? skIc(x) : 'sun', 15, 2)}</span><span class="grow ${x ? '' : 'is-rest'}">${x ? esc(x.name) : 'Riposo'}</span><span class="sr-t num">${x ? p.at || '18:30' : ''}</span>${ic('chevR', 15, 2)}</button>`; }).join('')}</div>
     <div class="sa-same"><span class="grow">Tutte le settimane uguali</span>${switchHTML(CALW.same, 'data-act="wkSame" aria-label="Tutte le settimane uguali"')}</div>`;
   // le schede: il riassunto in pallini, aperta la lista (filtri, preferite, nuova)
-  const dots = `<div class="sk-dots">${all.map((x) => `<button type="button" class="skd tap" data-act="openSk" data-id="${x.id}" style="--sc:${scol(x.c)}" aria-label="${esc(x.name)}">${ic(skIc(x), 16, 2)}</button>`).join('')}<button type="button" class="skd add tap" data-act="newSk" aria-label="Nuova scheda">${ic('plus', 16, 2.4)}</button></div>`;
+  const dots = `<div class="skps">${all.map((x) => `<button type="button" class="skp tap" data-r="22" data-act="openSk" data-id="${x.id}" data-sk="${x.id}" style="--sc:${scol(x.c)}" aria-label="${esc(x.name)}, tieni premuto per le altre azioni">
+      <span class="skp-top"><small>${(SPORTS[x.sport] || SPORTS.altro).l}</small><span class="skp-ic">${ic(skIc(x), 16, 2)}</span></span><b>${esc(x.name)}</b><em>${nItems(x)} ${isGym(x) ? (nItems(x) === 1 ? 'esercizio' : 'esercizi') : (nItems(x) === 1 ? 'blocco' : 'blocchi')} · ${estMin(x)} min</em></button>`).join('')}
+    <button type="button" class="skp add tap" data-r="22" data-act="newSk"><span class="skp-ic">${ic('plus', 18, 2.4)}</span><b>Nuova scheda</b></button></div>`;
   const sports = [...new Set(all.filter((x) => !isGym(x)).map((x) => x.sport))];
   const F = [['', 'Tutte', () => true], ['fav', 'Preferite', (x) => x.fav], ['gym', 'Palestra', (x) => isGym(x)], ...sports.map((k) => [k, (SPORTS[k] || SPORTS.altro).l, (x) => x.sport === k])];
   const fc = F.find(([k]) => k === ui.lf) || F[0]; const list = all.filter(fc[2]);
   const skBody = `<div class="chips scroll">${F.map(([k, l, f]) => `<button type="button" class="chip tap ${fc[0] === k ? 'on' : ''}" data-act="lf" data-v="${k}" aria-pressed="${fc[0] === k}">${l}<span class="n">${all.filter(f).length}</span></button>`).join('')}</div>
-    <div class="sa-rows">${list.map((x) => `<div class="sa-row sk-r"><button type="button" class="sr-main tap tap-soft" data-act="openSk" data-id="${x.id}"><span class="sr-ic" style="--sc:${scol(x.c)}">${ic(skIc(x), 15, 2)}</span><span class="grow">${esc(x.name)}<small>${skMeta(x)}</small></span></button><button type="button" class="sr-fav tap ${x.fav ? 'on' : ''}" data-act="skFav" data-id="${x.id}" aria-pressed="${Boolean(x.fav)}" aria-label="${x.fav ? 'Togli dalle preferite' : 'Metti tra le preferite'}">${ic('star', 17, 2)}</button></div>`).join('')}
+    <div class="sa-rows">${list.map((x) => `<div class="sa-row sk-r" data-sk="${x.id}"><button type="button" class="sr-main tap tap-soft" data-act="openSk" data-id="${x.id}"><span class="sr-ic" style="--sc:${scol(x.c)}">${ic(skIc(x), 15, 2)}</span><span class="grow">${esc(x.name)}<small>${skMeta(x)}</small></span></button><button type="button" class="sr-fav tap ${x.fav ? 'on' : ''}" data-act="skFav" data-id="${x.id}" aria-pressed="${Boolean(x.fav)}" aria-label="${x.fav ? 'Togli dalle preferite' : 'Metti tra le preferite'}">${ic('star', 17, 2)}</button></div>`).join('')}
       <button type="button" class="sa-row tap tap-soft sr-new" data-act="newSk"><span class="sr-ic">${ic('plus', 15, 2.4)}</span><span class="grow">Nuova scheda</span></button></div>`;
   $('#v-schede').innerHTML = `<div class="sa">${blk('wk', 'calendar', 'La tua settimana', days, wkBody)}${blk('sk', 'dumbbell', 'Le tue schede', dots, skBody)}</div>`;
   sqScan($('#v-schede')); refreshSegs($('#v-schede'));
@@ -809,9 +838,9 @@ function skDetail(s) {
           ${E ? `<button type="button" class="x tap" data-act="xDel" data-id="${x.id}" aria-label="Togli ${esc(x.name)}">${ic('x', 16, 2.4)}</button>` : ic('chevR', 18, 2)}
         </div>`).join('') || `<p class="sub" style="margin:0 4px 6px">Ancora niente: ${gym ? 'aggiungi il primo esercizio' : 'aggiungi il primo blocco (es. 10 vasche, 5 km, slalom tra i coni)'}.</p>`}</div>
       ${E ? `<button type="button" class="btn tonal block tap xrows-add" data-r="20" data-act="xAdd">${ic('plus', 18, 2.4)}${gym ? 'Aggiungi un esercizio' : 'Aggiungi un blocco'}</button>` : ''}</section>
-    ${E ? `<section class="mr-sec" data-r="28"><h3 class="title">Prima di iniziare</h3><p class="sub">Cosa preparare o ricordarti: lo vedi quando tocchi Inizia</p>
-      <div class="tk-rows">${(s.tasks || []).map((t, k) => `<div class="tk-row"><input class="input tk-in" data-k="${k}" value="${esc(t)}" maxlength="60" placeholder="Es. Borraccia, asciugamano" aria-label="Cosa da fare ${k + 1}" autocomplete="off"><button type="button" class="x tap" data-act="tkDel" data-k="${k}" aria-label="Togli">${ic('x', 16, 2.4)}</button></div>`).join('')}</div>
-      <button type="button" class="btn tonal block tap xrows-add" data-r="20" data-act="tkAdd">${ic('plus', 18, 2.4)}Aggiungi una cosa da fare</button></section>` : ''}
+    ${E ? `<section class="mr-sec" data-r="28"><h3 class="title">Prima di iniziare</h3><p class="sub">Cosa preparare: lo vedi quando tocchi Inizia</p>
+      <div class="tk-list">${(s.tasks || []).filter(Boolean).map((t, k) => `<div class="tk-i"><span class="check sm" aria-hidden="true">${checkSvg(13)}</span><span class="grow">${esc(t)}</span><button type="button" class="tk-x tap" data-act="tkDel" data-k="${k}" aria-label="Togli ${esc(t)}">${ic('x', 15, 2.2)}</button></div>`).join('')}</div>
+      <div class="sub-add tk-add"><input class="input" id="tk-new" maxlength="60" placeholder="Es. borraccia, asciugamano" autocomplete="off" enterkeyhint="done" aria-label="Una cosa da fare"><button type="button" class="ib tap" data-r="14" data-act="tkAdd" aria-label="Aggiungi">${ic('plus', 20, 2.4)}</button></div></section>` : ''}
     ${s.tasks?.length && !E ? `<section class="mr-sec" data-r="28"><h3 class="title">Prima di iniziare</h3>${s.tasks.map((t, k) => { const on = TASKS.has(`${s.id}:${k}`); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="skTask" data-k="${s.id}:${k}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(t)}</b></span></button></div>`; }).join('')}</section>` : ''}
     ${E ? '' : `<section class="mr-sec" data-r="28"><h3 class="title">Le ultime volte</h3>${hist.length ? hist.map(histRow).join('') : '<p class="sub" style="margin:-4px 2px 4px">Ancora mai fatta.</p>'}</section>`}
     ${E ? `<button type="button" class="btn green block tap" data-r="20" data-act="editDone">${ic('check', 18, 2.4)}Fatto</button>` : ''}`;
@@ -964,9 +993,9 @@ function closeDetailV() {
   if (typeof FROM_HOME !== 'undefined' && FROM_HOME && !LIVE_OPEN) { goHome(); return; }
   RENDER[part](); setTopActions(TOP[part](), false);
 }
-function saveName() { const inp = $('#sk-name'); if (!inp || DET?.kind !== 'sk') return; const s = sk(DET.id); if (!s) return; const v = inp.value.trim(); if (v && v !== s.name) { s.name = v; saveSK(); } readTasks(s, true); }
+function saveName() { const inp = $('#sk-name'); if (!inp || DET?.kind !== 'sk') return; const s = sk(DET.id); if (!s) return; const v = inp.value.trim(); if (v && v !== s.name) { s.name = v; saveSK(); } readTasks(s); }
 // le cose da fare prima di iniziare, lette dai campi (le vuote si tolgono quando chiudi la modifica)
-function readTasks(s, clean = false) { const ins = $$('#mreel .tk-in'); if (!ins.length && !clean) return; if (ins.length) s.tasks = ins.map((x) => x.value.trim()); if (clean) s.tasks = (s.tasks || []).filter(Boolean); saveSK(); }
+function readTasks(s) { const v = $('#tk-new')?.value.trim(); if (v) { (s.tasks ||= []).push(v); $('#tk-new').value = ''; } s.tasks = (s.tasks || []).filter(Boolean); saveSK(); }
 function toggleEdit(force) {
   saveName(); ui.edit = force ?? !ui.edit;
   const el = $('#mreel'); const y = el.scrollTop; renderDetail(); el.scrollTop = y;
@@ -993,21 +1022,66 @@ function sheetInfo(s, x) {
 // ---- modifica un esercizio o un blocco -------------------------------------------------------
 function stepperHTML(key, label, sub, v, fmt) { return `<div class="stepper" data-r="18"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="ctl"><button type="button" class="ib tap" data-act="step" data-k="${key}" data-d="-1" aria-label="Meno">${ic('minus', 18, 2.2)}</button><span class="v" id="st-${key}">${fmt(v)}</span><button type="button" class="ib tap" data-act="step" data-k="${key}" data-d="1" aria-label="Più">${ic('plus', 18, 2.2)}</button></span></div>`; }
 const STEP = { sets: [1, 12, 1, (v) => String(v)], rest: [0, 300, 15, (v) => (v ? fmtRest(v) : 'niente')] };
+// cosa si misura in un esercizio o in un blocco: così l'app capisce (30 secondi = un tempo, 400 m = una distanza)
+const MEAS_GYM = [['reps', 'Ripetizioni'], ['time', 'A tempo']];
+const MEAS_SP = [['dist', 'Distanza'], ['time', 'Tempo'], ['vasche', 'Vasche'], ['giri', 'Giri'], ['altro', 'A parole']];
+const UNITS = { dist: [['m', 'metri'], ['km', 'km']], time: [['s', 'secondi'], ['min', 'minuti']] };
+const MEAS_DEF = { corsa: 'dist', bici: 'dist', escursione: 'dist', nuoto: 'vasche', calcio: 'giri' };
+const num = (v) => String(v).replace('.', ',');
+// dal testo salvato («400 m in 60 secondi») ai pezzi, per modificarlo
+function parseQ(reps, gym) {
+  const t = String(reps || '').trim(); const lo = t.toLowerCase(); const q = { k: gym ? 'reps' : 'altro', n: t, u: '', lim: null };
+  const lm = / (?:in|entro) (\d+(?:[.,]\d+)?)\s*(secondi|minuti)$/.exec(lo); const base = lm ? lo.slice(0, lm.index) : lo;
+  if (lm) q.lim = { n: lm[1], u: lm[2] === 'minuti' ? 'min' : 's' };
+  let m;
+  if ((m = /^(\d+(?:[.,]\d+)?)\s*(secondi|sec|s|")$/.exec(base))) Object.assign(q, { k: 'time', n: m[1], u: 's' });
+  else if ((m = /^(\d+(?:[.,]\d+)?)\s*(minuti|min|')$/.exec(base))) Object.assign(q, { k: 'time', n: m[1], u: 'min' });
+  else if (!gym && (m = /^(\d+(?:[.,]\d+)?)\s*(km|m)$/.exec(base))) Object.assign(q, { k: 'dist', n: m[1], u: m[2] });
+  else if (!gym && (m = /^(\d+)\s*vasche$/.exec(base))) Object.assign(q, { k: 'vasche', n: m[1] });
+  else if (!gym && /^giro$/.test(base)) Object.assign(q, { k: 'giri', n: '' });
+  else if (lm) q.n = t.slice(0, lm.index);
+  return q;
+}
+// dai pezzi al testo che si vede (e che legge l'allenamento in corso)
+function buildQ(q, gym) {
+  const n = String(q.n || '').trim(); if (!n && q.k !== 'giri') return '';
+  const word = q.k === 'time' ? (q.u === 'min' ? 'minuti' : 'secondi') : q.k === 'dist' ? (q.u === 'km' ? 'km' : 'm') : q.k === 'vasche' ? 'vasche' : '';
+  const base = q.k === 'giri' ? 'giro' : word ? `${num(n)} ${word}` : n;
+  return !gym && q.k !== 'time' && q.lim?.n ? `${base} entro ${num(q.lim.n)} ${q.lim.u === 'min' ? 'minuti' : 'secondi'}` : base;
+}
 function sheetEdit(s, x, isNew = false) {
   const gym = isGym(s);
-  ui.add = { sk: s.id, id: x?.id || null, v: { name: x?.name || '', sets: x?.sets ?? (gym ? 3 : 1), reps: x?.reps || '', rest: x?.rest ?? (gym ? 90 : 60), kg: x && KG[x.name] ? KG[x.name].at(-1) : '', note: x ? noteOf(x) : '' } };
+  const q = x ? parseQ(x.reps, gym) : { k: gym ? 'reps' : MEAS_DEF[s.sport] || 'volte', n: '', u: '', lim: null };
+  if (!q.u) q.u = q.k === 'dist' ? (s.sport === 'corsa' || s.sport === 'bici' ? 'km' : 'm') : q.k === 'time' ? (gym ? 's' : 'min') : '';
+  ui.add = { sk: s.id, id: x?.id || null, gym, isNew, q, v: { name: x?.name || '', sets: x?.sets ?? (gym ? 3 : 1), reps: x?.reps || '', rest: x?.rest ?? (gym ? 90 : 60), kg: x && KG[x.name] ? KG[x.name].at(-1) : '', note: x ? noteOf(x) : '' } };
   const v = ui.add.v;
   openSheet({ onOpen: () => { if (!v.name) setTimeout(() => $('#ed-name')?.focus({ preventScroll: true }), 350); }, title: isNew ? (gym ? 'Nuovo esercizio' : 'Nuovo blocco') : 'Modifica',
-    body: `<input class="input" id="ed-name" value="${esc(v.name)}" maxlength="60" placeholder="${gym ? 'Nome dell\'esercizio' : 'Es. Slalom tra i coni'}" aria-label="Nome" autocomplete="off">
-      ${stepperHTML('sets', gym ? 'Serie' : 'Giri', '', v.sets, STEP.sets[3])}
-      <div class="fields ${gym ? '' : 'one'}">
-        <label class="fld" data-r="18"><span>${gym ? 'Ripetizioni' : 'Quanto'}</span><input id="ed-reps" value="${esc(v.reps)}" maxlength="24" placeholder="${gym ? '8–12, oppure 40 s' : 'Es. 400 m, 10 vasche, 5 km, 10 minuti'}" autocomplete="off"></label>
-        ${gym ? `<label class="fld" data-r="18"><span>Peso (kg)</span><input id="ed-kg" inputmode="decimal" value="${v.kg === '' ? '' : fmtN(v.kg)}" placeholder="–" autocomplete="off"></label>` : ''}
-      </div>
-      ${stepperHTML('rest', gym ? 'Pausa tra le serie' : 'Recupero tra i giri', '', v.rest, STEP.rest[3])}
-      <input class="input" id="ed-note" value="${esc(v.note)}" maxlength="200" placeholder="Una nota, se vuoi (es. sedile al 4, presa stretta)" aria-label="Nota" autocomplete="off">
-      <button type="button" class="btn green block tap" data-r="20" data-act="edSave" style="margin-top:6px">${ic('check', 18, 2.4)}${isNew ? 'Aggiungi alla scheda' : 'Salva'}</button>` });
+    body: `<div id="ed-b">${edBody()}</div>` });
 }
+function edBody() {
+  const { gym, q, v, isNew } = ui.add; const M = gym ? MEAS_GYM : MEAS_SP;
+  const chip = (act, val, l, on) => `<button type="button" class="chip tap ${on ? 'on' : ''}" data-act="${act}" data-v="${val}" aria-pressed="${on}">${l}</button>`;
+  const units = UNITS[q.k];
+  const ph = { reps: '8–12', time: gym ? '30' : '10', dist: q.u === 'km' ? '5' : '400', vasche: '10', altro: 'Es. andata e ritorno' }[q.k];
+  const free = q.k === 'reps' || q.k === 'altro';
+  const lab = { reps: 'Ripetizioni', time: 'Quanto tempo', dist: 'Quanta strada', vasche: 'Quante vasche', altro: 'Scrivilo tu' }[q.k];
+  const value = q.k === 'giri' ? '' : `<div class="q-row"><label class="fld" data-r="18"><span>${lab}</span><input id="ed-n" ${free ? '' : 'inputmode="decimal"'} value="${esc(q.n)}" maxlength="24" placeholder="${ph}" autocomplete="off"></label>
+      ${units ? `<div class="chips sm q-u">${units.map(([u, l]) => chip('qU', u, l, q.u === u)).join('')}</div>` : ''}</div>`;
+  const canLim = !gym && q.k !== 'time';
+  const setsL = gym ? 'Quante serie' : q.k === 'giri' ? 'Quanti giri' : 'Quante volte'; const setsW = gym ? 'Serie' : q.k === 'giri' ? 'Giri' : 'Volte';
+  return `${pbox('Il nome', `<input class="input" id="ed-name" value="${esc(v.name)}" maxlength="60" placeholder="${gym ? 'Nome dell\'esercizio' : 'Es. Slalom tra i coni'}" aria-label="Nome" autocomplete="off">`)}
+    ${pbox(gym ? 'Ogni serie' : 'Cosa fai', `<div class="chips sm q-k">${M.map(([k, l]) => chip('qK', k, l, q.k === k)).join('')}</div>${value}
+      ${gym ? `<div class="fields one q-kg"><label class="fld" data-r="18"><span>Peso (kg)</span><input id="ed-kg" inputmode="decimal" value="${v.kg === '' ? '' : fmtN(v.kg)}" placeholder="–" autocomplete="off"></label></div>` : ''}`)}
+    ${pbox(setsL, stepperHTML('sets', setsW, gym ? '' : q.k === 'giri' ? '' : 'Es. 6 volte 400 m', v.sets, STEP.sets[3]))}
+    ${canLim ? pbox('Tempo massimo', `<div class="q-lim" data-r="18"><span class="grow"><b>${q.k === 'giri' ? 'Ogni giro entro un tempo' : 'Entro un tempo'}</b><small>${q.k === 'giri' ? 'Es. 3 giri, ognuno entro 60 secondi' : 'Es. 400 m entro 90 secondi'}</small></span>${switchHTML(Boolean(q.lim), 'data-act="qLim" aria-label="Con un tempo massimo"')}</div>
+      ${q.lim ? `<div class="q-row q-limv"><label class="fld" data-r="18"><span>Entro</span><input id="ed-lim" inputmode="decimal" value="${esc(q.lim.n || '')}" placeholder="60" autocomplete="off"></label><div class="chips sm">${UNITS.time.map(([u, l]) => chip('qLU', u, l, q.lim.u === u)).join('')}</div></div>` : ''}`) : ''}
+    ${pbox(gym ? 'Pausa' : 'Recupero', stepperHTML('rest', gym ? 'Tra le serie' : q.k === 'giri' ? 'Tra un giro e l\'altro' : 'Tra una volta e l\'altra', '', v.rest, STEP.rest[3]))}
+    ${pbox('Nota', `<input class="input" id="ed-note" value="${esc(v.note)}" maxlength="200" placeholder="Se vuoi (es. sedile al 4, presa stretta)" aria-label="Nota" autocomplete="off">`, 'facoltativa')}
+    <button type="button" class="btn green block tap" data-r="20" data-act="edSave">${ic('check', 18, 2.4)}${isNew ? 'Aggiungi alla scheda' : 'Salva'}</button>`;
+}
+// legge i campi prima di ridisegnare il foglio (così non si perde niente)
+function edRead() { const A = ui.add; A.v.name = $('#ed-name')?.value ?? A.v.name; A.v.note = $('#ed-note')?.value ?? A.v.note; if ($('#ed-kg')) A.v.kg = $('#ed-kg').value; A.q.n = $('#ed-n')?.value ?? A.q.n; if (A.q.lim && $('#ed-lim')) A.q.lim.n = $('#ed-lim').value; }
+function edRedraw() { edRead(); const b = $('#ed-b'); if (!b) return; b.innerHTML = edBody(); sqScan(b); }
 // aggiungere un esercizio di palestra: dall'archivio (una ricerca), oppure uno scritto da te
 function sheetAddGym(s) {
   ui.add = { sk: s.id, q: '' };
@@ -1830,8 +1904,8 @@ document.addEventListener('click', (e) => {
     case 'nsSp': ui.nsk.sport = d.v; $$('[data-act="nsSp"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); if (!ui.nsk.ic) $$('[data-act="nsIc"]').forEach((b) => { const on = b.dataset.v === SPORTS[d.v].ic; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break;
     case 'nsIc': ui.nsk.ic = d.v; $$('[data-act="nsIc"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break;
     case 'skIc': { s.ic = d.v; saveSK(); const big = $('#mreel .sk-ic.big'); if (big) big.innerHTML = ic(d.v, 30, 1.7); $$('[data-act="skIc"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); break; }
-    case 'tkAdd': { readTasks(s); (s.tasks ||= []).push(''); saveSK(); const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; const ins = $$('#mreel .tk-in'); ins.at(-1)?.focus({ preventScroll: true }); break; }
-    case 'tkDel': { readTasks(s); s.tasks.splice(Number(d.k), 1); saveSK(); const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; break; }
+    case 'tkAdd': { const v = $('#tk-new')?.value.trim(); if (!v) { $('#tk-new')?.focus(); break; } readTasks(s); const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; $('#tk-new')?.focus({ preventScroll: true }); toast(`${v}: aggiunto`); break; }
+    case 'tkDel': { s.tasks = (s.tasks || []).filter(Boolean); s.tasks.splice(Number(d.k), 1); saveSK(); const el2 = $('#mreel'); const y = el2.scrollTop; renderDetail(); el2.scrollTop = y; break; }
     case 'nsGo': {
       const name = $('#ns-name').value.trim() || `Scheda ${String.fromCharCode(65 + SK.filter((x) => isGym(x)).length)}`;
       const ns = { id: nid('s'), name, sport: ui.nsk.sport, c: ui.nsk.c || 1 + (SK.length % 6), ...(ui.nsk.ic ? { ic: ui.nsk.ic } : {}), items: [], tasks: [], fav: true }; SK.push(ns); saveSK();
@@ -1871,9 +1945,13 @@ document.addEventListener('click', (e) => {
     case 'xAdd': LIVE_ADD = false; if (isGym(s)) sheetAddGym(s); else sheetEdit(s, null, true); break;
     case 'axPick': case 'axOwn': { const t = sk(ui.add.sk); const name = d.act === 'axOwn' ? $('#ax-q').value.trim() : d.n; closeSheet(); setTimeout(() => sheetEdit(t, { name, sets: 3, reps: '10', rest: 90 }, true), 260); break; }
     case 'step': { const [min, max, st, fmt] = STEP[d.k]; const v = ui.add.v; v[d.k] = Math.max(min, Math.min(max, v[d.k] + Number(d.d) * st)); $(`#st-${d.k}`).textContent = fmt(v[d.k]); break; }
+    case 'qK': { edRead(); const q = ui.add.q; q.k = d.v; q.n = ''; if (d.v === 'time') q.lim = null; q.u = d.v === 'dist' ? 'km' : d.v === 'time' ? (ui.add.gym ? 's' : 'min') : ''; edRedraw(); setTimeout(() => $('#ed-n')?.focus({ preventScroll: true }), 50); break; }
+    case 'qU': edRead(); ui.add.q.u = d.v; edRedraw(); break;
+    case 'qLim': edRead(); ui.add.q.lim = ui.add.q.lim ? null : { n: '', u: 's' }; edRedraw(); if (ui.add.q.lim) setTimeout(() => $('#ed-lim')?.focus({ preventScroll: true }), 50); break;
+    case 'qLU': edRead(); ui.add.q.lim.u = d.v; edRedraw(); break;
     case 'edSave': {
       const A = ui.add; const t = sk(A.sk) || { items: [], sport: LIVE?.sport }; const name = $('#ed-name').value.trim(); if (!name) { toast('Dagli un nome'); $('#ed-name').focus(); return; }
-      const reps = $('#ed-reps').value.trim() || (isGym(t) ? '10' : '1'); const kg = $('#ed-kg') ? Number($('#ed-kg').value.replace(',', '.')) || null : null;
+      edRead(); const reps = buildQ(A.q, isGym(t)) || (isGym(t) ? '10' : '1'); const kg = $('#ed-kg') ? Number($('#ed-kg').value.replace(',', '.')) || null : null;
       let x = A.id && t.items.find((y) => y.id === A.id); const isNew = !x;
       if (!x) { x = { id: nid('i') }; t.items.push(x); }
       const note = ($('#ed-note')?.value || '').trim(); Object.assign(x, { name, sets: A.v.sets, reps, rest: A.v.rest, note }); NOTES[name] = note; saveNotes();
@@ -1985,6 +2063,11 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'end-note' && LIVE) { LIVE.feel.note = e.target.value; saveLive(); }
   if (e.target.closest?.('#end-f') && LIVE) { LIVE.feel.f = readFields($('#end-f')); saveLive(); }
 });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'tk-new') { e.preventDefault(); $('[data-act="tkAdd"]')?.click(); } });
+// LA TASTIERA: un campo nella pagina della scheda non deve restare sotto la tastiera. Sotto si aggiunge
+// spazio (così si può scorrere) e il campo viene portato a metà schermo
+document.addEventListener('focusin', (e) => { const el = e.target; const mr = el.closest?.('#mreel'); if (!mr || !el.matches('input, textarea')) return; mr.classList.add('kb'); setTimeout(() => { const vh = window.visualViewport?.height || innerHeight; const y = el.getBoundingClientRect().top - vh * 0.3; if (Math.abs(y) > 8) mr.scrollBy({ top: y, behavior: reduce ? 'auto' : 'smooth' }); }, 320); });
+document.addEventListener('focusout', (e) => { const mr = e.target.closest?.('#mreel'); if (mr) setTimeout(() => { if (!mr.contains(document.activeElement)) mr.classList.remove('kb'); }, 120); });
 // l'ora scritta a mano nel foglio di un giorno della settimana
 document.addEventListener('input', (e) => { if (e.target.id !== 'wkd-at' || !WKD) return; const v = e.target.value.replace(/^0(\d)/, '$1'); if (!v) return; WKD.at = v; $$('[data-act="wkAt"]').forEach((b) => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); $('.wk-own')?.classList.toggle('on', !WK_TIMES.includes(v)); });
 document.addEventListener('change', (e) => {
@@ -2011,15 +2094,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && LI
 const skHold = (el) => { const x = sk(el.dataset.sk); return x ? [{ i: 'star', t: x.fav ? 'Togli dalle preferite' : 'Metti tra le preferite', act: 'hSkFav', data: { id: x.id } }, { i: 'pencil', t: 'Modifica', act: 'hSkEdit', data: { id: x.id } }, { i: 'archive', t: 'Archivia', s: 'La togli dal mazzo', act: 'hSkArc', data: { id: x.id } }, { i: 'trash', t: 'Elimina la scheda', s: x.name, act: 'hSkDel', danger: true, data: { id: x.id } }] : null; };
 holdMenu('#deck > .sk.front:not(.is-live)', skHold);
 holdMenu('#mreel .lrow', skHold);
+holdMenu('#v-schede .skp[data-sk], #v-schede .sk-r[data-sk]', skHold);
 // tenendo premuto l'allenamento in corso: eliminarlo (o terminarlo)
 holdMenu('#deck > .sk.front.is-live', () => (LIVE ? [{ i: 'flag', t: 'Termina', s: 'Vai a com\'è andata', act: 'hLiveEnd' }, { i: 'trash', t: 'Elimina la sessione', s: 'Non resta nello storico', act: 'hLiveDel', danger: true }] : null));
 document.addEventListener('click', (e) => {
   const el = e.target.closest('#peek [data-act^="h"]'); if (!el) return; const id = el.dataset.id; const x = id && sk(id);
   switch (el.dataset.act) {
     case 'hSkEdit': openDetail('sk', id, true); break;
-    case 'hSkFav': x.fav = !x.fav; saveSK(); if (DET?.kind === 'list') renderDetail(); else renderMio(); toast(x.fav ? `${x.name}: tra le preferite` : `${x.name}: tolta dalle preferite`); break;
-    case 'hSkArc': x.archived = true; saveSK(); if (DET?.kind === 'list') renderDetail(); else renderMio(); toast(`${x.name}: archiviata`); break;
-    case 'hSkDel': { const card = $(`#deck > .sk[data-sk="${id}"], #mreel .lrow[data-sk="${id}"]`); const go = () => { SK = SK.filter((y) => y !== x); saveSK(); if (DET?.kind === 'list') renderDetail(); else renderMio(); toast(`${x.name}: eliminata`); }; if (card && !reduce) card.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.85 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); break; }
+    case 'hSkFav': x.fav = !x.fav; saveSK(); if (DET?.kind === 'list') renderDetail(); else RENDER[part](); toast(x.fav ? `${x.name}: tra le preferite` : `${x.name}: tolta dalle preferite`); break;
+    case 'hSkArc': x.archived = true; saveSK(); if (DET?.kind === 'list') renderDetail(); else RENDER[part](); toast(`${x.name}: archiviata`); break;
+    case 'hSkDel': { const card = $(`#deck > .sk[data-sk="${id}"], #mreel .lrow[data-sk="${id}"], #v-schede [data-sk="${id}"]`); const go = () => { SK = SK.filter((y) => y !== x); saveSK(); if (DET?.kind === 'list') renderDetail(); else RENDER[part](); toast(`${x.name}: eliminata`); }; if (card && !reduce) card.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.85 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); break; }
     case 'hLiveEnd': openLive(); setTimeout(endAsk, 300); break;
     case 'hLvSet': case 'hLvAll': case 'hLvSkip': case 'hLvUndo': case 'hLvMove': lvHold(el.dataset.act); break;
     case 'hLiveDel': { const name = LIVE.name; stopRest(); LIVE = null; saveLive(); renderMio(); toast(`${name}: sessione eliminata`); break; }
