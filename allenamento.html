@@ -41,8 +41,9 @@ html.live-on #b-ntf { display: none; }
 .lc-q { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 0 14px; background: var(--s2); color: var(--tx3); }
 .lc-q .input { flex: 1; height: 48px; padding: 0; border: 0; background: none; box-shadow: none; }
 .lc-list { display: flex; flex-direction: column; margin-top: 6px; }
-.lc-c { display: flex; align-items: center; gap: 12px; padding: 13px 6px; border-radius: 14px; text-align: left; color: var(--tx); font-size: 16px; }
-.lc-c + .lc-c { box-shadow: 0 -1px 0 var(--hair); }
+.lc-c { display: flex; align-items: center; gap: 12px; padding: 13px 6px; border-radius: 0; text-align: left; color: var(--tx); font-size: 16px; }
+/* il filo tra un comune e l'altro: dritto (con gli angoli arrotondati si piegava ai lati) */
+.lc-c + .lc-c { border-top: 1px solid var(--hair); }
 .lc-c .grow { flex: 1; }
 .lc-c small { font-size: 13px; color: var(--tx3); font-variant-numeric: tabular-nums; }
 .lc-c.on { color: var(--g); font-weight: 600; } .lc-c.on small { color: var(--g); }
@@ -217,7 +218,7 @@ html.live-on #b-ntf { display: none; }
 </div>
 
 <main class="app allena" id="allena">
-  <header class="top rise" style="--d:0"><button type="button" class="loc tap" data-act="loc" id="loc" aria-label="Dove sei: cambia posizione e distanza"></button></header>
+  <header class="top rise" style="--d:0"><button type="button" class="loc glassbox tap" data-r="17" data-act="loc" id="loc" aria-label="Dove sei: cambia posizione e distanza"></button></header>
   <!-- il selettore al posto del titolo -->
   <nav class="dnav rise" style="--d:1" aria-label="Parti dell'Allenamento"><div class="seg" role="tablist" id="dnav"><span class="seg-ind on" aria-hidden="true"></span>
     <button type="button" role="tab" class="tap" data-act="part" data-v="mio">Il mio allenamento</button>

@@ -456,7 +456,7 @@ function dayDetail(wd, slot) {
     ${recipeSec(r, `day:${wd}:${slot}`)}
     ${alts.length ? `<section class="mr-sec" data-r="28"><h3 class="title">Cambia piatto</h3><p class="sub">Solo questa settimana, oppure ogni ${WD[wd].toLowerCase()}</p>
       <div class="alts">${alts.map((x) => { const dk = x.kcal - r.kcal; return `<button type="button" class="alt tap tap-soft" data-r="22" data-act="swapDay" data-wd="${wd}" data-slot="${slot}" data-id="${x.id}"><img src="${plateSrc(m)}" alt="" width="44" height="44"><b>${esc(x.name)}</b><small>${fmtK(x.kcal)} kcal · ${x.prot} g <span class="d">· ${dk > 0 ? '+' : dk < 0 ? '−' : '±'}${fmtK(Math.abs(dk))}</span></small></button>`; }).join('')}</div></section>` : ''}
-    ${next ? `<button type="button" class="mr-next tap tap-soft" data-r="24" data-act="detDay" data-wd="${wd}" data-slot="${next.slot}"><img src="${plateSrc(next)}" alt="" width="48" height="48"><span class="grow"><small>Il pasto dopo · ${next.label} · ${next.time}</small><b>${esc(dsh(next.dish).name)}</b></span>${ic('chevR', 18, 2)}</button>` : ''}`;
+    `;
 }
 function sheetSwapDay(wd, slot, id) {
   const m = dayPlan(wd).find((x) => x.slot === slot); const x = R[id]; const day = WD[wd].toLowerCase();
@@ -482,7 +482,10 @@ function applySwapDay(wd, slot, id, how) {
 // alternative (solo oggi / ogni giovedì), il pasto dopo.
 // =============================================================================
 let DET = null; // { kind: 'meal'|'dish'|'post', id, src }
-const mrState = (m) => { const nx = nextMeal(); return `${m.status === 'eaten' ? 'Mangiato' : m.status === 'skipped' ? 'Saltato' : nx && nx.slot === m.slot ? 'Prossimo' : 'Più tardi'} · ${m.label} · ${m.time}`; };
+// l'imprevisto segnato dalla Home (mangiato fuori, piatto veloce, poca fame): resta scritto anche qui
+const IMP_L = { fuori: 'mangiato fuori', tempo: 'piatto veloce', fame: 'poca fame' };
+const impTagOf = (slot) => { try { const k = [].concat(JSON.parse(localStorage.getItem('livness-imprevisti-pasti') || '{}')[slot] || [])[0]; return IMP_L[k] || ''; } catch { return ''; } };
+const mrState = (m) => { const nx = nextMeal(); return `${m.status === 'eaten' ? 'Mangiato' : m.status === 'skipped' ? 'Saltato' : nx && nx.slot === m.slot ? 'Prossimo' : 'Più tardi'} · ${m.label} · ${m.time}${impTagOf(m.slot) ? ` · ${impTagOf(m.slot)}` : ''}`; };
 const chipsHTML = (r) => `<div class="mr-chips"><span class="chip-time num">${fmtK(r.kcal)} kcal</span><span class="chip-time num">${r.prot} g proteine</span>${r.min ? `<span class="chip-time num">${ic('clock', 14, 2)}${r.min} min</span>` : ''}</div>`;
 const plateImg = (src, photo) => (photo ? `<span class="mr-photo mr-plate" style="background-image:url(${photo})"></span>` : `<img class="mr-plate" src="${src}" alt="" width="196" height="196" draggable="false">`);
 const ingSec = (list, key) => `<section class="mr-sec" data-r="28"><h3 class="title">Ingredienti</h3><p class="sub">${key ? 'Spunta quello che hai già pronto · «Manca?» lo mette nella spesa' : '«Manca?» lo mette nella spesa'}</p>
@@ -504,7 +507,7 @@ function mealDetail(m) {
     ${recipeSec(r, `meal:${m.slot}`)}
     ${alts.length ? `<section class="mr-sec" data-r="28"><h3 class="title">Cambia piatto</h3><p class="sub">Stesso pasto, stesse regole del piano</p>
       <div class="alts">${alts.map((x) => { const dk = x.kcal - r.kcal; return `<button type="button" class="alt tap tap-soft" data-r="22" data-act="swap" data-slot="${m.slot}" data-id="${x.id}"><img src="${plateSrc(m)}" alt="" width="44" height="44"><b>${esc(x.name)}</b><small>${fmtK(x.kcal)} kcal · ${x.prot} g <span class="d">· ${dk > 0 ? '+' : dk < 0 ? '−' : '±'}${fmtK(Math.abs(dk))}</span></small></button>`; }).join('')}</div></section>` : ''}
-    ${next ? `<button type="button" class="mr-next tap tap-soft" data-r="24" data-act="detMeal" data-slot="${next.slot}"><img src="${plateSrc(next)}" alt="" width="48" height="48"><span class="grow"><small>Il pasto dopo · ${next.label} · ${next.time}</small><b>${esc(dish(next).name)}</b></span>${ic('chevR', 18, 2)}</button>` : ''}`;
+    `;
 }
 function dishDetail(r) {
   const m = meal(r.slot); const canEat = m && !m.status && m.dish !== r.id && !r.mine;
@@ -679,6 +682,9 @@ function renderSpesa() {
   const miss = SP.miss.length ? groupHTML({ key: 'manca', k: 'manca', label: 'Cosa manca', sub: 'Segnato dagli ingredienti dei piatti', noBtns: true,
     rows: SP.miss.map((n, i) => ({ id: `m${i}`, name: n, done: false })),
     row: (it) => `<div class="stile" data-r="22"><button type="button" class="s-main" data-act="sBought" data-n="${esc(it.name)}"><span class="row-t"><b>${esc(it.name)}</b><small>Tocca quando l'hai comprato</small></span></button><button type="button" class="check tap" data-act="sBought" data-n="${esc(it.name)}" aria-label="${esc(it.name)}: comprato">${checkSvg()}</button></div>` }) : '';
+  const low = SP.low.length ? groupHTML({ key: 'finire', k: 'finire', label: 'Sta per finire', sub: 'Segnato dagli ingredienti dei piatti', noBtns: true,
+    rows: SP.low.map((n, i) => ({ id: `l${i}`, name: n, done: false })),
+    row: (it) => `<div class="stile" data-r="22"><button type="button" class="s-main" data-act="sLowBought" data-n="${esc(it.name)}"><span class="row-t"><b>${esc(it.name)}</b><small>Sta per finire · tocca quando l'hai ricomprato</small></span></button><button type="button" class="check tap" data-act="sLowBought" data-n="${esc(it.name)}" aria-label="${esc(it.name)}: ricomprato">${checkSvg()}</button></div>` }) : '';
   keepSegs($('#v-spesa'), () => { $('#v-spesa').innerHTML = `
     <section class="fuel shero" data-r="30"><span class="eyebrow">Spesa della settimana</span>
       <div class="fuel-k"><span class="fuel-n">${done}</span><small>di ${all.length} nel carrello</small></div>
@@ -687,7 +693,7 @@ function renderSpesa() {
     <div class="seg-w full" style="margin-top:14px">${segHTML('sview', ['Tutto', 'Reparto', 'Supermercato'], { areas: 'Reparto', all: 'Tutto', shops: 'Supermercato' }[ui.sview])}</div>
     ${ui.sedit === '*' ? `<div class="s-editbar" data-r="20">${ic('pencil', 18, 2)}<span>Tocca un alimento o un nome per cambiarlo</span><button type="button" class="btn green sm tap" data-act="sEdit" data-g="*">Fine</button></div>` : ''}
     ${ui.sview === 'shops' && !SP.shops.length ? `<button type="button" class="sg-cta tap tap-soft" data-r="30" data-act="sName" data-kind="shop">${kdot('negozio', 46)}<span class="grow"><b>Dividi la spesa per supermercato</b><small>Facoltativo · crea il primo, poi sposta gli alimenti col carrello</small></span><span class="ib add" data-r="14">${ic('plus', 19, 2.4)}</span></button>` : ''}
-    ${miss}${groups.map(groupHTML).join('')}`; });
+    ${miss}${low}${groups.map(groupHTML).join('')}`; });
   refreshSegs($('#v-spesa')); sqScan($('#v-spesa'));
 }
 // rinomina o elimina un reparto o un supermercato (dalla matita della sua sezione); oppure creane uno nuovo
@@ -1084,7 +1090,7 @@ function applyWidgets() {
 // Valgono per i reparti della spesa, gli ingredienti dei piatti e i gruppi di «Crea un piatto».
 // =============================================================================
 const KCAT = { frutta: ['Frutta', 'apple'], verdura: ['Verdura', 'leaf'], proteine: ['Proteine', 'plate'], latticini: ['Latticini', 'cup'], cereali: ['Cereali', 'bowl'],
-  grassi: ['Grassi', 'drop'], dispensa: ['Dispensa', 'box'], integratori: ['Integratori', 'pill'], altro: ['Altro', 'list'], manca: ['Cosa manca', 'bolt'], negozio: ['Supermercato', 'cart'] };
+  grassi: ['Grassi', 'drop'], dispensa: ['Dispensa', 'box'], integratori: ['Integratori', 'pill'], altro: ['Altro', 'list'], manca: ['Cosa manca', 'bolt'], finire: ['Sta per finire', 'clock'], negozio: ['Supermercato', 'cart'] };
 const kdot = (k, size = 40) => `<span class="kdot" style="--k:var(--k-${KCAT[k] ? k : 'altro'});width:${size}px;height:${size}px">${ic((KCAT[k] || KCAT.altro)[1], Math.round(size * 0.45), 2)}</span>`;
 const kOfName = (n) => { const f = findFood(n); return !f || f.g === 'fuori' ? 'altro' : f.g; };
 
@@ -1099,13 +1105,42 @@ function ingOf(r) {
   if (ING[r.id]) return ING[r.id].map((x) => ({ ...x, g: x.g || 'altro' }));
   return (r.ing || []).map((t) => { const m = /^\s*(\d+(?:[.,]\d+)?\s*(?:g|ml|kg)?)\s*(?:di\s+)?(.*)$/i.exec(t); const n = capF(m ? m[2] : t); return { n, q: m ? m[1].replace(/\s+/g, ' ') : '', note: '', g: kOfName(n) }; });
 }
-const IDONE = new Set();
-function ingTiles(r, key) {
-  return `<div class="ingts">${ingOf(r).map((x, i) => { const k = `${key}:${i}`; const on = IDONE.has(k); const miss = SP.miss.includes(x.n);
-    return `<div class="ingt ${on ? 'on' : ''}" data-r="20"><button type="button" class="ingt-main" data-act="tick" data-k="${k}" data-g="${x.g}" aria-pressed="${on}">
-      ${on ? `<span class="kdot ok" style="width:40px;height:40px">${ic('check', 18, 3)}</span>` : kdot(x.g)}
-      <span class="ingt-t"><b>${esc(x.n)}</b>${x.q || x.note ? `<small>${esc([x.q, x.note].filter(Boolean).join(' · '))}</small>` : ''}</span></button>
-      <button type="button" class="miss-b tap ${miss ? 'on' : ''}" data-act="miss" data-n="${esc(x.n)}" aria-pressed="${miss}">${miss ? `${ic('check', 12, 3)} Manca` : 'Manca?'}</button></div>`; }).join('')}</div>`;
+// =============================================================================
+// GLI INGREDIENTI E LA SPESA — accanto a ogni ingrediente un cerchio:
+//   ✓ verde   = è nella lista della spesa ed è barrato (l'hai preso: c'è)
+//   ? giallo  = è nella lista ma non barrato (lo devi ancora prendere) — solo informativo, non lo metti tu
+//   ✕ rosso   = manca: è in «Cosa manca» nella spesa
+//   vuoto     = non sappiamo
+// Toccando: vuoto o ? → manca (rosso); manca → c'è (verde, e si barra da solo nella lista); c'è → manca…
+// Tenendo premuto un ingrediente: «Sta per finire» (una categoria a parte nella spesa).
+// =============================================================================
+SP.low ||= [];
+const normN = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+const sameFood = (a0, b0) => { const a = normN(a0); const b = normN(b0); if (!a || !b) return false; if (a === b) return true; if (a.length > 3 && b.length > 3 && (a.includes(b) || b.includes(a))) return true; const f = findFood(a0)?.n; return Boolean(f && findFood(b0)?.n === f); };
+const listItemOf = (n) => SP.items.find((i) => sameFood(i.name, n));
+function pantryOf(n) {
+  if (SP.miss.some((m) => sameFood(m, n))) return 'no';
+  const it = listItemOf(n); if (it) return it.done ? 'ok' : 'q';
+  return '';
+}
+const isLow = (n) => SP.low.some((m) => sameFood(m, n));
+function pantrySet(n, to) {
+  const it = listItemOf(n); const g = kOfName(n);
+  if (to === 'no') { if (it) SP.items = SP.items.filter((x) => x !== it); if (!SP.miss.some((m) => sameFood(m, n))) SP.miss.push(n); }
+  else { SP.miss = SP.miss.filter((m) => !sameFood(m, n)); if (it) it.done = true; else SP.items.push({ id: `u${++SUID}`, name: n, qty: '', area: GROUP_AREA[g] || 'altro', shop: '', pref: '', done: true }); }
+  saveSP();
+}
+const PT_IC = { ok: ['check', 'C\'è'], q: ['', 'Nella lista, da prendere'], no: ['x', 'Manca'], '': ['', 'Non lo sappiamo: tocca per segnare'] };
+const ptagHTML = (n) => { const st = pantryOf(n); return `<button type="button" class="ptag ${st || 'none'} tap" data-act="panT" data-n="${esc(n)}" aria-label="${esc(n)}: ${PT_IC[st][1]}">${st === 'ok' ? ic('check', 15, 2.8) : st === 'no' ? ic('x', 14, 2.8) : st === 'q' ? '<b>?</b>' : ''}</button>`; };
+function pantrySum(r) {
+  const p = ingOf(r).map((x) => pantryOf(x.n)); const ok = p.filter((s2) => s2 === 'ok').length; const q = p.filter((s2) => s2 === 'q').length; const no = p.filter((s2) => s2 === 'no').length;
+  const bits = [ok && `${ok} ${ok === 1 ? 'c\'è' : 'ci sono'}`, q && `${q} nella lista`, no && `${no} ${no === 1 ? 'manca' : 'mancano'}`].filter(Boolean);
+  return `<p class="pantry-t">${bits.length ? bits.join(' · ') : 'Tocca il cerchio: c\'è o manca?'}</p>`;
+}
+function ingTiles(r) {
+  return `<div class="ingts">${ingOf(r).map((x) => `<div class="ingt" data-r="20" data-ing="${esc(x.n)}"><span class="ingt-main">${kdot(x.g)}
+      <span class="ingt-t"><b>${esc(x.n)}</b>${x.q || x.note ? `<small>${esc([x.q, x.note].filter(Boolean).join(' · '))}</small>` : ''}${isLow(x.n) ? `<em class="low">${ic('clock', 11, 2.4)}Sta per finire</em>` : ''}</span></span>
+      ${ptagHTML(x.n)}</div>`).join('')}</div>`;
 }
 // la ricetta: una card con due schede, Ingredienti e Preparazione (i passi uno per riquadro, numerati)
 function recipeSec(r, key) {
@@ -1115,7 +1150,7 @@ function recipeSec(r, key) {
   const body = tab === 'how'
     ? `${steps.length ? `<ol class="steps">${steps.map((t, i) => `<li data-r="18"><span class="sn num">${i + 1}</span><span>${esc(t)}</span></li>`).join('')}</ol>` : '<p class="how">Si mette insieme al momento: non serve cucinare.</p>'}
       ${r.note ? `<p class="tip" data-r="18">${ic('bolt', 16, 2)}<span>${esc(r.note)}</span></p>` : ''}`
-    : `<p class="sub" style="margin:0 2px 10px">${nMiss ? `${nMiss} ${nMiss === 1 ? 'manca: è' : 'mancano: sono'} nella lista della spesa` : 'Tocca un ingrediente quando è pronto'}</p>${ingTiles(r, key)}`;
+    : ingTiles(r);
   return `<section class="mr-sec recipe" data-r="28"><div class="seg-w full">${segHTML('rtab', [`Ingredienti · ${n}`, `Preparazione${r.min ? ` · ${r.min}'` : ''}`], tab === 'how' ? `Preparazione${r.min ? ` · ${r.min}'` : ''}` : `Ingredienti · ${n}`)}</div><div class="recipe-b">${body}</div></section>`;
 }
 
@@ -1287,7 +1322,9 @@ function onP5(el, d) {
       if (on && !reduce) $('.kdot', el).animate([{ transform: 'scale(.6)' }, { transform: 'none' }], { duration: 500, easing: SPRING });
       return true;
     }
-    case 'miss': { const on = toggleMiss(d.n); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); el.innerHTML = on ? `${ic('check', 12, 3)} Manca` : 'Manca?'; toast(on ? `${d.n}: in «Cosa manca» nella spesa` : `${d.n}: tolto da «Cosa manca»`); return true; }
+    case 'miss': { const on = toggleMiss(d.n); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); el.innerHTML = on ? `${ic('check', 12, 3)} Manca` : 'Manca?'; const sum = el.closest('.recipe-b')?.querySelector('.pantry'); if (sum && DET) { const tmp = document.createElement('div'); tmp.innerHTML = pantrySum(dsh(detDishId()) || {}); if (tmp.firstElementChild) { sum.replaceWith(tmp.firstElementChild); sqScan(el.closest('.recipe-b')); } } toast(on ? `${d.n}: in «Cosa manca» nella spesa` : `${d.n}: tolto da «Cosa manca»`); return true; }
+    case 'panT': { const cur = pantryOf(d.n); const to = cur === 'no' ? 'ok' : 'no'; pantrySet(d.n, to); const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; const t2 = $(`#mreel .ptag[data-n="${CSS.escape(d.n)}"]`); if (t2 && !reduce) t2.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.15)', offset: 0.5 }, { transform: 'none' }], { duration: 500, easing: SPRING }); navigator.vibrate?.(8); toast(to === 'no' ? `${d.n}: in «Cosa manca» nella spesa` : `${d.n}: c'è, barrato nella lista`); return true; }
+    case 'panGot': { const it = SP.items.find((x) => x.id === d.id); if (!it) return true; it.done = true; saveSP(); const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; toast(`${it.name}: preso, ora è in casa`); return true; }
     case 'mEdit': ui.medit = !ui.medit; renderDetail(); if (ui.medit && !reduce) $('#mreel .medit, #mreel .phbox')?.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: SPRING_SOFT }); return true;
     case 'mRecipe': { const id = detDishId(); if (dishById(id)?.mine) sheetCreate(id); else sheetEditPlan(id); return true; }
     case 'mGo': goMedia(Number(d.i)); if (el.classList.contains('mth')) { const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; } return true;
@@ -1787,6 +1824,7 @@ document.addEventListener('click', (e) => {
     // spesa
     case 'sTog': sToggle(d.id, el); break;
     case 'sBought': { toggleMiss(d.n); toast(`${d.n}: preso`); renderSpesa(); break; }
+    case 'sLowBought': { SP.low = SP.low.filter((m) => m !== d.n); saveSP(); toast(`${d.n}: ricomprato`); renderSpesa(); break; }
     case 'sAdd': sheetItem({ area: 'altro' }); break;
     case 'sAddM': reopen(() => sheetItem({ area: 'altro' })); break;
     case 'menuSpesa': menuSpesa(); break;
@@ -1911,6 +1949,13 @@ addEventListener('hashchange', () => showPart(location.hash.slice(1)));
 document.addEventListener('click', (e) => { if (!e.target.closest('.mc-stack')) $$('.mc-stack.open').forEach((x) => x.classList.remove('open')); }, true);
 addEventListener('resize', () => placeStack());
 
+// tenendo premuto un ingrediente (in qualsiasi piatto): «Sta per finire», nella spesa in una categoria a parte
+holdMenu('#mreel .ingt[data-ing]', (el) => { const n = el.dataset.ing; const on = isLow(n); return [{ i: 'clock', t: on ? 'Non sta più per finire' : 'Sta per finire', s: on ? 'Lo togli dalla spesa' : 'Va nella spesa, in «Sta per finire»', act: 'hLow', data: { n } }]; });
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#peek [data-act="hLow"]'); if (!el) return; const n = el.dataset.n; const on = isLow(n);
+  SP.low = on ? SP.low.filter((m) => !sameFood(m, n)) : [...SP.low, n]; saveSP();
+  const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; toast(on ? `${n}: tolto da «Sta per finire»` : `${n}: in «Sta per finire» nella spesa`);
+});
 // tenendo premuto un piatto creato da te (Piatti): modificalo o eliminalo
 holdMenu('#v-piatti .dmeal[data-act="dish"]', (el) => { const id = el.dataset.id; const r = PL.mine.find((x) => x.id === id); const any = r || R[id]; return any ? [...(r ? [{ i: 'pencil', t: 'Modifica', act: 'hDishEdit', data: { id } }] : []), { i: 'trash', t: 'Elimina il piatto', s: any.name, act: 'hDishDel', danger: true, data: { id } }] : null; });
 document.addEventListener('click', (e) => { const el = e.target.closest('#v-piatti [data-act="dishDel"]'); if (!el) return; e.stopPropagation(); dishDelete(el.dataset.id); }, true);

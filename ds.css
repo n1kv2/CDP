@@ -196,9 +196,10 @@ html.reel-on.reel-free { scroll-snap-type: none; }
 }
 /* la prima pagina arriva fino in fondo allo schermo, anche sotto la barra del browser (che è trasparente):
    così sotto la barra non si vede l'inizio della pagina dopo. Il contenuto resta sopra la barra */
-@supports (height: 100lvh) {
-  .p1 { min-height: 100lvh; padding-bottom: calc(96px + env(safe-area-inset-bottom) + (100lvh - 100svh)); }
-}
+/* il logo in cima alla pagina 2 resta nascosto finché non ci arrivi: sotto la barra trasparente del
+   browser (Safari su iPhone) si vedeva spuntare in fondo alla pagina 1 */
+.p2 > .top { transition: opacity .35s var(--ease-out); }
+html:not(.on-p2) .p2 > .top { opacity: 0; }
 .p1 .hello { margin-top: 14px; }
 .p1 .hello .display { font-size: 34px; }
 .breath { flex: 1; min-height: 40px; }
@@ -535,6 +536,9 @@ a.btn { text-decoration: none; }
 .alt b { font-size: 15px; font-weight: 500; line-height: 1.3; min-height: 2.6em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .alt small { font-size: 13px; color: var(--tx2); font-variant-numeric: tabular-nums; }
 .alt .d { color: var(--tx3); }
+/* i piatti di «Cambia piatto»: col colore del pasto (tenue), così si staccano dal riquadro bianco o scuro */
+.alt { background: color-mix(in srgb, var(--mc) 26%, var(--s1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc) 45%, transparent); }
+.alt img { box-shadow: 0 4px 12px rgba(0, 0, 0, .12); }
 .to-next { margin: 6px auto 0; }
 /* il piatto che vola dalla lista al reel (e ritorno) */
 .fly { position: fixed; z-index: 60; border-radius: 50%; pointer-events: none; }
@@ -1610,7 +1614,7 @@ svg.body .mu.s { fill: color-mix(in srgb, var(--g) 38%, var(--s1)); }
 /* l'acqua anche nella Dieta, dentro il riquadro di calorie e proteine */
 .fuel .water { margin-top: 18px; }
 /* in alto nell'Allenamento: dove sei (al posto del logo) */
-.loc { display: inline-flex; align-items: center; gap: 8px; height: 46px; max-width: calc(100% - 170px); padding: 0 12px 0 12px; border-radius: 23px; background: var(--s1); color: var(--tx); text-align: left; }
+.loc { display: inline-flex; align-items: center; gap: 8px; height: 50px; max-width: calc(100% - 170px); padding: 0 14px 0 12px; color: var(--tx); text-align: left; }
 .loc > svg:first-child { flex: none; color: var(--g); }
 .loc > svg:last-child { flex: none; color: var(--tx3); }
 .loc-t { min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
@@ -2247,3 +2251,16 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 
 /* gli spuntini in più hanno il colore dello spuntino */
 :root { --m-spuntino2: var(--m-spuntino); --m-spuntino3: var(--m-spuntino); }
+
+/* gli ingredienti e la spesa: il cerchio accanto a ogni ingrediente */
+.pantry-t { margin: 0 2px 12px; font-size: 13.5px; font-weight: 600; color: var(--tx2); }
+.ptag { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; transition: background .3s, box-shadow .3s, color .3s; }
+.ptag.none { box-shadow: inset 0 0 0 2px var(--s3); }
+.ptag.ok { background: var(--g-soft); color: var(--g); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g) 40%, transparent); }
+.ptag.q { background: color-mix(in srgb, var(--m-colazione) 30%, transparent); color: #b88a12; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--m-colazione) 70%, transparent); }
+.ptag.q b { font-size: 16px; font-weight: 800; }
+.ptag.no { background: var(--red-soft); color: var(--red); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--red) 35%, transparent); }
+.ingt .low { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-style: normal; font-size: 12px; font-weight: 700; color: #b88a12; }
+
+/* «Sta per finire» nella spesa: giallo, con l'orologio */
+:root { --k-finire: var(--m-colazione); }

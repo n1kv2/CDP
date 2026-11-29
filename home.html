@@ -30,6 +30,11 @@
 .meal.empty .eyebrow { color: var(--tx2); }
 .meal.empty .meal-name { color: var(--tx); }
 .meal.empty .meal-acts .btn { flex: 1; }
+/* la giornata No o saltata: i pasti saltati diventano grigi e meno saturi */
+html.day-off #meal.skipped { filter: saturate(.15); }
+html.day-off .dm.skipped .dm-bg { filter: saturate(.15); }
+.imp-tag { gap: 5px; font-weight: 700; }
+.ib.has-ph { background-size: cover; background-position: center; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .6); }
 .meal.empty .ib.on-c { background: var(--s2); color: var(--tx); }
 </style>
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
@@ -217,7 +222,15 @@ const NOW_EXTRA = 'extra_pm';
 // i piatti: uno per colazione, pranzo e cena; quattro diversi per gli spuntini, che
 // vanno a turno (il quinto riprende il primo), così due spuntini vicini si distinguono
 const SNACK_IMGS = ['spuntino_01_intreccio', 'spuntino_02_nastro', 'spuntino_03_avvolgente', 'spuntino_04_petali'];
-const plateSrc = (m) => `immagini/piatti/${m.kind === 'spuntino' ? SNACK_IMGS[(m.img || 0) % SNACK_IMGS.length] : m.kind}.png`;
+// le foto dei pasti: le stesse della Dieta («livness-media», chiave meal:pasto). L'ultima va al posto del piatto
+const mediaAll = () => { try { return JSON.parse(localStorage.getItem('livness-media') || '{}'); } catch { return {}; } };
+const mealPhoto = (m) => (m && !isWk(m) ? (mediaAll()[`meal:${m.slot}`] || []).filter((x) => x.t === 'img').at(-1)?.src || null : null);
+function shrinkPhoto(file) {
+  return new Promise((ok) => { const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1200 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8)); };
+    img.onerror = () => ok(null); img.src = url; });
+}
+const plateSrc = (m) => mealPhoto(m) || `immagini/piatti/${m.kind === 'spuntino' ? SNACK_IMGS[(m.img || 0) % SNACK_IMGS.length] : m.kind}.png`;
 const PHOTO_POINTS = 10;
 // il saluto cambia ogni volta che apri l'app (mai lo stesso due volte di fila);
 // alcuni dipendono dall'ora. Niente forme al maschile o al femminile.
@@ -367,12 +380,12 @@ function mealInner() {
   const state = eaten ? 'Mangiato' : skipped ? 'Saltato' : nx && nx.slot === m.slot ? 'Prossimo' : 'Più tardi';
   return `<div class="meal-in">
     <div class="meal-top"><span class="eyebrow">${state} · ${m.label} · ${m.time}</span>
-      ${m.min ? `<span class="chip-time num">${ic('clock', 14, 2)}${m.min} min</span>` : ''}</div>
-    <h3 class="meal-name ${m.extra && !m.dishSet ? 'empty' : ''}">${esc(m.dish)}</h3>${impNote(m)}
+      ${m.imp?.tag ? `<span class="chip-time imp-tag">${ic('bolt', 13, 2.2)}${esc(m.imp.tag)}</span>` : m.min ? `<span class="chip-time num">${ic('clock', 14, 2)}${m.min} min</span>` : ''}</div>
+    <h3 class="meal-name ${m.extra && !m.dishSet ? 'empty' : ''}">${esc(m.imp?.title || m.dish)}</h3>${impNote(m)}
     <div class="meal-acts">
       <button type="button" class="btn ink tap ${eaten ? 'done' : ''}" data-r="20" data-act="eat" aria-pressed="${eaten}" aria-description="Tieni premuto per segnarlo come saltato">${eaten ? ic('check', 20, 2.2) : ''}Mangiato</button>
       <button type="button" class="ib on-c tap" data-r="20" data-act="impItem" aria-label="Un imprevisto con questo pasto">${ic('bolt', 22)}${m.imp ? '<span class="dot on"></span>' : ''}</button>
-      <label class="ib on-c tap" data-r="20" aria-label="Foto del piatto, più ${PHOTO_POINTS} punti">${ic('camera', 22)}<input type="file" accept="image/*" capture="environment" data-photo></label>
+      <label class="ib on-c tap ${mealPhoto(m) ? 'has-ph' : ''}" data-r="20" aria-label="Foto del piatto, più ${PHOTO_POINTS} punti" ${mealPhoto(m) ? `style="background-image:url(${mealPhoto(m)})"` : ''}>${mealPhoto(m) ? '' : ic('camera', 22)}<input type="file" accept="image/*" capture="environment" data-photo></label>
     </div>
   </div>`;
 }
@@ -747,16 +760,35 @@ function addWorkout(id, time) {
 // (niente palestra, poco tempo), oppure sulla card compare come comportarsi. Si annulla dalla card.
 // (La giornata intera, «giorno down», si segna in fondo alla stessa finestra.)
 const IMP_ITEM = 'livness-imprevisti-pasti';
+// la giornata intera: «no» (la dieta si ferma, ma un pasto lo puoi seguire lo stesso) o «saltata» (non conta).
+// Si ricorda com'era ogni pasto, per tornare indietro
+const DAYX_KEY = 'livness-giornata-modo';
+const DAYX = (() => { try { return { mode: null, prev: {}, kept: [], ...JSON.parse(localStorage.getItem(DAYX_KEY) || '{}') }; } catch { return { mode: null, prev: {}, kept: [] }; } })();
+const saveDayX = () => { try { localStorage.setItem(DAYX_KEY, JSON.stringify(DAYX)); } catch {} };
+function setDayMode(kind) {
+  const items = [...S.meals, ...S.workouts];
+  items.forEach((m) => { if (m.byDay || DAYX.kept.includes(m.slot)) { if (m.byDay) m.status = DAYX.prev[m.slot] ?? null; delete m.byDay; } });
+  DAYX.prev = {}; DAYX.kept = []; DAYX.mode = kind || null;
+  if (kind) items.forEach((m) => { if (kind === 'saltata' || m.status !== 'eaten') { DAYX.prev[m.slot] = m.status; m.status = 'skipped'; m.byDay = kind; } });
+  const set = imprev(); set.delete('down'); set.delete('saltata'); if (kind === 'no') set.add('down'); if (kind === 'saltata') set.add('saltata');
+  try { localStorage.setItem('livness-imprevisti', JSON.stringify([...set])); } catch {} syncImpDot?.();
+  document.documentElement.classList.toggle('day-off', Boolean(kind));
+  saveDayX(); saveDay(); renderDay(); renderMeal(0); syncDay(false);
+}
+// cosa è successo resta scritto: il registro degli imprevisti (lo legge la Dieta e chi ti segue)
+function logImp(m, x) { try { const L = JSON.parse(localStorage.getItem('livness-registro-imprevisti') || '[]'); L.unshift({ d: 'Oggi', slot: m.slot, label: m.label || 'Allenamento', k: x.k, l: x.l }); localStorage.setItem('livness-registro-imprevisti', JSON.stringify(L.slice(0, 200))); } catch {} }
 const impAll = () => { try { return JSON.parse(localStorage.getItem(IMP_ITEM) || '{}'); } catch { return {}; } };
 const impOf = (slot) => new Set(impAll()[slot] ? [].concat(impAll()[slot]) : []);
 const impKey = (slot) => [].concat(impAll()[slot] || [])[0] || null;
 const NOCOOK = { colazione: 'Yogurt greco, frutta e frutta secca', pranzo: 'Panino integrale con tonno, pomodoro e rucola', spuntino: 'Frutta e una manciata di mandorle', cena: 'Insalata di ceci, feta e verdure crude' };
 const PRESTO = { colazione: 'Pane tostato, ricotta e miele', pranzo: 'Insalata di legumi pronti e pane integrale', spuntino: 'Yogurt greco e una banana', cena: 'Uova strapazzate, verdure al vapore e pane' };
+// le scelte sul pasto: mangio fuori (lo segni lo stesso, con la foto), saltato, piatto veloce, poca fame.
+// «title» cambia il nome sulla card, «tag» è l'etichetta in alto (resta anche nella Dieta)
 const IMP_MEAL = [
-  { k: 'fuori', l: 'Mangio fuori', s: 'Ti diciamo cosa scegliere', note: 'Fuori casa: una proteina, verdure e un carboidrato. Poco condimento.' },
-  { k: 'cucina', l: 'Niente cucina', s: 'Cambiamo il piatto con uno che non si cucina', dish: NOCOOK },
-  { k: 'tempo', l: 'Poco tempo', s: 'Cambiamo il piatto con uno pronto in 5 minuti', dish: PRESTO },
-  { k: 'fame', l: 'Poca fame', s: 'Una porzione più piccola', note: 'Porzione più piccola: tieni la proteina, dimezza il resto.' },
+  { k: 'fuori', l: 'Mangio fuori', s: 'Lo segni lo stesso, anche con la foto', title: 'Pasto fuori casa', tag: 'Mangiato fuori', note: 'Una proteina, verdure e un carboidrato. Poco condimento.' },
+  { k: 'saltato', l: 'Saltato', s: 'Oggi questo pasto non lo fai', skip: true },
+  { k: 'tempo', l: 'Piatto veloce', s: 'Un piatto pronto in 5 minuti', title: 'Piatto veloce', tag: 'Piatto veloce', dish: PRESTO },
+  { k: 'fame', l: 'Poca fame', s: 'Una porzione più piccola', tag: 'Poca fame', note: 'Tieni la proteina, dimezza il resto.' },
 ];
 const IMP_WK = [
   { k: 'tempo', l: 'Poco tempo', s: 'Passiamo alla versione minima', to: 'min', note: 'Versione corta: metà delle serie, stesse pause.' },
@@ -767,8 +799,8 @@ const IMP_WK = [
 function impSave(slot, k) { const all = impAll(); if (k) all[slot] = [k]; else delete all[slot]; try { localStorage.setItem(IMP_ITEM, JSON.stringify(all)); } catch {} }
 // applica l'imprevisto: cosa cambia davvero, e la riga che resta sulla card
 function impApply(m, x) {
-  const wk = isWk(m); impUndo(m, false); m.imp = { k: x.k, l: x.l, note: x.note || '' };
-  if (!wk && x.dish) { m.orig = m.dish; m.dish = x.dish[m.kind] || x.dish.pranzo; m.imp.note = x.k === 'cucina' ? 'Senza cucinare: il piatto è cambiato.' : 'Pronto in 5 minuti: il piatto è cambiato.'; }
+  const wk = isWk(m); impUndo(m, false); m.imp = { k: x.k, l: x.l, note: x.note || '', title: x.title || '', tag: x.tag || '' };
+  if (!wk && x.dish) { m.orig = m.dish; m.dish = x.dish[m.kind] || x.dish.pranzo; m.imp.note = ''; }
   if (wk && x.to) { const sc = SCHEDE.find((y) => y.id === x.to && y.id !== m.id); if (sc) { m.orig = { id: m.id, name: m.name, ic: m.ic, c: m.c, meta: m.meta }; Object.assign(m, { id: sc.id, name: sc.name, ic: sc.ic, c: sc.c, meta: sc.meta }); m.imp.note = `Al posto di «${m.orig.name}».`; } }
   impSave(m.slot, x.k);
 }
@@ -776,13 +808,15 @@ function impUndo(m, save = true) {
   if (m.orig) { if (typeof m.orig === 'string') m.dish = m.orig; else Object.assign(m, m.orig); }
   delete m.orig; delete m.imp; if (save) impSave(m.slot, null);
 }
-const impNote = (m) => (m.imp ? `<div class="imp-note" data-r="16">${ic('bolt', 16, 2.2)}<span class="grow"><b>${esc(m.imp.l)}</b>${m.imp.note ? ` · ${esc(m.imp.note)}` : ''}</span><button type="button" class="tap" data-act="impUndo">Annulla</button></div>` : '');
+const impNote = (m) => (m.byDay ? `<div class="imp-note" data-r="16">${ic('bolt', 16, 2.2)}<span class="grow"><b>${m.byDay === 'no' ? 'Giornata No' : 'Giornata saltata'}</b> · ${m.byDay === 'no' ? 'oggi la dieta si ferma' : 'oggi non conta'}</span><button type="button" class="tap" data-act="${m.byDay === 'no' ? 'dayKeep' : 'dayOff'}">${m.byDay === 'no' ? (isWk(m) ? 'Fallo' : 'Seguilo') : 'Annulla'}</button></div>`
+  : m.imp ? `<div class="imp-note" data-r="16">${ic('bolt', 16, 2.2)}<span class="grow">${m.orig && typeof m.orig === 'string' ? `<b>${esc(m.dish)}</b>` : `<b>${esc(m.imp.l)}</b>`}${m.imp.note ? ` · ${esc(m.imp.note)}` : ''}</span><button type="button" class="tap" data-act="impUndo">Annulla</button></div>` : '');
 function sheetImpItem() {
-  const w = curWk(); const m = w || shownMeal(); const k = m.imp?.k; const down = imprev().has('down');
+  const w = curWk(); const m = w || shownMeal(); const k = m.imp?.k || (m.status === 'skipped' && !m.byDay ? 'saltato' : null); const down = DAYX.mode === 'no'; const salt = DAYX.mode === 'saltata';
   openSheet({ title: 'Un imprevisto?', sub: `${w ? `Allenamento · ${esc(w.name)}` : esc(m.label)} delle ${m.time}: scegli cosa succede`,
     body: `${(w ? IMP_WK : IMP_MEAL).map((x) => `<button type="button" class="opt tap tap-soft ${k === x.k ? 'on' : ''}" data-r="20" data-act="impI" data-k="${x.k}" aria-pressed="${k === x.k}"><span class="grow"><b>${x.l}</b><small>${x.s}</small></span><span class="radio"></span></button>`).join('')}
       <p class="pbox-t" style="margin:18px 4px 8px">Tutta la giornata</p>
-      <button type="button" class="opt tap tap-soft ${down ? 'on' : ''}" data-r="20" data-act="impDown" aria-pressed="${down}"><span class="grow"><b>Giorno down</b><small>Il minimo per oggi, senza sensi di colpa</small></span><span class="radio"></span></button>` });
+      <button type="button" class="opt tap tap-soft ${down ? 'on' : ''}" data-r="20" data-act="impDown" aria-pressed="${down}"><span class="grow"><b>Giornata No</b><small>Oggi la dieta si ferma; se vuoi, tieni qualche pasto</small></span><span class="radio"></span></button>
+      <button type="button" class="opt tap tap-soft ${salt ? 'on' : ''}" data-r="20" data-act="impSalta" aria-pressed="${salt}"><span class="grow"><b>Giornata saltata</b><small>Oggi non conta: tutto saltato</small></span><span class="radio"></span></button>` });
 }
 // la pressione lunga: «Cambia» il piatto (altri piatti dello stesso pasto) o l'allenamento (le tue schede)
 const ALT = {
@@ -864,12 +898,17 @@ document.addEventListener('click', (e) => {
     case 'wkAdd': { const id = $('[data-act="wkPick"].on')?.dataset.id || 'A'; const v = ($('#wk-time').value || fmtTime(S.now)).replace(/^0(\d)/, '$1'); closeSheet(); setTimeout(() => addWorkout(id, v), 250); break; }
     case 'impItem': sheetImpItem(); break;
     case 'impI': { const w = curWk(); const it = w || shownMeal(); const x = (w ? IMP_WK : IMP_MEAL).find((y) => y.k === d.k);
+      // «Saltato»: il pasto si segna saltato (toccandolo di nuovo torna da fare)
+      if (x.skip) { impUndo(it); closeSheet(); setStatus(it, it.status === 'skipped' ? null : 'skipped', it.status === 'skipped' ? '' : `${it.label} segnato come saltato`); break; }
+      logImp(it, x);
       if (it.imp?.k === x.k) { impUndo(it); closeSheet(); renderMeal(0); syncDay(false); toast('Imprevisto tolto'); break; }
       impApply(it, x); $$('#sheet [data-act="impI"]').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); });
       setTimeout(() => { closeSheet(); renderMeal(0); syncDay(false); if (!reduce) $('#meal').animate([{ transform: 'scale(1.025, .975)' }, { transform: 'scale(1)' }], { duration: 700, easing: SPRING }); toast(`${x.l}: ${w ? (it.orig ? `ora ${it.name}` : 'fatto') : (it.orig ? 'piatto cambiato' : 'ne teniamo conto')}`); }, 220); break; }
     case 'impUndo': { const it = curWk() || shownMeal(); impUndo(it); renderMeal(0); syncDay(false); toast('Imprevisto tolto'); break; }
-    case 'impDown': { const set = imprev(); const on = !set.has('down'); if (on) set.add('down'); else set.delete('down'); try { localStorage.setItem('livness-imprevisti', JSON.stringify([...set])); } catch {} syncImpDot();
-      el.classList.toggle('on', on); setTimeout(() => { closeSheet(); toast(on ? 'Giorno down: oggi basta il minimo' : 'Giorno down tolto'); }, 220); break; }
+    case 'impDown': case 'impSalta': { const kind = d.act === 'impDown' ? 'no' : 'saltata'; const on = DAYX.mode !== kind; setDayMode(on ? kind : null);
+      setTimeout(() => { closeSheet(); toast(on ? (kind === 'no' ? 'Giornata No: oggi la dieta si ferma' : 'Giornata saltata: oggi non conta') : 'Giornata tolta'); }, 220); break; }
+    case 'dayKeep': { const it = curWk() ? S.workouts.find((x) => x.slot === S.sel) : shownMeal(); it.status = DAYX.prev[it.slot] ?? null; delete it.byDay; DAYX.kept.push(it.slot); saveDayX(); saveDay(); renderMeal(0); syncDay(false); toast(`${isWk(it) ? 'Allenamento' : it.label}: lo segui lo stesso`); break; }
+    case 'dayOff': setDayMode(null); toast('Giornata tolta'); break;
     case 'chg': { closePeek(); const it = peekMeal; setTimeout(() => sheetChange(it), 200); break; }
     case 'chgDish': { const it = curWk() ? null : shownMeal(); const m2 = peekMeal && !isWk(peekMeal) ? peekMeal : it; m2.dish = d.n; delete m2.imp; delete m2.orig; impSave(m2.slot, null); closeSheet(); S.sel = m2.slot; renderMeal(0); syncDay(); toast(`${m2.label}: ${d.n}`); break; }
     case 'chgWk': { const w = peekMeal && isWk(peekMeal) ? peekMeal : curWk(); const sc = SCHEDE.find((y) => y.id === d.id); Object.assign(w, { id: sc.id, name: sc.name, ic: sc.ic, c: sc.c, meta: sc.meta }); delete w.imp; delete w.orig; impSave(w.slot, null); closeSheet(); S.sel = w.slot; renderDay(); renderMeal(0); syncDay(false); toast(`Allenamento: ${sc.name}`); break; }
@@ -966,10 +1005,12 @@ document.addEventListener('submit', (e) => {
 document.addEventListener('input', (e) => { if (e.target.id === 'hc-q') hcSearch(e.target.value); });
 document.addEventListener('stories', () => renderComm());
 document.addEventListener('follow', () => { const q = $('#hc-q')?.value || ''; renderComm(); if (q) { $('#hc-q').value = q; hcSearch(q); } });
-document.addEventListener('change', (e) => {
+document.addEventListener('change', async (e) => {
   if (!e.target.matches('[data-photo]') || !e.target.files?.[0]) return;
-  if (shownMeal().status !== 'eaten') toggleEat();
-  toast(`Foto salvata · +${PHOTO_POINTS} punti`);
+  const m = shownMeal(); const src = await shrinkPhoto(e.target.files[0]); if (!src) { toast('Questa foto non si apre'); return; }
+  const all = mediaAll(); (all[`meal:${m.slot}`] ||= []).push({ t: 'img', src }); try { localStorage.setItem('livness-media', JSON.stringify(all)); } catch { toast('Il telefono è pieno: foto non salvata'); return; }
+  if (m.status !== 'eaten') toggleEat(); else { renderMeal(0); renderDay(); }
+  toast(`Foto salvata · la ritrovi nella Dieta, nel pasto · +${PHOTO_POINTS} punti`);
 });
 
 function goMain() { closeOverlays(); if (typeof closePeek === 'function') closePeek(); goPage(1); }
@@ -984,6 +1025,8 @@ $('#t-ring').innerHTML = ringHTML('checks');
 $('#r-ring').innerHTML = ringHTML('pencil');
 // gli imprevisti scelti oggi tornano sulle loro card
 [...S.meals, ...S.workouts].forEach((m) => { const k = impKey(m.slot); const x = k && (isWk(m) ? IMP_WK : IMP_MEAL).find((y) => y.k === k); if (x) impApply(m, x); });
+[...S.meals, ...S.workouts].forEach((m) => { if (DAYX.mode && !DAYX.kept.includes(m.slot) && m.status === 'skipped') m.byDay = DAYX.mode; });
+document.documentElement.classList.toggle('day-off', Boolean(DAYX.mode));
 renderGreet();
 renderDay();
 renderMeal();

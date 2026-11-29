@@ -595,7 +595,7 @@ document.addEventListener('click', (e) => {
 // Gli imprevisti valgono per tutta la giornata, in ogni pagina (restano salvati sul telefono).
 // Gli avvisi li scrive ogni pagina con notifRows(); visti una volta, il numerino non torna.
 // =============================================================================
-const IMPREVISTI = [{ key: 'pranzo_fuori', label: 'Pranzo fuori' }, { key: 'niente_cucina', label: 'Niente cucina' }, { key: 'poco_tempo', label: 'Poco tempo' }, { key: 'down', label: 'Giorno down' }];
+const IMPREVISTI = [{ key: 'pranzo_fuori', label: 'Pranzo fuori' }, { key: 'niente_cucina', label: 'Niente cucina' }, { key: 'poco_tempo', label: 'Poco tempo' }, { key: 'down', label: 'Giornata No' }, { key: 'saltata', label: 'Giornata saltata' }];
 const IMP_KEY = 'livness-imprevisti'; const NTF_KEY = 'livness-avvisi-visti';
 const imprev = () => { try { return new Set(JSON.parse(localStorage.getItem(IMP_KEY) || '[]')); } catch { return new Set(); } };
 const syncImpDot = () => $$('#imp-dot, .imp-dot').forEach((d) => d.classList.toggle('on', imprev().size > 0));
