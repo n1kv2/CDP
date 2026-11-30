@@ -2410,3 +2410,19 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 .pb.lit i { background: var(--g); }
 .pb.lit .pv { opacity: 1; color: var(--tx); }
 .pb.lit .pd { color: var(--tx); }
+
+/* le misure: la sagoma con la zona accesa e accanto le cinque zone, grandi da toccare */
+.bz { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: stretch; margin-bottom: 12px; }
+.bz-fig { width: 96px; height: 100%; min-height: 250px; }
+.bz-sil > * { fill: var(--s3); }
+.bz-band { fill: var(--g); transition: y .45s var(--spring-soft), height .45s var(--spring-soft); }
+.bz-list { display: flex; flex-direction: column; gap: 6px; }
+.bz-r { flex: 1; min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--s2); color: var(--tx); text-align: left; transition: background .25s; }
+.bz-r.on { background: var(--g-soft); }
+.bz-n { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.bz-r.on .bz-n { color: var(--g); }
+.bz-v { font-size: 15px; font-weight: 600; }
+.bz-v small { font-size: 12px; font-weight: 500; color: var(--tx2); }
+.bz-d { min-width: 40px; text-align: right; font-size: 12.5px; font-weight: 700; }
+.bz-d.dn { color: var(--g); }
+.bz-d.up { color: var(--red); }
