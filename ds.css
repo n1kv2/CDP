@@ -2363,3 +2363,50 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 .block.closed .sec-ic { color: var(--tx2); transition: color .3s; }
 .block.closed .sec-ic .in { background: var(--s2); transition: background .3s; }
 .block.closed .sec-ic .ring-p { stroke: var(--tx3); }
+/* lo slancio: i giorni di fila in una striscia unica (niente spazi tra i giorni accesi), arrotondata ai capi */
+.stk-g { column-gap: 0; row-gap: 6px; }
+.stk-d { border-radius: 0; }
+.stk-d:not(.on) { border-radius: 12px; }
+.stk-d.st { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+.stk-d.en { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+.stk-d.today { box-shadow: none; }
+.stk-d.today b { color: var(--g); font-weight: 800; }
+.stk-d.bonus { background: color-mix(in srgb, #f08a3c 18%, transparent); }
+.stk-d.bonus svg { color: #ff6a1a; }
+
+/* ---- la pagina dei LivPoint: il riquadro in alto ---------------------------------------------- */
+.pts-hero { padding: 16px; --r: 32; }
+.pts-hero [data-r] { --r: 16; }
+/* le 4 tappe del livello: una linea che si riempie, un punto per tappa */
+.tp { position: relative; height: 54px; margin: 18px 26px 4px; }
+.tp-line { position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--s3); overflow: hidden; }
+.tp-line i { display: block; height: 100%; width: calc(var(--f) * 100%); background: var(--g); border-radius: 2px; transition: width .8s var(--spring-soft); }
+.tp-pt { position: absolute; top: 0; left: calc(var(--x) * 100%); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tp-pt i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--g-ink); box-shadow: 0 0 0 4px var(--s1); }
+.tp-pt.done i { background: var(--g); }
+.tp-pt.cur i { background: var(--s1); box-shadow: 0 0 0 4px var(--s1), inset 0 0 0 4px var(--g); }
+.tp-pt small { font-size: 11.5px; font-weight: 600; color: var(--tx3); white-space: nowrap; }
+.tp-pt.done small, .tp-pt.cur small { color: var(--tx); }
+/* i tre riquadri: slancio e medaglie si toccano (hanno la freccia), la settimana no */
+.pst { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.pst-t { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; background: var(--s2); color: var(--tx); text-align: left; }
+.pst-v { display: inline-flex; align-items: center; gap: 5px; }
+.pst-v b { font: 400 24px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); }
+.pst-v svg { color: #f08a3c; }
+.pst-go .pst-v svg[viewBox] { flex: none; }
+.pst-t small { font-size: 12px; line-height: 1.25; color: var(--tx2); }
+.pst-c { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--tx2); }
+.pst-t[data-act="ptGo"] .pst-v svg { color: var(--m-colazione); }
+/* gli ultimi 7 giorni, dentro il riquadro */
+.pts-week { margin-top: 16px; }
+.pts-wt { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tx2); }
+.pt-in .pt-s { margin: 0 0 12px; }
+.pt-in .medals { margin: 0; }
+#ptw { display: flex; flex-direction: column; gap: var(--gap); }
+#ptw > .block { margin-top: 0; }
+.mr > .wbox { margin-top: 0; }
+/* «+37 questa settimana» toccato: i giorni si accendono uno dopo l'altro */
+.pb i { transform-origin: bottom; }
+.pb.lit i { background: var(--g); }
+.pb.lit .pv { opacity: 1; color: var(--tx); }
+.pb.lit .pd { color: var(--tx); }

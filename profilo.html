@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2611301614">
+<link rel="stylesheet" href="ds.css?v=2611301623">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -62,7 +62,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2611301614"></script>
+<script src="ds.js?v=2611301623"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -254,7 +254,7 @@ function widgetHTML(k) {
   const I = lvInfo(PTS.total);
   return `<h3 class="title">I LivPoint</h3>
     <div class="lvl in"><span class="lvl-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - I.f * 100}"/></svg><b class="num">${I.lv}</b><small>Liv</small></span>
-      <span class="grow"><span class="eyebrow">${I.name} · tappa ${I.tappa}</span><b class="lvl-n num">${fmtP(PTS.total)} LP</b><small>${I.next ? `${fmtP(I.nx - PTS.total)} LP ${I.next}` : 'Il traguardo più alto'}</small></span></div>
+      <span class="grow"><span class="eyebrow">${I.name} · tappa ${I.tappa}</span><b class="lvl-n num">${fmtP(PTS.total)} LP</b></span></div>
     ${barsHTML(72)}
     <button type="button" class="medal-link tap tap-soft" data-r="18" data-act="points"><span class="mstack">${[...MEDALS].sort((a, b) => leagueOf(b) - leagueOf(a)).slice(0, 3).map((x) => coinHTML(x, 38)).join('')}</span>
       <span class="grow"><b>Medaglie e classifica</b><small>${MEDALS.filter((x) => leagueOf(x) >= 0).length ? `${MEDALS.filter((x) => leagueOf(x) >= 0).length} medaglie vinte` : 'La prima arriva presto'} · ${myRank()}° nella tua tappa</small></span>${ic('chevR', 18, 2.2)}</button>`;
@@ -289,36 +289,74 @@ function renderProfilo() {
   wDrag($('#pw'), (order) => { PW = order.map((k) => PW.find((w) => w.k === k)).concat(PW.filter((w) => !order.includes(w.k))); savePW(); });
   if (wEdit) wEditOn($('#pw'), true);
 }
-// la pagina dei punti: tutto (livello, ultimi 7 giorni, medaglie, classifica, come si guadagnano)
-function openPoints() {
-  const el = $('#mreel'); const I = lvInfo(PTS.total);
-  const wk = PTS.week.reduce((a, b) => a + b, 0); const L = league(); const top = L.slice(0, 3); const me = myRank(); const left = 7 - wdOf(new Date());
-  el.innerHTML = `<div class="mr pts"><header class="lst-h"><h1 class="display">I LivPoint</h1></header>
-    <section class="pts-hero" data-r="32">
-      <div class="pts-lv"><span class="lvl-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - I.f * 100}"/></svg><b class="num">${I.lv}</b><small>Liv</small></span>
-        <span class="grow"><span class="eyebrow">${I.name} · tappa ${I.tappa}</span><b class="pts-n num">${fmtP(PTS.total)} <small class="lp">LP</small></b><small>${I.next ? `${fmtP(I.nx - PTS.total)} LP ${I.next}` : 'Il traguardo più alto'}</small></span></div>
-      <div class="pts-stats"><button type="button" class="pst-streak tap" data-act="streak" aria-label="Lo slancio: ${STREAK} giorni di fila, apri il calendario"><b class="num">${ic('flame', 18, 2.2)}${STREAK}</b><small>${STREAK === 1 ? 'giorno' : 'giorni'} di fila</small></button><span><b class="num">+${fmtP(wk)}</b><small>questa settimana</small></span><span><b class="num">${MEDALS.filter((x) => leagueOf(x) >= 0).length}</b><small>medaglie</small></span></div>
-    </section>
-    <section class="mr-sec" data-r="28"><h3 class="title">Le medaglie</h3><p class="sub">Quattro leghe per ognuna: Bronzo, Argento, Oro, Diamante. Tocca una medaglia.</p>
-      <div class="medals">${MEDALS.map((x) => { const l = leagueOf(x); const next = x.at[l + 1]; const p = next ? Math.min(1, x.v / next) : 1;
-        return `<button type="button" class="medal tap" data-r="24" data-act="medal" data-k="${x.k}">${coinHTML(x, 84)}
-          <b>${x.t}</b><span class="lg ${l < 0 ? 'lock' : LEAGUES[l][0]}">${l < 0 ? 'Da vincere' : LEAGUES[l][1]}</span>
-          <span class="mbar"><i style="--f:${p}"></i></span><small class="num">${next ? `${fmtK(x.v)} / ${fmtK(next)} · ${l < 0 ? 'Bronzo' : `poi ${LEAGUES[l + 1][1]}`}` : 'Lega più alta'}</small></button>`; }).join('')}</div></section>
-    <section class="mr-sec" data-r="28"><h3 class="title">Gli ultimi 7 giorni</h3>${barsHTML(84)}</section>
-    <section class="mr-sec" data-r="28"><h3 class="title">La classifica della tua tappa</h3><p class="sub">Solo chi è a ${I.name}, tappa ${I.tappa}, come te. Lunedì tutti ripartono da 0 · ${left === 1 ? 'si chiude stasera' : 'si chiude domenica sera'}</p>
+// LA PAGINA DEI LIVPOINT — in alto il riquadro fisso (livello, le 4 tappe su una linea, slancio, settimana,
+// medaglie, gli ultimi 7 giorni); sotto i widget: chiudibili, da riordinare, togliere e rimettere
+// («Modifica widget»), e da tenere sempre aperti col tocco prolungato. Salvati in «livness-punti-widget».
+const PTDEF = {
+  medaglie: { t: 'Le medaglie', i: 'trophy', s: () => `${MEDALS.filter((x) => leagueOf(x) >= 0).length} vinte su ${MEDALS.length}` },
+  classifica: { t: 'La classifica', i: 'users', s: () => `${myRank()}° nella tua tappa · ${fmtP(weekPts())} LP` },
+  regole: { t: 'LivPoint e regole', i: 'star', s: () => 'I quattro modi e le regole' },
+};
+let PTW = load('livness-punti-widget', null);
+PTW = (PTW || []).filter((w) => PTDEF[w.k]);
+Object.keys(PTDEF).forEach((k) => { if (!PTW.some((w) => w.k === k)) PTW.push({ k, on: true, open: false }); });
+const savePTW = () => save('livness-punti-widget', PTW);
+const PTO = {}; let ptEdit = false;
+function ptBody(k, I) {
+  if (k === 'medaglie') return `<p class="sub pt-s">Quattro leghe per ognuna: Bronzo, Argento, Oro, Diamante. Tocca una medaglia.</p>
+    <div class="medals">${MEDALS.map((x) => { const l = leagueOf(x); const next = x.at[l + 1]; const pr = next ? Math.min(1, x.v / next) : 1;
+      return `<button type="button" class="medal tap" data-r="24" data-act="medal" data-k="${x.k}">${coinHTML(x, 84)}
+        <b>${x.t}</b><span class="lg ${l < 0 ? 'lock' : LEAGUES[l][0]}">${l < 0 ? 'Da vincere' : LEAGUES[l][1]}</span>
+        <span class="mbar"><i style="--f:${pr}"></i></span><small class="num">${next ? `${fmtK(x.v)} / ${fmtK(next)} · ${l < 0 ? 'Bronzo' : `poi ${LEAGUES[l + 1][1]}`}` : 'Lega più alta'}</small></button>`; }).join('')}</div>`;
+  if (k === 'classifica') { const L = league(); const top = L.slice(0, 3); const me = myRank(); const left = 7 - wdOf(new Date());
+    return `<p class="sub pt-s">Solo chi è a ${I.name}, tappa ${I.tappa}, come te. Lunedì tutti ripartono da 0 · ${left === 1 ? 'si chiude stasera' : 'si chiude domenica sera'}</p>
       <div class="podium">${[1, 0, 2].map((i) => top[i] ? `<div class="pod pd${i + 1} ${top[i][0] === 'Tu' ? 'me' : ''}"><span class="pod-av">${esc(top[i][0].charAt(0))}</span><b>${esc(top[i][0])}</b><small class="num">${fmtP(top[i][1])}</small><span class="pod-b" data-r="14"><span class="num">${i + 1}</span></span></div>` : '').join('')}</div>
       ${L.slice(3, 5).map(([n, pt], i) => `<div class="hrow ${n === 'Tu' ? 'me-r' : ''}"><span class="rk num">${i + 4}</span><span class="grow"><b>${esc(n)}</b></span><span class="v">${fmtP(pt)} LP</span></div>`).join('')}
       ${me > 5 ? `<div class="rk-gap" aria-hidden="true">···</div><div class="hrow me-r"><span class="rk num">${me}</span><span class="grow"><b>Tu</b><small>${fmtP(L[me - 2][1] - L[me - 1][1] + 0.5)} LP per salire al ${me - 1}°</small></span><span class="v">${fmtP(L[me - 1][1])} LP</span></div>`
-        : L[5] ? `<div class="hrow"><span class="rk num">6</span><span class="grow"><b>${esc(L[5][0])}</b></span><span class="v">${fmtP(L[5][1])} LP</span></div>` : ''}</section>
-    <section class="block closed pts-earn" data-r="30" id="pts-earn">
-      <button type="button" class="block-h" data-fold="pts-earn" aria-expanded="false"><span class="sec-ic solo"><span class="in">${ic('star', 22)}</span></span>
-        <span class="grow"><h2 class="title">LivPoint e regole</h2><p class="sub">I quattro modi e le regole</p></span><span class="chev">${ic('chevD', 22)}</span></button>
-      <div class="block-b"><div class="block-in">${EARN.map(([i2, t, d, v]) => `<div class="hrow"><span class="pico">${ic(i2, 18, 2)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="v">${v}</span></div>`).join('')}
-        <div class="hrow"><span class="pico">${ic('flame', 18, 2)}</span><span class="grow"><b>Lo slancio</b><small>Più di due settimane di fila: +0,25 LP per ogni categoria</small></span><span class="v">+0,25</span></div>
-        <button type="button" class="btn neutral block tap" data-r="18" data-act="rules">${ic('list', 18, 2)}Leggi il regolamento</button></div></div></section></div>`;
-  showMreel([{ ic: 'bulb', label: 'Come funzionano', act: 'howPts' }, { ic: 'share', label: 'Condividi il tuo livello', act: 'sharePts' }]);
-  coinTilt(el);
+        : L[5] ? `<div class="hrow"><span class="rk num">6</span><span class="grow"><b>${esc(L[5][0])}</b></span><span class="v">${fmtP(L[5][1])} LP</span></div>` : ''}`; }
+  return `${EARN.map(([i2, t, d, v]) => `<div class="hrow"><span class="pico">${ic(i2, 18, 2)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="v">${v}</span></div>`).join('')}
+    <div class="hrow"><span class="pico">${ic('flame', 18, 2)}</span><span class="grow"><b>Lo slancio</b><small>Più di due settimane di fila: +0,25 LP per ogni categoria</small></span><span class="v">+0,25</span></div>
+    <button type="button" class="btn neutral block tap" data-r="16" data-act="rules">${ic('list', 18, 2)}Leggi il regolamento</button>`;
 }
+function openPoints() {
+  const el = $('#mreel'); const I = lvInfo(PTS.total); const wk = weekPts();
+  const nMed = MEDALS.filter((x) => leagueOf(x) >= 0).length;
+  // le 4 tappe del livello su una linea: piena fino a dove sei (dentro la tappa, quanto manca alla prossima)
+  const fill = Math.min(1, (I.tappa - 1 + (I.tappa < 4 ? I.f : 0)) / 3);
+  const track = `<div class="tp" aria-label="${I.name}: tappa ${I.tappa} di 4"><div class="tp-line"><i style="--f:${fill}"></i></div>
+    ${[1, 2, 3, 4].map((t) => `<span class="tp-pt ${t < I.tappa ? 'done' : t === I.tappa ? 'cur' : ''}" style="--x:${(t - 1) / 3}"><i>${t < I.tappa ? ic('check', 11, 3) : ''}</i><small>Tappa ${t}</small></span>`).join('')}</div>`;
+  el.innerHTML = `<div class="mr pts"><header class="lst-h"><h1 class="display">I LivPoint</h1></header>
+    <section class="pts-hero" data-r="32">
+      <div class="pts-lv"><span class="lvl-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - I.f * 100}"/></svg><b class="num">${I.lv}</b><small>Liv</small></span>
+        <span class="grow"><span class="eyebrow">Livello ${I.lv} · ${I.name}</span><b class="pts-n num">${fmtP(PTS.total)} <small class="lp">LP</small></b></span></div>
+      ${track}
+      <div class="pst">
+        <button type="button" class="pst-t pst-go tap" data-r="16" data-act="streak" aria-label="Lo slancio: ${STREAK} giorni di fila. Apri il calendario"><span class="pst-v">${ic('flame', 18, 2.2)}<b class="num">${STREAK}</b></span><small>${STREAK === 1 ? 'giorno' : 'giorni'} di slancio</small></button>
+        <button type="button" class="pst-t pst-go tap" data-r="16" data-act="ptWeek" aria-label="${fmtP(wk)} LP questa settimana: guarda i giorni"><span class="pst-v"><b class="num">+${fmtP(wk)}</b></span><small>LP questa settimana</small></button>
+        <button type="button" class="pst-t pst-go tap" data-r="16" data-act="ptGo" data-k="medaglie" aria-label="${nMed} medaglie: vai alle medaglie"><span class="pst-v">${ic('trophy', 17, 2.2)}<b class="num">${nMed}</b></span><small>medaglie</small></button>
+      </div>
+      <div class="pts-week"><p class="pts-wt">Gli ultimi 7 giorni</p>${barsHTML(72)}</div>
+    </section>
+    <div class="wbox" id="ptw">${PTW.map((w) => `<section class="block pt-sec ${(PTO[w.k] ?? w.open) && !ptEdit ? '' : 'closed'}" data-r="30" id="pt-${w.k}" data-w="${w.k}" ${w.on ? '' : 'hidden'}>
+      <button type="button" class="block-h" data-fold="pt-${w.k}" aria-expanded="${Boolean(PTO[w.k] ?? w.open)}"><span class="sec-ic solo"><span class="in">${ic(PTDEF[w.k].i, 22)}</span></span>
+        <span class="grow"><h2 class="title">${PTDEF[w.k].t}</h2><p class="sub">${PTDEF[w.k].s()}</p></span><span class="chev">${ic('chevD', 22)}</span></button>
+      <div class="block-b"><div class="block-in pt-in">${ptBody(w.k, I)}</div></div></section>`).join('')}</div>
+    ${ptEdit ? `<button type="button" class="btn green block tap w-done" data-r="20" data-act="ptDone">${ic('check', 18, 2.4)}Fine</button>`
+      : `<button type="button" class="btn ghost edit-w center tap" data-act="ptEditGo"><span class="ic">${ic('grid', 18, 1.9)}</span>Modifica widget</button>`}</div>`;
+  showMreel(ptEdit ? [{ ic: 'plus', label: 'Aggiungi un widget', act: 'ptAdd' }, { ic: 'check', label: 'Fine', act: 'ptDone' }] : [{ ic: 'bulb', label: 'Il regolamento', act: 'howPts' }, { ic: 'share', label: 'Condividi il tuo livello', act: 'sharePts' }]);
+  coinTilt(el);
+  wDrag($('#ptw'), (order) => { PTW = order.map((k) => PTW.find((w) => w.k === k)).concat(PTW.filter((w) => !order.includes(w.k))); savePTW(); });
+  if (ptEdit) wEditOn($('#ptw'), true);
+}
+function ptRedraw() { const el = $('#mreel'); const y = el.scrollTop; openPoints(); el.scrollTop = y; }
+// tenendo premuta l'intestazione di un widget dei LivPoint: tenerlo sempre aperto, o chiuso di default
+holdMenu('#ptw > .block > .block-h', (h) => { if (ptEdit) return null; const w = PTW.find((x) => x.k === h.closest('[data-w]').dataset.w);
+  return [w.open ? { i: 'chevD', t: 'Chiudi di default', s: 'Si apre quando lo tocchi', act: 'hPtPin', data: { w: w.k } } : { i: 'checks', t: 'Tieni sempre aperto', s: 'Anche le prossime volte', act: 'hPtPin', data: { w: w.k } }]; });
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#peek [data-act="hPtPin"]'); if (!el) return; const w = PTW.find((x) => x.k === el.dataset.w); w.open = !w.open; savePTW();
+  const blk = $(`#pt-${w.k}`); if (w.open === blk.classList.contains('closed')) toggleBlock($('.block-h', blk)); PTO[w.k] = w.open;
+  toast(w.open ? `${PTDEF[w.k].t}: sempre aperto` : `${PTDEF[w.k].t}: chiuso di default`);
+});
 // IL REGOLAMENTO DEI PUNTI — tutto preciso: come si guadagnano, i limiti, i livelli, la classifica
 function openRules() {
   const el = $('#mreel'); navPush(() => openPoints());
@@ -350,7 +388,7 @@ function openStreak() {
   const mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
   openSheet({ title: `${STREAK} ${STREAK === 1 ? 'giorno' : 'giorni'} di fila`, sub: 'I giorni in cui hai guadagnato almeno un LP',
     body: `<div class="stk" data-r="20"><p class="stk-m">${mesi[m].replace(/^./, (c) => c.toUpperCase())} ${y}</p>
-      <div class="stk-g">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((w) => `<span class="stk-w">${w}</span>`).join('')}${'<span></span>'.repeat(pad)}${Array.from({ length: n }, (_, i) => i + 1).map((d) => `<span class="stk-d ${on(d) ? 'on' : ''} ${on(d) && bonusFrom(d) ? 'bonus' : ''} ${d === t.getDate() ? 'today' : ''}">${on(d) ? ic('flame', 15, 2.2) : ''}<b class="num">${d}</b></span>`).join('')}</div></div>
+      <div class="stk-g">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((w) => `<span class="stk-w">${w}</span>`).join('')}${'<span></span>'.repeat(pad)}${Array.from({ length: n }, (_, i) => i + 1).map((d) => { const col = (pad + d - 1) % 7; const st = on(d) && (d === 1 || !on(d - 1) || col === 0); const en = on(d) && (d === n || !on(d + 1) || col === 6); return `<span class="stk-d ${on(d) ? 'on' : ''} ${st ? 'st' : ''} ${en ? 'en' : ''} ${on(d) && bonusFrom(d) ? 'bonus' : ''} ${d === t.getDate() ? 'today' : ''}">${on(d) ? ic('flame', 15, 2.2) : ''}<b class="num">${d}</b></span>`; }).join('')}</div></div>
       ${pbox('Il bonus dello slancio', `<div class="hrow"><span class="pico">${ic('flame', 18, 2)}</span><span class="grow"><b>${streakOn() ? 'Attivo' : `Ancora ${STREAK_BONUS - STREAK} ${STREAK_BONUS - STREAK === 1 ? 'giorno' : 'giorni'}`}</b><small>${streakOn() ? 'Oggi ogni categoria in cui guadagni LP ne dà 0,25 in più' : 'Dal 15° giorno di fila ogni categoria vale 0,25 LP in più'}</small></span><span class="v">+0,25</span></div>`)}
       <p class="sub stk-n">Se perdi lo slancio non succede nulla: ricomincia da capo, senza togliere LP.</p>` });
 }
@@ -612,7 +650,7 @@ function notifRows() { return []; } // i messaggi non letti sono tra gli avvisi 
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('.tab'); if (tab) { tabTap(tab); return; }
   const fold = e.target.closest('[data-fold]');
-  if (fold) { toggleBlock(fold); const w = PW.find((x) => `pw-${x.k}` === fold.dataset.fold); if (w) PWO[w.k] = !$(`#pw-${w.k}`).classList.contains('closed'); return; }
+  if (fold) { if (fold.closest('#ptw') && ptEdit) return; toggleBlock(fold); const w = PW.find((x) => `pw-${x.k}` === fold.dataset.fold); if (w) PWO[w.k] = !$(`#pw-${w.k}`).classList.contains('closed'); const pw2 = PTW.find((x) => `pt-${x.k}` === fold.dataset.fold); if (pw2) PTO[pw2.k] = !$(`#pt-${pw2.k}`).classList.contains('closed'); return; }
   const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
   switch (d.act) {
     case 'part': showPart(d.v); break;
@@ -630,7 +668,8 @@ document.addEventListener('click', (e) => {
     case 'wDone': setWEdit(false); break;
     case 'wAdd': sheetWAdd(); break;
     case 'wShow': PW.find((w) => w.k === d.w).on = true; savePW(); closeSheet(); renderProfilo(); toast(`${WDEF[d.w]}: aggiunto`); break;
-    case 'wHide': { const w = PW.find((x) => x.k === d.w); w.on = false; savePW(); const sec = el.closest('[data-w]'); const go = () => renderProfilo(); if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); toast(`${WDEF[d.w]}: tolto · lo rimetti col +`); break; }
+    case 'wHide': if (el.closest('#ptw')) { const w = PTW.find((x) => x.k === d.w); w.on = false; savePTW(); const sec = el.closest('[data-w]'); const go = () => ptRedraw(); if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); toast(`${PTDEF[d.w].t}: tolto · lo rimetti col +`); break; }
+    { const w = PW.find((x) => x.k === d.w); w.on = false; savePW(); const sec = el.closest('[data-w]'); const go = () => renderProfilo(); if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); toast(`${WDEF[d.w]}: tolto · lo rimetti col +`); } break;
     case 'gal': { const k = Number(d.k); openSheet({ title: 'La tua foto', body: `<img class="pbig" src="${ME.gallery[k].src}" alt=""><button type="button" class="btn danger block tap" data-r="20" data-act="galDel" data-k="${k}">${ic('trash', 18, 2)}Togli dal profilo</button>` }); break; }
     case 'galDel': ME.gallery.splice(Number(d.k), 1); saveMe(); closeSheet(); renderProfilo(); toast('Foto tolta'); break;
     case 'openChat': if (part !== 'chat') showPart('chat', false); openChat(d.n); break;
@@ -703,6 +742,14 @@ document.addEventListener('click', (e) => {
     case 'phDel': PHOTOS.splice(Number(d.k), 1); save('livness-foto-percorso', PHOTOS); closeSheet(); renderPercorso(); toast('Foto eliminata'); break;
     case 'howPts': openRules(); break;
     case 'streak': openStreak(); break;
+    case 'ptWeek': { const bars = $$('#mreel .pts-week .pb'); if (!bars.length) break; bars.forEach((b) => b.classList.remove('lit', 'sel'));
+      bars.forEach((b, k) => setTimeout(() => { b.classList.add('lit'); if (!reduce) $('i', b).animate([{ transform: 'scaleY(.2)' }, { transform: 'scaleY(1.08)', offset: 0.7 }, { transform: 'none' }], { duration: 520, easing: SPRING }); navigator.vibrate?.(4); }, 90 + k * 110));
+      clearTimeout(window.ptWeekT); window.ptWeekT = setTimeout(() => bars.forEach((b) => b.classList.remove('lit')), 90 + bars.length * 110 + 2600); break; }
+    case 'ptEditGo': ptEdit = true; ptRedraw(); toast('Tieni premuta una sezione e spostala'); break;
+    case 'ptDone': ptEdit = false; ptRedraw(); toast('Widget salvati'); break;
+    case 'ptAdd': { const off = PTW.filter((w) => !w.on); openSheet({ title: 'Aggiungi un widget', body: off.length ? off.map((w) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="ptShow" data-w="${w.k}"><span class="grow"><b>${PTDEF[w.k].t}</b></span>${ic('plus', 20, 2.2)}</button>`).join('') : '<p class="sub" style="margin:0 2px">Ci sono già tutti.</p>' }); break; }
+    case 'ptShow': PTW.find((w) => w.k === d.w).on = true; savePTW(); closeSheet(); ptRedraw(); toast(`${PTDEF[d.w].t}: aggiunto`); break;
+    case 'ptGo': { const w = PTW.find((x) => x.k === d.k); if (!w.on) { w.on = true; savePTW(); ptRedraw(); } const blk = $(`#pt-${d.k}`); if (blk.classList.contains('closed')) { toggleBlock($('.block-h', blk)); PTO[d.k] = true; } setTimeout(() => blk.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 120); break; }
     case 'sharePts': { const I = lvInfo(PTS.total); const text = `Sono al livello ${I.lv} su LIVnESS (${I.name}, tappa ${I.tappa})`; (navigator.share ? navigator.share({ text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
     default:
   }
