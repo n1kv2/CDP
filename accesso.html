@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2611301627">
+<link rel="stylesheet" href="ds.css?v=2612010030">
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -61,12 +61,13 @@ body { background: var(--bg); }
 .w { display: inline-block; }
 .cta { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
 .btn.ghost2 { background: var(--ghost); color: var(--tx); }
-.btn[disabled] { opacity: .35; pointer-events: none; }
 .btn.go { transition: opacity .3s, transform .5s var(--spring); }
 .legal { margin: 6px 0 0; text-align: center; font-size: 12.5px; color: var(--tx3); line-height: 1.5; }
 .legal u, .link { text-decoration: none; color: var(--tx2); font-weight: 600; }
-.link { color: var(--g); font-size: 15px; padding: 8px 2px; }
+.link { color: var(--g); }
 .foot { margin-top: 18px; text-align: center; font-size: 15px; color: var(--tx2); }
+.foot .link { margin: 0 0 0 6px; vertical-align: middle; }
+.twins .link { margin-top: 0; }
 
 /* ---- Benvenuto: il marchio, la giornata che si accende, poche parole ------------- */
 .sp-logo { width: 30px; height: 33px; color: var(--g); }
@@ -267,7 +268,7 @@ body { background: var(--bg); }
 .t-cta { margin-top: 18px; }
 .t-go, .t-end { display: flex; flex-direction: column; gap: 10px; }
 .t-end { display: none; } .tour.last .t-go { display: none; } .tour.last .t-end { display: flex; }
-.t-have { align-self: center; padding: 8px; font-size: 14.5px; }
+.t-have { align-self: center; margin-top: 2px; }
 /* i pezzi entrano solo quando la schermata è quella giusta (.play): rientrandoci ripartono */
 .t-sl.play .t-tx > * { animation: tUp .8s var(--spring-soft) backwards; } .t-sl.play .t-tx > :nth-child(2) { animation-delay: .08s; } .t-sl.play .t-tx > :nth-child(3) { animation-delay: .16s; }
 @keyframes tUp { from { opacity: 0; transform: translateY(18px); } }
@@ -647,7 +648,7 @@ body { background: var(--bg); }
 <div class="peek" data-r="20" id="peek" role="menu"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2611301627"></script>
+<script src="ds.js?v=2612010030"></script>
 <script>
 'use strict';
 // =============================================================================

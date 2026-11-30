@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2611301627">
+<link rel="stylesheet" href="ds.css?v=2612010030">
 <style>
 /* chi ha appena iniziato: nessuna scheda, un invito a crearne una */
 .av0 { margin-top: 24px; padding: 24px 20px 20px; background: var(--s1); }
@@ -374,7 +374,7 @@ html.live-on #b-ntf { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2611301627"></script>
+<script src="ds.js?v=2612010030"></script>
 <script src="muscoli.js"></script>
 <script>
 'use strict';
@@ -1936,7 +1936,7 @@ document.addEventListener('click', (e) => {
     case 'skFavD': s.fav = !s.fav; saveSK(); toast(s.fav ? `${s.name}: tra le preferite` : `${s.name}: tolta dalle preferite`); break;
     case 'skDup': { const c = JSON.parse(JSON.stringify(s)); c.id = nid('s'); c.name = `${s.name} (copia)`; c.items.forEach((x) => { x.id = nid('i'); }); SK.splice(SK.indexOf(s) + 1, 0, c); saveSK(); DET.id = c.id; renderDetail(); toast('Scheda duplicata'); break; }
     case 'skArc': s.archived = true; saveSK(); closeDetail(); toast(`${s.name}: archiviata`); break;
-    case 'skDel': openSheet({ title: `Eliminare ${esc(s.name)}?`, sub: 'Lo storico degli allenamenti resta', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="skDelGo">${ic('trash', 18, 2)}Elimina la scheda</button><button type="button" class="btn neutral block tap" data-r="20" data-act="close">Annulla</button>` }); break;
+    case 'skDel': openSheet({ title: `Eliminare ${esc(s.name)}?`, sub: 'Lo storico degli allenamenti resta', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="skDelGo">${ic('trash', 18, 2)}Elimina la scheda</button><button type="button" class="btn ghost center tap" data-act="close">Annulla</button>` }); break;
     case 'skDelGo': { SK = SK.filter((x) => x !== s); saveSK(); closeSheet(); closeDetail(); toast('Scheda eliminata'); break; }
     case 'skTask': { TASKS.has(d.k) ? TASKS.delete(d.k) : TASKS.add(d.k); save('livness-all-task', [...TASKS]); const on = TASKS.has(d.k); const row = el.closest('.sub-i'); row.classList.toggle('done', on); const c = $('.check', row); if (on) popCheck(c); c.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
     case 'xInfo': sheetInfo(s, s.items.find((x) => x.id === d.id)); break;
@@ -2007,7 +2007,7 @@ document.addEventListener('click', (e) => {
     case 'lvEndAsk': readSetInputs(); endAsk(); break;
     case 'lvFinish': finish(); break;
     case 'lvSave': saveLiveEnd(); break;
-    case 'lvDiscardAsk': openSheet({ title: 'Eliminare la sessione?', sub: 'Non resta nello storico e non si può recuperare', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="lvDiscard">${ic('trash', 18, 2)}Elimina la sessione</button><button type="button" class="btn neutral block tap" data-r="20" data-act="close">Annulla</button>` }); break;
+    case 'lvDiscardAsk': openSheet({ title: 'Eliminare la sessione?', sub: 'Non resta nello storico e non si può recuperare', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="lvDiscard">${ic('trash', 18, 2)}Elimina la sessione</button><button type="button" class="btn ghost center tap" data-act="close">Annulla</button>` }); break;
     case 'lvDiscard': discardLive(); break;
     case 'menuEnd': openTopMenu(el, [{ i: 'trash', t: 'Elimina la sessione', act: 'lvDiscardAsk', danger: true }]); break;
     case 'shareLive': { const S2 = liveStats(); const text = `${LIVE.name}: ${S2.min} minuti${LIVE.gym ? `, ${S2.sets} serie` : ''} — da LIVnESS`; (navigator.share ? navigator.share({ title: LIVE.name, text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }

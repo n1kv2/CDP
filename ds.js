@@ -76,6 +76,13 @@ const P = {
   trophy: '<path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3.2 4.3M16 6h3a3 3 0 0 1-3.2 4.3M12 13.5V17M8.5 20.5h7M10 17h4v3.5h-4z"/>',
   copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>',
   bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.4"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="m4 7.5 8 5.5 8-5.5"/>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  logout: '<path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
+  sparkle: '<path d="M12 3c.6 4.4 1.9 6.9 6 8-4.1 1.1-5.4 3.6-6 8-.6-4.4-1.9-6.9-6-8 4.1-1.1 5.4-3.6 6-8z"/>',
 };
 const ic = (n, s = 22, w = 1.75) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const $ = (s, r = document) => r.querySelector(s);
@@ -810,29 +817,147 @@ const following = () => { try { return JSON.parse(localStorage.getItem(FOLLOW_KE
 const isFollowing = (n) => following().includes(n);
 function setFollow(n, on) { const f = following().filter((x) => x !== n); if (on) f.push(n); try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(f)); } catch {} document.dispatchEvent(new CustomEvent('follow', { detail: { n, on } })); }
 const avHTML = (n, c, size = 40) => `<span class="pav" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px;background:${c || 'var(--g-soft)'}">${esc(n.charAt(0))}</span>`;
-// il profilo pubblico di una persona (o il tuo, visto dagli altri: me = true)
-function openPerson(n, me = null) {
-  const p = me || person(n) || { n, since: '', c: 'var(--g-soft)', posts: [] };
+// il profilo pubblico di una persona (o il tuo, visto dagli altri: me = true). data = una persona che non è
+// nella community (es. un cliente visto dallo Studio): i suoi dati e, al posto di Segui/Scrivi, i tasti in data.acts
+function ppMount(html) {
   let v = $('#pp'); if (!v) { document.body.insertAdjacentHTML('beforeend', '<div class="pp" id="pp" role="dialog" aria-modal="true" aria-label="Profilo"></div>'); v = $('#pp'); }
-  const on = !me && isFollowing(p.n);
+  v.innerHTML = `<div class="pp-in"><button type="button" class="back on glassbox tap pp-x" data-r="17" data-act="ppClose" aria-label="Chiudi">${ic('back', 22, 2)}</button>${html}</div>`;
+  const fresh = !v.classList.contains('on');
+  if (fresh) navPush(closePersonV);
+  v.classList.add('on'); document.documentElement.classList.add('pp-on'); sqScan(v);
+  if (fresh) { v.scrollTop = 0; if (!reduce) [...$('.pp-in', v).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 60, easing: SPRING_SOFT, fill: 'backwards' })); }
+}
+function openPerson(n, me = null, data = null) {
+  const pr = !me && !data && proFind(n); if (pr) { openPro(pr); return; }
+  const p = me || data || person(n) || { n, since: '', c: 'var(--g-soft)', posts: [] };
+  const on = !me && !data && isFollowing(p.n);
   const gal = (p.gallery || Array.from({ length: 6 }, (_, k) => ({ c: [p.c, 'var(--s2)', 'var(--sc-3)', 'var(--sc-1)', 'var(--sc-2)', 'var(--sc-4)'][k % 6] }))).slice(0, 9);
-  v.innerHTML = `<div class="pp-in">
-    <button type="button" class="back on glassbox tap pp-x" data-r="17" data-act="ppClose" aria-label="Chiudi">${ic('back', 22, 2)}</button>
-    <header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}<h2 class="display">${esc(p.n)}</h2>${p.tag ? `<p class="pp-tag">@${esc(p.tag)}</p>` : ''}${p.since ? `<p class="sub">Con LIVnESS dal ${esc(p.since)}</p>` : ''}
-      ${me ? '<p class="pp-note">Così ti vedono gli altri</p>' : `<div class="pp-b"><button type="button" class="btn ${on ? 'tonal' : 'green'} tap" data-r="20" data-act="ppFollow" data-n="${esc(p.n)}">${on ? `${ic('check', 18, 2.4)}Segui già` : `${ic('plus', 18, 2.4)}Segui`}</button><a class="btn tonal tap" data-r="20" href="profilo.html${location.search}#chat=${encodeURIComponent(p.n)}">${ic('chat', 18, 2)}Scrivi</a></div>`}</header>
+  const acts = me ? '<p class="pp-note">Così ti vedono gli altri</p>' : data ? (data.acts || '')
+    : `<div class="pp-b"><button type="button" class="btn ${on ? 'tonal' : 'green'} tap" data-r="20" data-act="ppFollow" data-n="${esc(p.n)}">${on ? `${ic('check', 18, 2.4)}Segui già` : `${ic('plus', 18, 2.4)}Segui`}</button><a class="btn tonal tap" data-r="20" href="profilo.html${location.search}#chat=${encodeURIComponent(p.n)}">${ic('chat', 18, 2)}Scrivi</a></div>`;
+  ppMount(`<header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}<h2 class="display">${esc(p.n)}</h2>${p.tag ? `<p class="pp-tag">@${esc(p.tag)}</p>` : ''}${p.since ? `<p class="sub">Con LIVnESS dal ${esc(p.since)}</p>` : ''}${acts}</header>
     <section class="pp-sec"><div class="pp-gal">${gal.map((g) => (g.src ? `<span class="pp-ph" style="background-image:url(${g.src})"></span>` : `<span class="pp-ph" style="background:${g.c}"></span>`)).join('')}</div></section>
-    <section class="pp-sec"><h3 class="title">Pubblicati</h3>${p.posts?.length ? p.posts.map(([t, w, href]) => `<a class="prow tap tap-soft" href="${href.replace('#', `${location.search}#`)}"><span class="pico">${ic(w === 'Dieta' ? 'leaf' : 'pulse', 19, 2)}</span><span class="grow"><b>${esc(t)}</b><small>Community · ${w}</small></span>${ic('chevR', 16, 2.2)}</a>`).join('') : '<p class="sub">Ancora niente.</p>'}</section></div>`;
-  if (!v.classList.contains('on')) navPush(closePersonV);
-  v.classList.add('on'); document.documentElement.classList.add('pp-on'); sqScan(v); v.scrollTop = 0;
-  if (!reduce) [...$('.pp-in', v).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 60, easing: SPRING_SOFT, fill: 'backwards' }));
+    <section class="pp-sec"><h3 class="title">Pubblicati</h3>${p.posts?.length ? p.posts.map(([t, w, href]) => `<a class="prow tap tap-soft" href="${href.replace('#', `${location.search}#`)}"><span class="pico">${ic(w === 'Dieta' ? 'leaf' : 'pulse', 19, 2)}</span><span class="grow"><b>${esc(t)}</b><small>Community · ${w}</small></span>${ic('chevR', 16, 2.2)}</a>`).join('') : '<p class="sub" style="margin:0">Ancora niente.</p>'}</section>`);
 }
 function closePersonV() { $('#pp')?.classList.remove('on'); document.documentElement.classList.remove('pp-on'); }
 function closePerson() { if (!$('#pp')?.classList.contains('on')) return; navDrop((f) => f === closePersonV); closePersonV(); }
+
+// =============================================================================
+// I PROFESSIONISTI — nutrizionisti e personal trainer. Ognuno ha un profilo pubblico: la stessa pagina per
+// chi lo cerca nell'app (Profilo · «Trova un professionista», le chat) e per lui, che si guarda dallo Studio.
+// Chi è, cosa fa, dove e quando riceve, i pacchetti col prezzo. Dall'app si chiede di essere seguiti
+// (la richiesta arriva nello Studio, «livness-richieste-pro») e si scrive. Il professionista dello Studio
+// d'esempio è Giulia Rossi: quello che cambia nello Studio (presentazione, pacchetti, orari…) qui si vede
+// subito; chi crea un suo studio compare in cima alla ricerca.
+// =============================================================================
+const STUDIO_KEY = 'livness-studio-4';
+const PRO_REQ_KEY = 'livness-richieste-pro';
+const PRO_WD = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+const PROS0 = [
+  { n: 'Giulia Rossi', tag: 'giulia.rossi', tipo: 'Nutrizionista', c: 'var(--m-pranzo)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5], dal: '09:00', al: '18:00', durata: 30, prima: 60,
+    albo: 'Biologa nutrizionista · Ordine dei Biologi', bio: 'Mi occupo di alimentazione per chi vuole stare meglio senza rinunce: piani semplici, spesa compresa, e un controllo ogni mese.', spec: ['Dimagrimento', 'Sport', 'Intolleranze'],
+    pk: [{ t: 'Prima visita', s: "Un'ora: storia, abitudini, obiettivi", p: 70 }, { t: 'Percorso di 3 mesi', s: 'Dieta su misura, spesa, un controllo al mese, chat', p: 240 }, { t: 'Controllo', s: 'Mezz\'ora, con le misure', p: 40 }] },
+  { n: 'Marco Bianchi', tag: 'marco.bianchi', tipo: 'Personal trainer', c: 'var(--sc-2)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '07:00', al: '21:00', durata: 60, prima: 60,
+    albo: 'Laurea in Scienze motorie · istruttore certificato', bio: 'Corsa, forza e mobilità: allenamenti brevi e fatti bene, che stanno nella tua settimana. Correggo la tecnica dai video che mi mandi.', spec: ['Corsa', 'Forza', 'Sport'],
+    pk: [{ t: 'Lezione singola', s: "Un'ora in palestra o all'aperto", p: 45 }, { t: 'Scheda su misura', s: '4 settimane, con le correzioni in chat', p: 60 }, { t: '10 lezioni', s: 'Da usare in due mesi', p: 400 }] },
+  { n: 'Elena Conti', tag: 'elena.nutri', tipo: 'Nutrizionista', c: 'var(--m-colazione)', citta: 'Roma', dove: ['Online'], giorni: [1, 3, 5], dal: '14:00', al: '20:00', durata: 30, prima: 60,
+    albo: 'Dietista · Albo dei Dietisti', bio: 'Nutrizione per lo sport e per chi si allena tanto: energia giusta prima, durante e dopo. Lavoro solo online, ovunque tu sia.', spec: ['Sport', 'Massa muscolare', 'Benessere'],
+    pk: [{ t: 'Prima visita online', s: "Un'ora in videochiamata", p: 60 }, { t: 'Percorso di 2 mesi', s: 'Piano, due controlli, chat', p: 150 }] },
+  { n: 'Davide Sala', tag: 'davide.sala', tipo: 'Personal trainer', c: 'var(--sc-4)', citta: 'Milano', dove: ['Studio'], giorni: [1, 2, 3, 4, 5], dal: '06:30', al: '20:00', durata: 60, prima: 45,
+    albo: 'Laurea magistrale in Scienze motorie', bio: 'Forza e ricomposizione corporea. Si parte dai movimenti di base e si cresce un passo alla volta, misurando tutto.', spec: ['Forza', 'Dimagrimento', 'Massa muscolare'],
+    pk: [{ t: 'Prova', s: '45 minuti, per conoscersi', p: 0 }, { t: 'Mese di allenamento', s: '8 lezioni e la scheda per i giorni da solo', p: 320 }] },
+  { n: 'Francesca Neri', tag: 'francesca.dietista', tipo: 'Nutrizionista', c: 'var(--m-cena)', citta: 'Bologna', dove: ['Studio', 'Online'], giorni: [2, 3, 4], dal: '09:00', al: '17:00', durata: 45, prima: 60,
+    albo: 'Dietista · Albo dei Dietisti', bio: 'Gravidanza, allattamento, intolleranze: piani su misura e tanta pazienza. Ti aiuto anche con la spesa e le ricette di famiglia.', spec: ['Gravidanza', 'Intolleranze', 'Benessere'],
+    pk: [{ t: 'Prima visita', s: 'Un\'ora, anche online', p: 80 }, { t: 'Controllo', s: '45 minuti', p: 50 }] },
+  { n: 'Luca Ferrara', tag: 'luca.ferrara', tipo: 'Nutrizionista e trainer', c: 'var(--m-spuntino)', citta: 'Torino', dove: ['Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '08:00', al: '19:00', durata: 45, prima: 60,
+    albo: 'Biologo nutrizionista e istruttore', bio: 'Dieta e allenamento insieme, da una persona sola: un piano che si parla, per chi vuole mettere massa o correre di più.', spec: ['Massa muscolare', 'Sport', 'Corsa'],
+    pk: [{ t: 'Dieta e scheda', s: 'Un mese, con un controllo a metà', p: 120 }, { t: 'Percorso di 3 mesi', s: 'Dieta, schede, tre controlli, chat', p: 320 }] },
+];
+const proKind = (t) => (t === 'Personal trainer' ? 'pt' : t === 'Nutrizionista' ? 'nutri' : 'both');
+// il professionista dello Studio (se ha creato il suo studio in questo telefono), coi dati di adesso
+function studioPro() {
+  let st = null; try { st = JSON.parse(localStorage.getItem(STUDIO_KEY) || 'null'); } catch {}
+  const q = st?.acc && st.pro; if (!q) return null;
+  return { n: `${q.nome} ${q.cognome}`.trim(), tag: q.tag, tipo: q.tipo, c: 'var(--g-soft)', citta: q.citta, dove: q.dove, giorni: q.giorni, dal: q.dal, al: q.al, durata: q.durata, prima: q.prima, albo: q.albo, bio: q.bio, spec: q.spec, pk: q.pk || [], photo: q.photo, gallery: q.gallery, studio: true };
+}
+function proList() {
+  const mine = studioPro(); let list = PROS0.map((p) => (mine && p.tag === mine.tag ? { ...p, ...mine, c: p.c } : p));
+  if (mine && !list.some((p) => p.tag === mine.tag)) list = [mine, ...list];
+  return list.map((p) => ({ ...p, k: proKind(p.tipo) }));
+}
+const proFind = (n) => proList().find((p) => p.n === n || p.tag === n);
+const fmtEur = (n) => (Number(n) ? `${n} €` : 'Gratis');
+const proFrom = (p) => Math.min(...(p.pk?.length ? p.pk.map((k) => k.p) : [0]));
+const proWhere = (p) => `${p.dove?.length === 2 ? 'In studio e online' : p.dove?.[0] === 'Online' ? 'Online' : 'In studio'}${p.citta && p.dove?.includes('Studio') ? ` · ${p.citta}` : ''}`;
+function proWhen(p) {
+  const g = [...(p.giorni || [])].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  const run = g.length > 2 && g.every((d, i) => i === 0 || ((d + 6) % 7) === ((g[i - 1] + 6) % 7) + 1);
+  return `${run ? `${PRO_WD[g[0]]}–${PRO_WD[g.at(-1)]}` : g.map((d) => PRO_WD[d]).join(', ') || 'Da concordare'} · ${String(p.dal || '').replace(/^0/, '')}–${String(p.al || '').replace(/^0/, '')}`;
+}
+// chi ti segue già (i professionisti che hai collegato) e le richieste che hai mandato
+const myPros = () => { try { return JSON.parse(localStorage.getItem('livness-miei-pro') || 'null') ?? (NUOVO ? [] : ['Giulia Rossi', 'Marco Bianchi']); } catch { return []; } };
+const proReqs = () => { try { return JSON.parse(localStorage.getItem(PRO_REQ_KEY) || '[]'); } catch { return []; } };
+const proReqOf = (tag) => proReqs().find((r) => r.tag === tag && r.st !== 'ritirata');
+const proFirst = (p) => p.n.split(' ')[0];
+// la pagina pubblica: self = il professionista che si guarda dallo Studio (niente tasti, una nota)
+function proPageHTML(p, self = false) {
+  const req = !self && proReqOf(p.tag); const mine = !self && myPros().includes(p.n);
+  const chatHref = `profilo.html${location.search}#chat=${encodeURIComponent(p.n)}`;
+  const acts = self ? '<p class="pp-note">Così ti vedono i clienti</p>'
+    : mine ? `<div class="pp-b"><a class="btn green tap" data-r="20" href="${chatHref}">${ic('chat', 18, 2)}Scrivi</a><button type="button" class="btn tonal tap" data-r="20" data-act="proMine" data-tag="${esc(p.tag)}">${ic('check', 18, 2.4)}Ti segue</button></div>`
+    : `<div class="pp-b"><button type="button" class="btn ${req ? 'tonal' : 'green'} tap" data-r="20" data-act="proAsk" data-tag="${esc(p.tag)}">${req ? `${ic('check', 18, 2.4)}Inviata` : 'Fatti seguire'}</button><a class="btn tonal tap" data-r="20" href="${chatHref}">${ic('chat', 18, 2)}Scrivi</a></div>`;
+  const gal = (p.gallery || []).slice(0, 9);
+  const info = (i, t, s2) => `<div class="prow"><span class="pico">${ic(i, 19, 2)}</span><span class="grow"><b>${t}</b><small>${esc(s2)}</small></span></div>`;
+  return `<header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}<h2 class="display">${esc(p.n)}</h2><p class="pp-tag">@${esc(p.tag)}</p>
+      <div class="pp-chips"><span class="tagc">${ic(p.k === 'pt' ? 'dumbbell' : 'leaf', 14, 2)}${esc(p.tipo)}</span><span class="tagc n">${ic(p.dove?.includes('Studio') ? 'pin' : 'video', 14, 2)}${esc(proWhere(p))}</span></div>${acts}</header>
+    ${gal.length ? `<section class="pp-sec"><div class="pp-gal">${gal.map((g) => `<span class="pp-ph" style="background-image:url(${g.src})"></span>`).join('')}</div></section>` : ''}
+    <section class="pp-sec"><h3 class="title">Chi sono</h3><p class="pp-bio">${esc(p.bio || 'Presto due righe su di me.')}</p>${p.spec?.length ? `<div class="pf-tags">${p.spec.map((x) => `<span class="tagc">${esc(x)}</span>`).join('')}</div>` : ''}${p.albo ? `<p class="pp-albo">${ic('shield', 16, 2)}<span>${esc(p.albo)}<small>Titolo verificato da LIVnESS</small></span></p>` : ''}</section>
+    ${p.pk?.length ? `<section class="pp-sec"><h3 class="title">Pacchetti</h3><div class="pkl">${p.pk.map((k, i) => `<${self ? 'div' : 'button type="button"'} class="pk ${self ? '' : 'tap tap-soft'}" data-r="16" ${self ? '' : `data-act="proAsk" data-tag="${esc(p.tag)}" data-k="${i}"`}><span class="grow"><b>${esc(k.t)}</b><small>${esc(k.s)}</small></span><span class="pk-p num">${fmtEur(k.p)}</span></${self ? 'div' : 'button'}>`).join('')}</div><p class="pp-small">Il pagamento si concorda con ${self ? 'te' : esc(proFirst(p))} quando la richiesta è accettata.</p></section>` : ''}
+    <section class="pp-sec"><h3 class="title">Dove e quando</h3><div class="plist">${info('pin', 'Dove', proWhere(p))}${info('clock', 'Quando', proWhen(p))}${info('calendar', 'Le visite', `${p.durata} minuti · la prima ${p.prima}`)}</div></section>`;
+}
+function openPro(p, self = false) { ppMount(proPageHTML(p, self)); }
+// chiedere di essere seguiti: il pacchetto e due righe; la richiesta arriva nello Studio
+function sheetProAsk(p, k = 0) {
+  const r = proReqOf(p.tag);
+  if (r) {
+    openSheet({ title: 'Richiesta inviata', sub: `A ${esc(p.n)} · ${esc(p.pk?.[r.k]?.t || 'un percorso')}`, body: `<p class="ptxt" style="margin:0 2px">${r.msg ? `«${esc(r.msg)}»` : 'Senza messaggio.'} Ti risponde in chat appena la legge.</p>
+      <a class="btn green block tap" data-r="20" href="profilo.html${location.search}#chat=${encodeURIComponent(p.n)}">${ic('chat', 18, 2)}Scrivi a ${esc(proFirst(p))}</a>
+      <button type="button" class="btn danger block tap" data-r="20" data-act="proUndo" data-tag="${esc(p.tag)}">Ritira la richiesta</button>` }); return;
+  }
+  openSheet({ title: `Chiedi a ${esc(proFirst(p))} di seguirti`, sub: `${esc(p.tipo)} · ${esc(proWhere(p))}`,
+    body: `${!p.pk?.length ? '' : pbox('Cosa ti serve', `<div class="opts" id="pk-opts">${(p.pk || []).map((x, i) => `<button type="button" class="opt tap tap-soft ${i === k ? 'on' : ''}" data-r="20" data-act="proPk" data-k="${i}" aria-pressed="${i === k}"><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s)} · ${fmtEur(x.p)}</small></span><span class="radio"></span></button>`).join('')}</div>`)}
+      ${pbox('Due righe su di te', `<textarea class="input" id="pr-msg" rows="3" maxlength="300" placeholder="Cosa vuoi ottenere, quando sei libero…"></textarea>`, 'facoltativo')}
+      <button type="button" class="btn green block tap" data-r="20" data-act="proSend" data-tag="${esc(p.tag)}">Manda la richiesta</button>` });
+}
+// un tuo messaggio a un professionista che ha lo Studio in questo telefono: gli arriva nei suoi Messaggi
+function studioInbox(n, t) {
+  const p = studioPro(); if (!p || p.n !== n) return;
+  try { const st = JSON.parse(localStorage.getItem(STUDIO_KEY)); const c = st.clients.find((x) => x.tag === (ACCOUNT?.tag || 'nik') && x.st !== 'archiviato'); if (!c) return;
+    (st.msgs[c.id] ||= []).push({ me: false, t, at: new Date().toTimeString().slice(0, 5) }); c.unread = (c.unread || 0) + 1; localStorage.setItem(STUDIO_KEY, JSON.stringify(st)); } catch {}
+}
+function proChatSay(n, t) { let ch = {}; try { ch = JSON.parse(localStorage.getItem('livness-chat') || 'null') || {}; } catch {} const p = proFind(n);
+  ch[n] ||= { role: p?.tipo || '', c: p?.c || 'var(--g-soft)', msgs: [], unread: 0 }; ch[n].msgs.push({ me: true, t, at: new Date().toTimeString().slice(0, 5) }); try { localStorage.setItem('livness-chat', JSON.stringify(ch)); } catch {} }
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act="ppClose"], [data-act="ppFollow"], [data-act="person"]'); if (!el) return;
+  const el = e.target.closest('[data-act="ppClose"], [data-act="ppFollow"], [data-act="person"], [data-act^="pro"]'); if (!el) return;
+  const a = el.dataset.act; if (a.startsWith('pro') && !['proAsk', 'proPk', 'proSend', 'proUndo', 'proMine'].includes(a)) return;
   e.stopPropagation();
-  if (el.dataset.act === 'ppClose') { navBack(closePerson); return; }
-  if (el.dataset.act === 'person') { openPerson(el.dataset.n); return; }
+  if (a === 'ppClose') { navBack(closePerson); return; }
+  if (a === 'person') { openPerson(el.dataset.n); return; }
+  if (a === 'proAsk') { const p = proFind(el.dataset.tag); if (p) sheetProAsk(p, Number(el.dataset.k || 0)); return; }
+  if (a === 'proMine') { const p = proFind(el.dataset.tag); toast(`${p ? p.n : 'Ti segue'} ti segue già · scrivi in chat`); return; }
+  if (a === 'proPk') { $$('#pk-opts .opt').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); return; }
+  if (a === 'proSend' || a === 'proUndo') {
+    const p = proFind(el.dataset.tag); if (!p) return; let list = proReqs().filter((r) => r.tag !== p.tag);
+    if (a === 'proSend') {
+      const k = Number($('#pk-opts .opt.on')?.dataset.k || 0); const msg = ($('#pr-msg')?.value || '').trim();
+      list.push({ id: `r${Date.now()}`, tag: p.tag, n: p.n, k, pkg: p.pk?.[k]?.t || '', msg, d: new Date().toISOString().slice(0, 10), from: { n: ACCOUNT?.nome || 'Nik', tag: ACCOUNT?.tag || 'nik' } });
+      proChatSay(p.n, `Ciao ${proFirst(p)}! Ti ho chiesto di seguirmi (${p.pk?.[k]?.t || 'un percorso'}).${msg ? ` ${msg}` : ''}`);
+    }
+    try { localStorage.setItem(PRO_REQ_KEY, JSON.stringify(list)); } catch {}
+    closeSheet(); if ($('#pp')?.classList.contains('on')) openPro(proFind(p.tag));
+    document.dispatchEvent(new CustomEvent('proreq'));
+    toast(a === 'proSend' ? `Richiesta mandata a ${p.n}: ti risponde in chat` : 'Richiesta ritirata');
+    return;
+  }
   const n = el.dataset.n; const on = !isFollowing(n); setFollow(n, on);
   el.className = `btn ${on ? 'tonal' : 'green'} tap`; el.innerHTML = on ? `${ic('check', 18, 2.4)}Segui già` : `${ic('plus', 18, 2.4)}Segui`;
   toast(on ? `Segui ${n}: i suoi spunti in cima ai «Per te»` : `Non segui più ${n}`);

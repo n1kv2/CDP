@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
 <!-- lo STESSO foglio di stile della Home: quello che vedi qui è quello che c'è nell'app -->
-<link rel="stylesheet" href="ds.css?v=2611301627">
+<link rel="stylesheet" href="ds.css?v=2612010030">
 <script>/* tema: ?tema=chiaro|scuro, altrimenti quello scelto nella Home, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -189,7 +189,7 @@
       <div class="ds-card" data-r="28">
         <span class="eyebrow">Discreto · in fondo a ogni pagina</span>
         <button type="button" class="btn ghost edit-w tap" data-act="demoToast" data-msg="Modifica widget" style="margin:0">${grid}Modifica widget</button>
-        <div class="ds-spec"><b>.btn.ghost.edit-w</b> · pillola alta 42, bianco trasparente, icona e testo bianchi · centrato, largo quanto il testo · «Modifica widget» c'è in ogni schermata</div>
+        <div class="ds-spec"><b>.btn.ghost.edit-w</b> · pillola alta 42, bianco trasparente, icona e testo bianchi · centrato, largo quanto il testo · «Modifica widget» c'è in ogni schermata · lo stesso tasto discreto (<b>.btn.ghost.center</b>) serve per annullare o rimandare («Annulla», «Più tardi») e i link (<b>.link</b>, testo verde): mai barre grigie con scritte</div>
       </div>
       <div class="ds-card" data-r="28">
         <span class="eyebrow">Pericolo · eliminare</span>
@@ -434,7 +434,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2611301627"></script>
+<script src="ds.js?v=2612010030"></script>
 <script>
 'use strict';
 // ---- le icone dentro i ${...} dell'HTML qui sopra ---------------------------------

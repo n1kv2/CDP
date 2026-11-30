@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2611301627">
+<link rel="stylesheet" href="ds.css?v=2612010030">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -62,7 +62,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2611301627"></script>
+<script src="ds.js?v=2612010030"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -98,7 +98,8 @@ const M0 = [
 let MIS = load('livness-misure', NUOVO ? [{ d: ACCOUNT?.creato || '2026-12-10', peso: ACCOUNT?.peso || 70 }] : M0);
 const saveMis = () => save('livness-misure', MIS);
 let PHOTOS = load('livness-foto-percorso', []);
-const MEAS = [['vita', 'Vita'], ['fianchi', 'Fianchi'], ['petto', 'Petto'], ['braccio', 'Braccio'], ['coscia', 'Coscia']];
+// dall'alto del corpo in giù: la lista, la sagoma e i campi seguono questo ordine
+const MEAS = [['petto', 'Petto'], ['braccio', 'Braccio'], ['vita', 'Vita'], ['fianchi', 'Fianchi'], ['coscia', 'Coscia']];
 const last = (k) => [...MIS].reverse().find((x) => x[k] != null);
 const first = (k) => MIS.find((x) => x[k] != null);
 // ---- i LivPoint (LP) ------------------------------------------------------------------------
@@ -127,10 +128,12 @@ const EARN = [
   ['star', 'Un preferito ricevuto nella community', '0,5 LP per ogni preferito', '+0,5'],
 ];
 // i widget del Profilo, nell'ordine in cui li vuoi (on = visibile)
-const WDEF = { benessere: 'Indice di benessere', punti: 'I LivPoint', seguono: 'Chi ti segue' };
+const WDEF = { benessere: 'Indice di benessere', cerca: 'Trova un professionista', punti: 'I LivPoint', seguono: 'Chi ti segue' };
 let PW = load('livness-profilo-widget', null);
 PW = (PW || []).filter((w) => WDEF[w.k]);
-if (!PW.length) PW = [{ k: 'benessere', on: true }, { k: 'punti', on: true }, { k: 'seguono', on: false }];
+if (!PW.length) PW = [{ k: 'benessere', on: true }, { k: 'cerca', on: true }, { k: 'punti', on: true }, { k: 'seguono', on: false }];
+// il widget per cercare nutrizionisti e personal trainer è nuovo: chi aveva già i suoi widget lo trova acceso, dopo il benessere
+if (!PW.some((w) => w.k === 'cerca')) PW.splice(Math.max(0, PW.findIndex((w) => w.k === 'benessere') + 1), 0, { k: 'cerca', on: true });
 if (!PW.some((w) => w.k === 'benessere')) PW.unshift({ k: 'benessere', on: true });
 Object.keys(WDEF).forEach((k) => { if (!PW.some((w) => w.k === k)) PW.push({ k, on: false }); });
 // aperto di default solo se l'hai chiesto (tenendo premuta l'intestazione); toccando si apre e si chiude e basta
@@ -149,6 +152,7 @@ document.addEventListener('click', (e) => {
 // (resta leggibile anche col widget chiuso)
 const WHEAD = {
   benessere: { i: 'pulse', s: () => (NUOVO ? 'Arriva dopo la prima settimana' : `${WB30.at(-1)} su 100 · ${wbWord(WB30.at(-1)).toLowerCase()}`) },
+  cerca: { i: 'search', s: () => `${proList().length} tra nutrizionisti e personal trainer` },
   punti: { i: 'trophy', s: () => { const I = lvInfo(PTS.total); return `${I.name} · tappa ${I.tappa} · ${fmtP(PTS.total)} LP`; } },
   seguono: { i: 'users', s: () => `${FOLLOW.length} ${FOLLOW.length === 1 ? 'persona' : 'persone'}` },
 };
@@ -246,10 +250,25 @@ function wbHTML() {
     </div>
     <div class="wb-dots" aria-hidden="true"><i class="${WBSL ? '' : 'on'}"></i><i class="${WBSL ? 'on' : ''}"></i></div>`;
 }
+// TROVA UN PROFESSIONISTA — cerchi per nome, città o di cosa si occupa; scegli nutrizionisti o personal
+// trainer. Ognuno apre il suo profilo pubblico (pacchetti, dove e quando, «Chiedi di seguirti», «Scrivi»).
+let FPQ = ''; let FPK = 'Tutti';
+function fpListHTML() {
+  const q = FPQ.trim().toLowerCase().replace(/^@/, '');
+  const list = proList().filter((p) => (FPK === 'Tutti' || (FPK === 'Nutrizionisti' ? p.k !== 'pt' : p.k !== 'nutri'))
+    && (!q || `${p.n} ${p.tag} ${p.citta} ${p.tipo} ${(p.spec || []).join(' ')}`.toLowerCase().includes(q)));
+  if (!list.length) return `<p class="fp-none">${q ? `Nessuno con «${esc(FPQ.trim())}».` : 'Nessuno, per ora.'}</p>`;
+  const mine = myPros(); const reqs = proReqs();
+  return `<div class="plist">${list.map((p) => `<button type="button" class="prow tap tap-soft" data-act="person" data-n="${esc(p.n)}">${p.photo ? `<img class="pav" style="width:44px;height:44px" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 44)}<span class="grow"><b>${esc(p.n)}</b><small>${esc(p.tipo)} · ${esc(p.dove?.includes('Studio') ? p.citta : 'online')}</small></span><span class="fp-p">${mine.includes(p.n) ? 'Ti segue' : reqs.some((r) => r.tag === p.tag) ? 'Richiesta inviata' : proFrom(p) ? `da ${fmtEur(proFrom(p))}` : 'Prova gratis'}</span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>`;
+}
 function widgetHTML(k) {
   if (k === 'benessere') return wbHTML();
+  if (k === 'cerca') {
+    return `<label class="fp-q" data-r="16">${ic('search', 18, 2)}<input id="fp-q" type="search" enterkeyhint="search" placeholder="Nome, città o di cosa si occupa" value="${esc(FPQ)}" autocomplete="off" aria-label="Cerca un professionista"></label>
+      <div class="seg-w full">${segHTML('fpk', ['Tutti', 'Nutrizionisti', 'Personal trainer'], FPK)}</div><div class="fp-l" id="fp-l">${fpListHTML()}</div>`;
+  }
   if (k === 'seguono') {
-    return `<h3 class="title">Chi ti segue</h3><div class="plist">${FOLLOW.map((f) => `<button type="button" class="prow tap tap-soft" data-act="openChat" data-n="${esc(f.n)}"><span class="pico" style="background:${f.c};color:var(--ink)">${esc(f.n.charAt(0))}</span><span class="grow"><b>${esc(f.n)}</b><small>${f.r} · ${f.since.toLowerCase()}</small></span>${ic('chat', 18, 2)}</button>`).join('')}</div>`;
+    return `<h3 class="title">Chi ti segue</h3><div class="plist">${FOLLOW.map((f) => `<button type="button" class="prow tap tap-soft" data-act="person" data-n="${esc(f.n)}"><span class="pico" style="background:${f.c};color:var(--ink)">${esc(f.n.charAt(0))}</span><span class="grow"><b>${esc(f.n)}</b><small>${f.r} · ${f.since.toLowerCase()}</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>`;
   }
   const I = lvInfo(PTS.total);
   return `<h3 class="title">I LivPoint</h3>
@@ -316,7 +335,7 @@ function ptBody(k, I) {
         : L[5] ? `<div class="hrow"><span class="rk num">6</span><span class="grow"><b>${esc(L[5][0])}</b></span><span class="v">${fmtP(L[5][1])} LP</span></div>` : ''}`; }
   return `${EARN.map(([i2, t, d, v]) => `<div class="hrow"><span class="pico">${ic(i2, 18, 2)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="v">${v}</span></div>`).join('')}
     <div class="hrow"><span class="pico">${ic('flame', 18, 2)}</span><span class="grow"><b>Lo slancio</b><small>Più di due settimane di fila: +0,25 LP per ogni categoria</small></span><span class="v">+0,25</span></div>
-    <button type="button" class="btn neutral block tap" data-r="16" data-act="rules">${ic('list', 18, 2)}Leggi il regolamento</button>`;
+    <button type="button" class="btn tonal block tap" data-r="16" data-act="rules">${ic('list', 18, 2)}Leggi il regolamento</button>`;
 }
 function openPoints() {
   const el = $('#mreel'); const I = lvInfo(PTS.total); const wk = weekPts();
@@ -446,7 +465,7 @@ function sheetAccount() {
   const r = (i, t, v, act) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="${act}"><span class="ico">${ic(i, 20)}</span><span class="grow"><b>${t}</b></span><span class="v">${esc(v)}</span>${ic('chevR', 16, 2.2)}</button>`;
   openSheet({ title: 'Account', sub: via ? `Entri con ${via}` : 'Entri con email e password',
     body: `<div class="acc-rows">${r('pencil', 'Nome', ME.name, 'accName')}${r('user', 'Livtag', `@${accUser()}`, 'accUser')}${r('send', 'Email', ACC?.email || '–', 'accMail')}${r('eye', 'Password', via && !ACC?.conPassword ? 'Nessuna' : '••••••••', 'accPw')}${r('down', 'Scarica i tuoi dati', '', 'accData')}</div>
-      <div class="acc-btns"><button type="button" class="btn neutral block tap" data-r="20" data-act="logout">${ic('back', 18, 2.2)}Esci</button>
+      <div class="acc-btns"><button type="button" class="btn danger block tap" data-r="20" data-act="logout">${ic('back', 18, 2.2)}Esci</button>
       <button type="button" class="btn danger block tap" data-r="20" data-act="accDel">${ic('trash', 18, 2)}Elimina l'account</button></div>` });
 }
 function showMreel(acts) {
@@ -476,10 +495,10 @@ function renderChat() {
 }
 let CHAT = null;
 function openChat(n, push = true) {
-  if (!CH[n]) { const p = person(n); CH[n] = { role: p ? 'Community' : '', c: p?.c || 'var(--g-soft)', msgs: [], unread: 0 }; saveCH(); }
+  if (!CH[n]) { const p = person(n); const pr = proFind(n); CH[n] = { role: pr ? pr.tipo : p ? 'Community' : '', c: pr?.c || p?.c || 'var(--g-soft)', msgs: [], unread: 0 }; saveCH(); }
   CHAT = n; CH[n].unread = 0; saveCH();
   const v = $('#chatv'); const c = CH[n];
-  v.innerHTML = `<header class="cv-h" data-r="24">${avHTML(n, c.c, 44)}<span class="grow"><b>${esc(n)}</b><small>${esc(c.role || 'Community')}${c.role && c.role !== 'Community' ? ' · di solito risponde in giornata' : ''}</small></span></header>
+  v.innerHTML = `<header class="cv-h" data-r="24" data-act="chatPerson" role="button" tabindex="0" aria-label="Il profilo di ${esc(n)}">${avHTML(n, c.c, 44)}<span class="grow"><b>${esc(n)}</b><small>${esc(c.role || 'Community')}${c.role && c.role !== 'Community' ? ' · di solito risponde in giornata' : ''}</small></span><span class="cv-go">${ic('chevR', 18, 2.2)}</span></header>
     <div class="cv-m" id="cv-m">${msgsHTML(c.msgs) || `<p class="sub cv-empty">Scrivi il primo messaggio a ${esc(n)}.</p>`}</div>
     <form class="cv-in" id="cv-form"><input class="input" id="cv-t" placeholder="Scrivi un messaggio" autocomplete="off" aria-label="Messaggio"><button type="submit" class="ib tap" data-r="16" aria-label="Invia">${ic('send', 20, 2)}</button></form>`;
   if (!v.classList.contains('on') && push) navPush(closeChatV);
@@ -498,7 +517,7 @@ function closeChat() { if (!$('#chatv').classList.contains('on')) return false; 
 function closeChatV() { const v = $('#chatv'); if (!v.classList.contains('on')) return false; v.classList.remove('on'); document.documentElement.classList.remove('chat-on'); $('#b-back').classList.remove('on'); CHAT = null; setTopActions(TOP[part](), false); renderChat(); return true; }
 function sendMsg() {
   const i = $('#cv-t'); const t = i.value.trim(); if (!t || !CHAT) return;
-  const at = new Date().toTimeString().slice(0, 5); CH[CHAT].msgs.push({ me: true, t, at }); saveCH(); i.value = '';
+  const at = new Date().toTimeString().slice(0, 5); CH[CHAT].msgs.push({ me: true, t, at }); saveCH(); studioInbox(CHAT, t); i.value = '';
   $('.cv-empty')?.remove(); const lastDay = [...$$('#cv-m .cv-day')].pop()?.textContent; $('#cv-m').insertAdjacentHTML('beforeend', `${lastDay !== 'Oggi' ? '<p class="cv-day"><span>Oggi</span></p>' : ''}<div class="bub me"><span class="bt">${esc(t)}</span><small class="bat num">${at}</small></div>`);
   const b = $('#cv-m').lastElementChild; if (!reduce) b.animate([{ opacity: 0, transform: 'translateY(10px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: SPRING_SOFT });
   $('#cv-m').scrollTop = $('#cv-m').scrollHeight;
@@ -650,7 +669,10 @@ function sheetMis() {
 
 function levelOf(p) { let k = 0; LEVELS.forEach(([min], i) => { if (p >= min) k = i; }); return k; }
 
-function notifRows() { return []; } // i messaggi non letti sono tra gli avvisi comuni (ds.js)
+function notifRows() { return []; }
+// la ricerca dei professionisti: si aggiorna solo l'elenco (il campo tiene il cursore)
+document.addEventListener('input', (e) => { if (e.target.id !== 'fp-q') return; FPQ = e.target.value; const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } });
+document.addEventListener('proreq', () => { const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } if (part === 'chat') renderChat(); }); // i messaggi non letti sono tra gli avvisi comuni (ds.js)
 
 // =============================================================================
 // Tocchi
@@ -683,14 +705,14 @@ document.addEventListener('click', (e) => {
     case 'openChat': if (part !== 'chat') showPart('chat', false); openChat(d.n); break;
     case 'openChatS': closeSheet(); setTimeout(() => openChat(d.n), 220); break;
     case 'newChat': sheetNewChat(); break;
-    case 'chatPerson': if (person(CHAT)) openPerson(CHAT); else toast(`${CHAT} ti segue come professionista`); break;
+    case 'chatPerson': openPerson(CHAT); break;
     case 'chatMore': openTopMenu(el, [{ i: 'trash', t: 'Elimina la conversazione', danger: true, act: 'chatDel' }]); break;
     case 'chatDel': { const n = CHAT; closeChat(); delete CH[n]; saveCH(); renderChat(); toast('Conversazione eliminata'); break; }
     case 'close': closeSheet(); break;
     case 'copyCode': navigator.clipboard?.writeText(ME.code).then(() => toast('Codice copiato: dallo a chi ti segue'), () => toast(ME.code)); break;
     case 'shareCode': { const text = `Il mio codice LIVnESS: ${ME.code}`; (navigator.share ? navigator.share({ text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
     case 'theme0': sheetTheme(); break;
-    case 'logout': closeSheet(); setTimeout(() => openSheet({ title: 'Vuoi uscire?', sub: 'I tuoi dati restano salvati: rientri quando vuoi.', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="logoutGo">Esci</button><button type="button" class="btn neutral block tap" data-r="20" data-act="close">Resto</button>` }), 220); break;
+    case 'logout': closeSheet(); setTimeout(() => openSheet({ title: 'Vuoi uscire?', sub: 'I tuoi dati restano salvati: rientri quando vuoi.', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="logoutGo">Esci</button><button type="button" class="btn ghost center tap" data-act="close">Resto</button>` }), 220); break;
     case 'logoutGo': try { localStorage.setItem('livness-account', JSON.stringify({ ...ACC, fuori: true })); sessionStorage.clear(); } catch {} location.href = `accesso.html${location.search.replace(/[?&]demo\b/, '')}`; break;
     case 'editName': openSheet({ title: 'Il tuo nome', body: `${pbox('Come ti chiamiamo', `<input class="input" id="me-name" maxlength="30" value="${esc(ME.name)}" autocomplete="off" aria-label="Il tuo nome">`)}<button type="button" class="btn green block tap" data-r="20" data-act="nameSave">${ic('check', 18, 2.4)}Salva</button>` }); setTimeout(() => $('#me-name')?.focus(), 350); break;
     case 'nameSave': { const v = $('#me-name').value.trim(); if (!v) { toast('Scrivi un nome'); break; } ME.name = v; saveMe(); closeSheet(); renderProfilo(); toast('Salvato'); break; }
@@ -718,7 +740,7 @@ document.addEventListener('click', (e) => {
     case 'accData': { const out = {}; Object.keys(localStorage).filter((k) => k.startsWith('livness-')).forEach((k) => { try { out[k] = JSON.parse(localStorage.getItem(k)); } catch { out[k] = localStorage.getItem(k); } });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' })); a.download = 'i-miei-dati-livness.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('I tuoi dati: scaricati'); break; }
     case 'accDel': reopenS(() => openSheet({ title: 'Eliminare l\'account?', sub: 'Si cancellano il profilo, la dieta, gli allenamenti, le foto e i messaggi. Non si torna indietro.',
-      body: `<button type="button" class="btn danger block tap" data-r="20" data-act="accDelGo">${ic('trash', 18, 2)}Elimina per sempre</button><button type="button" class="btn neutral block tap" data-r="20" data-act="close">Annulla</button>` })); break;
+      body: `<button type="button" class="btn danger block tap" data-r="20" data-act="accDelGo">${ic('trash', 18, 2)}Elimina per sempre</button><button type="button" class="btn ghost center tap" data-act="close">Annulla</button>` })); break;
     case 'accDelGo': Object.keys(localStorage).filter((k) => k.startsWith('livness-') && k !== 'livness-tema').forEach((k) => localStorage.removeItem(k)); try { sessionStorage.clear(); } catch {} location.href = 'accesso.html'; break;
     case 'addMis': sheetMis(); break;
     case 'perTile': {
@@ -737,6 +759,7 @@ document.addEventListener('click', (e) => {
         onOpen: () => setTimeout(() => $(`.sheet [data-m="${d.k}"]`)?.focus(), 360) }); break; }
     case 'seg': { const segEl = el.closest('.seg'); $$('button', segEl).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); liquid($('.seg-ind', segEl), el);
       if (d.name === 'per') { PER = { Settimana: 'sett', Mese: 'mese', '3 mesi': 'tre' }[d.v]; setTimeout(() => { $('#per-b').outerHTML = perBlock(); sqScan($('#per-b')); perHover(); }, 160); }
+      if (d.name === 'fpk') { FPK = d.v; const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } }
       if (d.name === 'wbr') { WBR = d.v === '2 settimane' ? 14 : 30; setTimeout(() => { const y = scrollY; renderProfilo(); scrollTo(0, y); }, 200); }
       break; }
     case 'misSave': {

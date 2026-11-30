@@ -1747,11 +1747,11 @@ html.pp-on .tabbar { transform: translate(-50%, 160%); }
 .pp-h .sub { margin: 0; }
 .pp-note { margin: 6px 0 0; font-size: 13px; color: var(--tx3); }
 .pp-b { display: flex; gap: 10px; width: 100%; margin-top: 12px; }
-.pp-b .btn { flex: 1; height: 50px; }
+.pp-b .btn { flex: 1; height: 56px; }
 .pp-sec { background: var(--s1); border-radius: 28px; padding: 14px; }
 .pp-sec .title { font-size: 19px; margin: 4px 4px 8px; }
 .pp-gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.pp-ph { aspect-ratio: 1; border-radius: 14px; background: var(--s2) center / cover no-repeat; }
+.pp-ph { aspect-ratio: 1; border-radius: 16px; background: var(--s2) center / cover no-repeat; }
 .pp-sec .prow { padding-left: 4px; padding-right: 4px; }
 /* ---- widget in modifica: tremano appena, si trascinano, hanno il «−» ---------------------- */
 @keyframes wig { 0% { rotate: -.35deg; } 100% { rotate: .35deg; } }
@@ -2279,14 +2279,20 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 
 /* ---- I TASTI, regole uniche ------------------------------------------------------------
    verde (.green) = l'azione principale · verde chiaro (.tonal) = un'azione secondaria positiva
-   rosso (.danger) = eliminare/terminare · grigio (.neutral) = annullare, rimandare, restare, uscire
+   rosso (.danger) = eliminare/terminare/uscire · discreto (.ghost.center, pillola) = annullare, rimandare, restare
+   Mai barre grigie con scritte (.neutral non si usa più). Un tasto non ancora attivo resta del suo colore, più tenue.
    Tutti alti uguali; nelle tendine lo spazio sopra il primo tasto è sempre lo stesso. */
 .sheet-b > .btn.block { margin-top: 6px; }
 .sheet-b > .btn.block + .btn.block, .sheet-b > .btn.block:first-child { margin-top: 0; }
 /* togliere qualcosa da una lista: sempre questa x (cerchio rosso tenue) */
 .rm-x, .xrow .x.rm-x, .stile .s-x.rm-x, .set .kx { flex: none; width: 32px; height: 32px; margin: 0; border-radius: 50%; display: grid; place-items: center; background: var(--red-soft); color: var(--red); }
-/* il link di testo (es. «Non ricordi quella attuale?») */
-.link { display: block; margin: 10px 4px 0; padding: 6px 0; color: var(--g); font-size: 14.5px; font-weight: 600; text-align: left; }
+/* niente frasi cliccabili: anche i «link» (es. «Non ricordi quella attuale?», «Ho già un account») sono pillole
+   discrete come il tasto ghost, col testo verde */
+.link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: max-content; max-width: 100%; height: 42px; margin: 10px 0 0; padding: 0 16px; border-radius: 21px; background: var(--ghost); color: var(--g); font-size: 14.5px; font-weight: 600; white-space: nowrap; transition: background .3s, transform .6s var(--spring); }
+.link:active { background: var(--ghost-on); }
+.link[disabled] { color: var(--tx3); pointer-events: none; }
+.btn:disabled, .btn[disabled] { opacity: .4; pointer-events: none; }
+.sheet-b > .btn.ghost.center { margin: 2px auto 0; }
 /* il tasto secondario piccolo (ghost) centrato sotto un elenco: sempre lo stesso spazio */
 .btn.ghost.center { display: flex; margin: 10px auto 0; }
 
@@ -2426,3 +2432,49 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 .bz-d { min-width: 40px; text-align: right; font-size: 12.5px; font-weight: 700; }
 .bz-d.dn { color: var(--g); }
 .bz-d.up { color: var(--red); }
+/* Le misure: tra la sagoma, il riquadro della misura scelta e «Aggiungi misura» passano sempre 12px (come tra due elementi di una sezione) */
+.mr-sec > .bz { margin-bottom: 12px; }
+.mr-sec > .msel { margin-bottom: 12px; }
+.mr-sec > .msel + .btn.block { margin-top: 0; }
+.msel .wchart { margin-top: 0; padding-top: 38px; }
+
+/* ---- I PROFESSIONISTI: la pagina pubblica (uguale per chi cerca e per lo Studio) e la ricerca ------
+   Etichette verdi tenui (.tagc), i pacchetti come riquadri col prezzo a destra, il titolo verificato. */
+.tagc { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: var(--g-soft); color: var(--g); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tagc.n { background: var(--s2); color: var(--tx2); }
+.pf-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pp-bio { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--tx2); }
+.pp-albo { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--s2); font-size: 14px; font-weight: 500; color: var(--tx); }
+.pp-albo > svg { flex: none; color: var(--g); margin-top: 1px; }
+.pp-albo small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--tx2); }
+.pkl { display: flex; flex-direction: column; gap: 8px; }
+.pk { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; background: var(--s2); color: var(--tx); text-align: left; transition: background .3s; }
+.pk .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pk b { font-size: 16px; font-weight: 500; }
+.pk small { font-size: 13px; color: var(--tx2); }
+.pk-p { flex: none; font: 400 21px/1 var(--f-title); font-variation-settings: var(--f-title-var); color: var(--g); }
+.pp-small { margin: 12px 0 0; font-size: 12.5px; color: var(--tx3); }
+.pp-sec .pp-bio:first-child { margin-top: 0; }
+/* Profilo · «Trova un professionista»: il campo di ricerca, i segmenti, l'elenco col prezzo di partenza */
+.fp-q { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; background: var(--s2); color: var(--tx3); transition: background .3s; }
+.fp-q:focus-within { background: var(--field-on); }
+.fp-q input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--tx); font: 500 16px var(--f-body); caret-color: var(--g); }
+.fp-q input:focus { outline: none; }
+.fp-q input::placeholder { color: var(--tx3); }
+.fp-q input::-webkit-search-cancel-button { display: none; }
+.fp-p { flex: none; font-size: 13px; font-weight: 600; color: var(--g); }
+.block-in .fp-l .plist { margin-top: 0; }
+.fp-none { margin: 4px 2px 0; font-size: 14.5px; color: var(--tx2); }
+/* la testata della chat si tocca: apre il profilo pubblico di chi ti scrive */
+.cv-h[data-act] { cursor: pointer; transition: background .3s; }
+.cv-h[data-act]:active { background: var(--press); }
+.cv-h .cv-go { flex: none; color: var(--tx3); }
+.block-in .fp-q + .seg-w { margin: 4px 0; }
+.pp-b .btn { padding: 0 14px; white-space: nowrap; }
+/* il profilo pubblico si apre anche da una chat o da una pagina sopra (lo Studio): resta davanti a loro */
+html:has(#pp.on) .chatv, html:has(#pp.on) .mreel { z-index: 33; }
+.cv-h[data-act] .grow { flex: 1; }
+/* il profilo pubblico (persone e professionisti): 16 tra i riquadri come in ogni pagina, 16 tra le etichette e i tasti */
+.pp-in { gap: var(--gap); }
+.pp-b { margin-top: 8px; }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2611301627">
+<link rel="stylesheet" href="ds.css?v=2612010030">
 <style>
 /* la giornata di chi ha appena iniziato: i posti vuoti, e la card che invita a costruirla */
 .day-empty { position: relative; flex: 0 0 calc(100% - 76px); height: 92px; margin: 0 38px; }
@@ -45,19 +45,20 @@ html.day-off .dm.skipped .dm-bg { filter: saturate(.15); }
 /* il registro giornaliero: un pop-up davanti a tutto (non una tendina) */
 .rpop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 18px; background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); opacity: 0; transition: opacity .4s var(--ease-out); }
 .rpop.on { opacity: 1; }
-.rpop-card { width: min(400px, 100%); max-height: calc(100svh - 36px); overflow-y: auto; padding: 22px 18px 18px; background: var(--s1); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); transform: translateY(22px) scale(.94); transition: transform .7s var(--spring); }
+.rpop-card { --r: 32; width: min(400px, 100%); max-height: calc(100svh - 36px); overflow-y: auto; padding: 20px 16px 16px; background: var(--s1); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); transform: translateY(22px) scale(.94); transition: transform .7s var(--spring); }
 .rpop.on .rpop-card { transform: none; }
 .rpop-top { display: flex; align-items: center; gap: 10px; }
 .rpop-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--g-soft); color: var(--g); }
 .rpop-h { margin: 16px 2px 4px; font: 400 30px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.01em; }
 .rpop-s { margin: 0 2px 22px; }
 .rpop-q { display: flex; flex-direction: column; gap: 18px; margin-bottom: 22px; }
-.rpop-card .btn + .btn { margin-top: 10px; }
+/* i tasti seguono la regola dei 16: angolo 16 (32 − 16), il principale verde, «Più tardi» discreto */
+.rpop-card [data-r] { --r: 16; }
+.rpop-card .btn.ghost.center { margin: 12px auto 0; }
 .rq-l { display: flex; align-items: center; gap: 6px; margin: 0 2px 8px; }
 .rq-l b { font-size: 15px; font-weight: 600; }
 .rq-l small { font-size: 12.5px; color: var(--tx2); }
 .rq-l .check { margin-left: auto; }
-.rpop-card .btn:disabled { opacity: .38; pointer-events: none; }
 html.rpop-on { overflow: hidden; }
 </style>
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
@@ -160,7 +161,7 @@ html.rpop-on { overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2611301627"></script>
+<script src="ds.js?v=2612010030"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -698,12 +699,12 @@ function regSync(root, k, pre, animate = true) {
 // il pop-up
 function openRegPop(k) {
   const R = REGQ[k]; closeRegPop(true);
-  document.body.insertAdjacentHTML('beforeend', `<div class="rpop" id="rpop" role="dialog" aria-modal="true" aria-label="${R.t}" data-k="${k}"><div class="rpop-card" data-r="34">
+  document.body.insertAdjacentHTML('beforeend', `<div class="rpop" id="rpop" role="dialog" aria-modal="true" aria-label="${R.t}" data-k="${k}"><div class="rpop-card" data-r="32">
     <div class="rpop-top"><span class="rpop-ic">${ic(R.i, 22, 2)}</span><span class="eyebrow">${R.t}</span></div>
     <h2 class="rpop-h">${esc(R.h(S.name))}</h2><p class="sub rpop-s">${R.s}</p>
     <div class="rpop-q">${regQHTML(k, 'rp-')}</div>
-    <button type="button" class="btn green block tap" data-r="20" data-act="rpDone" ${regDone(k) === 3 ? '' : 'disabled'}>${ic('check', 18, 2.4)}Fatto</button>
-    <button type="button" class="btn neutral block tap rpop-later" data-r="20" data-act="rpLater">Più tardi</button></div></div>`);
+    <button type="button" class="btn green block tap" data-r="20" data-act="rpDone" ${regDone(k) === 3 ? '' : 'disabled'}>Fatto</button>
+    <button type="button" class="btn ghost center tap rpop-later" data-act="rpLater">Più tardi</button></div></div>`);
   const pop = $('#rpop'); sqScan(pop); document.documentElement.classList.add('rpop-on');
   requestAnimationFrame(() => { regSync(pop, k, 'rp-', false); pop.classList.add('on'); });
   if (!reduce) [...$('.rpop-card', pop).children].forEach((c, n) => c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 160 + n * 55, easing: SPRING, fill: 'backwards' }));
