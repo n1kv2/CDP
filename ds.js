@@ -46,6 +46,7 @@ const P = {
   flag: '<path d="M5 21V4.5M5 4.5h10.5l-1.8 3.8 1.8 3.7H5"/>',
   more: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
   cart: '<path d="M3 4h2.2l2.3 11h10.6l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>',
+  today: '<rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/><circle cx="12" cy="15.2" r="1.7" fill="currentColor" stroke="none"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
   swap: '<path d="M7 4 4 7l3 3"/><path d="M4 7h12a4 4 0 0 1 4 4"/><path d="m17 20 3-3-3-3"/><path d="M20 17H8a4 4 0 0 1-4-4"/>',
   flame: '<path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4-3-6-4-9.5-1.5 2-2 3.5-2.2 5C11 8.5 9.5 7 9 5.5 7 8 5.5 11 5.5 14.5A6.5 6.5 0 0 0 12 21z"/>',
@@ -177,7 +178,8 @@ const STROKED = '[data-stroke], .glassbox, .tabbar, .sres';
 const SVGNS = 'http://www.w3.org/2000/svg';
 function shape(el) {
   const w = el.offsetWidth; const h = el.offsetHeight; if (!w || !h) return;
-  const d = squircle(w, h, Number(el.dataset.r) || 20); el.style.clipPath = `path('${d}')`;
+  // l'angolo: --r dal CSS (la regola dei 16), se no data-r
+  const d = squircle(w, h, parseFloat(getComputedStyle(el).getPropertyValue('--r')) || Number(el.dataset.r) || 20); el.style.clipPath = `path('${d}')`;
   if (!el.matches(STROKED) || el.tagName === 'INPUT') return;
   let s = el._st;
   if (!s) { s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('class', 'sq-st'); s.setAttribute('aria-hidden', 'true'); s.appendChild(document.createElementNS(SVGNS, 'path')); el._st = s;
@@ -1063,7 +1065,7 @@ function agendaHTML() {
     ${(dayO(k).wx || []).length ? `<section class="pp-sec"><h3 class="title">Anche</h3>${dayO(k).wx.map((w) => { const x = calSchede().find((o) => o.id === w.id); return x ? `<div class="prow"><span class="pico cal-meal" style="background:var(--c-train)">${ic(x.ic || SPORT_IC[x.sport] || 'pulse', 19, 2)}</span><span class="grow"><b>${esc(x.name)}</b><small>Alle ${w.at} · aggiunto dalla Home</small></span></div>` : ''; }).join('')}</section>` : ''}
     <section class="pp-sec"><h3 class="title">Impegni e visite</h3>
       ${ev.map((e) => `<button type="button" class="prow tap tap-soft ${e.hide ? 'hid' : ''}" data-act="calEv" data-id="${e.id}"><span class="pico cal-meal" style="background:var(${e.k === 'visita' ? '--sc-6' : '--sc-3'})">${ic(e.k === 'visita' ? 'pill' : 'pin', 19, 2)}</span><span class="grow"><b>${esc(e.title)}</b><small>Alle ${e.t} · ${e.k === 'visita' ? 'Visita' : 'Impegno'}${e.hide ? ' · nascosto' : ''}</small></span>${ic('pencil', 16, 2)}</button>`).join('')}
-      <button type="button" class="btn tonal block tap" data-r="18" data-act="calAdd" style="margin-top:${ev.length ? 8 : 2}px">${ic('plus', 18, 2.4)}Aggiungi un impegno</button></section>`;
+      <button type="button" class="btn tonal block tap" data-r="16" data-act="calAdd">${ic('plus', 18, 2.4)}Aggiungi un impegno</button></section>`;
 }
 const dShort = (k) => { const d = dOf(k); return `${WD_L[wdOf(d)]} ${d.getDate()}`.toLowerCase(); };
 const optRow = (act, v, on, ico, t, sub) => `<button type="button" class="opt tap tap-soft ${on ? 'on' : ''}" data-r="20" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}"><span class="ico">${ic(ico, 20, 2)}</span><span class="grow"><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="opt-ck">${ic('check', 16, 3)}</span></button>`;
@@ -1110,7 +1112,7 @@ function renderCal(first = false) {
   const body = `<section class="pp-sec cal-top">${CAL.view === 'mese' ? monthHTML() : weekHTML()}</section><div class="cal-ag">${agendaHTML()}</div>`;
   v.innerHTML = `<div class="pp-in">
     <div class="cal-bar"><button type="button" class="back on glassbox tap" data-r="17" data-act="calClose" aria-label="Chiudi">${ic('back', 22, 2)}</button>
-      <div class="acts glassbox" data-r="17"><button type="button" class="tap" data-act="calNtf" aria-label="Avvisi">${ic('bell', 22, 1.75)}</button><button type="button" class="tap" data-act="calAdd" aria-label="Aggiungi un impegno">${ic('plus', 22, 1.75)}</button></div></div>
+      <div class="acts glassbox" data-r="17"><button type="button" class="tap" data-act="calNtf" aria-label="Avvisi">${ic('bell', 22, 1.75)}</button><button type="button" class="tap" data-act="calAdd" aria-label="Aggiungi un impegno">${ic('plus', 22, 1.75)}</button><button type="button" class="tap" data-act="calToday" aria-label="Torna a oggi">${ic('today', 22, 1.75)}</button></div></div>
     <h2 class="display cal-h">Calendario</h2>
     <div class="seg-w full">${calSegHTML('calv', [['giorni', 'Giorni'], ['mese', 'Mese']], CAL.view)}</div>
     ${body}</div>`;
@@ -1143,7 +1145,7 @@ document.addEventListener('click', (e) => {
   // appena aperto, un secondo tocco «fantasma» (lo stesso dito) non deve premere nulla nel calendario
   if (performance.now() - CAL_T0 < 500 && e.target.closest('#calv')) { e.stopPropagation(); e.preventDefault(); return; }
   const el = e.target.closest('[data-act^="cal"], [data-act^="ce"], [data-act^="ct"], [data-act^="cd"]'); if (!el || !el.closest('#calv, .sheet')) return;
-  const a = el.dataset.act; if (!/^(cal(Close|Ntf|Seg|Step|Month|Day|Ev|Add)|cd(Tr|Fo|TrPick|TrSave|Dm|Meal|MealAll|Range|FoSave)|ce(K|Save|Hide|Del))$/.test(a)) return;
+  const a = el.dataset.act; if (!/^(cal(Close|Ntf|Seg|Step|Month|Day|Ev|Add|Today)|cd(Tr|Fo|TrPick|TrSave|Dm|Meal|MealAll|Range|FoSave)|ce(K|Save|Hide|Del))$/.test(a)) return;
   e.stopPropagation();
   switch (a) {
     case 'calClose': navBack(() => { navDrop((f) => f === closeCalV); closeCalV(); }); break;
@@ -1158,6 +1160,7 @@ document.addEventListener('click', (e) => {
     case 'calEv': sheetEv(el.dataset.id); break;
     case 'calNtf': sheetNotifiche(); break;
     case 'calAdd': sheetEv(null); break;
+    case 'calToday': { const t = calToday(); if (CAL.sel === t && CAL.month === t.slice(0, 7)) { toast('Sei già su oggi'); break; } CAL.sel = t; CAL.month = t.slice(0, 7); keepSegs($('#calv'), () => renderCal()); toast('Oggi'); break; }
     case 'cdTr': if (!el.disabled) sheetDayTr(); break;
     case 'cdFo': if (!el.disabled) sheetDayFo(); break;
     case 'cdTrPick': CDD.tr = el.dataset.v; $$('#cd-opts .opt').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); { const a = $('.sheet .cd-at'); if (a) a.hidden = !CDD.tr; } break;

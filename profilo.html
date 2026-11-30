@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2611292250">
+<link rel="stylesheet" href="ds.css?v=2611301614">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -62,7 +62,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2611292250"></script>
+<script src="ds.js?v=2611301614"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -101,13 +101,33 @@ let PHOTOS = load('livness-foto-percorso', []);
 const MEAS = [['vita', 'Vita'], ['fianchi', 'Fianchi'], ['petto', 'Petto'], ['braccio', 'Braccio'], ['coscia', 'Coscia']];
 const last = (k) => [...MIS].reverse().find((x) => x[k] != null);
 const first = (k) => MIS.find((x) => x[k] != null);
-// ---- i punti ----------------------------------------------------------------------------
-const LEVELS = [[0, 'Inizio'], [200, 'In cammino'], [500, 'Abitudine'], [900, 'Costante'], [1400, 'Esempio'], [2000, 'Maestro']];
-const PTS = NUOVO ? { total: 0, week: [0, 0, 0, 0, 0, 0, 0] } : { total: 1240, week: [18, 34, 12, 41, 27, 22, 31] };
+// ---- i LivPoint (LP) ------------------------------------------------------------------------
+// Si guadagnano solo in quattro modi (vedi EARN e il regolamento): pochi LP al giorno.
+// 5 livelli (Inizio, In cammino, Costante, Esempio, Maestro), ognuno con 4 tappe: 20 traguardi in
+// tutto, e per arrivare al successivo servono sempre un po' più LP del precedente.
+const LV_AT = [0, 10, 25, 45, 70, 100, 140, 185, 240, 300, 370, 450, 545, 650, 770, 900, 1050, 1220, 1400, 1600];
+const LV_NAME = ['Inizio', 'In cammino', 'Costante', 'Esempio', 'Maestro'];
+const LEVELS = LV_AT.map((a, i) => [a, LV_NAME[Math.floor(i / 4)]]);
+// dove sei: il livello (1–5), il suo nome, la tappa (1–4) e quanto manca al traguardo dopo
+const lvInfo = (pt) => { const k = levelOf(pt); const L = Math.floor(k / 4); const t = k % 4; const nx = LV_AT[k + 1];
+  return { k, lv: L + 1, name: LV_NAME[L], tappa: t + 1, nx, f: nx ? (pt - LV_AT[k]) / (nx - LV_AT[k]) : 1,
+    next: nx == null ? null : t === 3 ? `al livello ${L + 2}, ${LV_NAME[L + 1]}` : `alla tappa ${t + 2}` }; };
+const PTS = NUOVO ? { total: 0, week: [0, 0, 0, 0, 0, 0, 0] } : { total: 212, week: [5, 6.5, 3, 7, 4.5, 6, 5] };
+// i punti possono avere la mezza: 6,5
+const fmtP = (n) => (Number(n) % 1 ? String(Math.round(n * 10) / 10).replace('.', ',') : fmtK(n));
+// LO SLANCIO: i giorni di fila in cui guadagni almeno un LP. Perderlo non toglie niente; tenerlo più di
+// due settimane, dalla terza vale un bonus: +0,25 LP in più per ognuna delle categorie (vedi il regolamento)
 const STREAK = NUOVO ? 0 : 23;
-const EARN = [['checks', 'Un task fatto', 1], ['camera', 'La foto di un pasto', 10], ['dumbbell', 'Un allenamento completato', 20], ['pencil', 'Il registro del mattino', 5], ['star', 'Un preferito ricevuto nella community', 2]];
+const STREAK_BONUS = 15; // dal quindicesimo giorno di fila (la terza settimana)
+const streakOn = () => STREAK >= STREAK_BONUS;
+const EARN = [
+  ['pencil', 'Il registro del mattino e della sera', '2 LP al giorno, solo se li compili entrambi', '+2'],
+  ['camera', 'La foto di un pasto', '0,5 LP a foto · al massimo 3 LP al giorno', '+0,5'],
+  ['dumbbell', 'Un allenamento completato', '1 LP · al massimo 2 LP al giorno', '+1'],
+  ['star', 'Un preferito ricevuto nella community', '0,5 LP per ogni preferito', '+0,5'],
+];
 // i widget del Profilo, nell'ordine in cui li vuoi (on = visibile)
-const WDEF = { benessere: 'Indice di benessere', punti: 'I punti', seguono: 'Chi ti segue' };
+const WDEF = { benessere: 'Indice di benessere', punti: 'I LivPoint', seguono: 'Chi ti segue' };
 let PW = load('livness-profilo-widget', null);
 PW = (PW || []).filter((w) => WDEF[w.k]);
 if (!PW.length) PW = [{ k: 'benessere', on: true }, { k: 'punti', on: true }, { k: 'seguono', on: false }];
@@ -129,7 +149,7 @@ document.addEventListener('click', (e) => {
 // (resta leggibile anche col widget chiuso)
 const WHEAD = {
   benessere: { i: 'pulse', s: () => (NUOVO ? 'Arriva dopo la prima settimana' : `${WB30.at(-1)} su 100 · ${wbWord(WB30.at(-1)).toLowerCase()}`) },
-  punti: { i: 'trophy', s: () => `Livello ${levelOf(PTS.total) + 1} · ${fmtK(PTS.total)} punti` },
+  punti: { i: 'trophy', s: () => { const I = lvInfo(PTS.total); return `${I.name} · tappa ${I.tappa} · ${fmtP(PTS.total)} LP`; } },
   seguono: { i: 'users', s: () => `${FOLLOW.length} ${FOLLOW.length === 1 ? 'persona' : 'persone'}` },
 };
 let wEdit = false;
@@ -140,7 +160,10 @@ const CH0 = {
 };
 let CH = load('livness-chat', NUOVO ? {} : CH0);
 const saveCH = () => save('livness-chat', CH);
-const RANK = NUOVO ? [['Sara L.', 412], ['Giulia M.', 377], ['Marco, personal trainer', 341], ['Andrea B.', 251], ['Tu', 0]] : [['Sara L.', 412], ['Giulia M.', 377], ['Marco, personal trainer', 341], ['Tu', 268], ['Andrea B.', 251]];
+const LEAGUE_P = [['Sara L.', 48], ['Giulia M.', 46.5], ['Marco R.', 45], ['Andrea B.', 44], ['Elena P.', 43], ['Luca T.', 42.5], ['Chiara V.', 41.5], ['Paolo S.', 40.5], ['Marta F.', 40], ['Davide C.', 39.5], ['Ilaria N.', 39], ['Fabio G.', 38.5], ['Sofia R.', 38], ['Nicola B.', 35.5], ['Irene D.', 33], ['Tommaso P.', 31], ['Anna M.', 28.5], ['Pietro L.', 24], ['Alice F.', 19], ['Matteo S.', 15]];
+const weekPts = () => PTS.week.reduce((a, b) => a + b, 0);
+const league = () => [...LEAGUE_P, ['Tu', weekPts()]].sort((a, b) => b[1] - a[1]);
+const myRank = () => league().findIndex(([n]) => n === 'Tu') + 1;
 
 // =============================================================================
 // Le parti: Profilo · Percorso · Punti (anche nell'indirizzo: #percorso, #punti)
@@ -228,16 +251,16 @@ function widgetHTML(k) {
   if (k === 'seguono') {
     return `<h3 class="title">Chi ti segue</h3><div class="plist">${FOLLOW.map((f) => `<button type="button" class="prow tap tap-soft" data-act="openChat" data-n="${esc(f.n)}"><span class="pico" style="background:${f.c};color:var(--ink)">${esc(f.n.charAt(0))}</span><span class="grow"><b>${esc(f.n)}</b><small>${f.r} · ${f.since.toLowerCase()}</small></span>${ic('chat', 18, 2)}</button>`).join('')}</div>`;
   }
-  const lv = levelOf(PTS.total); const [min, name] = LEVELS[lv]; const nx = LEVELS[lv + 1]; const f = nx ? (PTS.total - min) / (nx[0] - min) : 1;
-  return `<h3 class="title">I punti</h3>
-    <div class="lvl in"><span class="lvl-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - f * 100}"/></svg><b class="num">${lv + 1}</b><small>Liv</small></span>
-      <span class="grow"><span class="eyebrow">${name}</span><b class="lvl-n num">${fmtK(PTS.total)} punti</b><small>${nx ? `${fmtK(nx[0] - PTS.total)} al livello ${lv + 2}` : 'Livello massimo'}</small></span></div>
+  const I = lvInfo(PTS.total);
+  return `<h3 class="title">I LivPoint</h3>
+    <div class="lvl in"><span class="lvl-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - I.f * 100}"/></svg><b class="num">${I.lv}</b><small>Liv</small></span>
+      <span class="grow"><span class="eyebrow">${I.name} · tappa ${I.tappa}</span><b class="lvl-n num">${fmtP(PTS.total)} LP</b><small>${I.next ? `${fmtP(I.nx - PTS.total)} LP ${I.next}` : 'Il traguardo più alto'}</small></span></div>
     ${barsHTML(72)}
-    <button type="button" class="medal-link tap tap-soft" data-r="22" data-act="points"><span class="mstack">${[...MEDALS].sort((a, b) => leagueOf(b) - leagueOf(a)).slice(0, 3).map((x) => coinHTML(x, 38)).join('')}</span>
-      <span class="grow"><b>Medaglie e classifica</b><small>${MEDALS.filter((x) => leagueOf(x) >= 0).length ? `${MEDALS.filter((x) => leagueOf(x) >= 0).length} medaglie vinte` : 'La prima arriva presto'} · ${RANK.findIndex(([n]) => n === 'Tu') + 1}° in classifica</small></span>${ic('chevR', 18, 2.2)}</button>`;
+    <button type="button" class="medal-link tap tap-soft" data-r="18" data-act="points"><span class="mstack">${[...MEDALS].sort((a, b) => leagueOf(b) - leagueOf(a)).slice(0, 3).map((x) => coinHTML(x, 38)).join('')}</span>
+      <span class="grow"><b>Medaglie e classifica</b><small>${MEDALS.filter((x) => leagueOf(x) >= 0).length ? `${MEDALS.filter((x) => leagueOf(x) >= 0).length} medaglie vinte` : 'La prima arriva presto'} · ${myRank()}° nella tua tappa</small></span>${ic('chevR', 18, 2.2)}</button>`;
 }
 const DAYS7 = ['Ven', 'Sab', 'Dom', 'Lun', 'Mar', 'Mer', 'Gio'];
-const barsHTML = (hMax) => { const max = Math.max(...PTS.week); return `<div class="pbars" style="height:${hMax + 48}px">${PTS.week.map((v, i) => `<button type="button" class="pb ${i === 6 ? 'today' : ''}" data-act="pbar" aria-label="${DAYS7[i]}: ${v} punti"><span class="pv num">${v}</span><i style="height:${Math.max(6, (v / max) * hMax)}px"></i><span class="pd">${DAYS7[i]}</span></button>`).join('')}</div>`; };
+const barsHTML = (hMax) => { const max = Math.max(...PTS.week); return `<div class="pbars" style="height:${hMax + 48}px">${PTS.week.map((v, i) => `<button type="button" class="pb ${i === 6 ? 'today' : ''}" data-act="pbar" aria-label="${DAYS7[i]}: ${fmtP(v)} LP"><span class="pv num">${fmtP(v)}</span><i style="height:${Math.max(6, (v / max) * hMax)}px"></i><span class="pd">${DAYS7[i]}</span></button>`).join('')}</div>`; };
 function renderProfilo() {
   const g = ME.gallery; const posts = myPosts();
   $('#v-profilo').innerHTML = `
@@ -245,7 +268,7 @@ function renderProfilo() {
       <div class="me">
         <label class="me-ph tap" aria-label="Cambia la foto">${ME.photo ? `<img src="${ME.photo}" alt="">` : `<span>${esc(ME.name.charAt(0))}</span>`}<i>${ic('camera', 14, 2.2)}</i><input type="file" accept="image/*" id="me-file" hidden></label>
         <span class="grow"><b class="me-n">${esc(ME.name)}</b><small><span style="color:var(--g);font-weight:600">@${esc(accUser())}</span></small></span>
-        <button type="button" class="ib tap" data-r="16" data-act="editName" aria-label="Cambia il nome">${ic('pencil', 18, 2)}</button>
+        <button type="button" class="ib tap" data-r="16" data-act="account" aria-label="Il tuo account: nome, Livtag, email, password">${ic('pencil', 18, 2)}</button>
       </div>
       <div class="me-part">
         <div class="pgrid g3">${g.map((x, i) => `<button type="button" class="pph sq tap" data-r="16" data-act="gal" data-k="${i}" style="background-image:url(${x.src})" aria-label="Foto ${i + 1}"></button>`).join('')}
@@ -268,13 +291,13 @@ function renderProfilo() {
 }
 // la pagina dei punti: tutto (livello, ultimi 7 giorni, medaglie, classifica, come si guadagnano)
 function openPoints() {
-  const el = $('#mreel'); const lv = levelOf(PTS.total); const [min, name] = LEVELS[lv]; const nx = LEVELS[lv + 1]; const f = nx ? (PTS.total - min) / (nx[0] - min) : 1;
-  const wk = PTS.week.reduce((a, b) => a + b, 0); const top = RANK.slice(0, 3); const me = RANK.findIndex(([n]) => n === 'Tu');
-  el.innerHTML = `<div class="mr pts"><header class="lst-h"><h1 class="display">I punti</h1></header>
+  const el = $('#mreel'); const I = lvInfo(PTS.total);
+  const wk = PTS.week.reduce((a, b) => a + b, 0); const L = league(); const top = L.slice(0, 3); const me = myRank(); const left = 7 - wdOf(new Date());
+  el.innerHTML = `<div class="mr pts"><header class="lst-h"><h1 class="display">I LivPoint</h1></header>
     <section class="pts-hero" data-r="32">
-      <div class="pts-lv"><span class="lvl-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - f * 100}"/></svg><b class="num">${lv + 1}</b><small>Liv</small></span>
-        <span class="grow"><span class="eyebrow">${name}</span><b class="pts-n num">${fmtK(PTS.total)}</b><small>${nx ? `${fmtK(nx[0] - PTS.total)} punti al livello ${lv + 2}` : 'Livello massimo'}</small></span></div>
-      <div class="pts-stats"><span><b class="num">${STREAK}</b><small>${STREAK === 1 ? 'giorno' : 'giorni'} di fila</small></span><span><b class="num">+${wk}</b><small>questa settimana</small></span><span><b class="num">${MEDALS.filter((x) => leagueOf(x) >= 0).length}</b><small>medaglie</small></span></div>
+      <div class="pts-lv"><span class="lvl-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="p" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 - I.f * 100}"/></svg><b class="num">${I.lv}</b><small>Liv</small></span>
+        <span class="grow"><span class="eyebrow">${I.name} · tappa ${I.tappa}</span><b class="pts-n num">${fmtP(PTS.total)} <small class="lp">LP</small></b><small>${I.next ? `${fmtP(I.nx - PTS.total)} LP ${I.next}` : 'Il traguardo più alto'}</small></span></div>
+      <div class="pts-stats"><button type="button" class="pst-streak tap" data-act="streak" aria-label="Lo slancio: ${STREAK} giorni di fila, apri il calendario"><b class="num">${ic('flame', 18, 2.2)}${STREAK}</b><small>${STREAK === 1 ? 'giorno' : 'giorni'} di fila</small></button><span><b class="num">+${fmtP(wk)}</b><small>questa settimana</small></span><span><b class="num">${MEDALS.filter((x) => leagueOf(x) >= 0).length}</b><small>medaglie</small></span></div>
     </section>
     <section class="mr-sec" data-r="28"><h3 class="title">Le medaglie</h3><p class="sub">Quattro leghe per ognuna: Bronzo, Argento, Oro, Diamante. Tocca una medaglia.</p>
       <div class="medals">${MEDALS.map((x) => { const l = leagueOf(x); const next = x.at[l + 1]; const p = next ? Math.min(1, x.v / next) : 1;
@@ -282,14 +305,54 @@ function openPoints() {
           <b>${x.t}</b><span class="lg ${l < 0 ? 'lock' : LEAGUES[l][0]}">${l < 0 ? 'Da vincere' : LEAGUES[l][1]}</span>
           <span class="mbar"><i style="--f:${p}"></i></span><small class="num">${next ? `${fmtK(x.v)} / ${fmtK(next)} · ${l < 0 ? 'Bronzo' : `poi ${LEAGUES[l + 1][1]}`}` : 'Lega più alta'}</small></button>`; }).join('')}</div></section>
     <section class="mr-sec" data-r="28"><h3 class="title">Gli ultimi 7 giorni</h3>${barsHTML(84)}</section>
-    <section class="mr-sec" data-r="28"><h3 class="title">La classifica</h3><p class="sub">Questa settimana, per preferiti ricevuti nelle community</p>
-      <div class="podium">${[1, 0, 2].map((i) => top[i] ? `<div class="pod p${i + 1}"><span class="pod-av">${esc(top[i][0].charAt(0))}</span><b>${esc(top[i][0].split(',')[0])}</b><small class="num">${top[i][1]}</small><span class="pod-b" data-r="14"><span class="num">${i + 1}</span></span></div>` : '').join('')}</div>
-      ${RANK.slice(3).map(([n, p], i) => `<div class="hrow ${n === 'Tu' ? 'me-r' : ''}"><span class="rk num">${i + 4}</span><span class="grow"><b>${esc(n)}</b></span><span class="v">${p} punti</span></div>`).join('')}
-      ${me < 3 ? '' : ''}</section>
-    <section class="mr-sec" data-r="28"><h3 class="title">Come guadagni punti</h3>
-      ${EARN.map(([i2, t, p]) => `<div class="hrow"><span class="pico">${ic(i2, 18, 2)}</span><span class="grow"><b>${t}</b></span><span class="v">+${p}</span></div>`).join('')}</section></div>`;
+    <section class="mr-sec" data-r="28"><h3 class="title">La classifica della tua tappa</h3><p class="sub">Solo chi è a ${I.name}, tappa ${I.tappa}, come te. Lunedì tutti ripartono da 0 · ${left === 1 ? 'si chiude stasera' : 'si chiude domenica sera'}</p>
+      <div class="podium">${[1, 0, 2].map((i) => top[i] ? `<div class="pod pd${i + 1} ${top[i][0] === 'Tu' ? 'me' : ''}"><span class="pod-av">${esc(top[i][0].charAt(0))}</span><b>${esc(top[i][0])}</b><small class="num">${fmtP(top[i][1])}</small><span class="pod-b" data-r="14"><span class="num">${i + 1}</span></span></div>` : '').join('')}</div>
+      ${L.slice(3, 5).map(([n, pt], i) => `<div class="hrow ${n === 'Tu' ? 'me-r' : ''}"><span class="rk num">${i + 4}</span><span class="grow"><b>${esc(n)}</b></span><span class="v">${fmtP(pt)} LP</span></div>`).join('')}
+      ${me > 5 ? `<div class="rk-gap" aria-hidden="true">···</div><div class="hrow me-r"><span class="rk num">${me}</span><span class="grow"><b>Tu</b><small>${fmtP(L[me - 2][1] - L[me - 1][1] + 0.5)} LP per salire al ${me - 1}°</small></span><span class="v">${fmtP(L[me - 1][1])} LP</span></div>`
+        : L[5] ? `<div class="hrow"><span class="rk num">6</span><span class="grow"><b>${esc(L[5][0])}</b></span><span class="v">${fmtP(L[5][1])} LP</span></div>` : ''}</section>
+    <section class="block closed pts-earn" data-r="30" id="pts-earn">
+      <button type="button" class="block-h" data-fold="pts-earn" aria-expanded="false"><span class="sec-ic solo"><span class="in">${ic('star', 22)}</span></span>
+        <span class="grow"><h2 class="title">LivPoint e regole</h2><p class="sub">I quattro modi e le regole</p></span><span class="chev">${ic('chevD', 22)}</span></button>
+      <div class="block-b"><div class="block-in">${EARN.map(([i2, t, d, v]) => `<div class="hrow"><span class="pico">${ic(i2, 18, 2)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="v">${v}</span></div>`).join('')}
+        <div class="hrow"><span class="pico">${ic('flame', 18, 2)}</span><span class="grow"><b>Lo slancio</b><small>Più di due settimane di fila: +0,25 LP per ogni categoria</small></span><span class="v">+0,25</span></div>
+        <button type="button" class="btn neutral block tap" data-r="18" data-act="rules">${ic('list', 18, 2)}Leggi il regolamento</button></div></div></section></div>`;
   showMreel([{ ic: 'bulb', label: 'Come funzionano', act: 'howPts' }, { ic: 'share', label: 'Condividi il tuo livello', act: 'sharePts' }]);
   coinTilt(el);
+}
+// IL REGOLAMENTO DEI PUNTI — tutto preciso: come si guadagnano, i limiti, i livelli, la classifica
+function openRules() {
+  const el = $('#mreel'); navPush(() => openPoints());
+  const sec = (t, inner) => `<section class="mr-sec" data-r="28"><h3 class="title">${t}</h3>${inner}</section>`;
+  const p = (t) => `<p class="rl-p">${t}</p>`;
+  el.innerHTML = `<div class="mr rules"><header class="lst-h"><h1 class="display">Il regolamento</h1><p class="sub">Come funzionano i LivPoint, i livelli e la classifica</p></header>
+    ${sec('Come si guadagnano', `${EARN.map(([i2, t, d, v]) => `<div class="hrow"><span class="pico">${ic(i2, 18, 2)}</span><span class="grow"><b>${t}</b><small>${d}</small></span><span class="v">${v}</span></div>`).join('')}
+      ${p('I LivPoint (LP) si guadagnano solo in questi quattro modi. Niente altro (acqua, task, spesa…) ne dà.')}`)}
+    ${sec('Le regole, una per una', `${p('<b>Il registro.</b> Valgono 2 LP al giorno solo se compili sia quello del mattino sia quello della sera, nello stesso giorno. Uno solo: 0 LP.')}
+      ${p('<b>Le foto dei pasti.</b> 0,5 LP per ogni foto di un pasto della giornata. Al massimo 3 LP al giorno (cioè 6 foto): dalla settima in poi non contano.')}
+      ${p('<b>Gli allenamenti.</b> 1 LP per ogni allenamento completato: finito con «Termina» o segnato «Già fatto» con la sua durata. Al massimo 2 LP al giorno.')}
+      ${p('<b>I preferiti.</b> 0,5 LP per ogni preferito che ricevi su quello che pubblichi nella community. Non c\'è un massimo.')}
+      ${p('Senza i preferiti e senza lo slancio, in un giorno si fanno al massimo 7 LP; in una settimana 49.')}`)}
+    ${sec('Lo slancio', `${p('Lo slancio sono i giorni di fila in cui guadagni almeno un LP. Lo vedi col fuoco accanto ai giorni di fila: toccandolo si apre il calendario.')}
+      ${p('<b>Se lo perdi non succede nulla</b>: ricomincia da capo, senza togliere LP.')}
+      ${p('<b>Se lo tieni per più di due settimane</b>, dalla terza (il 15° giorno di fila) ogni categoria in cui guadagni LP quel giorno ne dà 0,25 in più: il registro, le foto, gli allenamenti, i preferiti. Fino a +1 LP al giorno.')}`)}
+    ${sec('I livelli e le tappe', `${p('Ci sono 5 livelli, ognuno con 4 tappe: 20 traguardi in tutto. Per arrivare al traguardo dopo servono sempre un po\' più LP: all\'inizio si sale in fretta, poi serve costanza. Gli LP non si perdono e non si torna mai indietro.')}
+      <div class="rl-lv">${LV_NAME.map((n, L) => `<p class="rl-lvh"><b>Livello ${L + 1}</b> · ${n}</p>${[0, 1, 2, 3].map((t) => { const k = L * 4 + t; return `<div class="hrow ${k === levelOf(PTS.total) ? 'me-r' : ''}"><span class="rk num">${t + 1}</span><span class="grow"><b>Tappa ${t + 1}</b></span><span class="v">${LV_AT[k] ? `da ${fmtK(LV_AT[k])} LP` : 'all\'inizio'}</span></div>`; }).join('')}`).join('')}</div>`)}
+    ${sec('La classifica', `${p('Sei in classifica solo con chi è alla tua stessa tappa (stesso livello, stessa tappa). Contano soltanto gli LP della settimana: il lunedì alle 00:00 tutti ripartono da 0, la domenica alle 23:59 la classifica si chiude.')}
+      ${p('A parità di LP è più in alto chi li ha raggiunti prima. Vedi i primi cinque e, sotto, la tua posizione: se entri nel podio, la riga in basso sparisce.')}`)}</div>`;
+  sqScan(el); el.scrollTop = 0; setTopActions([{ ic: 'trophy', label: 'I tuoi LivPoint', act: 'points' }, { ic: 'share', label: 'Condividi il tuo livello', act: 'sharePts' }], false);
+  if (!reduce) [...$('.mr', el).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 50, easing: SPRING_SOFT, fill: 'backwards' }));
+}
+// LO SLANCIO — il calendario del mese: i giorni di fila col fuoco, e il bonus dalla terza settimana
+function openStreak() {
+  const t = new Date(); const y = t.getFullYear(); const m = t.getMonth(); const n = new Date(y, m + 1, 0).getDate(); const pad = (new Date(y, m, 1).getDay() + 6) % 7;
+  const on = (d) => { const diff = Math.round((new Date(y, m, t.getDate()) - new Date(y, m, d)) / 864e5); return diff >= 0 && diff < STREAK; };
+  const bonusFrom = (d) => { const diff = Math.round((new Date(y, m, t.getDate()) - new Date(y, m, d)) / 864e5); return STREAK - diff >= STREAK_BONUS; };
+  const mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  openSheet({ title: `${STREAK} ${STREAK === 1 ? 'giorno' : 'giorni'} di fila`, sub: 'I giorni in cui hai guadagnato almeno un LP',
+    body: `<div class="stk" data-r="20"><p class="stk-m">${mesi[m].replace(/^./, (c) => c.toUpperCase())} ${y}</p>
+      <div class="stk-g">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((w) => `<span class="stk-w">${w}</span>`).join('')}${'<span></span>'.repeat(pad)}${Array.from({ length: n }, (_, i) => i + 1).map((d) => `<span class="stk-d ${on(d) ? 'on' : ''} ${on(d) && bonusFrom(d) ? 'bonus' : ''} ${d === t.getDate() ? 'today' : ''}">${on(d) ? ic('flame', 15, 2.2) : ''}<b class="num">${d}</b></span>`).join('')}</div></div>
+      ${pbox('Il bonus dello slancio', `<div class="hrow"><span class="pico">${ic('flame', 18, 2)}</span><span class="grow"><b>${streakOn() ? 'Attivo' : `Ancora ${STREAK_BONUS - STREAK} ${STREAK_BONUS - STREAK === 1 ? 'giorno' : 'giorni'}`}</b><small>${streakOn() ? 'Oggi ogni categoria in cui guadagni LP ne dà 0,25 in più' : 'Dal 15° giorno di fila ogni categoria vale 0,25 LP in più'}</small></span><span class="v">+0,25</span></div>`)}
+      <p class="sub stk-n">Se perdi lo slancio non succede nulla: ricomincia da capo, senza togliere LP.</p>` });
 }
 // toccando una medaglia: la moneta grande (si gira col dito) e la scala delle quattro leghe
 function openMedal(k) {
@@ -345,8 +408,8 @@ function sheetAccount() {
   const r = (i, t, v, act) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="${act}"><span class="ico">${ic(i, 20)}</span><span class="grow"><b>${t}</b></span><span class="v">${esc(v)}</span>${ic('chevR', 16, 2.2)}</button>`;
   openSheet({ title: 'Account', sub: via ? `Entri con ${via}` : 'Entri con email e password',
     body: `<div class="acc-rows">${r('pencil', 'Nome', ME.name, 'accName')}${r('user', 'Livtag', `@${accUser()}`, 'accUser')}${r('send', 'Email', ACC?.email || '–', 'accMail')}${r('eye', 'Password', via && !ACC?.conPassword ? 'Nessuna' : '••••••••', 'accPw')}${r('down', 'Scarica i tuoi dati', '', 'accData')}</div>
-      <button type="button" class="btn ghost block tap acc-out" data-r="20" data-act="logout">Esci</button>
-      <button type="button" class="acc-del tap" data-act="accDel">Elimina l'account</button>` });
+      <div class="acc-btns"><button type="button" class="btn neutral block tap" data-r="20" data-act="logout">${ic('back', 18, 2.2)}Esci</button>
+      <button type="button" class="btn danger block tap" data-r="20" data-act="accDel">${ic('trash', 18, 2)}Elimina l'account</button></div>` });
 }
 function showMreel(acts) {
   const el = $('#mreel'); sqScan(el); el.scrollTop = 0;
@@ -370,7 +433,7 @@ function renderChat() {
   if (!list.length) { $('#v-chat').innerHTML = `<div class="pempty rise" style="--d:2;margin-top:16px;padding:30px 22px" data-r="30"><span class="pi" style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--g-soft);color:var(--g);margin-bottom:6px">${ic('chat', 24, 2)}</span><b>Ancora nessuna chat</b><p>Qui scrivi al tuo nutrizionista, al tuo trainer e alle persone che segui.</p><button type="button" class="btn green tap" data-r="20" data-act="newChat">${ic('plus', 16, 2.2)}Scrivi a qualcuno</button></div>`; sqScan($('#v-chat')); return; }
   $('#v-chat').innerHTML = `<section class="mr-sec rise" style="--d:2;margin-top:16px" data-r="28"><div class="plist">${list.map(([n, c]) => { const m = c.msgs.at(-1);
       return `<button type="button" class="prow chrow tap tap-soft" data-act="openChat" data-n="${esc(n)}">${avHTML(n, c.c, 44)}<span class="grow"><b>${esc(n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : esc(c.role || '')}</small></span><span class="ch-r"><small>${m?.at || ''}</small>${c.unread ? '<i class="udot"></i>' : ''}</span></button>`; }).join('')}</div></section>
-    <button type="button" class="btn ghost tap rise" style="--d:3;margin:14px auto 0;display:flex" data-act="newChat">${ic('plus', 16, 2)}Scrivi a qualcuno</button>`;
+    <button type="button" class="btn ghost center tap rise" style="--d:3;" data-act="newChat">${ic('plus', 16, 2)}Scrivi a qualcuno</button>`;
   sqScan($('#v-chat'));
 }
 let CHAT = null;
@@ -514,7 +577,7 @@ function renderPercorso() {
     <section class="mr-sec rise" style="--d:3" data-r="28"><h3 class="title">Le misure</h3><p class="sub">Tocca una zona del corpo per vedere come cambia</p>
       ${bodyHTML(BSEL)}
       <div class="msel"><div class="msel-h"><b>${ml}</b><span class="num">${ms.length ? `${fmtN(ms.at(-1).v)} cm` : '–'}</span>${ms.length > 1 ? `<span class="mdelta ${Math.abs(mdd) < 0.3 ? 'equal' : mdd < 0 ? 'down' : 'up'}">${Math.abs(mdd) < 0.3 ? '=' : `${mdd < 0 ? '−' : '+'}${fmtN(Math.abs(mdd))}`}</span>` : ''}</div>
-        ${ms.length > 1 ? lineChart('ch-mis', ms, 'cm', null, 'var(--c-kcal)') : ''}<button type="button" class="btn tonal block tap" data-r="18" data-act="addMisK" data-k="${BSEL}" style="margin-top:12px">${ic('plus', 18, 2.4)}Aggiungi misura</button></div></section>
+        ${ms.length > 1 ? lineChart('ch-mis', ms, 'cm', null, 'var(--c-kcal)') : ''}</div><button type="button" class="btn tonal block tap" data-r="16" data-act="addMisK" data-k="${BSEL}">${ic('plus', 18, 2.4)}Aggiungi misura</button></section>
     <section class="mr-sec rise" style="--d:4" data-r="28"><h3 class="title">Dall'inizio a oggi</h3><p class="sub">In centimetri, dal ${dLabel(first('vita')?.d || a.d)}</p>
       <div class="dbars">${ch.map(([k, l, v]) => `<button type="button" class="dbar tap" data-act="bodySel" data-k="${k}"><span class="dl">${l}</span><span class="dt"><span class="mid"></span><i class="${v < 0 ? 'dn' : 'up'}" style="width:${(Math.abs(v) / mx) * 50}%"></i></span><span class="dv num">${v < 0 ? '−' : v > 0 ? '+' : ''}${fmtN(Math.abs(v))}</span></button>`).join('')}</div>
       <div class="dleg"><span><i class="dn"></i>Scesa</span><span><i class="up"></i>Salita</span></div></section>
@@ -556,6 +619,7 @@ document.addEventListener('click', (e) => {
     case 'soon': closeSheet(); toast('Questa parte arriva più avanti'); break;
     case 'back': navBack(() => { if (!closeChatV()) closeSettingsV(); }); break;
     case 'points': openPoints(); break;
+    case 'rules': openRules(); break;
     case 'wbSel': { const k = Number(d.k); WBSEL = WBSEL === k ? null : k; const r = $('#wb-rose'); if (r) r.innerHTML = wbRose(WB30.at(-1)); $$('.wbl').forEach((b) => b.classList.toggle('on', Number(b.dataset.k) === WBSEL)); break; }
     case 'medal': openMedal(d.k); break;
     case 'settings': openSettings(); break;
@@ -579,7 +643,7 @@ document.addEventListener('click', (e) => {
     case 'copyCode': navigator.clipboard?.writeText(ME.code).then(() => toast('Codice copiato: dallo a chi ti segue'), () => toast(ME.code)); break;
     case 'shareCode': { const text = `Il mio codice LIVnESS: ${ME.code}`; (navigator.share ? navigator.share({ text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
     case 'theme0': sheetTheme(); break;
-    case 'logout': closeSheet(); setTimeout(() => openSheet({ title: 'Vuoi uscire?', sub: 'I tuoi dati restano salvati: rientri quando vuoi.', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="logoutGo">Esci</button><button type="button" class="btn ghost block tap" data-r="20" data-act="close" style="margin-top:8px">Resto</button>` }), 220); break;
+    case 'logout': closeSheet(); setTimeout(() => openSheet({ title: 'Vuoi uscire?', sub: 'I tuoi dati restano salvati: rientri quando vuoi.', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="logoutGo">Esci</button><button type="button" class="btn neutral block tap" data-r="20" data-act="close">Resto</button>` }), 220); break;
     case 'logoutGo': try { localStorage.setItem('livness-account', JSON.stringify({ ...ACC, fuori: true })); sessionStorage.clear(); } catch {} location.href = `accesso.html${location.search.replace(/[?&]demo\b/, '')}`; break;
     case 'editName': openSheet({ title: 'Il tuo nome', body: `${pbox('Come ti chiamiamo', `<input class="input" id="me-name" maxlength="30" value="${esc(ME.name)}" autocomplete="off" aria-label="Il tuo nome">`)}<button type="button" class="btn green block tap" data-r="20" data-act="nameSave">${ic('check', 18, 2.4)}Salva</button>` }); setTimeout(() => $('#me-name')?.focus(), 350); break;
     case 'nameSave': { const v = $('#me-name').value.trim(); if (!v) { toast('Scrivi un nome'); break; } ME.name = v; saveMe(); closeSheet(); renderProfilo(); toast('Salvato'); break; }
@@ -589,25 +653,25 @@ document.addEventListener('click', (e) => {
     case 'notif': openSheet({ title: 'Notifiche', sub: 'Quando ti scriviamo', body: `<div class="opts">${[['Pasti', 'Un promemoria prima di ogni pasto', true], ['Acqua', 'Se sei indietro col bicchiere', true], ['Allenamento', 'La sera prima e un\'ora prima', true], ['La sera', 'Il riepilogo della giornata', false]].map(([t, s, on], i) => `<div class="opt" data-r="20"><span class="grow"><b>${t}</b><small>${s}</small></span>${switchHTML(on, `data-act="nt" data-i="${i}" aria-label="${t}"`)}</div>`).join('')}</div>` }); break;
     case 'nt': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); break; }
     case 'account': sheetAccount(); break;
-    case 'accName': reopenS(() => openSheet({ title: 'Il tuo nome', sub: 'Lo vedono chi ti segue e la community', body: `<input class="input" id="acc-n" maxlength="30" value="${esc(ME.name)}" autocomplete="given-name" aria-label="Il tuo nome"><button type="button" class="btn green block tap" data-r="20" data-act="accNameOk" style="margin-top:12px">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-n')?.focus(), 360) })); break;
+    case 'accName': reopenS(() => openSheet({ title: 'Il tuo nome', sub: 'Lo vedono chi ti segue e la community', body: `<input class="input" id="acc-n" maxlength="30" value="${esc(ME.name)}" autocomplete="given-name" aria-label="Il tuo nome"><button type="button" class="btn green block tap" data-r="20" data-act="accNameOk">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-n')?.focus(), 360) })); break;
     case 'accNameOk': { const v = $('#acc-n').value.trim(); if (v.length < 2) { toast('Scrivi il tuo nome'); break; } ME.name = v; saveMe(); accSave({ nome: v }); reopenS(sheetAccount); renderProfilo(); toast('Nome cambiato'); break; }
-    case 'accUser': reopenS(() => openSheet({ title: 'Il tuo Livtag', sub: 'Ti trovano così nella community', body: `<label class="fld" data-r="18"><span>Livtag</span><input id="acc-u" maxlength="24" value="${esc(accUser())}" autocomplete="username" autocapitalize="off" aria-label="Nome utente"></label><p class="sub" style="margin:8px 4px 0">Da 3 a 20: lettere minuscole, numeri, punto e trattino basso. Deve essere solo tuo.</p><button type="button" class="btn green block tap" data-r="20" data-act="accUserOk" style="margin-top:12px">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-u')?.focus(), 360) })); break;
+    case 'accUser': reopenS(() => openSheet({ title: 'Il tuo Livtag', sub: 'Ti trovano così nella community', body: `<label class="fld" data-r="18"><span>Livtag</span><input id="acc-u" maxlength="24" value="${esc(accUser())}" autocomplete="username" autocapitalize="off" aria-label="Nome utente"></label><p class="sub" style="margin:8px 4px 0">Da 3 a 20: lettere minuscole, numeri, punto e trattino basso. Deve essere solo tuo.</p><button type="button" class="btn green block tap" data-r="20" data-act="accUserOk">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-u')?.focus(), 360) })); break;
     case 'accUserOk': { const raw = $('#acc-u').value.trim().replace(/^@/, '').toLowerCase(); const v = tagClean(raw); if (v !== raw || !tagOk(v)) { toast('Da 3 a 20: lettere minuscole, numeri, punto e trattino basso'); break; } if (v !== ACC?.tag && tagTaken(v)) { toast(`@${v} è già preso`); break; } accSave({ tag: v, utente: v }); reopenS(sheetAccount); toast(`Ora sei @${v}`); break; }
-    case 'accMail': reopenS(() => openSheet({ title: 'Cambia email', sub: `Adesso è ${esc(ACC?.email || '–')}`, body: `<label class="fld" data-r="18"><span>Email nuova</span><input id="acc-m" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@email.it" aria-label="Email nuova"></label><p class="sub" style="margin:8px 4px 0">Ti mandiamo un codice per confermarla: finché non lo scrivi resta quella di prima.</p><button type="button" class="btn green block tap" data-r="20" data-act="accMailGo" style="margin-top:12px">Mandami il codice</button>`, onOpen: () => setTimeout(() => $('#acc-m')?.focus(), 360) })); break;
+    case 'accMail': reopenS(() => openSheet({ title: 'Cambia email', sub: `Adesso è ${esc(ACC?.email || '–')}`, body: `<label class="fld" data-r="18"><span>Email nuova</span><input id="acc-m" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@email.it" aria-label="Email nuova"></label><p class="sub" style="margin:8px 4px 0">Ti mandiamo un codice per confermarla: finché non lo scrivi resta quella di prima.</p><button type="button" class="btn green block tap" data-r="20" data-act="accMailGo">Mandami il codice</button>`, onOpen: () => setTimeout(() => $('#acc-m')?.focus(), 360) })); break;
     case 'accMailGo': { const v = $('#acc-m').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast('Controlla l\'email'); break; } ACCX.mail = v;
-      reopenS(() => openSheet({ title: 'Il codice', sub: `L'abbiamo scritto a ${esc(v)}`, body: `<label class="fld" data-r="18"><span>Codice di 8 cifre</span><input id="acc-c" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••••" aria-label="Codice"></label><button type="button" class="btn green block tap" data-r="20" data-act="accMailOk" style="margin-top:12px">${ic('check', 18, 2.4)}Conferma</button>`, onOpen: () => setTimeout(() => $('#acc-c')?.focus(), 360) })); break; }
+      reopenS(() => openSheet({ title: 'Il codice', sub: `L'abbiamo scritto a ${esc(v)}`, body: `<label class="fld" data-r="18"><span>Codice di 8 cifre</span><input id="acc-c" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••••" aria-label="Codice"></label><button type="button" class="btn green block tap" data-r="20" data-act="accMailOk">${ic('check', 18, 2.4)}Conferma</button>`, onOpen: () => setTimeout(() => $('#acc-c')?.focus(), 360) })); break; }
     case 'accMailOk': { if (!/^\d{8}$/.test($('#acc-c').value.trim())) { toast('Il codice ha 8 cifre'); break; } accSave({ email: ACCX.mail }); reopenS(sheetAccount); toast('Email cambiata'); break; }
     case 'accPw': reopenS(() => openSheet({ title: ACC?.via && ACC.via !== 'email' ? 'Crea una password' : 'Cambia password', sub: ACC?.via && ACC.via !== 'email' ? `Adesso entri con ${ACC.via}: con una password potrai entrare anche con l'email` : 'Almeno 8 caratteri',
       body: `${ACC?.via && ACC.via !== 'email' && !ACC?.conPassword ? '' : `<label class="fld" data-r="18"><span>Password attuale</span><input id="acc-p0" type="password" autocomplete="current-password" aria-label="Password attuale"></label>`}
         <label class="fld" data-r="18" style="margin-top:8px"><span>Password nuova</span><input id="acc-p1" type="password" autocomplete="new-password" aria-label="Password nuova"></label>
-        ${ACC?.via && ACC.via !== 'email' && !ACC?.conPassword ? '' : `<button type="button" class="link tap" data-act="accForgot" style="display:block;margin:10px 4px 0;font-size:14.5px;font-weight:600;color:var(--g)">Non ricordi quella attuale?</button>`}
-        <button type="button" class="btn green block tap" data-r="20" data-act="accPwOk" style="margin-top:12px">${ic('check', 18, 2.4)}Salva</button>` })); break;
+        ${ACC?.via && ACC.via !== 'email' && !ACC?.conPassword ? '' : `<button type="button" class="link tap" data-act="accForgot">Non ricordi quella attuale?</button>`}
+        <button type="button" class="btn green block tap" data-r="20" data-act="accPwOk">${ic('check', 18, 2.4)}Salva</button>` })); break;
     case 'accPwOk': { const p0 = $('#acc-p0'); if (p0 && p0.value.length < 8) { toast('Scrivi la password attuale'); p0.focus(); break; } if ($('#acc-p1').value.length < 8) { toast('La nuova ha almeno 8 caratteri'); $('#acc-p1').focus(); break; } if (ACC?.via && ACC.via !== 'email') accSave({ conPassword: true }); reopenS(sheetAccount); toast('Password cambiata'); break; }
     case 'accForgot': closeSheet(); toast(`Ti abbiamo mandato un codice a ${ACC?.email || 'la tua email'}`); break;
     case 'accData': { const out = {}; Object.keys(localStorage).filter((k) => k.startsWith('livness-')).forEach((k) => { try { out[k] = JSON.parse(localStorage.getItem(k)); } catch { out[k] = localStorage.getItem(k); } });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' })); a.download = 'i-miei-dati-livness.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('I tuoi dati: scaricati'); break; }
     case 'accDel': reopenS(() => openSheet({ title: 'Eliminare l\'account?', sub: 'Si cancellano il profilo, la dieta, gli allenamenti, le foto e i messaggi. Non si torna indietro.',
-      body: `<button type="button" class="btn danger block tap" data-r="20" data-act="accDelGo">${ic('trash', 18, 2)}Elimina per sempre</button><button type="button" class="btn ghost block tap" data-r="20" data-act="close" style="margin-top:8px">Annulla</button>` })); break;
+      body: `<button type="button" class="btn danger block tap" data-r="20" data-act="accDelGo">${ic('trash', 18, 2)}Elimina per sempre</button><button type="button" class="btn neutral block tap" data-r="20" data-act="close">Annulla</button>` })); break;
     case 'accDelGo': Object.keys(localStorage).filter((k) => k.startsWith('livness-') && k !== 'livness-tema').forEach((k) => localStorage.removeItem(k)); try { sessionStorage.clear(); } catch {} location.href = 'accesso.html'; break;
     case 'addMis': sheetMis(); break;
     case 'perTile': {
@@ -637,8 +701,9 @@ document.addEventListener('click', (e) => {
     case 'addPhoto': $('#ph-file')?.click(); break;
     case 'photo': { const p = PHOTOS[Number(d.k)]; openSheet({ title: `Foto del ${dLabel(p.d)}`, body: `<img class="pbig" src="${p.src}" alt=""><button type="button" class="btn danger block tap" data-r="20" data-act="phDel" data-k="${d.k}">${ic('trash', 18, 2)}Elimina la foto</button>` }); break; }
     case 'phDel': PHOTOS.splice(Number(d.k), 1); save('livness-foto-percorso', PHOTOS); closeSheet(); renderPercorso(); toast('Foto eliminata'); break;
-    case 'howPts': openSheet({ title: 'Come funzionano', body: `${pbox('I punti', `<p class="ptxt">Ogni cosa fatta bene vale qualche punto: i task, le foto dei pasti, gli allenamenti, il registro. Con i punti sali di livello.</p>`)}${pbox('La classifica', `<p class="ptxt">Ogni settimana: contano i preferiti che ricevono i tuoi spunti nelle community. Riparte il lunedì.</p>`)}` }); break;
-    case 'sharePts': { const k = levelOf(PTS.total); const text = `Sono al livello ${k + 1} su LIVnESS (${LEVELS[k][1]})`; (navigator.share ? navigator.share({ text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
+    case 'howPts': openRules(); break;
+    case 'streak': openStreak(); break;
+    case 'sharePts': { const I = lvInfo(PTS.total); const text = `Sono al livello ${I.lv} su LIVnESS (${I.name}, tappa ${I.tappa})`; (navigator.share ? navigator.share({ text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
     default:
   }
 });

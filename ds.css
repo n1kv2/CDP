@@ -303,6 +303,8 @@ a.btn { text-decoration: none; }
 .btn.tonal { background: var(--g-soft); color: var(--g); }
 /* «Elimina», «Togli…»: grande come gli altri tasti, cambia solo il colore */
 .btn.danger { background: var(--red-soft); color: var(--red); }
+/* neutro (es. «Esci»): né verde né rosso */
+.btn.neutral { background: var(--s2); color: var(--tx); }
 .ib.on-c { width: 56px; height: 56px; background: rgba(18, 19, 15, .1); color: var(--ink); }
 .ib.on-c input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
@@ -516,7 +518,7 @@ a.btn { text-decoration: none; }
 .mr {
   --mc: var(--m-pranzo); max-width: 440px; margin: 0 auto; min-height: 100svh;
   padding: calc(env(safe-area-inset-top) + 14px + 50px + 18px) var(--gut) calc(28px + env(safe-area-inset-bottom));
-  scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; gap: 12px;
+  scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; gap: var(--gap); /* lo stesso spazio tra le sezioni in tutta l'app */
 }
 .mr-card { --mc: inherit; margin-top: 0; text-align: center; }
 .mr-card .meal-in { padding: 22px 22px 22px; }
@@ -1660,7 +1662,7 @@ svg.body .mu.s { fill: color-mix(in srgb, var(--g) 38%, var(--s1)); }
 .me-code svg { color: var(--tx3); }
 .me .ib { align-self: flex-start; background: var(--s2); }
 .mr-sec + .mr-sec, .me + .mr-sec, .fuel + .mr-sec, .lvl + .mr-sec { margin-top: 12px; }
-/* nelle pagine a colonna lo spazio tra i riquadri è già il gap (12px): niente margine in più */
+/* nelle pagine a colonna lo spazio tra i riquadri è già il gap (--gap): niente margine in più */
 .mr > .mr-sec { margin-top: 0; }
 .plist { display: flex; flex-direction: column; }
 .prow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 2px; color: var(--tx); text-align: left; text-decoration: none; }
@@ -2179,15 +2181,15 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 .podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; margin: 18px 0 10px; }
 .pod { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .pod-av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); font: 400 20px/1 var(--f-title); }
-.pod.p1 .pod-av { width: 56px; height: 56px; background: #f4c548; color: #4a3204; }
-.pod.p2 .pod-av { background: #c9d0d8; color: #333a42; }
-.pod.p3 .pod-av { background: #d8894a; color: #3e1d06; }
+.pod.pd1 .pod-av { width: 56px; height: 56px; background: #f4c548; color: #4a3204; }
+.pod.pd2 .pod-av { background: #c9d0d8; color: #333a42; }
+.pod.pd3 .pod-av { background: #d8894a; color: #3e1d06; }
 .pod b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pod small { font-size: 12px; color: var(--tx2); }
 .pod-b { width: 100%; display: grid; place-items: center; margin-top: 4px; background: var(--s2); font: 400 26px/1 var(--f-title); color: var(--tx2); }
-.pod.p1 .pod-b { height: 74px; background: color-mix(in srgb, #f4c548 22%, var(--s2)); color: #f4c548; }
-.pod.p2 .pod-b { height: 54px; }
-.pod.p3 .pod-b { height: 40px; }
+.pod.pd1 .pod-b { height: 74px; background: color-mix(in srgb, #f4c548 22%, var(--s2)); color: #f4c548; }
+.pod.pd2 .pod-b { height: 54px; }
+.pod.pd3 .pod-b { height: 40px; }
 .promo { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: var(--scrim); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; transition: opacity .35s; }
 .promo.on { opacity: 1; }
 .promo-in { width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -2203,8 +2205,7 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 .acc-rows { display: flex; flex-direction: column; gap: 8px; }
 .acc-rows .opt .v { font-size: 14.5px; color: var(--tx2); max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-rows .opt > svg:last-child { flex: none; color: var(--tx3); }
-.acc-out { margin-top: 16px; }
-.acc-del { display: block; width: 100%; margin-top: 10px; padding: 12px; text-align: center; font-size: 15px; font-weight: 600; color: var(--red); }
+.acc-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 
 /* le monete piccole (nel riquadro «I punti» del profilo): piatte e ferme, una accanto all'altra */
 .mstack .coin-in { animation: none; transform: none; }
@@ -2270,3 +2271,95 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 
 /* «Sta per finire» nella spesa: giallo, con l'orologio */
 :root { --k-finire: var(--m-colazione); --k-aggiunti: #9fd8c4; }
+
+/* la classifica del livello: i puntini tra la 5ª posizione e la tua; tu evidenziato anche sul podio */
+.rk-gap { text-align: center; color: var(--tx3); font-size: 18px; letter-spacing: .3em; line-height: 1; padding: 6px 0 2px; }
+.hrow .grow small { display: block; font-size: 12.5px; color: var(--tx2); font-weight: 500; }
+.pod.me b { color: var(--g); }
+
+/* ---- I TASTI, regole uniche ------------------------------------------------------------
+   verde (.green) = l'azione principale · verde chiaro (.tonal) = un'azione secondaria positiva
+   rosso (.danger) = eliminare/terminare · grigio (.neutral) = annullare, rimandare, restare, uscire
+   Tutti alti uguali; nelle tendine lo spazio sopra il primo tasto è sempre lo stesso. */
+.sheet-b > .btn.block { margin-top: 6px; }
+.sheet-b > .btn.block + .btn.block, .sheet-b > .btn.block:first-child { margin-top: 0; }
+/* togliere qualcosa da una lista: sempre questa x (cerchio rosso tenue) */
+.rm-x, .xrow .x.rm-x, .stile .s-x.rm-x, .set .kx { flex: none; width: 32px; height: 32px; margin: 0; border-radius: 50%; display: grid; place-items: center; background: var(--red-soft); color: var(--red); }
+/* il link di testo (es. «Non ricordi quella attuale?») */
+.link { display: block; margin: 10px 4px 0; padding: 6px 0; color: var(--g); font-size: 14.5px; font-weight: 600; text-align: left; }
+/* il tasto secondario piccolo (ghost) centrato sotto un elenco: sempre lo stesso spazio */
+.btn.ghost.center { display: flex; margin: 10px auto 0; }
+
+/* il regolamento dei punti */
+.rules .rl-p { margin: 10px 2px 0; font-size: 14.5px; line-height: 1.5; color: var(--tx2); }
+.rules .rl-p b { color: var(--tx); font-weight: 600; }
+.rl-lv { margin-top: 8px; }
+.pts-earn .block-in .hrow { padding-left: 4px; padding-right: 4px; }
+/* il tasto grigio sul fondo della pagina (non dentro un riquadro): un tono più chiaro, sennò sparisce */
+.mr > .btn.neutral { background: var(--s1); }
+/* nelle pagine a colonna (.mr) lo spazio tra due riquadri è sempre il gap (--gap, 16px): nessun riquadro
+   (sezione chiudibile, hero, tasto) aggiunge un margine suo */
+.mr > .block, .mr > .pts-hero, .mr > .btn, .mr > .mr-sec { margin-top: 0; }
+
+/* ---- LA REGOLA DEI 16 ---------------------------------------------------------------------
+   In OGNI sezione (riquadri di testo, sezioni chiudibili, card colorate, gruppi della spesa…) il
+   contenuto sta a 16px dal bordo: a sinistra, a destra e in fondo. Nessun riquadro interno sporge.
+   Gli angoli sono paralleli: ogni sezione ha angolo 32, ogni riquadro dentro 16 (32 − 16).
+   L'angolo lo legge shape() (ds.js) da --r, che non si eredita: vale solo dove lo si scrive. */
+@property --r { syntax: '<number>'; inherits: false; initial-value: 0; }
+.mr-sec, .block, .fuel, .meal, .sk, .sgroup { --r: 32; }
+:is(.mr-sec, .block, .fuel, .meal, .sk, .sgroup) [data-r] { --r: 16; }
+.mr-sec { padding: 16px; }
+.block-h { padding: 16px; }
+.block-in, .pw-sec .block-in.pw-in { padding: 0 16px 16px; }
+.fuel { padding: 16px; }
+.fuel-ch { top: 16px; right: 16px; }
+.meal-in, .mr-card .meal-in, .sk-card .meal-in { padding: 16px; }
+.sk-open { padding: 16px 16px 0; }
+.sk-acts { padding: 16px; }
+.tile { padding: 16px; }
+.sgroup { padding: 16px; }
+.msel { padding: 16px; }
+.hrow.me-r { margin: 0; border-radius: 16px; }
+.medal-link { width: 100%; }
+.pasti { padding: 16px; }
+.pasti-h { padding: 0 0 12px; }
+.mr-sec > .recipe-b:last-child { margin-bottom: 0; }
+/* gli elenchi dentro una sezione: la prima e l'ultima riga non aggiungono spazio, così sopra, sotto e ai
+   lati restano 16px (Impostazioni, Chat, classifica, calendario…) */
+:is(.mr-sec, .pp-sec, .block-in) .plist > .prow:first-child, :is(.mr-sec, .pp-sec) > .prow:first-of-type { padding-top: 0; }
+:is(.mr-sec, .pp-sec, .block-in) .plist > .prow:last-child, :is(.mr-sec, .pp-sec) > .prow:last-child { padding-bottom: 0; }
+:is(.mr-sec, .pp-sec, .block-in) .prow { padding-left: 0; padding-right: 0; }
+/* le sezioni del calendario seguono la regola dei 16: angolo 32, dentro 16 */
+.pp-sec { padding: 16px; border-radius: 32px; --r: 32; }
+.pp-sec [data-r] { --r: 16; }
+.pp-sec .title { margin: 0 0 12px; }
+.pp-sec > .btn.block { margin-top: 12px; }
+.pp-sec > .btn.block:first-child, .pp-sec > .title + .btn.block { margin-top: 0; }
+/* la Home: l'allenamento scelto nella fila tiene il riquadro del suo colore, e il cerchio dentro diventa
+   nero (bianco col tema chiaro): col suo colore sarebbe tutto uguale */
+.dm.wk.on .wk-ic { background: #000; color: #fff; } /* nero col tema scuro… */
+:root[data-theme="light"] .dm.wk.on .wk-ic { background: #fff; color: #12130f; } /* …bianco col tema chiaro */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .dm.wk.on .wk-ic { background: #fff; color: #12130f; } }
+/* lo slancio: il fuoco accanto ai giorni di fila (si tocca) e il calendario */
+.pst-streak { display: flex; flex-direction: column; align-items: inherit; gap: inherit; color: inherit; text-align: inherit; }
+.pst-streak b { display: inline-flex; align-items: center; gap: 4px; }
+.pst-streak b svg { color: #f08a3c; }
+.pts-n .lp { font-family: var(--f-body); font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--tx2); margin-left: 2px; }
+.stk { padding: 16px; background: var(--s2); }
+.stk-m { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+.stk-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.stk-w { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--tx3); padding-bottom: 4px; }
+.stk-d { aspect-ratio: 1; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 13px; color: var(--tx2); }
+.stk-d.on { background: color-mix(in srgb, #f08a3c 18%, transparent); color: var(--tx); }
+.stk-d.on svg { color: #f08a3c; }
+.stk-d.bonus { background: color-mix(in srgb, #f08a3c 32%, transparent); }
+.stk-d.today { box-shadow: inset 0 0 0 2px var(--g); }
+.stk-d b { font-size: 12px; font-weight: 600; }
+.stk-n { margin: 0 4px; }
+.rl-lvh { margin: 14px 2px 4px; font-size: 13px; color: var(--tx2); }
+.rl-lvh b { color: var(--tx); }
+/* le sezioni chiuse sono «spente»: l'icona e il suo anello grigi; si accendono di verde quando le apri */
+.block.closed .sec-ic { color: var(--tx2); transition: color .3s; }
+.block.closed .sec-ic .in { background: var(--s2); transition: background .3s; }
+.block.closed .sec-ic .ring-p { stroke: var(--tx3); }
