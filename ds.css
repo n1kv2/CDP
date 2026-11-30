@@ -2478,3 +2478,7 @@ html:has(#pp.on) .chatv, html:has(#pp.on) .mreel { z-index: 33; }
 /* il profilo pubblico (persone e professionisti): 16 tra i riquadri come in ogni pagina, 16 tra le etichette e i tasti */
 .pp-in { gap: var(--gap); }
 .pp-b { margin-top: 8px; }
+/* le pagine che si aprono sopra (calendario, profili, chat, pagine dello Studio) quando sono chiuse restano nella
+   pagina, trasparenti: niente di quello che c'è dentro deve prendere i tocchi. Prima i tasti in vetro del
+   calendario chiuso (pointer-events: auto) stavano sopra quelli della Home e il + apriva «Un impegno nuovo». */
+:is(.pp, .mreel, .chatv):not(.on), :is(.pp, .mreel, .chatv):not(.on) * { pointer-events: none !important; }
