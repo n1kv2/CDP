@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021400">
+<link rel="stylesheet" href="ds.css?v=2612011900">
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -117,7 +117,9 @@ html, body { height: 100%; overflow: hidden; }
 .pick .pr { flex: none; text-align: right; }
 .pick .pr b { display: block; font: 400 24px/1 var(--f-title); font-variation-settings: var(--f-title-var); }
 .pick .pr small { font-size: 12px; }
-.pick .badge { display: inline-flex; align-self: flex-start; margin-bottom: 4px; height: 22px; padding: 0 9px; border-radius: 11px; align-items: center; background: var(--g); color: var(--g-ink); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.pick .pk-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.f-add { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.pick .top-b { display: inline-flex; flex: none; height: 22px; padding: 0 9px; border-radius: 999px; align-items: center; background: var(--g); color: var(--g-ink); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 /* il Livtag */
 .tag-in { margin-top: 10px; display: flex; align-items: baseline; gap: 2px; padding: 11px 16px 12px; background: var(--s1); font: 500 18px/1.3 var(--f-body); }
 .tag-in:focus-within { background: var(--s2); }
@@ -223,7 +225,7 @@ html, body { height: 100%; overflow: hidden; }
     <div class="grp"><p class="grp-t">Sei</p><div class="chips" id="c-titolo"></div>
       <label class="f" data-r="20"><span id="num-l">Numero di iscrizione all'albo</span><input id="in-num" autocomplete="off" maxlength="30" placeholder="Es. AA_071234"></label></div>
     <span class="grow" style="min-height:20px"></span>
-    <div class="cta"><button type="button" class="btn green block tap" data-r="20" data-act="next" data-to="lavoro" id="go-titolo" disabled>Continua</button><button type="button" class="link tap" data-act="skipTitolo">Lo aggiungo dopo</button></div>
+    <div class="cta"><button type="button" class="btn green block tap" data-r="20" data-act="next" data-to="lavoro" id="go-titolo" disabled>Continua</button><button type="button" class="btn ghost center block tap" data-r="20" data-act="skipTitolo">Lo aggiungo dopo</button></div>
   </section>
 
   <!-- 6 · Come lavori -->
@@ -231,7 +233,8 @@ html, body { height: 100%; overflow: hidden; }
     <span class="eyebrow">4 di 5</span>
     <h1 class="h1" style="margin-top:10px">Come <em>lavori</em>?</h1>
     <p class="lead">I clienti ti trovano anche così.</p>
-    <div class="grp"><p class="grp-t">Di cosa ti occupi · fino a 4</p><div class="chips" id="c-spec"></div></div>
+    <div class="grp"><p class="grp-t">Di cosa ti occupi · fino a 4</p><div class="chips" id="c-spec"></div>
+      <div class="f-add" id="f-altro" hidden><label class="f" data-r="20"><span>Altro di cui ti occupi</span><input id="in-altro" maxlength="28" placeholder="Es. Diabete, Pilates, Terza età" enterkeyhint="done"></label><button type="button" class="btn tonal block tap" data-r="20" data-act="specAdd" id="go-altro" disabled>Aggiungi</button></div></div>
     <div class="grp"><p class="grp-t">Dove ricevi</p><div class="chips" id="c-dove"></div>
       <label class="f" data-r="20" id="f-citta"><span>Città dello studio</span><input id="in-citta" autocomplete="address-level2" maxlength="40" placeholder="Firenze"></label></div>
     <span class="grow" style="min-height:20px"></span>
@@ -265,7 +268,7 @@ html, body { height: 100%; overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021400"></script>
+<script src="ds.js?v=2612011900"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -274,17 +277,17 @@ html, body { height: 100%; overflow: hidden; }
 // =============================================================================
 const KEY = STUDIO_KEY;
 const DEMO_MAIL = 'giulia@studiorossi.it';
-const A = { email: '', ruolo: null, nome: '', cognome: '', tag: '', titolo: null, num: '', spec: [], dove: ['Studio'], citta: '', piano: 'pro', ciclo: 'mese' };
+const A = { email: '', ruolo: null, nome: '', cognome: '', tag: '', titolo: null, num: '', spec: [], extra: [], altro: false, dove: ['Studio'], citta: '', piano: 'pro', ciclo: 'mese' };
 const STEP_OF = { ruolo: 1, nome: 2, titolo: 3, lavoro: 4, piano: 5 };
 const RUOLI = [
   { k: 'Nutrizionista', s: 'Diete, piani alimentari, controlli', i: 'leaf', c: 'var(--m-pranzo)' },
   { k: 'Personal trainer', s: 'Schede, lezioni, preparazione', i: 'dumbbell', c: 'var(--m-spuntino)' },
   { k: 'Nutrizionista e trainer', s: 'Tutti e due, per gli stessi clienti', i: 'sparkle', c: 'var(--m-cena)' },
 ];
-const TITOLI = { Nutrizionista: ['Biologo nutrizionista', 'Dietista', 'Medico'], 'Personal trainer': ['Laurea in Scienze motorie', 'Istruttore certificato'], 'Nutrizionista e trainer': ['Biologo nutrizionista', 'Dietista', 'Laurea in Scienze motorie', 'Istruttore certificato'] };
+const TITOLI = { Nutrizionista: ['Biologo nutrizionista', 'Dietista', 'Medico'], 'Personal trainer': ['Laurea in Scienze motorie', 'Istruttore certificato', 'Medico dello sport'], 'Nutrizionista e trainer': ['Biologo nutrizionista', 'Dietista', 'Medico', 'Medico dello sport', 'Laurea in Scienze motorie', 'Istruttore certificato'] };
 const SPEC = ['Dimagrimento', 'Massa muscolare', 'Sport', 'Intolleranze', 'Benessere', 'Corsa', 'Forza', 'Gravidanza'];
 const PIANI = [
-  { k: 'base', t: 'Base', m: 0, y: 0, s: 'Fino a 3 clienti · gratis per sempre' },
+  { k: 'base', t: 'Base', m: 0, y: 0, s: 'Fino a 3 clienti, per iniziare' },
   { k: 'pro', t: 'Pro', m: 19, y: 190, s: 'Fino a 30 clienti, il profilo nella ricerca, questionari, diete e schede', top: true },
   { k: 'studio', t: 'Studio', m: 39, y: 390, s: 'Clienti senza limiti, il lavoro dal computer, fino a 3 colleghi' },
 ];
@@ -364,18 +367,21 @@ function titCheck() { A.num = $('#in-num').value.trim(); $('#go-titolo').disable
 $('#in-num').addEventListener('input', titCheck);
 // ---- come lavori ---------------------------------------------------------------------------------------
 function drawLavoro() {
-  $('#c-spec').innerHTML = SPEC.map((t) => `<button type="button" class="chip tap ${A.spec.includes(t) ? 'on' : ''}" data-act="spec" data-v="${t}" aria-pressed="${A.spec.includes(t)}">${t}</button>`).join('');
+  $('#c-spec').innerHTML = [...SPEC, ...A.extra].map((t) => `<button type="button" class="chip tap ${A.spec.includes(t) ? 'on' : ''}" data-act="spec" data-v="${t}" aria-pressed="${A.spec.includes(t)}">${t}</button>`).join('') + `<button type="button" class="chip tap ${A.altro ? 'on' : ''}" data-act="specAltro" aria-expanded="${A.altro}">${ic('plus', 15, 2.4)}Altro</button>`;
+  $('#f-altro').hidden = !A.altro;
   $('#c-dove').innerHTML = [['Studio', 'In studio'], ['Online', 'Online']].map(([k, l]) => `<button type="button" class="chip tap ${A.dove.includes(k) ? 'on' : ''}" data-act="dove" data-v="${k}" aria-pressed="${A.dove.includes(k)}">${l}</button>`).join('');
   $('#f-citta').hidden = !A.dove.includes('Studio'); lavCheck();
 }
 function lavCheck() { A.citta = $('#in-citta').value.trim(); $('#go-lavoro').disabled = !(A.spec.length && A.dove.length && (!A.dove.includes('Studio') || A.citta.length >= 2)); }
 $('#in-citta').addEventListener('input', lavCheck);
+$('#in-altro').addEventListener('input', (e) => { $('#go-altro').disabled = e.target.value.trim().length < 2; });
+$('#in-altro').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#go-altro').click(); } });
 // ---- il piano ----------------------------------------------------------------------------------------------
 function drawPiano() {
   const y = A.ciclo === 'anno';
   if (!$('#ciclo-w .seg')) { $('#ciclo-w').innerHTML = segHTML('ciclo', ['Al mese', "All'anno · 2 mesi gratis"], y ? "All'anno · 2 mesi gratis" : 'Al mese'); requestAnimationFrame(() => segsIn($('#ciclo-w'))); }
   $('#p-piano').innerHTML = PIANI.map((p) => { const pr = y ? p.y : p.m;
-    return `<button type="button" class="pick tap ${A.piano === p.k ? 'on' : ''}" data-r="20" data-act="piano" data-v="${p.k}" aria-pressed="${A.piano === p.k}"><span class="radio"></span><span class="grow">${p.top ? '<span class="badge">IL PIÙ SCELTO</span>' : ''}<b>${p.t}</b><small>${p.s}</small></span><span class="pr"><b class="num">${pr ? `${pr} €` : 'Gratis'}</b><small>${pr ? (y ? "all'anno" : 'al mese') : ''}</small></span></button>`; }).join('');
+    return `<button type="button" class="pick tap ${A.piano === p.k ? 'on' : ''}" data-r="20" data-act="piano" data-v="${p.k}" aria-pressed="${A.piano === p.k}"><span class="radio"></span><span class="grow"><span class="pk-t"><b>${p.t}</b>${p.top ? '<span class="top-b">IL PIÙ SCELTO</span>' : ''}</span><small>${p.s}</small></span><span class="pr"><b class="num">${pr ? `${pr} €` : 'Gratis'}</b><small>${pr ? (y ? "all'anno" : 'al mese') : ''}</small></span></button>`; }).join('');
   sqScan($('#p-piano'));
   const P = PIANI.find((p) => p.k === A.piano); $('#go-piano').textContent = P.m ? `Prova ${P.t} gratis 14 giorni` : 'Inizia con Base';
 }
@@ -413,6 +419,12 @@ document.addEventListener('click', (e) => {
     case 'resend': toast(`Codice rimandato a ${A.email}`); break;
     case 'ruolo': A.ruolo = d.v; drawRuolo(); break;
     case 'titolo': A.titolo = d.v; drawTitolo(); setTimeout(() => $('#in-num').focus({ preventScroll: true }), 120); break;
+    case 'specAltro': A.altro = !A.altro; drawLavoro(); if (A.altro) { sqScan($('#f-altro')); $('#in-altro').focus(); } break;
+    case 'specAdd': { const v = $('#in-altro').value.trim().replace(/^./, (c) => c.toUpperCase()); if (v.length < 2) break;
+      if (A.spec.length >= 4) { toast('Al massimo 4: togline una per aggiungerla'); break; }
+      if (![...SPEC, ...A.extra].some((x) => x.toLowerCase() === v.toLowerCase())) A.extra.push(v);
+      const k = [...SPEC, ...A.extra].find((x) => x.toLowerCase() === v.toLowerCase()); if (!A.spec.includes(k)) A.spec.push(k);
+      $('#in-altro').value = ''; $('#go-altro').disabled = true; A.altro = false; drawLavoro(); break; }
     case 'skipTitolo': A.titolo = null; A.num = ''; go('lavoro'); break;
     case 'spec': { const on = A.spec.includes(d.v); if (!on && A.spec.length >= 4) { toast('Al massimo 4: scegli quelle che contano di più'); break; } A.spec = on ? A.spec.filter((x) => x !== d.v) : [...A.spec, d.v]; drawLavoro(); break; }
     case 'dove': { const on = A.dove.includes(d.v); A.dove = on ? A.dove.filter((x) => x !== d.v) : [...A.dove, d.v].sort((a, b) => (a === 'Studio' ? -1 : 1)); drawLavoro(); break; }

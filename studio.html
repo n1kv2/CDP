@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021400">
+<link rel="stylesheet" href="ds.css?v=2612011900">
 <!-- senza un account dello Studio si passa dall'ingresso dei professionisti (con ?demo si entra nello studio d'esempio) -->
 <script>(function () { try { var s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); if ((!s || !s.acc || s.acc.out) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -199,7 +199,8 @@
 .pl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .pl li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
 .pl li svg { flex: none; margin-top: 2px; color: var(--g); }
-.pl .badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--g); color: var(--g-ink); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.pl-t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pl .top-b { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--g); color: var(--g-ink); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
 .pl-note { margin: 0 4px; font-size: 13px; line-height: 1.5; color: var(--tx3); text-align: center; }
 /* la scheda del cliente: la card colorata in alto, poi le sezioni apribili */
 .ch .meal-in { padding: 16px; text-align: center; }
@@ -298,7 +299,7 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021400"></script>
+<script src="ds.js?v=2612011900"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -845,8 +846,7 @@ function pianiPage() {
   return `<div class="mr"><header class="lst-h"><h1 class="display">Abbonamento</h1></header>
     <div class="seg-w full">${segHTML('ciclo', ['Al mese', "All'anno · 2 mesi gratis"], y ? "All'anno · 2 mesi gratis" : 'Al mese')}</div>
     ${PIANI.map((P) => { const isCur = P.k === cur.k && (P.k === 'base' || (S.acc.ciclo === 'anno') === y); const pr = y ? P.y : P.m;
-      return `<section class="mr-sec pl ${P.k === cur.k ? 'cur' : ''}" data-r="32"><div class="pl-h"><span><h2 class="title">${P.t}</h2><small>${P.s}</small></span><span class="pl-p"><b>${pr ? `${pr} €` : 'Gratis'}</b><small>${pr ? (y ? "all'anno" : 'al mese') : 'per sempre'}</small></span></div>
-        ${P.k === 'pro' && cur.k !== 'pro' ? '<span><span class="badge">IL PIÙ SCELTO</span></span>' : ''}
+      return `<section class="mr-sec pl ${P.k === cur.k ? 'cur' : ''}" data-r="32"><div class="pl-h"><span><span class="pl-t"><h2 class="title">${P.t}</h2>${P.k === 'pro' && cur.k !== 'pro' ? '<span class="top-b">IL PIÙ SCELTO</span>' : ''}</span><small>${P.s}</small></span><span class="pl-p"><b>${pr ? `${pr} €` : 'Gratis'}</b>${pr ? `<small>${y ? "all'anno" : 'al mese'}</small>` : ''}</span></div>
         <ul>${P.f.map((f) => `<li>${ic('check', 16, 2.6)}<span>${f}</span></li>`).join('')}</ul>
         ${isCur ? `<button type="button" class="btn tonal block tap" data-r="16" disabled>${ic('check', 18, 2.4)}Il tuo piano</button>`
           : `<button type="button" class="btn ${P.k === 'base' ? 'tonal' : 'green'} block tap" data-r="16" data-act="pianoGo" data-k="${P.k}">${P.k === 'base' ? 'Torna a Base' : P.k === cur.k ? `Passa all'${y ? 'anno' : 'mese'}` : cur.k === 'base' ? `Prova ${P.t} gratis 14 giorni` : `Passa a ${P.t}`}</button>`}</section>`; }).join('')}

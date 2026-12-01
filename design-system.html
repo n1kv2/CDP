@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
 <!-- lo STESSO foglio di stile della Home: quello che vedi qui è quello che c'è nell'app -->
-<link rel="stylesheet" href="ds.css?v=2612021400">
+<link rel="stylesheet" href="ds.css?v=2612011900">
 <script>/* tema: ?tema=chiaro|scuro, altrimenti quello scelto nella Home, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -71,6 +71,50 @@
 .rule.no .k { background: var(--red-soft); color: var(--red); }
 .rule p { margin: 0; font-size: 15px; }
 .rule small { display: block; color: var(--tx2); font-size: 13px; margin-top: 3px; }
+/* ---- BOTTONI · LA SCELTA: la forma unica per tutti i tasti ------------------------------- */
+.lab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.shp { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; border-radius: 18px; background: var(--s1); color: var(--tx); text-align: left; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .3s, background .3s; }
+.shp b { font-size: 15px; font-weight: 600; } .shp small { font-size: 12.5px; color: var(--tx2); }
+.shp.on { box-shadow: inset 0 0 0 2px var(--g); background: var(--g-soft); }
+.lab-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.phone { background: var(--s1); padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
+.phone .ph-k { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); }
+.phone h3 { font: 400 26px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); margin: 4px 0 2px; }
+.phone p { margin: 0; color: var(--tx2); font-size: 14.5px; }
+.phone .sp { flex: 1; min-height: 18px; }
+.phone .crd { background: var(--s2); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.phone .crd .row { display: flex; gap: 8px; }
+.phone .crd .row .btn { flex: 1; }
+.phone .who { display: flex; align-items: center; gap: 12px; }
+.phone .who i { width: 44px; height: 44px; border-radius: 50%; background: var(--sc-2, #7a5); flex: none; }
+.phone .who b { display: block; font-size: 16px; } .phone .who small { color: var(--tx2); font-size: 13px; }
+.hier { display: flex; flex-direction: column; gap: 0; background: var(--s1); padding: 6px 22px; }
+.hr { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; align-items: center; padding: 18px 0; }
+.hr + .hr { box-shadow: 0 -1px 0 var(--hair); }
+.hr .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); font-size: 13px; font-weight: 700; }
+.hr .t b { display: block; font-size: 16px; } .hr .t p { margin: 4px 0 0; font-size: 13.5px; color: var(--tx2); }
+.hr .t code { font: 12px ui-monospace, Menlo, monospace; color: var(--g); }
+@media (max-width: 640px) { .hr { grid-template-columns: 28px 1fr; } .hr .x { grid-column: 2; } }
+.btn.sm2 { height: 40px; padding: 0 16px; font-size: 14.5px; gap: 6px; }
+/* la forma scelta: su tutti i tasti della tavola (si riapplica lo smusso continuo) */
+#bottoni[data-shape="pill"] .btn[data-r] { --r: 28 !important; }
+#bottoni[data-shape="pill"] .btn.sm2[data-r] { --r: 20 !important; }
+#bottoni[data-shape="pill"] .ib[data-r] { --r: 22 !important; }
+#bottoni[data-shape="soft"] .btn[data-r] { --r: 20 !important; }
+#bottoni[data-shape="soft"] .btn.sm2[data-r] { --r: 14 !important; }
+#bottoni[data-shape="soft"] .ib[data-r] { --r: 15 !important; }
+#bottoni[data-shape="sq"] .btn[data-r] { --r: 13 !important; }
+#bottoni[data-shape="sq"] .btn.sm2[data-r] { --r: 10 !important; }
+#bottoni[data-shape="sq"] .ib[data-r] { --r: 12 !important; }
+#bottoni .btn.ghost.center { height: 56px; }
+#bottoni .chip { border-radius: 999px; }
+/* il caos di oggi: copie fedeli, con il raggio di adesso */
+.mess { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.mess > * { display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; font-weight: 600; white-space: nowrap; }
+.mess small { display: block; width: 100%; }
+.mess-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.mess-l > div { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.mess-l .ds-spec { font-size: 11.5px; }
 </style>
 </head>
 <body>
@@ -88,6 +132,7 @@
       <a class="chip" href="#colori">Colori</a>
       <a class="chip" href="#caratteri">Caratteri</a>
       <a class="chip" href="#forme">Forme e spazi</a>
+      <a class="chip" href="#bottoni">Bottoni · la scelta</a>
       <a class="chip" href="#tasti">Tasti</a>
       <a class="chip" href="#sottotasti">Sottotasti</a>
       <a class="chip" href="#chip">Chip</a>
@@ -155,6 +200,71 @@
   </section>
 
   <!-- ===================================================================== TASTI -->
+  <section class="ds-sec" id="bottoni" data-shape="soft">
+    <h2 class="ds-h2">Bottoni · la scelta</h2>
+    <p class="ds-lead"><b>Deciso il 1 dicembre 2026 (vedi tasti.html):</b> i tasti <b>grandi</b> sono <b>smussati</b> come «Mangiato» (raggio 20, angolo continuo, mai pillola); i tasti <b>medi</b> (chip, Modifica widget, tasti piccoli nelle card) e <b>piccoli</b> (etichette, badge, preferiti) sono <b>tondi</b> (pillola). A pillola anche i selettori «cambia» e gli interruttori.</p>
+    <div class="lab-bar" role="group" aria-label="Forma dei tasti">
+      <button type="button" class="shp tap" data-act="shape" data-v="pill"><b>A · Pillola</b><small>tutto tondo ai lati · morbido, molto iOS/Material 3</small></button>
+      <button type="button" class="shp tap on" data-act="shape" data-v="soft"><b>B · Smussato</b><small>raggio 20, angolo continuo · quello di adesso</small></button>
+      <button type="button" class="shp tap" data-act="shape" data-v="sq"><b>C · Squadrato smussato</b><small>raggio 13, angolo continuo · più deciso</small></button>
+    </div>
+
+    <div class="lab-grid">
+      <div class="phone" data-r="32">
+        <span class="ph-k">Fine di un passaggio</span>
+        <h3>Il tuo titolo</h3>
+        <p>Lo mostriamo ai clienti accanto al nome.</p>
+        <span class="sp"></span>
+        <button type="button" class="btn green block tap" data-r="20" data-act="demoToast" data-msg="1 · Principale">Continua</button>
+        <button type="button" class="btn ghost center block tap" data-r="20" data-act="demoToast" data-msg="3 · Discreto">Lo aggiungo dopo</button>
+      </div>
+      <div class="phone" data-r="32">
+        <span class="ph-k">Una scheda</span>
+        <div class="crd" data-r="20">
+          <div class="who"><i></i><span><b>Giulia Rossi</b><small>Visita · oggi 15:30</small></span></div>
+          <div class="row"><button type="button" class="btn tonal sm2 tap" data-r="14" data-act="demoToast" data-msg="Piccolo · secondario">Apri scheda</button><button type="button" class="btn tonal sm2 tap" data-r="14" data-act="demoToast" data-msg="Piccolo · secondario">Scrivi</button><button type="button" class="ib s3 tap" data-r="15" aria-label="Altro">${more}</button></div>
+        </div>
+        <span class="sp"></span>
+        <button type="button" class="btn tonal block tap" data-r="20" data-act="demoToast" data-msg="2 · Secondario">${plus}Aggiungi una visita</button>
+        <button type="button" class="btn danger block tap" data-r="20" data-act="demoToast" data-msg="4 · Pericolo">Elimina la visita</button>
+      </div>
+      <div class="phone" data-r="32">
+        <span class="ph-k">Su un colore</span>
+        <div class="meal" data-r="28" style="margin:0;--mc:var(--c-pomeriggio)"><div class="meal-in" style="padding:18px">
+          <b style="font-size:18px;color:var(--ink)">Pranzo · 12:00</b>
+          <div class="meal-acts" style="margin-top:14px">
+            <button type="button" class="btn ink tap" data-r="20" data-act="demoEat">Mangiato</button>
+            <button type="button" class="ib on-c tap" data-r="20" aria-label="Aggiungi">${plus}</button>
+          </div></div></div>
+        <span class="sp"></span>
+        <div class="chips" style="justify-content:center"><button type="button" class="chip tap on">Tutti</button><button type="button" class="chip tap">Dieta</button><button type="button" class="chip tap">Allenamento</button></div>
+        <div class="ds-row" style="justify-content:center"><button type="button" class="btn ghost edit-w tap" data-act="demoToast" data-msg="Modifica widget" style="margin:0">${grid}Modifica widget</button></div>
+        <p style="text-align:center;font-size:12.5px">Medi: i chip e «Modifica widget», alti 40, tondi.</p>
+      </div>
+    </div>
+
+    <h3 class="title" style="margin:36px 0 12px">I quattro ruoli (e basta)</h3>
+    <div class="hier" data-r="28">
+      <div class="hr"><span class="n">1</span><span class="t"><b>Principale</b><p>L'azione che porta avanti. <b>Una sola per schermata o finestra</b>, sempre in basso e larga tutta. <code>.btn.green.block</code> · alto 56 · testo 16</p></span><span class="x"><button type="button" class="btn green block tap" data-r="20" data-act="demoToast" data-msg="Principale">Salva</button></span></div>
+      <div class="hr"><span class="n">2</span><span class="t"><b>Secondario</b><p>Un'alternativa vera o un «aggiungi» dentro una sezione. Stessa forma e altezza del principale, verde trasparente. <code>.btn.tonal.block</code> · 56</p></span><span class="x"><button type="button" class="btn tonal block tap" data-r="20" data-act="demoToast" data-msg="Secondario">${plus}Aggiungi un alimento</button></span></div>
+      <div class="hr"><span class="n">3</span><span class="t"><b>Discreto</b><p>Rimandare, saltare, annullare: «Lo aggiungo dopo», «Annulla», «Non ora». Sempre <b>sotto</b> il principale, larga tutta, mai una scritta a sinistra. <code>.btn.ghost.center.block</code> · 56</p></span><span class="x"><button type="button" class="btn ghost center block tap" data-r="20" data-act="demoToast" data-msg="Discreto">Lo aggiungo dopo</button></span></div>
+      <div class="hr"><span class="n">4</span><span class="t"><b>Pericolo</b><p>Eliminare. In fondo alla pagina, rosso trasparente; chiede sempre conferma. <code>.btn.danger.block</code> · 56 (non più 46)</p></span><span class="x"><button type="button" class="btn danger block tap" data-r="20" data-act="demoToast" data-msg="Pericolo">Elimina</button></span></div>
+      <div class="hr"><span class="n">·</span><span class="t"><b>Medi e piccoli</b><p><b>Medi</b> alti 40, tondi: <code>.btn.sm</code>, <code>.chip</code>, <code>.link</code>, «Modifica widget». <b>Piccoli</b> tondi: etichette e contatori. Tasti icona <code>.ib</code> 44, raggio 15. Niente altre altezze.</p></span><span class="x ds-row"><button type="button" class="btn tonal sm2 tap" data-r="14" data-act="demoToast" data-msg="Piccolo">Apri</button><button type="button" class="btn green sm2 tap" data-r="14" data-act="demoToast" data-msg="Piccolo">Segui</button><button type="button" class="ib s3 tap" data-r="15" aria-label="Chiudi">${x}</button></span></div>
+    </div>
+
+    <h3 class="title" style="margin:36px 0 12px">Com'è oggi (da togliere)</h3>
+    <div class="ds-card" data-r="28">
+      <div class="mess-l">
+        <div><span class="btn green" style="height:56px;border-radius:20px">Continua</span><span class="ds-spec">56 · raggio 20 · il grosso dell'app</span></div>
+        <div><span class="btn green" style="height:52px;border-radius:16px">Inizia</span><span class="ds-spec">52 · raggio 16 · pianificazione, calendario</span></div>
+        <div><span class="btn danger" style="height:46px;border-radius:18px">Elimina</span><span class="ds-spec">46 · raggio 18 · eliminare nelle tendine</span></div>
+        <div><span class="btn ghost" style="height:42px;border-radius:21px">Annulla</span><span class="ds-spec">42 · pillola · alcuni «annulla»</span></div>
+        <div><span class="btn tonal" style="height:36px;padding:0 14px;font-size:14px;border-radius:12px">Segui</span><span class="ds-spec">36 · raggio 12 · tasti piccoli</span></div>
+        <div><span class="link" style="height:40px;border-radius:20px;padding:0 16px;display:inline-flex;align-items:center">Lo aggiungo dopo</span><span class="ds-spec">scritta verde · onboarding, accessi</span></div>
+      </div>
+    </div>
+  </section>
+
   <section class="ds-sec" id="tasti">
     <h2 class="ds-h2">Tasti principali</h2>
     <p class="ds-lead">Una sola azione principale per riquadro. Alti 56, raggio 20, testo 16 semibold. L'icona compare solo quando serve a capire (o quando l'azione è fatta: «Mangiato» prende la spunta solo dopo).</p>
@@ -434,11 +544,11 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021400"></script>
+<script src="ds.js?v=2612011900"></script>
 <script>
 'use strict';
 // ---- le icone dentro i ${...} dell'HTML qui sopra ---------------------------------
-const I = { plus: ic('plus', 22, 2), minus: ic('minus', 22, 2), x: ic('x', 18, 2), xs: ic('x', 15, 2), grid: `<span class="ic">${ic('grid', 18, 1.9)}</span>`, clock: ic('clock', 14, 2), check: ic('check', 16, 2.6), checkSm: ic('check', 13, 2.6), chevD: ic('chevD', 18, 2), camera: ic('camera', 22), back: ic('back', 22, 2), bell: ic('bell', 22), bolt: ic('bolt', 22), calendar: ic('calendar', 22), home: ic('home', 22), leaf: ic('leaf', 22), pulse: ic('pulse', 22), user: ic('user', 22), skip: ic('skip', 20) };
+const I = { plus: ic('plus', 22, 2), minus: ic('minus', 22, 2), x: ic('x', 18, 2), xs: ic('x', 15, 2), grid: `<span class="ic">${ic('grid', 18, 1.9)}</span>`, clock: ic('clock', 14, 2), check: ic('check', 16, 2.6), checkSm: ic('check', 13, 2.6), chevD: ic('chevD', 18, 2), camera: ic('camera', 22), back: ic('back', 22, 2), bell: ic('bell', 22), bolt: ic('bolt', 22), calendar: ic('calendar', 22), home: ic('home', 22), leaf: ic('leaf', 22), pulse: ic('pulse', 22), user: ic('user', 22), skip: ic('skip', 20), more: ic('more', 20, 2) };
 const mainEl = $('main');
 mainEl.innerHTML = mainEl.innerHTML.replace(/\$\{(\w+)\}/g, (m, k) => I[k] ?? m);
 
@@ -561,6 +671,7 @@ document.addEventListener('click', (e) => {
     case 'demoEat': { const on = !el.classList.contains('done'); el.classList.toggle('done', on); el.innerHTML = `${on ? ic('check', 20, 2.2) : ''}Mangiato`; break; }
     case 'demoWater': { const before = demoWater; demoWater = Math.max(0, Math.min(8, demoWater + Number(d.d))); if (demoWater !== before) glassTo(demoWater / 8, demoWater > before); syncWater(); break; }
     case 'demoToast': toast(d.msg); break;
+    case 'shape': { const sec = $('#bottoni'); sec.dataset.shape = d.v; $$('.shp', sec).forEach((b) => b.classList.toggle('on', b === el)); sqScan(sec); try { localStorage.setItem('livness-ds-forma', d.v); } catch {} break; }
     case 'demoSheet': openSheet({ title: 'Che pasto è?', sub: 'Poi aggiungi foto e alimenti', body: `<button type="button" class="opt tap tap-soft on" data-r="20"><span class="t num">14:30</span><span class="grow"><b>Spuntino dopo pranzo</b><small>Adesso</small></span><span class="radio"></span></button><button type="button" class="btn green block tap" data-r="20" data-act="close" style="margin-top:8px">Continua</button>` }); break;
     case 'close': closeSheet(); break;
     case 'demoMove': {

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LIVnESS · I tipi di tasto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css?v=2612011900">
+<script>(function () { var t = new URLSearchParams(location.search).get('tema'); if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
+<style>
+/* solo l'impaginazione di questa tavola */
+.tv { max-width: 1100px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 32px) var(--gut) 80px; }
+.tv-h p { color: var(--tx2); max-width: 680px; margin: 12px 0 0; font-size: 16px; }
+.tv-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tv-g { margin-top: 44px; }
+.tv-g > h2 { font: 400 30px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); margin: 0; }
+.tv-g > p { color: var(--tx2); margin: 8px 0 16px; font-size: 14.5px; max-width: 680px; }
+.tv-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.tv-c { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--s1); border-radius: 24px; }
+.tv-n { position: absolute; top: 14px; right: 14px; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 9px; display: grid; place-items: center; background: var(--s3); font-weight: 700; font-size: 14px; }
+.tv-c > b { font-size: 16px; font-weight: 600; padding-right: 44px; }
+.tv-stage { min-height: 80px; display: flex; align-items: center; justify-content: center; padding: 14px; border-radius: 16px; background: var(--bg); }
+.tv-stage.col { background: var(--c-pomeriggio, #e9a27b); }
+.tv-stage > * { max-width: 100%; }
+.tv-w { color: var(--tx2); font-size: 13.5px; margin: 0; }
+.tv-m { display: flex; flex-wrap: wrap; gap: 6px; font: 12px ui-monospace, Menlo, monospace; }
+.tv-m span { padding: 3px 7px; border-radius: 6px; background: var(--s2); color: var(--tx2); }
+.tv-m span.ok { background: var(--g-soft); color: var(--g); }
+.tv-m span.ko { background: var(--red-soft); color: var(--red); }
+.tv-wide { width: 100%; }
+.tv-bar a { text-decoration: none; display: inline-grid; place-items: center; }
+</style>
+</head>
+<body>
+<main class="tv">
+  <header class="tv-h">
+    <span class="eyebrow">LIVnESS · tavola di lavoro</span>
+    <h1 class="display">I tipi di tasto</h1>
+    <p>Un esempio per ogni tipo di tasto che c'è oggi nell'app, con lo stesso stile dell'app. Ogni scheda ha un <b>numero</b> (così puoi dire «il 7 come il 3»), dove si usa e le misure lette dal vivo: in verde se rispettano la regola del suo gruppo, in rosso se no.</p>
+    <div class="tv-bar">
+      <a class="chip on" href="?tema=scuro">Scuro</a><a class="chip" href="?tema=chiaro">Chiaro</a>
+    </div>
+  </header>
+  <div id="tv"></div>
+</main>
+<script src="ds.js?v=2612011900"></script>
+<script>
+// gruppi: la regola (altezza e raggio attesi) e i tipi. h/r null = libero. ctx = il contenitore che dà lo stile vero
+const G = [
+  { t: 'Grandi · smussati', s: 'Deciso: smussati come il 6 (raggio 20, angolo continuo), mai pillola.', h: [56], r: [20], items: [
+    { k: 'Principale', w: 'Continua, Salva, Fatti seguire: uno per schermata', html: () => `<button class="btn green block" data-r="20">Continua</button>` },
+    { k: 'Secondario', w: 'Aggiungi un alimento, Vedi tutti, Scrivi', html: () => `<button class="btn tonal block" data-r="20">${ic('plus', 18, 2.4)}Aggiungi</button>` },
+    { k: 'Discreto', w: 'Lo aggiungo dopo, Annulla, Non ora', html: () => `<button class="btn ghost center block" data-r="20">Lo aggiungo dopo</button>` },
+    { k: 'Pericolo', w: 'Elimina il piatto, Elimina la visita', html: () => `<button class="btn danger block" data-r="20">Elimina</button>` },
+    { k: 'Neutro', w: 'Righe di impostazioni a tasto', html: () => `<button class="btn neutral block" data-r="20">Neutro</button>` },
+    { k: 'Su un colore', w: 'Mangiato, sulle card colorate dei pasti', col: true, html: () => `<div class="meal-acts" style="width:100%;display:flex;gap:8px"><button class="btn ink" data-r="20">Mangiato</button></div>` },
+    { k: 'Accesso social', w: 'Continua con Apple / Google (Accesso)', html: () => `<button class="btn soc apple block" data-r="20">Continua con Apple</button>` },
+    { k: 'Navbar · Pubblica', w: 'Nella barra in basso, dentro un post da pubblicare', html: () => `<div style="width:220px;height:58px"><button class="tab-pub tv-wide" data-r="20" style="border-radius:20px">${ic('check', 18, 2.4)}Pubblica</button></div>` },
+  ] },
+  { t: 'Grandi con un\'altra misura', s: 'Stessi ruoli dei grandi, altezze diverse da 56. Tutti smussati.', h: null, r: null, items: [
+    { k: 'Azioni del pasto', w: 'Foto / Sostituisci nella card del pasto', ctx: 'm-acts', html: () => `<div class="m-acts" style="display:flex;gap:8px;width:100%"><button class="btn tonal" data-r="20">Foto</button><button class="btn tonal" data-r="20">Sostituisci</button></div>` },
+    { k: 'Piede della pianificazione', w: 'Pianifica / Aggiungi nel planner', html: () => `<div class="pk-foot" style="width:100%"><button class="btn green block" data-r="20">Pianifica</button></div>` },
+    { k: 'Calendario', w: 'Tasti dentro il calendario', html: () => `<div class="cal-2" style="width:100%"><button class="btn green block" data-r="20">Vai a oggi</button></div>` },
+    { k: 'Aggiungi nel pasto', w: 'Il «+ Aggiungi» largo dentro la card colorata', col: true, html: () => `<button class="mc-add2">${ic('plus', 18, 2.4)}Aggiungi</button>` },
+  ] },
+  { t: 'Medi · tondi', s: 'Deciso: tondi (pillola). Chip, Modifica widget, tasti piccoli nelle card.', h: null, r: 'pill', items: [
+    { k: 'Chip di selezione', w: 'Tutti / Dieta / Allenamento, specialità, filtri', html: () => `<div class="chips"><button class="chip on">Tutti</button><button class="chip">Dieta</button></div>`, sel: '.chip' },
+    { k: 'Modifica widget', w: 'In fondo a ogni pagina', html: () => `<button class="btn ghost edit-w" style="margin:0"><span class="ic">${ic('grid', 18, 1.9)}</span>Modifica widget</button>` },
+    { k: 'Tasto piccolo', w: 'Segui, Mappa, Apri dentro card e righe', html: () => `<button class="btn tonal sm" data-r="13">Segui</button>` },
+    { k: 'Link', w: 'Tasti-scritta rimasti in qualche accesso', html: () => `<button class="link">Ho già un account</button>` },
+    { k: 'Aggiungi sul pasto', w: '«+ Aggiungi» in alto a destra sulla card del pasto', col: true, html: () => `<div style="position:relative;width:100%;height:60px"><button class="mc-add">${ic('plus', 16, 2.4)}Aggiungi</button></div>` },
+    { k: 'Vai (attività in corso)', w: 'Il tasto nell\'attività dal vivo', html: () => `<div class="a-live"><button class="go">Apri</button></div>`, sel: '.go' },
+    { k: 'Voglia di…', w: 'Le scelte rapide in «Ho voglia di»', html: () => `<div class="crave-chips"><button>Dolce</button><button>Salato</button></div>`, sel: 'button' },
+    { k: 'Stile', w: 'Le scelte dello stile alimentare', html: () => `<div class="stile"><button class="s-as">Vegetariano</button></div>`, sel: '.s-as' },
+    { k: 'LivPoint', w: 'Il contatore dei punti in Home', html: () => `<button class="lv-pill">${ic('bolt', 18, 2)}1.240</button>` },
+    { k: 'Saltato', w: 'Segna un pasto o un task come saltato', html: () => `<button class="miss-b">Saltato</button>` },
+  ] },
+  { t: 'Piccoli · tondi', s: 'Deciso: tondi (pillola). Etichette sopra foto e card.', h: null, r: 'pill', items: [
+    { k: 'Etichetta sulla foto', w: 'Pranzo, Colazione sui pubblicati', html: () => `<span class="pubc-im" style="--c:var(--m-pranzo);width:140px;display:grid"><i>Pranzo</i><em class="pubc-fav">${ic('star', 12, 2.4)}12</em></span>`, sel: 'i' },
+    { k: 'Preferiti sulla foto', w: 'Il numero di preferiti sui pubblicati', html: () => `<span class="pubc-im" style="--c:var(--m-cena);width:140px;display:grid"><em class="pubc-fav">${ic('star', 12, 2.4)}12</em></span>`, sel: '.pubc-fav' },
+    { k: 'Orario del pasto', w: 'L\'ora sulla card del pasto', col: true, html: () => `<span class="chip-time">${ic('clock', 13, 2.2)}12:30</span>` },
+    { k: 'Tag', w: 'Specialità, tipo di professionista', html: () => `<span class="tagc">Dimagrimento</span>` },
+    { k: 'Badge', w: 'IL PIÙ SCELTO negli abbonamenti', html: () => `<span class="top-b" style="display:inline-flex;align-items:center;height:22px;padding:0 9px;background:var(--g);color:var(--g-ink);font-size:11px;font-weight:700">IL PIÙ SCELTO</span>` },
+    { k: 'Mi piace', w: 'L\'etichetta dei piatti che piacciono', html: () => `<span class="like-tag" style="margin:0">${ic('star', 14, 2.2)}Ti piace</span>` },
+  ] },
+  { t: 'Icone e in alto', s: 'Tasti con sola icona: 44, raggio 15. In alto il box di vetro (raggio 17) con tasti 44.', h: null, r: null, items: [
+    { k: 'Tasto icona', w: 'Chiudi, +, −, matita', html: () => `<div class="ds-row" style="display:flex;gap:10px"><button class="ib" data-r="15">${ic('x', 18, 2)}</button><button class="ib s3" data-r="15">${ic('minus', 20, 2)}</button><button class="ib" data-r="15" style="background:var(--g);color:var(--g-ink)">${ic('plus', 20, 2)}</button></div>`, sel: '.ib', exp: { h: [44], r: [15] } },
+    { k: 'Icona su un colore', w: 'Il + accanto a Mangiato', col: true, html: () => `<button class="ib on-c" data-r="20">${ic('plus', 22, 2)}</button>`, exp: { h: [56], r: [20] } },
+    { k: 'Box in alto', w: 'Campanella + 2 azioni, in ogni pagina', html: () => `<div class="acts glassbox" data-r="17" style="margin:0"><button>${ic('bell', 22, 1.75)}</button><button class="on">${ic('calendar', 22, 1.75)}</button><button>${ic('more', 22, 1.75)}</button></div>`, sel: '.acts', exp: { h: [50], r: [17] } },
+    { k: 'Indietro', w: 'In alto a sinistra', html: () => `<button class="back on glassbox" data-r="17">${ic('back', 22, 2)}</button>`, exp: { h: [50], r: [17] } },
+    { k: 'Chiudi tendina', w: 'La X nelle finestre dal basso', html: () => `<button class="sheet-x" style="position:static;float:none;width:44px;height:44px;display:grid;place-items:center">${ic('x', 18, 2)}</button>`, exp: { h: [44], r: [15] } },
+    { k: 'Mappa: allarga', w: 'Sulla mappa dei professionisti', html: () => `<div style="position:relative;width:60px;height:60px"><button class="fp-exp">${ic('expand', 18, 2)}</button></div>`, sel: '.fp-exp', exp: { h: [44], r: [15] } },
+  ] },
+  { t: 'Righe da toccare', s: 'Scelte a riga intera dentro le finestre e le pagine: raggio 16–20.', h: null, r: [16, 20], items: [
+    { k: 'Opzione', w: 'Scelte nelle tendine (pasto, città…)', html: () => `<button class="opt on" data-r="20"><span class="grow"><b>Pranzo</b><small>12:30</small></span><span class="radio"></span></button>` },
+    { k: 'Pacchetto', w: 'Pacchetti nel profilo del professionista', html: () => `<button class="pk" data-r="16"><span class="grow"><b>Prima visita</b><small>Un'ora</small></span><span class="pk-p num">70 €</span></button>` },
+    { k: 'Posto libero', w: 'Gli orari prenotabili del professionista', html: () => `<button class="pq-s" data-r="16" style="width:110px"><small>Domani</small><b class="num">9:00</b></button>` },
+  ] },
+  { t: 'Selettori «cambia» (pillola)', s: 'Gli unici a pillola: si sceglie una cosa tra due o più.', h: null, r: null, items: [
+    { k: 'Selettore', w: 'Giorni / Mese, Dieta / Spesa / Piatti / Community', html: () => `<div class="seg-w"><div class="seg" data-seg="x"><span class="seg-ind on" style="left:4px;width:90px"></span><button class="on" style="width:90px">Giorni</button><button>Mese</button></div></div>`, sel: '.seg button' },
+    { k: 'Selettore a icone', w: 'Vista a cerchio / a lista dei pasti', html: () => `<div class="seg ico-seg"><span class="seg-ind on" style="left:3px;width:44px"></span><button class="on">${ic('grid', 18, 2)}</button><button>${ic('list', 18, 2)}</button></div>`, sel: 'button' },
+    { k: 'Schede colorate', w: 'Le schede nei traguardi', html: () => `<div class="tr-tabs" style="--c:var(--m-pranzo)"><button class="on">Settimana</button><button>Mese</button></div>`, sel: 'button' },
+    { k: 'Giorni della settimana', w: 'Lun … Dom sopra i pasti', html: () => `<div style="display:flex;width:100%"><button class="wday on"><b>Mar</b></button><button class="wday"><b>Mer</b></button><button class="wday"><b>Gio</b></button></div>`, sel: '.wday' },
+    { k: 'Interruttore', w: 'Acceso / spento nelle impostazioni', html: () => switchHTML(true, 'aria-label="Acceso"'), sel: '.switch' },
+  ] },
+];
+// la forma che si vede: lo smusso (clip) e il raggio del fondo insieme; vince il più grande
+const rOf = (el) => { const cs = getComputedStyle(el); const br = parseFloat(cs.borderTopLeftRadius) || 0; const v = el.hasAttribute('data-r') && cs.clipPath !== 'none' ? (parseFloat(cs.getPropertyValue('--r')) || Number(el.dataset.r)) : 0; return Math.min(Math.max(br, v), el.offsetHeight / 2); };
+let N = 0;
+$('#tv').innerHTML = G.map((g) => `<section class="tv-g"><h2>${g.t}</h2><p>${g.s}</p><div class="tv-grid">${g.items.map((x) => { N += 1; x.n = N; x.g = g;
+  return `<div class="tv-c" id="t${N}"><span class="tv-n">${N}</span><b>${x.k}</b><div class="tv-stage ${x.col ? 'col' : ''}">${x.html()}</div><p class="tv-w">${x.w}</p><div class="tv-m"></div></div>`; }).join('')}</div></section>`).join('');
+sqScan();
+function measure() {
+  G.forEach((g) => g.items.forEach((x) => {
+    const c = $(`#t${x.n}`); const st = $('.tv-stage', c); const el = x.sel ? $(x.sel, st) : st.firstElementChild?.matches('div:not(.acts)') ? st.querySelector('button, span, a') : st.firstElementChild; if (!el) return;
+    const h = Math.round(el.getBoundingClientRect().height); const r = Math.round(rOf(el));
+    const eh = x.exp?.h ?? g.h; const er = x.exp?.r ?? g.r;
+    const okH = !eh || eh.includes(h); const okR = !er || (er === 'pill' ? r >= h / 2 - 1 : er.includes(r));
+    $('.tv-m', c).innerHTML = `<span class="${eh ? (okH ? 'ok' : 'ko') : ''}">alto ${h}</span><span class="${er ? (okR ? 'ok' : 'ko') : ''}">raggio ${r >= h / 2 - 1 ? `${r} (pillola)` : r}</span>${el.hasAttribute('data-r') ? '<span>angolo continuo</span>' : ''}`;
+  }));
+}
+document.fonts?.ready.then(() => { sqScan(); measure(); }); setTimeout(measure, 400);
+</script>
+</body>
+</html>

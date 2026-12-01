@@ -983,23 +983,47 @@ function postInfo([t, w, href, kind, ex = {}]) {
   if (w === 'Dieta') { const sl = kind || POST_SLOT[id] || 'pranzo'; return { t, w, href, img: `immagini/piatti/${sl === 'spuntino' ? 'spuntino_01_intreccio' : sl}.png`, c: `var(--m-${sl})`, lab: sl.charAt(0).toUpperCase() + sl.slice(1), plate: true }; }
   const ty = kind || POST_TYPE[id] || 'allenamento'; return { t, w, href, img: `immagini/foto allenamento/${TYPE_IMG[ty] || 'allenamenti'}.png`, c: 'var(--s3)', lab: TYPE_LAB[ty] || 'Allenamento', plate: false };
 }
-const PUBK = { k: 'Tutti' };
-function pubCards(posts) {
-  const list = posts.map(postInfo).filter((x) => PUBK.k === 'Tutti' || x.w === PUBK.k);
-  return list.map((x) => `<a class="pubc tap tap-soft" data-r="16" href="${x.href.replace('#', `${location.search}#`)}"><span class="pubc-im ${x.img ? '' : 'col'}" style="--c:${x.c}">${x.img ? `<img class="cover" src="${x.img}" alt="" loading="lazy">` : `<span class="pubc-ic">${ic(x.ic, 26, 1.8)}</span>`}<i>${x.lab}</i></span><b>${esc(x.t)}</b></a>`).join('');
+// i preferiti di un post: i miei li conta la pagina (ex.fav), quelli degli altri un numero fisso per post
+const pubFav = (x) => { if (x.ex && Number.isFinite(x.ex.fav)) return x.ex.fav; let h = 0; for (const ch of String(x.href)) h = (h * 31 + ch.charCodeAt(0)) % 997; return 3 + (h % 38); };
+const favLab = (n) => `${n} ${n === 1 ? 'preferito' : 'preferiti'}`;
+function pubCards(list, row = false) {
+  return list.map((x) => `<a class="pubc tap tap-soft ${row ? 'sm' : ''}" data-r="16" href="${x.href.replace('#', `${location.search}#`)}"><span class="pubc-im ${x.img ? '' : 'col'}" style="--c:${x.c}">${x.img ? `<img class="cover" src="${x.img}" alt="" loading="lazy">` : `<span class="pubc-ic">${ic(x.ic, row ? 22 : 26, 1.8)}</span>`}<i>${x.lab}</i><em class="pubc-fav" aria-label="${favLab(x.fav)}">${ic('star', 12, 2.4)}${x.fav}</em></span><b>${esc(x.t)}</b></a>`).join('');
 }
+const pubInfos = (posts) => posts.map((p) => ({ ...postInfo(p), ex: p[4] || {}, fav: pubFav({ ex: p[4] || {}, href: p[2] }) }));
 function pubHTML(posts, empty) {
-  PUBK.k = 'Tutti'; const n = (w) => posts.filter((x) => x[1] === w).length; const both = n('Dieta') && n('Allenamento');
-  return `<section class="pp-sec pubs"><div class="pubs-h"><h3 class="title">Pubblicati</h3>${posts.length ? `<span class="pubs-n">${posts.length}</span>` : ''}</div>
-    ${posts.length ? `${both ? `<div class="chips pub-ch">${['Tutti', 'Dieta', 'Allenamento'].map((k) => `<button type="button" class="chip tap ${k === 'Tutti' ? 'on' : ''}" data-act="pubCat" data-k="${k}" aria-pressed="${k === 'Tutti'}">${k}${k === 'Tutti' ? '' : `<span class="n">${n(k)}</span>`}</button>`).join('')}</div>` : ''}<div class="pubg" data-posts="${esc(JSON.stringify(posts))}">${pubCards(posts)}</div>`
+  const all = pubInfos(posts); const last = all.slice(-3).reverse(); const tot = all.reduce((a, x) => a + x.fav, 0);
+  return `<section class="pp-sec pubs" data-posts="${esc(JSON.stringify(posts))}"><div class="pubs-h"><h3 class="title">Pubblicati</h3>${all.length ? `<span class="pubs-n">${all.length} · ${ic('star', 12, 2.4)} ${tot}</span>` : ''}</div>
+    ${all.length ? `<div class="pubr">${pubCards(last, true)}</div>${all.length > 3 ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="pubAll">Vedi tutti · ${all.length}</button>` : ''}`
       : `<p class="pub-none">${empty}</p>`}</section>`;
 }
+// la pagina di tutti i pubblicati: in cima i numeri (quanti, quanti preferiti, il più amato), poi Tutti · Dieta ·
+// Allenamento e i post divisi per categoria (Colazione, Pranzo… Allenamenti, Percorsi…), i più amati per primi
+let PA = { posts: [], k: 'Tutti' };
+function paBody() {
+  const all = pubInfos(PA.posts); const n = (w) => all.filter((x) => x.w === w).length; const both = n('Dieta') && n('Allenamento');
+  const list = all.filter((x) => PA.k === 'Tutti' || x.w === PA.k);
+  const groups = []; list.forEach((x) => { const g = groups.find((y) => y.w === x.w); if (g) g.l.push(x); else groups.push({ lab: x.w, w: x.w, l: [x] }); });
+  groups.sort((a) => (a.w === 'Dieta' ? -1 : 1));
+  return `${both ? `<div class="chips pub-ch">${['Tutti', 'Dieta', 'Allenamento'].map((k) => `<button type="button" class="chip tap ${PA.k === k ? 'on' : ''}" data-act="paCat" data-k="${k}" aria-pressed="${PA.k === k}">${k}<span class="n">${k === 'Tutti' ? all.length : n(k)}</span></button>`).join('')}</div>` : ''}
+    ${groups.map((g) => `<section class="pa-g"><p class="pa-gt"><b>${esc(g.lab)}</b><small>${g.l.length} · ${ic('star', 12, 2.4)} ${g.l.reduce((a, x) => a + x.fav, 0)}</small></p><div class="pubg">${pubCards(g.l.sort((a, b2) => b2.fav - a.fav))}</div></section>`).join('')}`;
+}
+function openPubAll(posts, who) {
+  PA = { posts, k: 'Tutti' }; const all = pubInfos(posts); const tot = all.reduce((a, x) => a + x.fav, 0); const top = [...all].sort((a, b2) => b2.fav - a.fav)[0];
+  let v = $('#pa'); if (!v) { document.body.insertAdjacentHTML('beforeend', '<div class="pp pa" id="pa" role="dialog" aria-modal="true" aria-label="Pubblicati"></div>'); v = $('#pa'); }
+  v.innerHTML = `<div class="pp-in"><button type="button" class="back on glassbox tap pp-x" data-r="17" data-act="paClose" aria-label="Indietro">${ic('back', 22, 2)}</button>
+    <header class="pa-h"><span class="eyebrow">${esc(who || 'Il tuo profilo')}</span><h1 class="display">Pubblicati</h1></header>
+    <section class="pa-stats" data-r="32"><span><b class="num">${all.length}</b><small>pubblicati</small></span><span><b class="num">${tot}</b><small>preferiti in tutto</small></span>${top ? `<span><b class="num">${top.fav}</b><small>il più amato: ${esc(top.t)}</small></span>` : ''}</section>
+    <div id="pa-b">${paBody()}</div></div>`;
+  const fresh = !v.classList.contains('on'); if (fresh) navPush(closePubAllV);
+  v.classList.add('on'); sqScan(v); if (fresh) v.scrollTop = 0;
+}
+function closePubAllV() { $('#pa')?.classList.remove('on'); }
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act="pubCat"]'); if (!el) return; e.stopPropagation();
-  const sec = el.closest('.pubs'); PUBK.k = el.dataset.k; $$('[data-act="pubCat"]', sec).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-  const g = $('.pubg', sec); g.innerHTML = pubCards(JSON.parse(g.dataset.posts)); sqScan(g);
-  if (!reduce) [...g.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 40, easing: SPRING_SOFT, fill: 'backwards' }));
-}, true);
+  const el = e.target.closest('[data-act="pubAll"], [data-act="paCat"], [data-act="paClose"]'); if (!el) return; e.stopPropagation();
+  if (el.dataset.act === 'paClose') { navBack(() => { navDrop((f) => f === closePubAllV); closePubAllV(); }); return; }
+  if (el.dataset.act === 'pubAll') { const sec = el.closest('.pubs'); const who = el.closest('#pp') ? $('#pp .pp-name, #pp .pp-h b, #pp h1')?.textContent : ''; openPubAll(JSON.parse(sec.dataset.posts), who); return; }
+  PA.k = el.dataset.k; $('#pa-b').innerHTML = paBody(); sqScan($('#pa-b'));
+});
 function closePerson() { if (!$('#pp')?.classList.contains('on')) return; navDrop((f) => f === closePersonV); closePersonV(); }
 
 // =============================================================================
@@ -1068,6 +1092,27 @@ const PRO_VOTI = 'livness-voti'; let PVOTE = 0;
 const myVote = (tag) => { try { return JSON.parse(localStorage.getItem(PRO_VOTI) || '{}')[tag] || null; } catch { return null; } };
 const starsHTML = (v, size = 14) => `<span class="stars" aria-label="${String(v).replace('.', ',')} su 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${v >= i - 0.25 ? 'on' : v >= i - 0.75 ? 'half' : ''}">${ic('star', size, 2)}</i>`).join('')}</span>`;
 function proRating(p) { const mv = myVote(p.tag); const rev = [...(mv ? [['Tu', mv.v, mv.t || '']] : []), ...(p.rev || [])]; const n = (p.op || 0) + (mv ? 1 : 0); const v = n ? ((p.voto || 0) * (p.op || 0) + (mv ? mv.v : 0)) / n : 0; return { v: Math.round(v * 10) / 10, n, rev }; }
+// l'indirizzo dello studio (nel prototipo: quelli d'esempio; lo Studio lo chiede nel profilo)
+const PRO_IND = { 'giulia.rossi': 'Via dei Servi 32, Firenze', 'marco.bianchi': 'Viale dei Mille 18, Firenze', 'davide.sala': 'Via Gioberti 61, Firenze', 'francesca.dietista': 'Via Bolognese 104, Firenze' };
+const PPO = {}; // le sezioni del profilo che hai chiuso
+// quante stelle: la divisione 5…1 (dalla media, finché non arrivano le opinioni vere)
+function proDist(R) { if (!R.n) return [0, 0, 0, 0, 0]; const w = [5, 4, 3, 2, 1].map((k) => Math.exp(-((k - R.v) ** 2) * 1.5)); const t = w.reduce((a, x) => a + x, 0); const d = w.map((x) => Math.round((x / t) * R.n)); d[0] += R.n - d.reduce((a, x) => a + x, 0); return d; }
+// i prossimi orari liberi: nei suoi giorni, dalla sua prima ora, uno ogni visita (alcuni già presi)
+function proSlots(p, max = 6) {
+  const out = []; const now = new Date(); const [h0, m0] = String(p.dal || '09:00').split(':').map(Number); const [h1, m1] = String(p.al || '18:00').split(':').map(Number); const step = Number(p.durata) || 30;
+  for (let d = 0; d < 21 && out.length < max; d += 1) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d); if (!(p.giorni || []).includes(day.getDay())) continue; let n = 0;
+    for (let t = h0 * 60 + m0; t + step <= h1 * 60 + m1 && n < 2 && out.length < max; t += step) {
+      if (d === 0 && t < now.getHours() * 60 + now.getMinutes() + 90) continue;
+      if ((day.getDate() * 7 + t / step + String(p.tag).length) % 3 < 1.2) continue;
+      out.push({ d: day, t: `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` }); n += 1; }
+  }
+  return out;
+}
+const PRO_WDL = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+const slotDay = (d) => { const t = new Date(); const k = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5); return k === 0 ? 'Oggi' : k === 1 ? 'Domani' : `${PRO_WD[d.getDay()]} ${d.getDate()}`; };
+const slotLab = (x) => `${slotDay(x.d)} · ${x.t}`;
+const ppBlk = (k, i, t, sub, body) => { const closed = PPO[k]; return `<section class="block pp-blk ${closed ? 'closed' : ''}" data-r="32" id="ppb-${k}"><button type="button" class="block-h" data-ppfold="ppb-${k}" aria-expanded="${!closed}"><span class="sec-ic solo"><span class="in">${ic(i, 22)}</span></span><span class="grow"><h2 class="title">${t}</h2><p class="sub">${sub}</p></span><span class="chev">${ic('chevD', 22)}</span></button><div class="block-b"><div class="block-in">${body}</div></div></section>`; };
 function proPageHTML(p, self = false) {
   const R = proRating(p); const canVote = !self && myPros().includes(p.n);
   const req = !self && proReqOf(p.tag); const mine = !self && myPros().includes(p.n);
@@ -1078,20 +1123,31 @@ function proPageHTML(p, self = false) {
   const gal = (p.gallery || []).slice(0, 9);
   const info = (i, t, s2) => `<div class="prow"><span class="pico">${ic(i, 19, 2)}</span><span class="grow"><b>${t}</b><small>${esc(s2)}</small></span></div>`;
   const edit = self && Boolean(PPSELF);
-  return `<header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}${ppName(p.n, edit)}<p class="pp-tag">@${esc(p.tag)}</p>
-      ${R.n ? `<button type="button" class="pp-vote tap" data-act="proRev" data-tag="${esc(p.tag)}">${starsHTML(R.v, 15)}<b>${String(R.v).replace('.', ',')}</b><small>${R.n} opinioni</small></button>` : '<p class="pp-vote none">Ancora nessuna opinione</p>'}
-      <div class="pp-chips"><span class="tagc">${ic(p.k === 'pt' ? 'dumbbell' : 'leaf', 14, 2)}${esc(p.tipo)}</span><span class="tagc n">${ic(p.dove?.includes('Studio') ? 'pin' : 'video', 14, 2)}${esc(proWhere(p))}</span></div>${acts}</header>
+  return `<header class="pp-h pro"><div class="pph-r">${p.photo ? `<img class="pav" style="width:76px;height:76px" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 76)}<span class="pph-t">${ppName(p.n, edit)}<p class="pp-tag">@${esc(p.tag)}</p><p class="pph-m">${ic(p.k === 'pt' ? 'dumbbell' : 'leaf', 14, 2)}${esc(p.tipo)} · ${esc(proWhere(p))}</p></span></div>${acts}</header>
     ${gal.length ? `<section class="pp-sec"><div class="pp-gal ${self && PPSELF ? 'movable' : ''}" id="pp-gal">${gal.map((g, i) => `<span class="pp-ph" data-gi="${i}" style="background-image:url(${g.src})"></span>`).join('')}</div></section>` : ''}
-    <section class="pp-sec"><h3 class="title">Chi sono</h3><p class="pp-bio">${esc(p.bio || 'Presto due righe su di me.')}</p>${p.spec?.length ? `<div class="pf-tags">${p.spec.map((x) => `<span class="tagc">${esc(x)}</span>`).join('')}</div>` : ''}${p.albo ? `<p class="pp-albo">${ic('shield', 16, 2)}<span>${esc(p.albo)}<small>Titolo verificato da LIVnESS</small></span></p>` : ''}</section>
-    ${p.pk?.length ? `<section class="pp-sec"><h3 class="title">Pacchetti</h3><div class="pkl">${p.pk.map((k, i) => `<${self ? 'div' : 'button type="button"'} class="pk ${self ? '' : 'tap tap-soft'}" data-r="16" ${self ? '' : `data-act="proAsk" data-tag="${esc(p.tag)}" data-k="${i}"`}><span class="grow"><b>${esc(k.t)}</b><small>${esc(k.s)}</small></span><span class="pk-p num">${fmtEur(k.p)}</span></${self ? 'div' : 'button'}>`).join('')}</div><p class="pp-small">Il pagamento si concorda con ${self ? 'te' : esc(proFirst(p))} quando la richiesta è accettata.</p></section>` : ''}
-    <section class="pp-sec" id="pp-rev"><div class="pubs-h"><h3 class="title">Le opinioni</h3>${R.n ? `<span class="pubs-n">${String(R.v).replace('.', ',')} · ${R.n}</span>` : ''}</div>
-      ${R.rev.length ? `<div class="revs">${R.rev.slice(0, 3).map(([n, v, t]) => `<div class="rev" data-r="16"><div class="rev-h"><b>${esc(n)}</b>${starsHTML(v, 12)}</div>${t ? `<p>${esc(t)}</p>` : ''}</div>`).join('')}</div>` : '<p class="pub-none">Le opinioni arrivano da chi è stato seguito.</p>'}
-      ${canVote ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="proVote" data-tag="${esc(p.tag)}" style="margin-top:12px">${ic('star', 18, 2)}${myVote(p.tag) ? 'Cambia la tua opinione' : `Valuta ${esc(proFirst(p))}`}</button>` : ''}</section>
-    <section class="pp-sec"><h3 class="title">Dove e quando</h3><div class="plist">${info('pin', 'Dove', proWhere(p))}${info('clock', 'Quando', proWhen(p))}${info('calendar', 'Le visite', `${p.durata} minuti · la prima ${p.prima}`)}</div></section>`;
+    ${(() => {
+      const fr = proFirst(p); const dist = proDist(R); const mx = Math.max(1, ...dist); const tod = new Date().getDay(); const slots = proSlots(p);
+      const ind = PRO_IND[p.tag] || p.ind || ''; const inSt = p.dove?.includes('Studio'); const onl = p.dove?.includes('Online');
+      const durTxt = (m) => `${m} minuti`;
+      const chi = ppBlk('chi', 'user', 'Chi sono', `${esc(p.tipo)}${p.albo ? ' · titolo verificato' : ''}`, `<p class="pp-bio">${esc(p.bio || 'Presto due righe su di me.')}</p>${p.spec?.length ? `<div class="pf-tags">${p.spec.map((x) => `<span class="tagc">${esc(x)}</span>`).join('')}</div>` : ''}${p.albo ? `<p class="pp-albo">${ic('shield', 16, 2)}<span>${esc(p.albo)}<small>Titolo verificato da LIVnESS</small></span></p>` : ''}`);
+      const when = ppBlk('quando', 'calendar', 'Dove e quando', slots.length && !self ? `Primo posto libero: ${slotLab(slots[0]).toLowerCase()}` : esc(proWhere(p)),
+        `<p class="pq-t">Dove ricevo</p><div class="pq-where">${inSt ? `<div class="pq-w" data-r="20"><span class="pico">${ic('pin', 20, 2)}</span><span class="grow"><b>In studio</b><small>${esc(ind || p.citta || 'Indirizzo in arrivo')}</small></span>${ind && !self ? `<a class="btn tonal sm tap" data-r="13" href="https://maps.apple.com/?q=${encodeURIComponent(ind)}" target="_blank" rel="noopener">Mappa</a>` : ''}</div>` : ''}${onl ? `<div class="pq-w" data-r="20"><span class="pico">${ic('video', 20, 2)}</span><span class="grow"><b>Online</b><small>In videochiamata, il link arriva in chat</small></span></div>` : ''}</div>
+        <p class="pq-t">Gli orari</p><div class="pq-week" data-r="20">${[1, 2, 3, 4, 5, 6, 0].map((d) => { const on = (p.giorni || []).includes(d); return `<div class="pq-d ${on ? '' : 'off'} ${d === tod ? 'today' : ''}"><b>${PRO_WDL[d]}${d === tod ? '<i>Oggi</i>' : ''}</b><span class="num">${on ? `${String(p.dal).replace(/^0/, '')} – ${String(p.al).replace(/^0/, '')}` : 'Chiuso'}</span></div>`; }).join('')}</div>
+        <p class="pq-t">Le visite</p><div class="pq-vis"><div class="pq-v" data-r="20"><b class="num">${p.prima || 60}'</b><span><b>Prima visita</b><small>${durTxt(p.prima || 60)}: storia, abitudini, obiettivi</small></span></div><div class="pq-v" data-r="20"><b class="num">${p.durata || 30}'</b><span><b>Controllo</b><small>${durTxt(p.durata || 30)}: misure e aggiustamenti</small></span></div></div>
+        ${slots.length ? `<p class="pq-t">I prossimi posti liberi</p><div class="pq-slots">${slots.map((x) => `<${self ? 'span' : 'button type="button"'} class="pq-s ${self ? '' : 'tap'}" data-r="16" ${self ? '' : `data-act="proAsk" data-tag="${esc(p.tag)}" data-slot="${esc(slotLab(x))}"`}><small>${slotDay(x.d)}</small><b class="num">${x.t}</b></${self ? 'span' : 'button'}>`).join('')}</div>` : ''}
+        ${self ? '' : `<ol class="pq-how"><li><span><b>Scegli un orario</b> o un pacchetto</span></li><li><span><b>Manda la richiesta</b> con due righe su di te</span></li><li><span><b>${esc(fr)} conferma</b> in chat: l'appuntamento finisce nel tuo calendario</span></li></ol>`}`);
+      const pk = p.pk?.length ? ppBlk('pk', 'receipt', 'Pacchetti', `${p.pk.length} ${p.pk.length === 1 ? 'pacchetto' : 'pacchetti'} · da ${fmtEur(proFrom(p))}`, `<div class="pkl">${p.pk.map((k, i) => `<${self ? 'div' : 'button type="button"'} class="pk ${self ? '' : 'tap tap-soft'}" data-r="16" ${self ? '' : `data-act="proAsk" data-tag="${esc(p.tag)}" data-k="${i}"`}><span class="grow"><b>${esc(k.t)}</b><small>${esc(k.s)}</small></span><span class="pk-p num">${fmtEur(k.p)}</span></${self ? 'div' : 'button'}>`).join('')}</div><p class="pp-small">Il pagamento si concorda con ${self ? 'te' : esc(fr)} quando la richiesta è accettata.</p>`) : '';
+      const op = `<div id="pp-rev"></div>${ppBlk('op', 'star', 'Le opinioni', R.n ? `${String(R.v).replace('.', ',')} su 5 · ${R.n} opinioni` : 'Ancora nessuna',
+        `${R.n ? `<div class="rv-sum" data-r="20"><div class="rv-big"><b class="num">${String(R.v).replace('.', ',')}</b>${starsHTML(R.v, 22)}<small>${R.n} opinioni</small></div><div class="rv-bars">${dist.map((c, k) => `<div class="rv-b"><span class="num">${5 - k}</span>${ic('star', 11, 2.4)}<i><em style="transform:scaleX(${c / mx})"></em></i><small class="num">${c}</small></div>`).join('')}</div></div>` : ''}
+        ${R.rev.length ? `<div class="revs">${R.rev.map(([n, v, t]) => `<div class="rev" data-r="16"><div class="rev-h"><span class="rev-a">${avHTML(n, 'var(--s3)', 34)}<b>${esc(n)}</b></span>${starsHTML(v, 15)}</div>${t ? `<p>${esc(t)}</p>` : ''}</div>`).join('')}</div>` : '<p class="pub-none">Le opinioni arrivano da chi è stato seguito.</p>'}
+        ${canVote ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="proVote" data-tag="${esc(p.tag)}">${ic('star', 18, 2)}${myVote(p.tag) ? 'Cambia la tua opinione' : `Valuta ${esc(fr)}`}</button>` : ''}`)}`;
+      return `${chi}${when}${pk}${op}`;
+    })()}`;
 }
+document.addEventListener('click', (e) => { const f = e.target.closest('[data-ppfold]'); if (!f) return; e.stopPropagation(); const k = f.dataset.ppfold; toggleBlock({ dataset: { fold: k }, setAttribute: (x, y) => f.setAttribute(x, y) }); PPO[k.replace('ppb-', '')] = $(`#${k}`).classList.contains('closed'); });
 function openPro(p, self = false) { ppMount(proPageHTML(p, self)); if (self && PPSELF) ppSelfOn(); }
 // chiedere di essere seguiti: il pacchetto e due righe; la richiesta arriva nello Studio
-function sheetProAsk(p, k = 0) {
+function sheetProAsk(p, k = 0, slot = '') {
   const r = proReqOf(p.tag);
   if (r) {
     openSheet({ title: 'Richiesta inviata', sub: `A ${esc(p.n)} · ${esc(p.pk?.[r.k]?.t || 'un percorso')}`, body: `<p class="ptxt" style="margin:0 2px">${r.msg ? `«${esc(r.msg)}»` : 'Senza messaggio.'} Ti risponde in chat appena la legge.</p>
@@ -1100,6 +1156,7 @@ function sheetProAsk(p, k = 0) {
   }
   openSheet({ title: `Chiedi a ${esc(proFirst(p))} di seguirti`, sub: `${esc(p.tipo)} · ${esc(proWhere(p))}`,
     body: `${!p.pk?.length ? '' : pbox('Cosa ti serve', `<div class="opts" id="pk-opts">${(p.pk || []).map((x, i) => `<button type="button" class="opt tap tap-soft ${i === k ? 'on' : ''}" data-r="20" data-act="proPk" data-k="${i}" aria-pressed="${i === k}"><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s)} · ${fmtEur(x.p)}</small></span><span class="radio"></span></button>`).join('')}</div>`)}
+      ${slot ? pbox("L'orario che chiedi", `<div class="pq-pick" id="pr-slot" data-v="${esc(slot)}" data-r="16">${ic('calendar', 18, 2)}<b>${esc(slot)}</b></div>`, 'lo conferma in chat') : ''}
       ${pbox('Due righe su di te', `<textarea class="input" id="pr-msg" rows="3" maxlength="300" placeholder="Cosa vuoi ottenere, quando sei libero…"></textarea>`, 'facoltativo')}
       <button type="button" class="btn green block tap" data-r="20" data-act="proSend" data-tag="${esc(p.tag)}">Manda la richiesta</button>` });
 }
@@ -1117,8 +1174,8 @@ document.addEventListener('click', (e) => {
   e.stopPropagation();
   if (a === 'ppClose') { navBack(closePerson); return; }
   if (a === 'person') { openPerson(el.dataset.n); return; }
-  if (a === 'proAsk') { const p = proFind(el.dataset.tag); if (p) sheetProAsk(p, Number(el.dataset.k || 0)); return; }
-  if (a === 'proRev') { $('#pp-rev')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; }
+  if (a === 'proAsk') { const p = proFind(el.dataset.tag); if (p) sheetProAsk(p, Number(el.dataset.k || 0), el.dataset.slot || ''); return; }
+  if (a === 'proRev') { if (PPO.op) { PPO.op = false; const f = $('[data-ppfold="ppb-op"]'); if (f) toggleBlock({ dataset: { fold: 'ppb-op' }, setAttribute: (x, y) => f.setAttribute(x, y) }); } $('#ppb-op')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; }
   if (a === 'proVote') { const p = proFind(el.dataset.tag); if (!p) return; const mv = myVote(p.tag); PVOTE = mv?.v || 0;
     openSheet({ title: `Valuta ${esc(proFirst(p))}`, sub: 'La tua opinione aiuta chi cerca un professionista', body: `<div class="vote-st" id="vote-st">${[1, 2, 3, 4, 5].map((i) => `<button type="button" class="tap ${i <= PVOTE ? 'on' : ''}" data-act="proStar" data-v="${i}" aria-label="${i} stelle">${ic('star', 34, 1.8)}</button>`).join('')}</div>
       <textarea class="input" id="vote-t" rows="3" maxlength="300" placeholder="Com'è andata? (facoltativo)">${esc(mv?.t || '')}</textarea><button type="button" class="btn green block tap" data-r="20" data-act="proVoteOk" data-tag="${esc(p.tag)}">Pubblica l'opinione</button>` }); return; }
@@ -1129,7 +1186,7 @@ document.addEventListener('click', (e) => {
   if (a === 'proSend' || a === 'proUndo') {
     const p = proFind(el.dataset.tag); if (!p) return; let list = proReqs().filter((r) => r.tag !== p.tag);
     if (a === 'proSend') {
-      const k = Number($('#pk-opts .opt.on')?.dataset.k || 0); const msg = ($('#pr-msg')?.value || '').trim();
+      const k = Number($('#pk-opts .opt.on')?.dataset.k || 0); const slot = $('#pr-slot')?.dataset.v || ''; const msg = [slot ? `Vorrei ${slot.toLowerCase()}.` : '', ($('#pr-msg')?.value || '').trim()].filter(Boolean).join(' ');
       list.push({ id: `r${Date.now()}`, tag: p.tag, n: p.n, k, pkg: p.pk?.[k]?.t || '', msg, d: new Date().toISOString().slice(0, 10), from: { n: ACCOUNT?.nome || 'Nik', tag: ACCOUNT?.tag || 'nik' } });
       proChatSay(p.n, `Ciao ${proFirst(p)}! Ti ho chiesto di seguirmi (${p.pk?.[k]?.t || 'un percorso'}).${msg ? ` ${msg}` : ''}`);
     }

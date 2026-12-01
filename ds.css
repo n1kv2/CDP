@@ -2765,3 +2765,142 @@ body[data-tab="home"] .page > .top .brand { visibility: hidden; }
 .opt, .prc, .pk, .rq, .ws, .fs, .vis, .obp, .qa-p, .rev, .ow-info, .ow-sum, .md-it, .pubc, .fc-th, .fc-m, .plan, .stat, .tile, .fld, .input, .pp-albo, .note, .code, .mr-sec, .pp-sec, .block, .meal, .ib { border-radius: 16px; }
 .mr-sec, .pp-sec, .block, .meal, .fc-m { border-radius: 28px; }
 .ib { border-radius: 15px; }
+
+/* la barra in basso e i tasti in alto: solo vetro, nessun filo intorno */
+.tabbar, .glassbox { --sq-stroke: transparent; --sq-sw: 0; box-shadow: none; }
+.tabbar > .sq-st, .glassbox > .sq-st { display: none; }
+
+/* =====================================================================================
+   I TASTI: TRE MISURE, TUTTO SMUSSATO (decisione del 1 dicembre 2026)
+   · GRANDI  alti 56, raggio 20 (angolo continuo): principale, secondario, discreto, pericolo,
+             e i tasti in alto (indietro, azioni rapide), i tasti icona (raggio 15)
+   · MEDI    alti 40, raggio 13: «Modifica widget», le pillole di selezione (chip), i tasti piccoli
+             dentro le card (.btn.sm), .link
+   · PICCOLI alti 22–32, raggio 8: le etichette sulle foto e sulle card (Pranzo, Colazione…), i
+             contatori, i badge
+   Restano a pillola solo i selettori «cambia» (.seg: Giorni/Mese, Dieta/Allenamento…) e gli interruttori.
+   ===================================================================================== */
+:root { --rad-l: 20px; --rad-m: 13px; --rad-s: 8px; }
+.chip, .btn.sm, .link, .btn.ghost.edit-w, .crave-chips button, .stile .s-as, .a-live .go, .mc-add, .lv-pill { border-radius: var(--rad-m); }
+.chip, .btn.sm, .link, .btn.ghost.edit-w { height: 40px; }
+.chips.sm .chip { height: 34px; border-radius: 11px; }
+.btn.sm[data-r].btn.sm, .btn.ghost.edit-w[data-r].btn.ghost { --r: 13; }
+.chip-time, .pt, .tag, .miss-b, .pcard2 .tx .like, .phbox .ph-tag, .mt-badge, .pcard4 .pc-like, .like-tag, .sk .tag-n,
+.tc-info .rank, .pcard4 .pc-rank, .far-c, .me-code, .mdelta, .tc-info .fol, .cv-day span, .tr-badge, .dtile .dt-chg,
+.tagc, .pubc-im i, .fp-map-n, .prc-t i, .fc-th i, .ow-sum-r span, .top-b { border-radius: var(--rad-s); }
+
+/* ---- I PUBBLICATI: gli ultimi tre in fila, poi «Vedi tutti» ------------------------------------- */
+.pubr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pubs .pubr + .btn.block { margin-top: 12px; }
+.pubc.sm b { padding: 8px 10px 10px; font-size: 12.5px; }
+.pubc.sm .pubc-im i { left: 6px; top: 6px; height: 22px; padding: 0 7px; font-size: 10.5px; }
+.pubc-fav { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 7px; border-radius: 8px; background: rgba(18, 19, 15, .55); color: #fff; font-style: normal; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.pubc-fav svg { color: #e8b04a; fill: currentColor; }
+.pubs-n { display: inline-flex; align-items: center; gap: 4px; }
+.pubs-n svg { color: #e8b04a; fill: currentColor; }
+.pa { z-index: 35; }
+.pa-h { padding: 64px 4px 0; }
+.pa-h .display { margin-top: 8px; }
+.pa-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 18px 14px; background: var(--s1); --r: 32; }
+.pa-stats span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pa-stats b { font: 400 30px/1 var(--f-title); font-variation-settings: var(--f-title-var); }
+.pa-stats small { font-size: 12.5px; color: var(--tx2); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#pa .pub-ch { margin: 4px 0 0; }
+.pa-g { margin-top: 18px; }
+.pa-gt { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 10px; }
+.pa-gt b { font-size: 18px; font-weight: 600; }
+.pa-gt small { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--tx2); }
+.pa-gt small svg { color: #e8b04a; fill: currentColor; }
+
+/* ---- IL PROFILO DEL PROFESSIONISTA: sezioni che si aprono e si chiudono ---------------------------- */
+.pp-in > .block { margin-top: 0; background: var(--s1); }
+.pp-blk .block-in { gap: 10px; }
+.pp-blk .pp-bio { margin: 0; }
+.pp-vote.big { gap: 10px; margin-top: 6px; padding: 8px 14px; border-radius: 13px; background: var(--s1); }
+.pp-vote.big b { font-size: 19px; }
+.pp-vote.big small { font-size: 14px; }
+/* le opinioni: il voto grande, le stelle grandi, quante per ogni stella */
+.rv-sum { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; padding: 18px; background: var(--s2); }
+.rv-big { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rv-big b { font: 400 64px/.9 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.02em; }
+.rv-big small { font-size: 13px; color: var(--tx2); }
+.rv-bars { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rv-b { display: grid; grid-template-columns: 10px 12px 1fr 26px; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; color: var(--tx2); }
+.rv-b svg { color: #e8b04a; fill: currentColor; }
+.rv-b i { height: 8px; border-radius: 4px; background: var(--s3); overflow: hidden; }
+.rv-b em { display: block; height: 100%; background: #e8b04a; border-radius: 4px; transform-origin: left; }
+.rv-b small { text-align: right; font-size: 12px; color: var(--tx3); }
+.pp-blk .rev { background: var(--s2); }
+.rev-a { display: inline-flex; align-items: center; gap: 10px; }
+.rev-a .pav { color: var(--tx); }
+.pp-blk .rev p { font-size: 15px; color: var(--tx); }
+/* dove e quando: dove ricevo, gli orari giorno per giorno, le visite, i prossimi posti liberi */
+.pq-t { margin: 8px 2px 0; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tx3); }
+.pq-t:first-child { margin-top: 0; }
+.pq-where, .pq-vis { display: flex; flex-direction: column; gap: 8px; }
+.pq-w { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--s2); }
+.pq-w .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pq-w b { font-size: 16px; font-weight: 600; } .pq-w small { font-size: 13.5px; color: var(--tx2); }
+.pq-w .pico { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--g-soft); color: var(--g); flex: none; }
+.pq-week { background: var(--s2); padding: 4px 16px; }
+.pq-d { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; font-size: 15.5px; }
+.pq-d + .pq-d { box-shadow: 0 -1px 0 var(--hair); }
+.pq-d b { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.pq-d b i { font-style: normal; height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 8px; background: var(--g); color: var(--g-ink); font-size: 11.5px; font-weight: 700; }
+.pq-d span { font-weight: 600; }
+.pq-d.off { color: var(--tx3); } .pq-d.off span { font-weight: 500; }
+.pq-d.today b, .pq-d.today span { color: var(--tx); }
+.pq-v { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--s2); }
+.pq-v > b { width: 56px; flex: none; font: 400 28px/1 var(--f-title); font-variation-settings: var(--f-title-var); color: var(--g); text-align: center; }
+.pq-v span { display: flex; flex-direction: column; gap: 2px; } .pq-v span b { font-size: 16px; font-weight: 600; } .pq-v small { font-size: 13.5px; color: var(--tx2); }
+.pq-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pq-s { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; background: var(--g-soft); color: var(--g); }
+.pq-s small { font-size: 12.5px; font-weight: 600; opacity: .85; } .pq-s b { font-size: 18px; font-weight: 700; }
+span.pq-s { background: var(--s2); color: var(--tx); }
+.pq-how { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: pq; display: flex; flex-direction: column; gap: 10px; }
+.pq-how li { counter-increment: pq; display: flex; gap: 12px; align-items: flex-start; line-height: 1.45; font-size: 14.5px; color: var(--tx2); }
+.pq-how li::before { content: counter(pq); flex: none; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; background: var(--s3); color: var(--tx); font-size: 12.5px; font-weight: 700; }
+.pq-how b { color: var(--tx); font-weight: 600; }
+.pq-pick { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: var(--g-soft); color: var(--g); }
+.pq-pick b { font-size: 16px; }
+
+/* =====================================================================================
+   I TASTI · DECISIONE FINALE (1 dicembre 2026, sulla tavola tasti.html)
+   · GRANDI SMUSSATI come «Mangiato» (n. 6): raggio 20 ad angolo continuo, mai pillola.
+     Prima i tasti larghi (.btn.block) prendevano il raggio 28 delle sezioni e diventavano tondi.
+   · MEDI e PICCOLI TONDI (pillola): chip, Modifica widget, tasti piccoli, etichette, badge.
+   · Selettori «cambia» e interruttori: pillola. Il tasto del calendario (n. 11) resta com'era.
+   ===================================================================================== */
+.btn { border-radius: 20px; }
+.mc-add2, .tab-pub { border-radius: 20px; }
+.cal-2 .btn { border-radius: 20px; }
+.chip, .chips.sm .chip, .btn.sm, .link, .btn.ghost.edit-w, .crave-chips button, .stile .s-as, .a-live .go, .mc-add, .lv-pill, .miss-b,
+.chip-time, .pt, .tag, .pcard2 .tx .like, .phbox .ph-tag, .mt-badge, .pcard4 .pc-like, .like-tag, .sk .tag-n,
+.tc-info .rank, .pcard4 .pc-rank, .far-c, .me-code, .mdelta, .tc-info .fol, .cv-day span, .tr-badge, .dtile .dt-chg,
+.tagc, .pubc-im i, .pubc-fav, .fp-map-n, .prc-t i, .fc-th i, .ow-sum-r span, .top-b, .pq-d b i { border-radius: 999px; }
+.btn.sm[data-r].btn.sm, .btn.ghost.edit-w[data-r].btn.ghost { --r: 20; }
+
+/* ---- LA MAPPA DEI PROFESSIONISTI: segnaposti a pillola con l'iniziale e il voto ------------------- */
+.fp-map .fp-pin { position: absolute; left: 0; top: 0; width: max-content !important; height: 34px !important; margin: 0 !important; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; background: var(--s1); color: var(--tx); box-shadow: 0 0 0 2px #fff, 0 6px 16px rgba(0, 0, 0, .3); font: inherit; transition: translate .35s var(--spring-soft), box-shadow .3s; }
+.fp-map .fp-pin b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1; }
+.fp-map .fp-pin .fp-v { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fp-map .fp-pin .fp-v svg { color: #e8b04a; fill: currentColor; }
+.fp-map .fp-pin .fp-v.new { font-size: 11.5px; color: var(--tx2); }
+.fp-map .fp-pin.open { background: var(--g); color: var(--g-ink); box-shadow: 0 0 0 2px var(--g), 0 8px 20px rgba(0, 0, 0, .35); }
+.fp-map .fp-pin.open .fp-v svg { color: var(--g-ink); }
+.fp-map .fp-pin em { display: none; }
+/* la scheda del professionista: il voto subito sotto il nome */
+.prc-r { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.prc-r b { font-weight: 700; }
+.prc-r small { color: var(--tx2); font-size: 13px; }
+.prc-r.none { color: var(--tx3); font-size: 13px; }
+/* il profilo del professionista: foto e nome a sinistra, una riga su cosa fa e dove, poi i due tasti */
+.pp-h.pro { align-items: stretch; text-align: left; gap: 0; padding: 64px 0 4px; }
+.pph-r { display: flex; align-items: center; gap: 16px; }
+.pph-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pp-h.pro .display { margin: 0; font-size: 30px; line-height: 1.05; }
+.pp-h.pro .pp-tag { margin: 2px 0 0; font-size: 15px; }
+.pph-m { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 13.5px; color: var(--tx2); }
+.pph-m svg { flex: none; color: var(--g); }
+.pp-h.pro .pp-b { margin-top: 18px; }
+.pp-h.pro .pp-note { margin-top: 14px; text-align: left; }

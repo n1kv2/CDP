@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021400">
+<link rel="stylesheet" href="ds.css?v=2612011900">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -68,7 +68,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021400"></script>
+<script src="ds.js?v=2612011900"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -213,8 +213,9 @@ function showPart(v, animate = true) {
 // cosa hai pubblicato nelle community, le impostazioni. Niente altro.
 // =============================================================================
 function myPosts() {
-  const d = (load('livness-piatti', {}).posts || []).map((p) => ({ t: p.name, s: 'Dieta', ic: 'leaf', k: p.slot, ex: { photo: p.photo || null }, href: `dieta.html${location.search}#post=${p.id}` }));
-  const a = (load('livness-all-community', {}).mine || []).map((p) => ({ t: p.title, s: 'Allenamento', ic: 'pulse', k: p.type, ex: { photo: p.photo || null, c: p.c }, href: `allenamento.html${location.search}#post=${p.id}` }));
+  const pl = load('livness-piatti', {}); const pa = load('livness-all-community', {});
+  const d = (pl.posts || []).map((p) => ({ t: p.name, s: 'Dieta', ic: 'leaf', k: p.slot, ex: { photo: p.photo || null, fav: (p.saves || 0) + ((pl.saved || []).includes(p.id) ? 1 : 0) }, href: `dieta.html${location.search}#post=${p.id}` }));
+  const a = (pa.mine || []).map((p) => ({ t: p.title, s: 'Allenamento', ic: 'pulse', k: p.type, ex: { photo: p.photo || null, c: p.c, fav: (p.stars || 0) + ((pa.fav || []).includes(p.id) ? 1 : 0) }, href: `allenamento.html${location.search}#post=${p.id}` }));
   return [...d, ...a];
 }
 const myPostsT = () => myPosts().map((p) => [p.t, p.s, p.href.replace(location.search, ''), p.k, p.ex]);
@@ -282,7 +283,7 @@ function proCard(p, mini = false) {
   const km = proKm(p); const where = kmLab(km) || p.citta || 'In studio';
   const av = p.photo ? `<img class="pav" style="width:${mini ? 48 : 56}px;height:${mini ? 48 : 56}px" src="${p.photo}" alt="">` : avHTML(p.n, p.c, mini ? 48 : 56);
   return `<button type="button" class="prc ${mini ? 'mini' : ''} tap tap-soft" data-r="20" data-act="person" data-n="${esc(p.n)}">
-    <span class="prc-h">${av}<span class="grow"><b>${esc(p.n)}</b><small>${esc(p.tipo)}</small></span></span>
+    <span class="prc-h">${av}<span class="grow"><b>${esc(p.n)}</b><small>${esc(p.tipo)}</small></span></span>${(() => { const R = proRating(p); return R.n ? `<span class="prc-r">${starsHTML(R.v, 14)}<b>${String(R.v).replace('.', ',')}</b><small>${R.n} opinioni</small></span>` : '<span class="prc-r none">Ancora nessuna opinione</span>'; })()}
     ${mini ? '' : `<span class="prc-q">${esc(p.bio || '')}</span>${p.spec?.length ? `<span class="prc-t">${p.spec.slice(0, 3).map((x) => `<i>${esc(x)}</i>`).join('')}</span>` : ''}`}
     <span class="prc-f">${ic(km == null ? 'video' : 'pin', 13, 2.2)}<span class="prc-w">${esc(where)}${!mini && p.dove?.length === 2 && km != null ? ' · anche online' : ''}</span>${p.albo ? `<em>${ic('shield', 13, 2.2)}Verificato</em>` : ''}</span></button>`;
 }
@@ -933,19 +934,42 @@ function mapMount(box, getList) {
   if (box._m) { box._m.map.invalidateSize(); mapSync(box); return; }
   fpLeaflet().then((L) => {
     if (!box.isConnected || box._m) return; const me = MYCITY();
-    const map = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false }).setView(me.g, 12);
+    const map = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, zoomSnap: 1 }).setView(me.g, 12);
+    map.on('zoomend moveend', () => fpDeclutter(box));
     L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${fpDark() ? 'Dark' : 'Light'}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: '© Esri' }).addTo(map);
     map.attributionControl.setPrefix(false);
     L.marker(me.g, { icon: L.divIcon({ className: '', html: '<span class="fp-me"></span>', iconSize: [18, 18] }), interactive: false }).addTo(map);
     box._m = { map, layer: L.layerGroup().addTo(map), L, getList }; map.on('click', () => { $$('.fp-pin.open', box).forEach((x) => x.classList.remove('open')); $('.fp-prev', box)?.classList.remove('on'); }); mapSync(box, true);
   }).catch(() => { const n = $('.fp-map-n', box); if (n) n.textContent = 'La mappa non si carica: sei offline?'; });
 }
+// due segnaposti troppo vicini non si coprono: dall'alto in basso, chi si sovrappone scende sotto l'altro
+function fpDeclutter(box) {
+  const M = box?._m; if (!M) return; const W = box.clientWidth; const H = box.clientHeight; const placed = []; const items = [];
+  M.layer.eachLayer((m) => { const el = m.getElement()?.querySelector('.fp-pin'); if (el) items.push({ el, pt: M.map.latLngToContainerPoint(m.getLatLng()), w: el.offsetWidth, h: el.offsetHeight }); });
+  items.sort((x, y) => x.pt.y - y.pt.y || x.pt.x - y.pt.x);
+  // dove provare a metterlo: al suo posto, poi sopra/sotto, poi ai lati, poi in diagonale
+  const tries = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -2], [0, 2], [-2, 0], [2, 0], [-1, -2], [1, -2], [-1, 2], [1, 2]];
+  items.forEach((it) => {
+    let best = null; let any = null;
+    for (const [kx, ky] of tries) {
+      const dx = kx * (it.w + 6); const dy = ky * (it.h + 6); const x0 = it.pt.x + dx - it.w / 2; const y0 = it.pt.y + dy - it.h / 2;
+      const inside = x0 > 4 && y0 > 4 && x0 + it.w < W - 58 && y0 + it.h < H - 4; // a destra ci sono i tasti della mappa
+      const free = !placed.some((o) => x0 < o.x1 + 4 && x0 + it.w > o.x0 - 4 && y0 < o.y1 + 4 && y0 + it.h > o.y0 - 4);
+      if (free && !any) any = [dx, dy];
+      if (free && inside) { best = [dx, dy]; break; }
+    }
+    best = best || any || [0, 0];
+    const x0 = it.pt.x + best[0] - it.w / 2; const y0 = it.pt.y + best[1] - it.h / 2; placed.push({ x0, y0, x1: x0 + it.w, y1: y0 + it.h });
+    it.el.style.translate = best[0] || best[1] ? `${best[0]}px ${best[1]}px` : '';
+  });
+}
 function mapSync(box, first = false) {
   const M = box?._m; if (!M || !box.isConnected) return; const { L, map, layer } = M; layer.clearLayers(); const me = MYCITY();
   const vis = M.getList().filter((p) => p.geo && p.dove?.includes('Studio') && (proKm(p) ?? 999) < 40);
   vis.forEach((p, i) => { const g = [p.geo[0] + (i % 2 ? 0.0025 : 0), p.geo[1] + (i % 3 ? 0.003 : 0)];
-    const m = L.marker(g, { icon: L.divIcon({ className: '', html: `<span class="fp-pin" style="--c:${p.c}"><b>${esc(p.n.charAt(0))}</b><em><strong>${esc(p.n)}</strong><small>${esc(p.tipo)}</small></em></span>`, iconSize: [40, 40], iconAnchor: [20, 20] }), title: p.n, keyboard: true, riseOnHover: true }).addTo(layer);
+    const m = L.marker(g, { icon: L.divIcon({ className: '', html: `<span class="fp-pin" style="--c:${p.c}"><b>${esc(p.n.charAt(0).toUpperCase())}</b>${(() => { const R = proRating(p); return R.n ? `<span class="fp-v">${ic('star', 12, 2.4)}${String(R.v).replace('.', ',')}</span>` : '<span class="fp-v new">Nuovo</span>'; })()}</span>`, iconSize: [0, 0], iconAnchor: [0, 0] }), title: p.n, keyboard: true, riseOnHover: true }).addTo(layer);
     m.on('click', (ev) => { L.DomEvent.stopPropagation(ev); const el = m.getElement()?.querySelector('.fp-pin'); if (!el) return; if (el.classList.contains('open')) { openPerson(p.n); return; } $$('.fp-pin.open', box).forEach((x) => x.classList.remove('open')); el.classList.add('open'); m.setZIndexOffset(1000); const pv = $('.fp-prev', box); if (pv) { pv.innerHTML = proCard(p, true); pv.classList.add('on'); sqScan(pv); } map.panTo(g, { animate: !reduce }); }); });
+  requestAnimationFrame(() => fpDeclutter(box));
   const n = $('.fp-map-n', box); if (n) n.innerHTML = `${ic('pin', 14, 2.2)}${esc(me.n)} · ${vis.length ? `${vis.length} ${vis.length === 1 ? 'studio' : 'studi'}` : 'nessuno studio vicino'}`;
   if (vis.length) map.flyToBounds(L.latLngBounds([me.g, ...vis.map((p) => p.geo)]).pad(0.3), { maxZoom: 14, duration: first || reduce ? 0 : 0.8 }); else map.setView(me.g, 12);
 }

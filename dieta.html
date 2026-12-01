@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021400">
+<link rel="stylesheet" href="ds.css?v=2612011900">
 <style>
 /* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
 html.mia #pasti-seg { display: none; }
@@ -179,7 +179,7 @@ html.mia #pasti-seg { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021400"></script>
+<script src="ds.js?v=2612011900"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -587,7 +587,7 @@ function closeDetail() { if (!$('#mreel').classList.contains('on')) return; navD
 function closeDetailV() {
   const el = $('#mreel'); if (!el.classList.contains('on')) return;
   const from = $('.mr-plate', el); const to = DET.src && document.contains(DET.src) ? DET.src : null;
-  RENDER[part](); el.classList.remove('on'); document.documentElement.style.overflow = ''; ui.pubAfter = false; tabPub(false);
+  RENDER[part](); el.classList.remove('on'); document.documentElement.style.overflow = ''; ui.pubAfter = false; ui.pubDish = null; tabPub(false);
   ui.medit = false; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); setTopActions(TOP[part](), false);
   const tb = to?.getBoundingClientRect();
   if (to && tb.bottom > 0 && tb.top < innerHeight) { from.style.transform = ''; fly(from, to); }
@@ -1349,10 +1349,13 @@ function detActions() {
   // creando o modificando un piatto: campanella, spunta (salva), tre puntini (elimina)
   // creando un piatto: in alto al centro «Salva e archivia» (resta tra i tuoi piatti, senza pubblicarlo), in basso nella
   // barra «Pubblica» (lo salva e lo mette nella community). Modificando un piatto del piano resta solo «Salva».
-  if (DET.kind === 'dish') { const r = PL.mine.find((x) => x.id === DET.id); tabPub(Boolean(r) && !PL.posts.some((p) => p.from === r.id), 'dishPub', 'Pubblica'); }
-  const canPub = DET.kind === 'create' && !ui.cr?.plan && !(ui.cr?.id && PL.posts.some((p) => p.from === ui.cr.id));
-  if (DET.kind !== 'dish') tabPub(canPub, 'crPub', 'Pubblica');
-  if (DET.kind === 'create') { setTopActions([canPub ? { ic: 'archive', label: 'Salva e archivia: resta tra i tuoi piatti, senza pubblicarlo', act: 'crArch' } : { ic: 'check', label: 'Salva le modifiche', act: 'crSave' }, { ic: 'more', label: 'Altro: elimina', act: 'crMore' }], false); return; }
+  // «Pubblica» nel piatto solo se ci sei arrivato dalla community (piatto già esistente da pubblicare)
+  if (DET.kind === 'dish') { const r = PL.mine.find((x) => x.id === DET.id); tabPub(Boolean(r) && ui.pubDish === r.id && !PL.posts.some((p) => p.from === r.id), 'dishPub', 'Pubblica'); }
+  // creando un piatto DALLA COMMUNITY: in basso «Pubblica», in alto «Salva e archivia». Creandolo nei PIATTI non si
+  // pubblica niente: in basso «Salva» (resta nei tuoi piatti), in alto le foto e gli altri comandi.
+  const fromComm = DET.kind === 'create' && Boolean(ui.pubAfter) && !ui.cr?.plan;
+  if (DET.kind === 'create') tabPub(true, fromComm ? 'crPub' : 'crSave', fromComm ? 'Pubblica' : 'Salva');
+  if (DET.kind === 'create') { setTopActions([fromComm ? { ic: 'archive', label: 'Salva e archivia: resta tra i tuoi piatti, senza pubblicarlo', act: 'crArch' } : { ic: 'camera', label: 'Foto e video', act: 'mManage' }, { ic: 'more', label: 'Altro: elimina', act: 'crMore' }], false); return; }
   if (DET.kind === 'post') { setTopActions([{ ic: 'star', label: favOf() ? 'Togli dai salvati' : 'Salva', act: 'detFav', on: favOf() }, { ic: 'archive', label: (PL.hidden || []).includes(DET.id) ? 'Togli dalle archiviate' : 'Archivia', act: 'detArch', on: (PL.hidden || []).includes(DET.id) }], false); return; }
   setTopActions([{ ic: 'camera', label: 'Foto e video', act: 'mManage' }, { ic: 'more', label: 'Altro: preferiti, modifica, condividi', act: 'detMore' }], false);
 }
@@ -1541,7 +1544,6 @@ function createPage() {
     <section class="mr-sec" data-r="28"><h3 class="title">Come si fa</h3>
       ${cr.steps.length ? `<ol class="steps">${cr.steps.map((x, i) => `<li data-r="18"><span class="sn num">${i + 1}</span><span class="grow">${esc(x)}</span><button type="button" class="sub-x rm-x tap" data-act="crStepDel" data-i="${i}" aria-label="Togli il passo ${i + 1}">${ic('x', 14, 2)}</button></li>`).join('')}</ol>` : ''}
       <div class="cr-add" data-r="20" style="margin-top:${cr.steps.length ? 8 : 0}px"><input id="cr-s" placeholder="${cr.steps.length ? 'Il passo dopo' : 'Il primo passo'}" autocomplete="off" aria-label="Passo"><button type="button" class="ib tap" data-r="14" data-act="crStep" aria-label="Aggiungi il passo">${ic('plus', 20, 2.4)}</button></div></section>
-    ${cr.plan ? `<button type="button" class="btn green block tap" data-r="20" data-act="crSave">Salva le modifiche</button>` : ''}
     ${cr.plan && R[cr.id].edited ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="epReset2">${ic('undo', 18, 2)}Torna al piatto del piano</button>` : ''}
     <datalist id="foods">${FOODS.filter((f) => f.g !== 'fuori').map((f) => `<option value="${esc(f.n)}">`).join('')}</datalist>`;
 }
@@ -2016,7 +2018,7 @@ document.addEventListener('click', (e) => {
         <button type="button" class="opt tap tap-soft" data-r="20" data-act="pubOld"><span class="ico">${ic('leaf', 20, 2)}</span><span class="grow"><b>Un piatto che hai già</b><small>${free.length === 1 ? 'Uno dei tuoi piatti, non ancora pubblicato' : `${free.length} tuoi piatti non ancora pubblicati`}</small></span>${ic('chevR', 16, 2.2)}</button></div>` }); break; }
     case 'pubNew': closeSheet(); ui.pubAfter = true; setTimeout(() => openCreate(), 250); break;
     case 'pubOld': { const free = PL.mine.filter((r) => !PL.posts.some((p) => p.from === r.id)); openSheet({ title: 'Quale piatto?', sub: 'Entri nel piatto: aggiungi foto o video, poi Pubblica', body: `<div class="opts">${free.map((r) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="pubPickOpen" data-id="${r.id}"><span class="grow"><b>${esc(r.name)}</b><small>${SLOT_L[r.slot]} · ${fmtK(r.kcal)} kcal</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>` }); break; }
-    case 'pubPickOpen': if ($('#sheet').classList.contains('on')) { closeSheet(); setTimeout(() => openDetail('dish', d.id), 250); } else openDetail('dish', d.id); break;
+    case 'pubPickOpen': ui.pubDish = d.id; if ($('#sheet').classList.contains('on')) { closeSheet(); setTimeout(() => openDetail('dish', d.id), 250); } else openDetail('dish', d.id); break;
     case 'dishPub': ui.pub = DET.id; { const b = document.createElement('button'); b.type = 'button'; b.dataset.act = 'doPublish'; b.hidden = true; document.body.appendChild(b); setTimeout(() => { b.click(); b.remove(); }, 0); } break;
     case 'pubPick': ui.pub = d.id; pick(el, '[data-act="pubPick"]'); break;
     case 'doPublish': {
