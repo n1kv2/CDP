@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011600">
+<link rel="stylesheet" href="ds.css?v=2612021400">
 <!-- senza un account dello Studio si passa dall'ingresso dei professionisti (con ?demo si entra nello studio d'esempio) -->
 <script>(function () { try { var s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); if ((!s || !s.acc || s.acc.out) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -249,6 +249,15 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 .qlist { display: flex; flex-direction: column; gap: 8px; }
 .bub-sys { align-self: center; max-width: 86%; margin: 6px 0; padding: 8px 14px; border-radius: 16px; background: var(--s1); font-size: 13px; color: var(--tx2); text-align: center; }
 .set-out { margin-top: 4px; }
+.qa-p { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--s2); }
+.qa-p > b { font: 400 18px/1.2 var(--f-title); font-variation-settings: var(--f-title-var); }
+.qa-p p { margin: 0; font-size: 14.5px; line-height: 1.4; }
+.qa-p small { display: block; font-size: 12px; color: var(--tx2); }
+.obp { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--s2); }
+.obp b { font: 400 22px/1.15 var(--f-title); font-variation-settings: var(--f-title-var); }
+.obp small { font-size: 13.5px; color: var(--tx2); }
+.obp p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--tx2); }
+.obp .meter { display: block; }
 </style>
 </head>
 <body data-tab="studio">
@@ -289,7 +298,7 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011600"></script>
+<script src="ds.js?v=2612021400"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -844,7 +853,8 @@ function pianiPage() {
     <p class="pl-note">Disdici quando vuoi dalle impostazioni: resti sul piano fino alla fine del periodo pagato. Prezzi IVA inclusa.</p>
     ${cur.m && !S.acc.stop ? '<button type="button" class="btn danger block tap" data-r="20" data-act="pianoStop">Disdici l\'abbonamento</button>' : ''}</div>`;
 }
-function openPiani() { ui.ciclo = null; showPage(pianiPage(), [], 'piani'); segsIn($('#mreel')); }
+const PIACTS = [{ ic: 'receipt', label: 'Ricevute', act: 'bills' }, { ic: 'card', label: 'Metodo di pagamento', act: 'payM' }];
+function openPiani() { ui.ciclo = null; showPage(pianiPage(), PIACTS, 'piani'); segsIn($('#mreel')); }
 function piRe() { if (ui.page !== 'piani') return; const el = $('#mreel'); const y = el.scrollTop; keepSegs(el, () => { el.innerHTML = pianiPage(); }); sqScan(el); segsIn(el); el.scrollTop = y; }
 function sheetPiano(k) {
   const P = PIANI.find((x) => x.k === k); const y = (ui.ciclo || S.acc.ciclo) === 'anno'; const pr = y ? P.y : P.m; const cur = piano();
@@ -916,7 +926,14 @@ function clBody(x) {
       <button type="button" class="btn tonal block tap" data-r="16" data-act="visit" data-id="${x.id}">${ic('calendar', 18, 2)}Fissa la visita</button></div>`, true);
   const dw = x.w.length > 1 ? x.w.at(-1) - x.w[0] : 0; const has = MEAS.some(([k]) => x.cm?.[k] != null);
   const act = (a, i, t) => `<button type="button" class="btn tonal block tap" data-r="16" data-act="${a}" data-id="${x.id}">${ic(i, 18, 2.2)}${t}</button>`;
-  return `${blk('cb-brev', 'pulse', 'In breve', `Dieta ${avg(x.adh)}% · allenamenti ${x.wk[0]} di ${x.wk[1]}`, `<div class="st-st"><div class="stat" data-r="16"><small>Dieta · 7 giorni</small><b class="num">${avg(x.adh)}<em>%</em></b></div><div class="stat" data-r="16"><small>Allenamenti</small><b class="num">${x.wk[0]}<em>di ${x.wk[1]}</em></b></div>
+  const ob = x.obi; const lastW = x.w.at(-1); const obF = ob && ob.k !== 'costanza' && lastW ? Math.max(0, Math.min(1, (lastW - ob.start) / ((ob.target - ob.start) || 1))) : null;
+  const obBlk = blk('cb-obi', 'target', "L'obiettivo", ob ? `${ob.t}${obF != null ? ` · ${Math.round(obF * 100)}% della strada` : ''}` : 'Ancora da impostare',
+    ob ? `<div class="obp" data-r="16"><b>${esc(ob.t)}</b><small>${ob.k === 'costanza' ? '' : `Da ${fmt(ob.start)} kg · oggi ${lastW ? fmt(lastW) : '–'} kg · `}entro il ${dMon(ob.by)}</small>${obF != null ? `<span class="meter"><i style="transform:scaleX(${obF})"></i></span>` : ''}${ob.nota ? `<p>${esc(ob.nota)}</p>` : ''}</div>
+      <button type="button" class="btn tonal block tap" data-r="16" data-act="obiCl" data-id="${x.id}">${ic('pencil', 18, 2)}Cambia l'obiettivo</button>`
+      : `<p class="vempty">Fissalo con ${esc(first(x))}: lo vede in cima al suo Percorso, con la strada e il ritmo.</p><button type="button" class="btn green block tap" data-r="16" data-act="obiCl" data-id="${x.id}">Imposta l'obiettivo</button>`, !ob);
+  const qq = x.tag === userTag() ? qLoad() : null; const qn = qq ? qDoneN(qq) : 0;
+  const qBlk = qn ? blk('cb-quest', 'list', 'Il suo questionario', `${qn} di ${QPARTS.length} parti compilate`, QPARTS.filter((pp) => qq.done[pp.id]).map((pp) => `<div class="qa-p" data-r="16"><b>${esc(pp.title)}</b>${pp.questions.map((q0) => { const v = qVal(q0, qq.a[q0.id]); return v ? `<p><small>${esc(q0.label)}</small>${esc(v)}</p>` : ''; }).join('')}</div>`).join('')) : '';
+  return `${obBlk}${qBlk}${blk('cb-brev', 'pulse', 'In breve', `Dieta ${avg(x.adh)}% · allenamenti ${x.wk[0]} di ${x.wk[1]}`, `<div class="st-st"><div class="stat" data-r="16"><small>Dieta · 7 giorni</small><b class="num">${avg(x.adh)}<em>%</em></b></div><div class="stat" data-r="16"><small>Allenamenti</small><b class="num">${x.wk[0]}<em>di ${x.wk[1]}</em></b></div>
       <div class="stat" data-r="16"><small>Peso</small><b class="num">${x.w.length ? fmt(x.w.at(-1)) : '–'}<em>kg</em></b></div><div class="stat" data-r="16"><small>In 8 settimane</small><b class="num">${dw ? `${dw > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dw * 10) / 10))}` : '–'}<em>kg</em></b></div></div>`, true)}
     ${blk('cb-dieta', 'leaf', 'Dieta', `${avg(x.adh)}% seguita · ${plural(x.meals.length, 'pasto', 'pasti')} oggi`, `${x.meals.map(([s, d, st], i) => `<div class="mrow" style="--c:${SLOT[s][2]}"><span class="dot">${ic(SLOT[s][1], 18, 2)}</span><span class="grow"><small>${SLOT[s][0]}</small><b>${esc(d)}</b></span><span class="st ${st}">${st === 'ok' ? 'Mangiato' : st === 'no' ? 'Saltato' : 'Più tardi'}</span><button type="button" class="ib tap" data-r="16" data-act="mealEdit" data-i="${i}" data-id="${x.id}" aria-label="Cambia il piatto">${ic('pencil', 16, 2)}</button></div>`).join('') || '<p class="sub" style="margin:0">Ancora nessun pasto.</p>'}
       ${x.adh.length ? `<div class="d7" style="margin-top:4px">${x.adh.map((v, i) => `<span><i class="${v < 60 ? 'lo' : ''}" style="height:${Math.max(8, v * 0.7)}px"></i>${WD[addD(new Date(), i - 6).getDay()]}</span>`).join('')}</div>` : ''}${act('dietSend', 'send', 'Manda la dieta aggiornata')}`)}
@@ -934,6 +951,23 @@ function clPage(x) {
       ${x.st === 'seguito' || x.st === 'attesa' ? `<div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="chat" data-id="${x.id}">${ic('chat', 18, 2)}Scrivi</button><button type="button" class="ib on-c tap" data-r="20" data-act="visit" data-id="${x.id}" aria-label="Fissa una visita">${ic('calendar', 22)}</button><button type="button" class="ib on-c tap" data-r="20" data-act="clPub" data-id="${x.id}" aria-label="Il suo profilo">${ic('user', 22)}</button></div>` : ''}
     </div></article>${clBody(x)}</div>`;
 }
+// L'OBIETTIVO DEL CLIENTE: che cosa, il traguardo, entro quando, una nota. Al cliente arriva in chat e, se usa l'app
+// in questo telefono, compare in cima al suo Percorso con «con Giulia»
+const OBT = [['peso', 'Peso forma', 'kg'], ['massa', 'Più massa', 'kg'], ['vita', 'Girovita', 'cm'], ['costanza', 'Costanza', 'settimane']];
+function sheetObiCl(id, k0 = null) {
+  const x = cl(id); if (!x) return; const o = x.obi || {}; const k = k0 || o.k || 'peso'; ui.obk = k; const lastW = x.w.at(-1);
+  openSheet({ title: `L'obiettivo di ${esc(first(x))}`, sub: lastW ? `Oggi pesa ${fmt(lastW)} kg` : 'Ancora nessun peso',
+    body: `${pbox('Che cosa', `<div class="chips">${OBT.map(([kk, l]) => `<button type="button" class="chip tap ${kk === k ? 'on' : ''}" data-act="obiK" data-k="${kk}" data-id="${x.id}" aria-pressed="${kk === k}">${l}</button>`).join('')}</div>`)}
+      ${pbox('Il traguardo', `<div class="fields"><label class="fld" data-r="16"><span>${OBT.find((q) => q[0] === k)[2].replace(/^./, (c) => c.toUpperCase())}</span><input id="oc-t" inputmode="decimal" value="${o.k === k && o.target ? fmt(o.target) : ''}" placeholder="${k === 'costanza' ? '8' : lastW ? fmt(Math.round(k === 'massa' ? lastW + 3 : lastW - 4)) : '–'}" autocomplete="off"></label><label class="fld" data-r="16"><span>Entro</span><input id="oc-by" type="date" value="${o.by || dk(84)}"></label></div>`)}
+      ${pbox('Una nota per lui', '<textarea class="input" id="oc-n" rows="2" maxlength="200" placeholder="Es. Prima la costanza, poi i chili">' + esc(o.nota || '') + '</textarea>', 'facoltativa')}
+      <button type="button" class="btn green block tap" data-r="20" data-act="obiClSave" data-id="${x.id}">${x.obi ? 'Salva' : "Imposta l'obiettivo"}</button>
+      ${x.obi ? `<button type="button" class="btn danger block tap" data-r="20" data-act="obiClDel" data-id="${x.id}">Togli l'obiettivo</button>` : ''}` });
+}
+function obiToApp(x) {
+  if (!x || x.tag !== userTag()) return; let me = null; try { me = JSON.parse(localStorage.getItem('livness-profilo') || 'null'); } catch {} if (!me) return;
+  const o = x.obi; me.obi = o ? { k: o.k, target: o.target, start: o.start, d0: o.d0, by: o.by, pro: proName(), nota: o.nota || '' } : null; if (o && (o.k === 'peso' || o.k === 'massa')) me.goal = o.target;
+  try { localStorage.setItem('livness-profilo', JSON.stringify(me)); } catch {}
+}
 function sheetQuest(id) {
   const x = cl(id); if (!x) return;
   openSheet({ title: 'Manda il questionario', sub: `${esc(first(x))} lo compila nella sua app prima della prima visita`,
@@ -942,7 +976,7 @@ function sheetQuest(id) {
       <button type="button" data-r="20" class="btn ghost center tap" data-act="close">Più tardi</button>` });
 }
 // una pagina sopra le parti (la scheda di un cliente, le impostazioni, l'agenda, i piani)
-function topForPage() { setTopActions(({ cl: [{ ic: 'more', label: 'Altro', act: 'clMore' }], set: [{ ic: 'sun', label: 'Aspetto', act: 'theme0' }, { ic: 'user', label: 'Account', act: 'account' }], ag: AGACTS, piani: [] })[ui.page] || [], false); }
+function topForPage() { setTopActions(({ cl: [{ ic: 'chat', label: 'Scrivi', act: 'chatX' }, { ic: 'more', label: 'Altro', act: 'clMore' }], set: [{ ic: 'sun', label: 'Aspetto', act: 'theme0' }, { ic: 'user', label: 'Account', act: 'account' }], ag: AGACTS, piani: PIACTS })[ui.page] || [], false); }
 function showPage(html, acts, kind) {
   const el = $('#mreel'); el.innerHTML = html; sqScan(el);
   if (!el.classList.contains('on')) {
@@ -957,7 +991,7 @@ function closePage() {
   el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); if (!$('#chatv').classList.contains('on')) $('#b-back').classList.remove('on');
   ui.cur = null; ui.page = null; topFor(); RENDER[ui.part](); syncDot(); return true;
 }
-function openCl(id) { const x = cl(id); if (!x) return; ui.cur = id; showPage(clPage(x), [{ ic: 'more', label: 'Altro', act: 'clMore' }], 'cl'); }
+function openCl(id) { const x = cl(id); if (!x) return; ui.cur = id; showPage(clPage(x), [{ ic: 'chat', label: 'Scrivi', act: 'chatX' }, { ic: 'more', label: 'Altro', act: 'clMore' }], 'cl'); }
 function reCl() { if (ui.page !== 'cl') return; const el = $('#mreel'); const y = el.scrollTop; const x = cl(ui.cur); if (!x) return; el.innerHTML = clPage(x); sqScan(el); el.scrollTop = y; }
 function dropPage() { if (!$('#mreel').classList.contains('on')) return; closePage(); navDrop((f) => f === closePage); }
 function leaveOverlays() { closePerson(); if (ui.chat) { closeChatV(); navDrop((f) => f === closeChatV); } dropPage(); }
@@ -1068,7 +1102,14 @@ document.addEventListener('click', (e) => {
       say(c.id, `Ciao ${first(c)}, ti seguo volentieri! Ti ho fissato la prima visita: ${dRel(v.d)} alle ${ht(v.h)}. Se non ti va bene, la spostiamo.`); linkApp(c, true); saveS(); redrawAll(); toast(`${c.n}: richiesta accettata`); setTimeout(() => sheetQuest(c.id), 380); break; }
     case 'refuseAsk': { const c = cl(d.id); if (c) confirmSheet(`Rifiuti ${esc(first(c))}?`, 'Gli arriva un messaggio gentile: puoi suggerirgli un collega', 'Rifiuta la richiesta', 'refuse', c.id); break; }
     case 'refuse': { const c = cl(d.id); if (!c) break; linkApp(c, false); S.clients = S.clients.filter((y) => y !== c); S.visits = S.visits.filter((v) => v.cl !== c.id); delete S.msgs[c.id]; saveS(); closeSheet(); if (ui.page === 'cl') navBack(closePage); else redrawAll(); toast(`Richiesta di ${c.n} rifiutata`); break; }
-    case 'quest': sheetQuest(d.id); break;
+    case 'quest': { const c = cl(d.id); if (c?.tag === userTag() && qComplete()) { c.quest = { sent: calToday(), n: QPARTS.length }; saveS(); reCl(); toast(`${first(c)} l'ha già compilato: lo trovi nella sua scheda`); break; } sheetQuest(d.id); break; }
+    case 'obiCl': later(() => sheetObiCl(d.id)); break;
+    case 'obiK': sheetObiCl(d.id, d.k); break;
+    case 'obiClSave': { const c = cl(d.id); const k = ui.obk || 'peso'; const t = Number(String($('#oc-t').value).replace(',', '.')); if (!(t > 0)) { toast('Scrivi il traguardo'); break; } const by = $('#oc-by').value || dk(84);
+      const lab = { peso: `Arrivare a ${fmt(t)} kg`, massa: `Arrivare a ${fmt(t)} kg`, vita: `Girovita a ${fmt(t)} cm`, costanza: `${t} settimane di fila` }[k];
+      c.obi = { k, target: t, start: k === 'costanza' ? 0 : (k === 'vita' ? c.cm?.vita : c.w.at(-1)) || t, d0: calToday(), by, nota: $('#oc-n').value.trim(), t: lab };
+      say(c.id, `Ti ho impostato l'obiettivo: ${lab.toLowerCase()} entro il ${dMon(by)}.${c.obi.nota ? ` ${c.obi.nota}` : ''} Lo trovi in cima al tuo Percorso.`); obiToApp(c); saveS(); closeSheet(); reCl(); toast(`Obiettivo di ${first(c)} salvato`); break; }
+    case 'obiClDel': { const c = cl(d.id); c.obi = null; obiToApp(c); saveS(); closeSheet(); reCl(); toast('Obiettivo tolto'); break; }
     case 'qTg': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
     case 'qSend': { const n = $$('#sheet .qlist .opt.on').length; if (!n) { toast('Scegli almeno una parte'); break; } x.quest = { sent: calToday(), n }; say(x.id, `Ti ho mandato il questionario (${n} parti): lo trovi nella tua app, compilalo prima della visita.`); saveS(); closeSheet(); redrawAll(); toast(`Questionario mandato a ${first(x)}`); break; }
     case 'activate': { const c = cl(d.id); if (!roomFor()) break; c.st = 'seguito'; c.since = CAL_MESI[new Date().getMonth()]; c.adh = [100, 100, 100]; c.wk = [0, 3]; c.meals = [['colazione', DISHES.colazione[0], ''], ['pranzo', DISHES.pranzo[0], ''], ['cena', DISHES.cena[0], '']]; linkApp(c, true); saveS(); redrawAll(); toast(`Percorso di ${c.n} attivo`); break; }

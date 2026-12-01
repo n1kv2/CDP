@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011600">
+<link rel="stylesheet" href="ds.css?v=2612021400">
 <style>
 /* chi ha appena iniziato: nessuna scheda, un invito a crearne una */
 .av0 { margin-top: 24px; padding: 24px 20px 20px; background: var(--s1); }
@@ -199,6 +199,9 @@ html.live-on #b-ntf { display: none; }
 .vid-g + .vid-g { margin-top: 18px; }
 .vid-g > p { margin: 0 2px 8px; font-size: 15px; font-weight: 600; }
 .vid-g > p small { font-weight: 400; color: var(--tx3); }
+.pb-cols { display: flex; gap: 8px; flex-wrap: wrap; }
+.pb-col { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--ink); box-shadow: inset 0 0 0 0 var(--tx); transition: box-shadow .3s, transform .5s var(--spring); }
+.pb-col.on { box-shadow: 0 0 0 3px var(--s1), 0 0 0 5px var(--tx); transform: scale(1.04); }
 /* le foto e i video degli allenamenti, nelle Schede: un gruppo per esercizio, si toccano per mandarli o pubblicarli */
 .md-g + .md-g { margin-top: 12px; }
 .md-g > p { margin: 0 2px 8px; font-size: 14px; font-weight: 600; }
@@ -390,7 +393,7 @@ html.live-on #b-ntf { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011600"></script>
+<script src="ds.js?v=2612021400"></script>
 <script src="muscoli.js"></script>
 <script>
 'use strict';
@@ -651,7 +654,7 @@ function showPart(v, animate = true) {
   if (from !== v) { ui.search = false; $('#dsearch').classList.remove('on'); }
   PARTS.forEach((k) => { $(`#v-${k}`).hidden = k !== v; });
   RENDER[v]();
-  if (!DET && !LIVE_OPEN) setTopActions(TOP[v](), animate && from !== v);
+  if (!DET && !LIVE_OPEN) setTopActions(TOP[v](), animate && from !== v); if (!DET) tabPub(false);
   const btns = $$('#dnav button'); const on = btns.find((b) => b.dataset.v === v);
   btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-selected', String(b === on)); });
   liquid($('#dnav .seg-ind'), on, animate && from !== v && !reduce);
@@ -996,12 +999,13 @@ function renderDetail() {
   detActions();
 }
 function detActions() {
+  tabPub(DET?.kind === 'pub', 'pbGo', 'Pubblica');
   if (!DET) return;
-  if (DET.kind === 'week') { setTopActions([{ ic: 'calendar', label: 'Calendario', act: 'topCal' }], false); refreshSegs($('#mreel')); return; }
+  if (DET.kind === 'week') { setTopActions([{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'calendar', label: 'Calendario', act: 'topCal' }], false); refreshSegs($('#mreel')); return; }
   if (DET.kind === 'list') { setTopActions([{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'more', label: 'Storico e archiviate', act: 'menuMio' }], false); return; }
-  if (DET.kind === 'pub') { setTopActions([{ ic: 'check', label: 'Pubblica', act: 'pbGo' }, { ic: 'more', label: 'Altro', act: 'pubMore' }], false); return; }
+  if (DET.kind === 'pub') { setTopActions([{ ic: 'archive', label: 'Salva e archivia: lo tieni da parte, senza pubblicarlo', act: 'pbArch' }, { ic: 'more', label: 'Altro', act: 'pubMore' }], false); return; }
   if (DET.kind === 'sk') setTopActions([{ ic: 'pencil', label: ui.edit ? 'Fine modifica' : 'Modifica la scheda', act: 'edit', on: ui.edit }, { ic: 'more', label: 'Altro della scheda', act: 'menuSk' }], false);
-  else { const on = PLA.fav.includes(DET.id); setTopActions([{ ic: 'star', label: on ? 'Togli dai preferiti' : 'Aggiungi ai preferiti', act: 'star', on }, { ic: 'more', label: 'Altro', act: 'menuPost' }], false); }
+  else { const on = PLA.fav.includes(DET.id); const ar = PLA.hide.includes(DET.id); setTopActions([{ ic: 'star', label: on ? 'Togli dai salvati' : 'Salva', act: 'star', on }, { ic: 'archive', label: ar ? 'Togli dagli archiviati' : 'Archivia', act: 'postArch', on: ar }], false); }
 }
 // le pagine che si aprono una sull'altra (elenco → scheda → …): «indietro» torna a quella prima
 let DSTACK = [];
@@ -1015,7 +1019,7 @@ function openDetail(kind, id, edit = false, push = true) {
   if (!reduce) [...$('.mr', el).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 60 + k * 70, easing: SPRING_SOFT, fill: 'backwards' }));
   if (edit) setTimeout(() => $('#sk-name')?.focus({ preventScroll: true }), 500);
 }
-function closeDetailQuiet() { navDrop((f) => f === detBack); DSTACK = []; const el = $('#mreel'); el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); DET = null; setTopActions(TOP[part](), false); }
+function closeDetailQuiet() { navDrop((f) => f === detBack); DSTACK = []; const el = $('#mreel'); el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); DET = null; tabPub(false); setTopActions(TOP[part](), false); }
 // indietro di un passo: la pagina di prima, oppure si chiude
 function detBack() {
   if (LIVE_OPEN) { closeLiveV(); return; }
@@ -1028,7 +1032,7 @@ function closeDetail() { if (!$('#mreel').classList.contains('on')) return; navD
 function closeDetailV() {
   const el = $('#mreel'); if (!el.classList.contains('on')) return;
   saveName(); DSTACK = [];
-  el.classList.remove('on'); document.documentElement.style.overflow = '';
+  el.classList.remove('on'); document.documentElement.style.overflow = ''; tabPub(false);
   document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on');
   DET = null; ui.edit = false;
   if (typeof FROM_HOME !== 'undefined' && FROM_HOME && !LIVE_OPEN) { goHome(); return; }
@@ -1682,13 +1686,13 @@ const PLA = load('livness-all-community', null) || { fav: [], mine: [], hide: []
 const savePLA = () => save('livness-all-community', PLA);
 // prima i percorsi presi dalla community diventavano schede: ora stanno nei preferiti
 (() => { const ids = new Set(TP0.filter((p) => p.type === 'percorso').map((p) => p.id)); const moved = SK.filter((x) => x.from && ids.has(x.from)); if (!moved.length) return; moved.forEach((x) => { if (!PLA.fav.includes(x.from)) PLA.fav.push(x.from); }); SK = SK.filter((x) => !moved.includes(x)); saveSK(); savePLA(); })();
-const allPosts = () => [...PLA.mine.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...(NUOVO ? [] : TP0)].filter((p) => !PLA.hide.includes(p.id));
+const allPosts = () => [...PLA.mine.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...(NUOVO ? [] : TP0)].filter((p) => (ui.carch ? PLA.hide.includes(p.id) : !PLA.hide.includes(p.id)));
 const starsOf = (p) => (p.stars || 0) + (PLA.fav.includes(p.id) ? 1 : 0);
 // i preferiti ricevuti questa settimana (la classifica riparte ogni lunedì)
 const wkOf = (p) => (p.wk || 0) + (PLA.fav.includes(p.id) ? 1 : 0);
 // le categorie con la loro foto (immagini/categorie-allenamento)
 const CIMG = { '': 'per-te', fav: 'preferiti', mine: 'creati-da-me', allenamento: 'allenamenti', esecuzione: 'esecuzioni', percorso: 'percorsi' };
-const CCATS = [['', 'Per te', () => true], ['mine', 'Pubblicati da me', (p) => p.mine], ['fav', 'Preferiti', (p) => PLA.fav.includes(p.id)], ['allenamento', 'Allenamenti', (p) => p.type === 'allenamento'], ['esecuzione', 'Esecuzioni', (p) => p.type === 'esecuzione'], ['percorso', 'Percorsi', (p) => p.type === 'percorso'], ['top', 'Classifica', () => true]];
+const CCATS = [['', 'Per te', () => true], ['mine', 'Creati da me', (p) => p.mine], ['fav', 'Preferiti', (p) => PLA.fav.includes(p.id)], ['allenamento', 'Allenamenti', (p) => p.type === 'allenamento'], ['esecuzione', 'Esecuzioni', (p) => p.type === 'esecuzione'], ['percorso', 'Percorsi', (p) => p.type === 'percorso'], ['top', 'Classifica', () => true]];
 // i percorsi: la traccia vera (latitudine, longitudine) sulla cartina. Le tessere della cartina sono di
 // OpenStreetMap (nel tema scuro scurite); la traccia è sempre dentro il riquadro.
 const ROUTES = {
@@ -1747,6 +1751,7 @@ function renderCommunity() {
     ${top ? '<div class="dsec-h"><h2 class="title">Le migliori della settimana</h2></div>' : ''}
 
     ${q ? peopleResHTML(ui.q) : ''}
+    ${ui.ccat === 'mine' && PLA.drafts?.length ? `<div class="dsec-h"><h2 class="title">Archiviati</h2><span class="n">${PLA.drafts.length}</span></div><div class="opts drafts">${PLA.drafts.map((x) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="draftOpen" data-id="${x.did}"><span class="ico" style="background:${scol(x.c || 4)};color:var(--ink)">${ic(TYPES[x.type][1], 18, 2)}</span><span class="grow"><b>${esc(x.title || 'Senza titolo')}</b><small>${TYPES[x.type][0]} · non pubblicato</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>` : ''}
     <div class="tfeed">${list.map((p, k) => postCard(p, top ? k + 1 : 0)).join('') || `<p class="sub" style="margin:8px 4px">${q ? `Niente con «${esc(ui.q.trim())}».` : ui.ccat === 'fav' ? 'Tocca la stellina di uno spunto per ritrovarlo qui.' : 'Ancora niente qui.'}</p>`}</div>`;
   sqScan($('#v-community'));
 }
@@ -1832,11 +1837,12 @@ function sheetPublish() {
   if (DET?.kind === 'pub') { renderDetail(); return; }
   if (DET) closeDetail();
   openDetail('pub', null);
+  [80, 400].forEach((t) => setTimeout(() => refreshSegs($('#mreel')), t)); // il tipo già scelto si vede subito
   setTimeout(() => $('#pb-title')?.focus({ preventScroll: true }), 500);
 }
 // la pagina: la card colorata è l'anteprima dello spunto (il titolo si scrive dentro), poi il tipo, l'idea e il resto
 function pubPage() {
-  const P = ui.pub; const s2 = P.type === 'allenamento' ? sk(P.sk) : null; const c = s2 ? s2.c : P.type === 'percorso' ? 1 : 4;
+  const P = ui.pub; const s2 = P.type === 'allenamento' ? sk(P.sk) : null; const c = P.c || (s2 ? s2.c : P.type === 'percorso' ? 1 : 4);
   const art = P.photo ? `<img class="mr-plate pb-photo" src="${P.photo}" alt="">`
     : P.type === 'percorso' ? `<span class="tc-art">${mapHTML({ route: P.route }, 200)}</span>`
       : `<span class="sk-ic big">${ic(P.type === 'allenamento' ? (SPORTS[s2?.sport] || SPORTS.altro).ic : 'video', 30, 1.7)}</span>`;
@@ -1849,6 +1855,7 @@ function pubPage() {
       <label class="mc-add2 tap" data-r="18">${ic(P.type === 'esecuzione' ? 'video' : 'camera', 17, 2.2)}${P.photo ? 'Cambia la foto' : P.type === 'esecuzione' ? 'Aggiungi un video o una foto' : 'Aggiungi una foto'}<input type="file" accept="image/*,video/*" id="pb-file" hidden></label>
     </div></article>
     <div class="seg-w full">${segHTML('pubType', Object.values(PUBL), PUBL[P.type])}</div>
+    ${P.photo ? '' : `<section class="mr-sec" data-r="28"><h3 class="title">Il colore della card</h3><div class="pb-cols">${[1, 2, 3, 4, 5, 6].map((k) => `<button type="button" class="pb-col tap ${c === k ? 'on' : ''}" data-act="pbCol" data-v="${k}" style="--c:${scol(k)}" aria-pressed="${c === k}" aria-label="Colore ${k}">${c === k ? ic('check', 16, 2.8) : ''}</button>`).join('')}</div></section>`}
     <section class="mr-sec" data-r="28"><h3 class="title">L'idea</h3><textarea class="input pb-text" id="pb-text" rows="3" maxlength="400" placeholder="Per chi è, perché funziona" aria-label="L'idea">${esc(P.text)}</textarea></section>
     ${P.type === 'allenamento' ? `<section class="mr-sec" data-r="28"><h3 class="title">Da quale scheda</h3><div class="chips sm">${orderedSK().map((x) => `<button type="button" class="chip tap ${P.sk === x.id ? 'on' : ''}" data-act="pbSk" data-v="${x.id}" aria-pressed="${P.sk === x.id}">${esc(x.name)}</button>`).join('')}</div>
       ${s2 ? `<div class="xrows" style="margin-top:12px">${s2.items.map((x, k) => `<div class="xrow" data-r="20"><span class="n">${k + 1}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(itemQ(x, false))}</small></span></div>`).join('')}</div>` : ''}</section>` : ''}
@@ -1859,7 +1866,7 @@ function pubPage() {
       <div class="pbox-in"><input class="input" id="pb-place" maxlength="80" value="${esc(P.place)}" placeholder="Dove: partenza, zona" aria-label="Dove" autocomplete="off">
       <label class="opt tap tap-soft ${P.route ? 'on' : ''}" data-r="20"><span class="ico">${ic('route', 20)}</span><span class="grow"><b>${P.route ? 'Traccia caricata' : 'Carica la traccia (GPX)'}</b></span>${P.route ? ic('check', 20, 2.4) : ic('plus', 20, 2.2)}<input type="file" accept=".gpx,application/gpx+xml" id="pb-gpx" hidden></label>
       <div class="fields"><label class="fld" data-r="18"><span>Distanza (km)</span><input id="pb-km" inputmode="decimal" value="${esc(P.km)}" placeholder="–"></label><label class="fld" data-r="18"><span>Dislivello (m)</span><input id="pb-dplus" inputmode="numeric" value="${esc(P.dplus)}" placeholder="–"></label></div></div></section>` : ''}
-    <button type="button" class="btn green block tap" data-r="20" data-act="pbGo">${ic('share', 18, 2)}Pubblica</button>`;
+`;
 }
 // ridisegna la pagina senza perdere lo scorrimento (e il selettore finisce il suo molleggio)
 function pubRender() { readPub(); const el = $('#mreel'); const y = el.scrollTop; keepSegs(el, () => { el.innerHTML = `<div class="mr">${pubPage()}</div>`; }); sqScan(el); refreshSegs(el); el.scrollTop = y; detActions(); }
@@ -1867,12 +1874,13 @@ function readPub() { const P = ui.pub; if (!P) return; const v = (id) => $(`#${i
 function doPublish() {
   readPub(); const P = ui.pub; const title = P.title.trim();
   if (!title) { toast(P.type === 'esecuzione' ? 'Che esercizio è? Scrivilo nel titolo' : 'Dagli un titolo'); $('#pb-title').focus(); return; }
-  const base = { id: nid('tp'), type: P.type, title, text: P.text.trim() || 'Uno spunto da provare.', c: 1 + (PLA.mine.length % 6), stars: 0, photo: P.photo };
+  const base = { id: nid('tp'), type: P.type, title, text: P.text.trim() || 'Uno spunto da provare.', c: P.c || 1 + (PLA.mine.length % 6), stars: 0, photo: P.photo };
   let p;
-  if (P.type === 'allenamento') { const s = sk(P.sk); if (!s) { toast('Scegli una scheda'); return; } p = { ...base, sport: s.sport, c: s.c, items: s.items.map((x) => [x.name, x.sets, x.reps, x.rest]) }; }
+  if (P.type === 'allenamento') { const s = sk(P.sk); if (!s) { toast('Scegli una scheda'); return; } p = { ...base, sport: s.sport, c: P.c || s.c, items: s.items.map((x) => [x.name, x.sets, x.reps, x.rest]) }; }
   else if (P.type === 'esecuzione') { p = { ...base, exercise: title, tips: P.steps.length ? [...P.steps] : kpOf({ name: title }) }; }
   else { const km = Number(String(P.km).replace(',', '.')); if (!P.place.trim() || !km) { toast('Scrivi dove e quanti km'); return; } p = { ...base, place: P.place.trim(), km, dplus: Number(P.dplus) || 0, route: P.route || null, dur: `${Math.round(km / 4 * 2) / 2} h`.replace('.', ','), sport: 'escursione', seed: Math.floor(Math.random() * 40) + 1, tips: [] }; }
-  PLA.mine.unshift(p); savePLA(); ui.pub = null; DET = null; closeDetailQuiet();
+  if (P.did) PLA.drafts = (PLA.drafts || []).filter((x) => x.did !== P.did);
+  PLA.mine.unshift(p); savePLA(); ui.pub = null; DET = null; closeDetailQuiet(); tabPub(false);
   ui.ccat = ''; showPart('community'); renderCommunity(); setTimeout(() => toast('Pubblicato: ora gli altri possono prendere spunto'), 260);
 }
 
@@ -2079,6 +2087,8 @@ document.addEventListener('click', (e) => {
     }
     case 'pcMore': case 'menuPost': { const id = d.id || DET.id; openTopMenu(el.closest('.tc-top') ? el : el, [{ i: 'share', t: 'Condividi', act: 'pShare', id }, { i: 'skip', t: 'Non mi interessa', s: 'Non lo vedi più', act: 'pHide' }, { i: 'flag', t: 'Segnala', s: 'Non è uno spunto o è inadatto', act: 'pFlag' }]); ui.menuPost = id; if (el.closest('.tc-top')) { const pk = $('#peek'); const r = el.getBoundingClientRect(); pk.style.top = `${r.bottom + 8}px`; pk.style.right = `${innerWidth - r.right}px`; } break; }
     case 'pShare': { const p = allPosts().find((x) => x.id === ui.menuPost); const text = `${p.title} — uno spunto su LIVnESS`; (navigator.share ? navigator.share({ title: p.title, text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
+    case 'postArch': { const i = PLA.hide.indexOf(DET.id); if (i >= 0) PLA.hide.splice(i, 1); else PLA.hide.push(DET.id); savePLA(); detActions(); toast(i < 0 ? 'Archiviato: lo ritrovi negli archiviati' : 'Tornato nella community'); break; }
+    case 'commArch': ui.carch = !ui.carch; renderCommunity(); setTopActions(TOP[part](), false); scrollTo({ top: 0 }); break;
     case 'pHide': PLA.hide.push(ui.menuPost); savePLA(); if (DET) closeDetail(); else renderCommunity(); toast('Non lo vedrai più'); break;
     case 'pFlag': toast('Segnalato: grazie, lo controlliamo'); break;
     case 'take': takePost(allPosts().find((x) => x.id === d.id)); break;
@@ -2088,6 +2098,9 @@ document.addEventListener('click', (e) => {
     case 'publish': ui.pub = null; sheetPublish(); break;
     case 'pbSk': ui.pub.sk = d.v; pubRender(); break;
     case 'pbGo': doPublish(); break;
+    case 'pbArch': { readPub(); PLA.drafts ||= []; const dr = { ...ui.pub, did: ui.pub.did || nid('bz'), at: Date.now() }; PLA.drafts = [dr, ...PLA.drafts.filter((x) => x.did !== dr.did)]; savePLA(); ui.pub = null; closeDetail(); ui.ccat = 'mine'; showPart('community'); toast('Archiviato: lo ritrovi in «Creati da me»'); break; }
+    case 'draftOpen': { const dr = (PLA.drafts || []).find((x) => x.did === d.id); if (!dr) break; ui.pub = { ...dr }; sheetPublish(); break; }
+    case 'pbCol': readPub(); ui.pub.c = Number(d.v); pubRender(); break;
     case 'unpublish': PLA.mine = PLA.mine.filter((p) => p.id !== d.id); savePLA(); closeDetail(); toast('Tolto dalla community'); break;
     default:
   }

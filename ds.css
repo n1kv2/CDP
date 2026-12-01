@@ -2585,3 +2585,183 @@ body[data-tab="home"] .page > .top .brand { visibility: hidden; }
 .met-ch::-webkit-scrollbar { display: none; }
 .met-ch .chip { flex: none; background: var(--s2); color: var(--tx); }
 .met-ch .chip.on { background: var(--g); color: var(--g-ink); }
+
+/* ---- IL PROFILO: tra due riquadri sempre 16, in tutte le parti (Profilo, Percorso, Chat) ------------------------- */
+#profilo .apart:not([hidden]) { display: flex; flex-direction: column; gap: var(--gap); padding-top: var(--gap); }
+#profilo .apart > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+#profilo .wbox { gap: var(--gap); }
+/* ---- L'OBIETTIVO come una strada: la card colorata, il pallino che cammina verso la bandierina ------------------ */
+.obi2 .meal-in { display: flex; flex-direction: column; }
+.obi2 .meal-top { justify-content: space-between; }
+.obi2 .ib.on-c.obi2-ed { width: 40px; height: 40px; }
+.obi2 .meal-name { margin: 14px 0 0; }
+.obi2-big svg { vertical-align: -4px; }
+.obi2-sub { margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--ink); opacity: .7; }
+.obi2-why { margin: 8px 0 20px; font-size: 15px; line-height: 1.45; color: var(--ink); opacity: .75; }
+.obi2-road { position: relative; height: 84px; margin: 18px 4px 0; }
+.obi2-road svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.obi2-road .rb { fill: none; stroke: rgba(18, 19, 15, .16); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 10; }
+.obi2-road .rp { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; transition: stroke-dashoffset 1.4s var(--spring-soft); }
+.obi2-road .ob-start, .obi2-road .ob-flag, .obi2-road .ob-me { position: absolute; transform: translate(-50%, -50%); }
+.ob-start { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.ob-flag { width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255, 255, 255, .45), 0 4px 12px rgba(18, 19, 15, .16); }
+.ob-flag::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--ink); }
+.ob-me { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--mc); font: 400 19px/1 var(--f-title); box-shadow: 0 0 0 4px var(--mc), 0 6px 16px rgba(18, 19, 15, .25); transition: left 1.2s var(--spring-soft), top 1.2s var(--spring-soft); }
+.obi2-ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-top: 10px; color: var(--ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.obi2-ends span { display: flex; flex-direction: column; gap: 1px; }
+.obi2-ends span:nth-child(2) { align-items: center; }
+.obi2-ends span:last-child { align-items: flex-end; text-align: right; }
+.obi2-ends small { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.obi2-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.obi2-chips .chip-time { color: var(--ink); }
+.obi2 .meal-acts { margin-top: 0; }
+
+/* ---- I PROFESSIONISTI: schede come biglietti da visita, la mappa che si allarga, il nome che esce dal punto ------- */
+.prc { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 16px; background: var(--s2); color: var(--tx); text-align: left; }
+.mr .prc, .pdir .prc { background: var(--s1); }
+.prc-h { display: flex; align-items: center; gap: 12px; }
+.prc-h .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.prc-h b { font: 400 20px/1.15 var(--f-title); font-variation-settings: var(--f-title-var); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prc-h small { font-size: 13.5px; color: var(--tx2); }
+.prc-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14.5px; line-height: 1.45; color: var(--tx2); }
+.prc-t { display: flex; flex-wrap: wrap; gap: 6px; }
+.prc-t i { height: 26px; padding: 0 10px; border-radius: 13px; display: inline-flex; align-items: center; background: var(--g-soft); color: var(--g); font-style: normal; font-size: 12.5px; font-weight: 600; }
+.prc-f { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--tx2); }
+.prc-f svg { flex: none; color: var(--tx3); }
+.prc-f em { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-style: normal; color: var(--g); }
+.prc-f em svg { color: var(--g); }
+.prc.mini { flex: none; width: 216px; gap: 12px; scroll-snap-align: start; }
+.prc-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
+.prc-row::-webkit-scrollbar { display: none; }
+.prc-list { display: flex; flex-direction: column; gap: 8px; }
+.pdir .prc-list { gap: 12px; }
+.fp-res:empty { display: none; }
+.fp .pbox-t { margin: 4px 4px -4px; }
+.fp-map { transition: height .6s var(--spring-soft); }
+.fp-map.big { height: min(68vh, 560px); }
+.pd-map { height: 300px; }
+.fp-exp { position: absolute; z-index: 500; right: 10px; top: 10px; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--glass); color: var(--tx); box-shadow: inset 0 0 0 1px var(--hair); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.fp-me { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 4px color-mix(in srgb, var(--g) 30%, transparent), 0 0 0 2px #fff inset; }
+/* il punto di un professionista: il tondo con l'iniziale; toccato, accanto esce il nome (larghezza e opacità a molla) */
+.fp-pin { position: relative; display: flex; align-items: center; width: max-content; height: 40px; padding: 0; border-radius: 20px; background: var(--c); color: var(--ink); box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0, 0, 0, .28); cursor: pointer; }
+.fp-pin b { flex: none; width: 40px; height: 40px; display: grid; place-items: center; font: 400 18px/1 var(--f-title); font-variation-settings: var(--f-title-var); }
+.fp-pin em { display: flex; flex-direction: column; justify-content: center; max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; font-style: normal; transition: max-width .55s var(--spring-soft), opacity .3s var(--ease-out), padding .55s var(--spring-soft); }
+.fp-pin em strong { font-size: 13.5px; font-weight: 700; line-height: 1.15; }
+.fp-pin em small { font-size: 11.5px; font-weight: 600; opacity: .7; }
+.fp-pin.open em { max-width: 200px; opacity: 1; padding-right: 14px; }
+.fp-map .leaflet-marker-icon { overflow: visible; }
+.prc-w { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prc.mini .prc-f em { display: none; }
+
+/* la barra in basso mentre crei un post da pubblicare: Home e, accanto, «Pubblica» */
+.tabbar.pubm { grid-template-columns: 1fr 2fr; }
+.tabbar.pubm .tab:not([data-tab="home"]):not([data-st="home"]), .tabbar.pubm .tab-ind { display: none; }
+.tabbar.pubm .tab { color: var(--tx2); }
+.tab-pub { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; background: var(--g); color: var(--g-ink); font-size: 16px; font-weight: 600; }
+
+/* ---- LE FOTO DEI PIATTI: nel widget le ultime foto; nella tendina i mesi come card che scorrono (come le schede) ---- */
+.fc-last { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
+.fc-last::-webkit-scrollbar { display: none; }
+.fc-th { position: relative; flex: none; width: 104px; aspect-ratio: 3 / 4; background: var(--s3) center / cover no-repeat; scroll-snap-align: start; }
+.fc-th i { position: absolute; left: 6px; bottom: 6px; height: 22px; padding: 0 8px; border-radius: 11px; display: inline-flex; align-items: center; background: rgba(18, 19, 15, .55); color: #fff; font-style: normal; font-size: 11px; font-weight: 600; }
+.fdeck { position: relative; isolation: isolate; touch-action: pan-y; }
+.fdeck > .fc-m { position: absolute; left: 0; right: 0; top: 0; padding: 16px; background: var(--s2); transform-origin: 50% 100%; transition: transform .85s var(--spring), opacity .45s var(--ease-out); will-change: transform; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+.sheet .deck-ctl .ib { background: var(--s2); }
+.sheet .deck-ctl .ib:disabled { opacity: .35; }
+.sheet .deck-ctl span { min-width: 140px; }
+.fc-mh { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 12px; }
+.fc-mh b { font: 400 21px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); }
+.fc-mh small { font-size: 12.5px; color: var(--tx3); }
+.stk-d.fut b { color: var(--tx3); }
+.fc-d { position: relative; background: var(--s3) center / cover no-repeat; color: #fff; }
+.fc-d b { text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.fc-d i { position: absolute; right: 3px; top: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; display: grid; place-items: center; background: var(--g); color: var(--g-ink); font-style: normal; font-size: 10px; font-weight: 700; }
+.fc-ph { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fc-ph figure { margin: 0; }
+.fc-ph img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; }
+.fc-ph figcaption { margin-top: 4px; font-size: 12.5px; color: var(--tx2); }
+
+/* un pubblicato senza foto: il suo colore e la sua icona, nient'altro */
+.pubc-im.col { color: var(--ink); }
+.pubc-ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(18, 19, 15, .1); }
+.allena .drafts { margin-bottom: 16px; }
+.drafts { margin-bottom: 4px; }
+
+/* l'obiettivo guidato: i passi in alto, le informazioni, l'avviso, il riassunto */
+.ow-steps { display: flex; gap: 6px; margin: -6px 2px 6px; }
+.ow-steps i { flex: 1; height: 5px; border-radius: 3px; background: var(--s3); transition: background .4s; }
+.ow-steps i.on { background: var(--g); }
+.ow-info { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: var(--g-soft); font-size: 14.5px; line-height: 1.45; color: var(--tx); }
+.ow-info svg { flex: none; color: var(--g); margin-top: 1px; }
+.ow-info b { font-weight: 700; }
+.ow-warn { margin: 0 4px; font-size: 14px; line-height: 1.4; color: var(--red); }
+.ow-warn:not(.on) { display: none; }
+.ow-sum { display: flex; flex-direction: column; gap: 6px; padding: 20px; background: var(--m-pranzo); color: var(--ink); }
+.ow-sum .eyebrow { color: var(--ink); opacity: .6; }
+.ow-sum b { font: 400 30px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); }
+.ow-sum-r { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ow-sum-r span { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 14px; background: rgba(18, 19, 15, .1); font-size: 13px; font-weight: 600; }
+
+/* ---- IL QUESTIONARIO: il widget, l'elenco delle parti, una domanda per riquadro ---------------------------------- */
+.qw { display: flex; flex-direction: column; gap: 12px; }
+.qw-why { margin: 0; font-size: 15px; line-height: 1.5; color: var(--tx2); }
+.qw .meter { margin: 0; }
+.qw-n { margin: -4px 2px 0; font-size: 13px; color: var(--tx2); }
+.qw .btn.ghost.center { margin: 0; }
+.qp-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--tx2); font-size: 14px; font-weight: 700; }
+.qp-n.on { background: var(--g); color: var(--g-ink); }
+.qq { display: flex; flex-direction: column; gap: 12px; }
+.qq .title { margin: 0 !important; font-size: 19px; }
+.qq > .sub { margin: -6px 0 0; font-size: 14px; }
+.qq-why { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--tx2); }
+.qq-why svg { flex: none; color: var(--g); margin-top: 1px; }
+.qq .opt { background: var(--s2); }
+.qq .opt.on { background: var(--g-soft); }
+.qq .chip { background: var(--s2); color: var(--tx); }
+.qq .chip.on { background: var(--g); color: var(--g-ink); }
+.qq .seg { background: var(--s2); }
+.qf { display: flex; flex-direction: column; gap: 12px; }
+.qf-r { display: flex; flex-direction: column; gap: 6px; }
+.qf-r b { font-size: 15px; font-weight: 600; }
+.qwk { display: grid; grid-template-columns: 44px repeat(3, 1fr); gap: 6px; align-items: center; }
+.qwk small { font-size: 11.5px; font-weight: 600; color: var(--tx3); text-align: center; }
+.qwk b { font-size: 13.5px; font-weight: 600; }
+.qwk-c { height: 36px; border-radius: 12px; background: var(--s2); transition: background .3s; }
+.qwk-c.on { background: var(--g); }
+
+/* la mappa: + e −, e l'anteprima del professionista toccato (sale dal basso) */
+.fp-zoom { position: absolute; z-index: 500; right: 10px; top: 58px; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--glass); box-shadow: inset 0 0 0 1px var(--hair); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.fp-zoom button { width: 40px; height: 40px; display: grid; place-items: center; color: var(--tx); }
+.fp-zoom button + button { box-shadow: 0 -1px 0 var(--hair); }
+.fp-prev { position: absolute; z-index: 510; left: 10px; right: 60px; bottom: 10px; opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .3s var(--ease-out), transform .55s var(--spring-soft); }
+.fp-prev.on { opacity: 1; transform: none; pointer-events: auto; }
+.fp-prev .prc.mini { width: 100%; background: var(--s1); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.fp-map:has(.fp-prev.on) .fp-map-n { opacity: 0; }
+
+/* ---- LE VALUTAZIONI dei professionisti: le stelle, le opinioni, il voto ------------------------------------------- */
+.stars { display: inline-flex; gap: 1px; }
+.stars i { display: grid; color: var(--s3); font-style: normal; }
+.stars i.on, .stars i.half { color: #e8b04a; }
+.stars i.on svg { fill: currentColor; }
+.stars i.half svg { fill: color-mix(in srgb, currentColor 50%, transparent); }
+.pp-vote { display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; color: var(--tx); }
+.pp-vote b { font-size: 15px; font-weight: 700; }
+.pp-vote small { font-size: 13.5px; color: var(--tx2); }
+.pp-vote.none { margin: 2px 0 0; font-size: 13.5px; color: var(--tx3); }
+.revs { display: flex; flex-direction: column; gap: 8px; }
+.rev { padding: 14px 16px; background: var(--s2); }
+.rev-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rev-h b { font-size: 15px; font-weight: 600; }
+.rev p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--tx2); }
+.vote-st { display: flex; justify-content: center; gap: 6px; margin: 4px 0 6px; }
+.vote-st button { color: var(--s3); transition: color .2s, transform .5s var(--spring); }
+.vote-st button.on { color: #e8b04a; transform: scale(1.08); }
+.vote-st button.on svg { fill: currentColor; }
+
+/* ---- LA SMUSSATURA, SEMPRE --------------------------------------------------------------------------------------
+   L'angolo continuo arriva da shape() (ds.js) su ogni elemento con data-r; finché non è calcolato (o se un riquadro
+   nasce dopo), questi angoli di riserva tengono tutto smussato: mai un tasto o un riquadro a spigoli vivi. */
+.btn, .btn.ghost:not(.edit-w), .link.btn { border-radius: 20px; }
+.opt, .prc, .pk, .rq, .ws, .fs, .vis, .obp, .qa-p, .rev, .ow-info, .ow-sum, .md-it, .pubc, .fc-th, .fc-m, .plan, .stat, .tile, .fld, .input, .pp-albo, .note, .code, .mr-sec, .pp-sec, .block, .meal, .ib { border-radius: 16px; }
+.mr-sec, .pp-sec, .block, .meal, .fc-m { border-radius: 28px; }
+.ib { border-radius: 15px; }

@@ -196,6 +196,10 @@ function shape(el) {
 }
 // chi riscrive l'interno di un elemento col filo (innerHTML) lo perde: lo rimetto
 new MutationObserver((ms) => ms.forEach((m) => { const el = m.target; if (el._st && el._st.parentNode !== el) el.appendChild(el._st); })).observe(document.documentElement, { childList: true, subtree: true });
+// ogni cosa che compare dopo (finestre, pagine, liste ridisegnate) prende subito l'angolo continuo
+(() => { if (typeof MutationObserver === 'undefined') return; const q = new Set(); let on = false;
+  new MutationObserver((ms) => { ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) q.add(n.parentElement || document); })); if (on) return; on = true;
+    requestAnimationFrame(() => { on = false; q.forEach((p) => { if (p.isConnected) sqScan(p); }); q.clear(); }); }).observe(document.documentElement, { childList: true, subtree: true }); })();
 function sqScan(root = document) { $$('[data-r]', root).forEach((el) => { if (!el._sq) { el._sq = true; sqRO.observe(el); } shape(el); }); }
 
 // =============================================================================
@@ -869,6 +873,52 @@ function sheetChatNew(res) {
     onOpen: () => { const i = $('#nc-q'); i.addEventListener('input', () => { const r = $('#nc-res'); r.innerHTML = res(i.value); sqScan(r); }); } });
 }
 
+// LA BARRA IN BASSO MENTRE CREI UN POST (un piatto o uno spunto da pubblicare): restano la Home e, al posto delle
+// altre voci, il tasto «Pubblica» (act lo gestisce la pagina). tabPub(false) la rimette com'era.
+function tabPub(on, act = 'publish', label = 'Pubblica') {
+  const tb = $('#tabbar'); if (!tb) return; let b = $('.tab-pub', tb);
+  if (on && !b) { tb.insertAdjacentHTML('beforeend', `<button type="button" class="tab-pub tap" data-r="20" data-act="${act}">${ic('plus', 20, 2.4)}<span>${esc(label)}</span></button>`); b = $('.tab-pub', tb); sqScan(tb); if (!reduce) b.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: SPRING }); }
+  if (b) { b.dataset.act = act; $('span', b).textContent = label; }
+  if (!on && b) b.remove();
+  tb.classList.toggle('pubm', on);
+}
+
+// I MIEI PUBBLICATI D'ESEMPIO (solo coi dati di prova, una volta sola): tre piatti nella community della Dieta e tre
+// spunti in quella dell'Allenamento, così nel Profilo si vede come funzionano i «Pubblicati»
+(() => {
+  if (NUOVO) return; try { if (localStorage.getItem('livness-seed-pub')) return; } catch { return; }
+  const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } };
+  const pl = ld('livness-piatti', { mine: [], saved: [], posts: [], fav: [] }); pl.mine ||= []; pl.posts ||= [];
+  const D = [
+    ['myd1', 'pranzo', 'Farro, ceci e zucca al forno', 690, 32, ['80 g di farro', '1 barattolo di ceci', '250 g di zucca a cubetti', '1 cucchiaio di olio extravergine', 'Rosmarino']],
+    ['myd2', 'colazione', 'Porridge al cacao e banana', 560, 24, ['70 g di fiocchi d\'avena', '250 ml di latte', '1 banana', '1 cucchiaino di cacao amaro', '10 g di noci']],
+    ['myd3', 'cena', 'Salmone, patate e fagiolini', 720, 41, ['150 g di salmone', '250 g di patate', '200 g di fagiolini', '1 cucchiaio di olio extravergine', 'Limone']],
+  ];
+  D.forEach(([id, slot, name, kcal, prot, ing], i) => { if (!pl.mine.some((x) => x.id === id)) pl.mine.push({ id, slot, name, kcal, prot, min: 20, ing, how: 'Semplice, come piace a me.' });
+    if (!pl.posts.some((x) => x.from === id)) pl.posts.push({ id: `mypost${i + 1}`, from: id, slot, name, kcal, prot, min: 20, ing, how: 'Semplice, come piace a me.', photo: null, saves: [12, 7, 21][i] }); });
+  localStorage.setItem('livness-piatti', JSON.stringify(pl));
+  const pa = ld('livness-all-community', { fav: [], mine: [], hide: [] }); pa.mine ||= [];
+  const A = [
+    { id: 'mytp1', type: 'allenamento', title: 'Total body da 30 minuti', text: 'Per i giorni pieni: tre giri, poche pause, tutto il corpo.', c: 2, stars: 9, photo: null, sport: 'palestra', items: [['Squat', 3, '12', 60], ['Piegamenti', 3, '10', 60], ['Rematore con manubrio', 3, '12', 60], ['Plank', 3, '40 secondi', 45]] },
+    { id: 'mytp2', type: 'esecuzione', title: 'Stacco rumeno', exercise: 'Stacco rumeno', text: 'La schiena resta dritta, si spinge il bacino indietro.', c: 5, stars: 14, photo: null, tips: ['Schiena neutra dall\'inizio alla fine', 'Il bilanciere scivola lungo le gambe', 'Spingi il bacino indietro, non scendere col busto'] },
+    { id: 'mytp3', type: 'percorso', title: 'Le colline di Fiesole', text: 'Partenza da San Domenico, vista su Firenze a metà strada.', c: 3, stars: 6, photo: null, place: 'San Domenico → Fiesole', km: 8.4, dplus: 320, route: null, dur: '2 h', sport: 'escursione', seed: 11 },
+  ];
+  A.forEach((p) => { if (!pa.mine.some((x) => x.id === p.id)) pa.mine.push(p); });
+  localStorage.setItem('livness-all-community', JSON.stringify(pa)); localStorage.setItem('livness-seed-pub', '1');
+})();
+
+// IL QUESTIONARIO — si compila una volta sola (nel Profilo e nelle Impostazioni) e vale per tutti: per i
+// professionisti che ti seguiranno (non lo rifai ogni volta) e per l'app, che dà consigli più mirati.
+// Otto parti; le risposte stanno in «livness-questionario» = { a: { id: valore }, done: { parte: true } }.
+const QPARTS = [{"id":"chi","title":"Chi sei e che cosa vuoi ottenere","sub":"Obiettivo, motivazione, tempi","minutes":2,"questions":[{"id":"peso_stabile","type":"single","label":"Negli ultimi anni il tuo peso è stato…","options":["Stabile","In salita","In discesa","Su e giù"]},{"id":"obiettivo","type":"single","label":"Cosa vuoi ottenere?","options":["Mettere massa","Definirmi","Mantenere","Stare meglio in generale","Altro"],"other":true,"why":"Decide calorie e allenamento di partenza."},{"id":"perche_ora","type":"text","label":"Perché proprio adesso?","placeholder":"Quello che ti ha fatto decidere"},{"id":"orizzonte","type":"single","label":"In quanto tempo ti piacerebbe vedere risultati?","options":["3 mesi","6 mesi","1 anno","Senza fretta"]}]},{"id":"salute","title":"Salute e cose da tenere d'occhio","sub":"Si può saltare · dati sensibili","minutes":3,"sensitive":true,"questions":[{"id":"disturbi","type":"multi","label":"Hai qualcuno di questi disturbi?","options":["Acidità","Reflusso","Digestione lenta","Intestino irregolare","Mal di testa","Nessuno"],"none":"Nessuno","other":true,"skip":true},{"id":"dolori","type":"multi","label":"Dolori o limitazioni?","options":["Collo","Schiena","Spalle","Ginocchia","Polsi","Nessuno"],"none":"Nessuno","other":true,"skip":true,"why":"L'allenatore evita gli esercizi che li peggiorano."},{"id":"dolori_dettagli","type":"text","label":"Da quanto, quando peggiorano, cosa dicono i medici","showIf":{"q":"dolori","notIn":["Nessuno"]}},{"id":"allergie","type":"multi","label":"Allergie e intolleranze","options":["Lattosio","Glutine","Frutta a guscio","Uova","Pesce","Nessuna"],"none":"Nessuna","other":true,"why":"Sono sempre rispettate, senza eccezioni."},{"id":"farmaci","type":"text","label":"Farmaci o integratori che prendi","placeholder":"Anche nessuno","skip":true},{"id":"giorni_no","type":"scale","label":"Ti capitano giorni \"no\", in cui tutto pesa?","min":1,"max":5,"labels":["Mai","Spesso"],"skip":true}]},{"id":"cibo","title":"Cosa mangi e cosa no","sub":"Regime, gusti, limiti","minutes":3,"questions":[{"id":"regime","type":"single","label":"Come mangi?","options":["Onnivoro","Vegetariano","Vegano","Sto passando al vegetariano","Altro"],"other":true},{"id":"uova","type":"single","label":"Uova?","options":["Sì","No"],"showIf":{"q":"regime","in":["Vegetariano","Sto passando al vegetariano"]}},{"id":"pesce","type":"single","label":"Pesce?","options":["Sì","No"],"showIf":{"q":"regime","in":["Vegetariano","Sto passando al vegetariano"]}},{"id":"frequenze","type":"freq","label":"Quanto spesso li mangeresti?","sub":"1 = mai · 5 = spesso","items":["Latticini","Carne rossa","Dolci","Fritti"],"labels":["Mai","Spesso"]},{"id":"amati","type":"multi","label":"Cibi che ami","options":["Ceci","Uova","Yogurt greco","Pasta","Riso","Banana","Tofu"],"other":true},{"id":"da_imparare","type":"multi","label":"Non ti piacciono, ma vorresti imparare a mangiarli","options":["Pesce","Verdure cotte","Legumi","Tofu"],"other":true,"why":"Il piano te li propone in preparazioni facili."},{"id":"mai","type":"text","label":"Cosa non vuoi assolutamente"},{"id":"pesare","type":"scale","label":"Ti va di pesare il cibo?","sub":"1 = mi pesa, non lo faccio mai · 5 = lo faccio sempre, non mi pesa","min":1,"max":5,"labels":["Mai, mi pesa","Sempre, senza fatica"]}]},{"id":"giornata","title":"Giornata, sonno ed energia","sub":"Impegni, orari, come ti senti","minutes":2,"questions":[{"id":"impegni","type":"week","label":"Quando sei impegnato?","sub":"Tocca mattina, pomeriggio o sera","why":"Riempie il calendario e la settimana tipo."},{"id":"sveglia","type":"time","label":"Sveglia nei giorni di impegno"},{"id":"sveglia_libero","type":"time","label":"Sveglia nei giorni liberi"},{"id":"sonno","type":"single","label":"Quante ore dormi?","options":["Meno di 6","6–7","7–8","Più di 8"]},{"id":"energia","type":"scale","label":"La tua energia di solito","min":1,"max":5,"labels":["Scarica","Carica"]},{"id":"energia_cala","type":"single","label":"Quando cala di più?","options":["Mattina","Dopo pranzo","Pomeriggio","Sera"],"showIf":{"q":"energia","in":[1,2,3]}}]},{"id":"cucina","title":"Cucina, spesa e budget","sub":"Tempo, attrezzi, quanto spendi","minutes":2,"questions":[{"id":"attrezzi","type":"multi","label":"Cosa hai in cucina?","options":["Forno","Microonde","Frullatore","Freezer grande","Freezer piccolo","Friggitrice ad aria"]},{"id":"tempo_cucina","type":"single","label":"Quanto tempo puoi cucinare al massimo?","options":["10 minuti","20 minuti","30 minuti","Anche di più"]},{"id":"batch","type":"scale","label":"Cucini in quantità per più giorni?","min":1,"max":5,"labels":["Mai","Sempre"]},{"id":"pranzo_fuori","type":"single","label":"Il pranzo lo porti da casa?","options":["Sì, freddo","Sì, da scaldare","No, mensa","Dipende"]},{"id":"budget","type":"number","label":"Budget per la spesa","unit":"€ al mese","min":0,"max":2000,"skip":true}]},{"id":"allenamento","title":"Allenamento","sub":"Dove, quando, esperienza","minutes":2,"questions":[{"id":"dove","type":"multi","label":"Dove ti alleni, o dove ti piacerebbe allenarti?","sub":"Puoi sceglierne più di uno","options":["Palestra","Casa","All'aperto","Piscina","Campo sportivo","Studio (pilates, yoga)","Non ancora"],"none":"Non ancora","other":true},{"id":"sport","type":"multi","label":"Che sport fai, o ti piacerebbe fare?","sub":"Puoi sceglierne più di uno","options":["Corsa","Nuoto","Bici","Calcio","Tennis o padel","Pilates o yoga","Arti marziali","Nessuno"],"none":"Nessuno","other":true,"why":"Il trainer lo mette nella settimana insieme alla palestra."},{"id":"giorni","type":"number","label":"Quanti giorni a settimana, realisticamente?","unit":"giorni","min":1,"max":7},{"id":"orario","type":"single","label":"Orario preferito","options":["Mattina presto","Pausa pranzo","Pomeriggio","Sera"]},{"id":"esperienza","type":"single","label":"Esperienza","options":["Principiante","Ho già fatto qualcosa","Mi alleno da anni"]},{"id":"odiati","type":"text","label":"Esercizi che odi o che ti fanno male"},{"id":"cosa_non_andava","type":"multi","label":"Cosa non funzionava nelle schede di prima?","options":["Troppo pesanti","Sempre a cedimento","Troppo lunghe","Noiose","Niente"],"none":"Niente","other":true}]},{"id":"piani","title":"I piani che hai già provato","sub":"Cosa ha funzionato e cosa no","minutes":1,"questions":[{"id":"professionisti","type":"single","label":"Sei già stato seguito?","options":["Sì, da un nutrizionista","Sì, da un trainer","Da entrambi","No"]},{"id":"cosa_funzionava","type":"text","label":"Cosa funzionava e perché hai smesso","showIf":{"q":"professionisti","notIn":["No"]}}]},{"id":"misure","title":"Quando partire","sub":"La data di inizio","minutes":1,"questions":[{"id":"inizio","type":"date","label":"Quando vuoi iniziare?"}]}];
+const qLoad = () => { try { return JSON.parse(localStorage.getItem('livness-questionario') || 'null') || { a: {}, done: {} }; } catch { return { a: {}, done: {} }; } };
+const qSave = (q) => { try { localStorage.setItem('livness-questionario', JSON.stringify(q)); } catch {} };
+const qShow = (qq, a) => { const c = qq.showIf; if (!c) return true; const v = a[c.q]; const arr = Array.isArray(v) ? v : v == null ? [] : [v]; if (c.in) return arr.some((x) => c.in.includes(x)); if (c.notIn) return arr.length && !arr.every((x) => c.notIn.includes(x)); return true; };
+const qDoneN = (q = qLoad()) => QPARTS.filter((p) => q.done[p.id]).length;
+const qComplete = (q = qLoad()) => qDoneN(q) === QPARTS.length;
+// le risposte in chiaro (per lo Studio e per il riassunto)
+const qVal = (qq, v) => (v == null || v === '' || (Array.isArray(v) && !v.length) ? null : qq.type === 'week' ? `${Object.keys(v).length} momenti` : qq.type === 'freq' ? Object.entries(v).map(([k, x]) => `${k} ${x}/5`).join(' · ') : Array.isArray(v) ? v.join(', ') : qq.type === 'scale' ? `${v} di 5` : String(v));
+
 // L'ANTEPRIMA DEL TUO PROFILO — la pagina pubblica com'è, ma tua: l'occhio in alto resta acceso (lo ritocchi per
 // uscire), accanto l'omino apre la modifica del profilo; il nome si cambia toccandolo, le foto si spostano tenendole
 // premute e trascinandole. La pagina che apre l'anteprima mette in PPSELF cosa fare: { acts, onName, onOrder, restore }.
@@ -913,21 +963,30 @@ function galDrag(box, onOrder) {
   box.addEventListener('touchmove', (e) => { if (st?.on) e.preventDefault(); }, { passive: false });
   box.addEventListener('contextmenu', (e) => e.preventDefault());
 }
+// tenendo premuto un pubblicato: aprirlo, condividerlo; se è tuo (nel Profilo) anche toglierlo dalla community
+holdMenu('.pubc', (el) => { const mine = Boolean(el.closest('.me-part')); return [{ i: 'expand', t: 'Apri', act: 'pubcOpen', data: { h: el.getAttribute('href') } }, { i: 'share', t: 'Condividi', act: 'pubcShare', data: { t: el.querySelector('b')?.textContent || '' } }, ...(mine ? [{ i: 'trash', t: 'Togli dalla community', s: 'Resta tra i tuoi creati', act: 'pubcDel', data: { h: el.getAttribute('href') }, danger: true }] : [])]; });
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#peek [data-act="pubcOpen"], #peek [data-act="pubcShare"]'); if (!el) return;
+  if (el.dataset.act === 'pubcOpen') { location.href = el.dataset.h; return; }
+  const text = `${el.dataset.t} · su LIVnESS`; (navigator.share ? navigator.share({ text }) : navigator.clipboard?.writeText(text).then(() => toast('Copiato'))).catch?.(() => {});
+});
 // I PUBBLICATI — non una lista: schede con l'immagine (il piatto sul colore del suo pasto, la foto dell'allenamento),
 // divise per community (Tutti · Dieta · Allenamento). posts = [titolo, 'Dieta'|'Allenamento', link, slot o tipo?]
 const POST_SLOT = { 'c-1': 'colazione', 'c-2': 'pranzo', 'c-3': 'cena', 'c-4': 'colazione', 'c-5': 'cena', 'c-6': 'spuntino', 'c-7': 'pranzo' };
 const POST_TYPE = { t1: 'percorso', t2: 'allenamento', t3: 'esecuzione', t4: 'percorso', t5: 'allenamento', t6: 'esecuzione', t7: 'percorso', t8: 'allenamento' };
 const TYPE_IMG = { percorso: 'percorsi', allenamento: 'allenamenti', esecuzione: 'esecuzioni' };
 const TYPE_LAB = { percorso: 'Percorso', allenamento: 'Allenamento', esecuzione: 'Esecuzione' };
-function postInfo([t, w, href, kind]) {
+function postInfo([t, w, href, kind, ex = {}]) {
   const id = (/#post=([\w-]+)/.exec(href) || [])[1] || '';
+  if (true) { const sl = kind || POST_SLOT[id] || 'pranzo'; const ty = kind || POST_TYPE[id] || 'allenamento'; const diet = w === 'Dieta';
+    return { t, w, href, img: ex.photo || null, c: ex.c ? (String(ex.c).startsWith('var(') ? ex.c : `var(--sc-${ex.c})`) : diet ? `var(--m-${baseSlot(sl)})` : 'var(--sc-4)', lab: diet ? sl.charAt(0).toUpperCase() + sl.slice(1).replace(/\d+$/, '') : (TYPE_LAB[ty] || 'Allenamento'), ic: diet ? 'leaf' : ({ percorso: 'route', esecuzione: 'video' }[ty] || 'dumbbell') }; }
   if (w === 'Dieta') { const sl = kind || POST_SLOT[id] || 'pranzo'; return { t, w, href, img: `immagini/piatti/${sl === 'spuntino' ? 'spuntino_01_intreccio' : sl}.png`, c: `var(--m-${sl})`, lab: sl.charAt(0).toUpperCase() + sl.slice(1), plate: true }; }
   const ty = kind || POST_TYPE[id] || 'allenamento'; return { t, w, href, img: `immagini/foto allenamento/${TYPE_IMG[ty] || 'allenamenti'}.png`, c: 'var(--s3)', lab: TYPE_LAB[ty] || 'Allenamento', plate: false };
 }
 const PUBK = { k: 'Tutti' };
 function pubCards(posts) {
   const list = posts.map(postInfo).filter((x) => PUBK.k === 'Tutti' || x.w === PUBK.k);
-  return list.map((x) => `<a class="pubc tap tap-soft" data-r="16" href="${x.href.replace('#', `${location.search}#`)}"><span class="pubc-im ${x.plate ? 'plate' : ''}" style="--c:${x.c}">${x.plate ? `<img src="${x.img}" alt="" loading="lazy">` : `<img class="cover" src="${encodeURI(x.img)}" alt="" loading="lazy">`}<i>${ic(x.w === 'Dieta' ? 'leaf' : 'pulse', 13, 2.2)}${x.lab}</i></span><b>${esc(x.t)}</b></a>`).join('');
+  return list.map((x) => `<a class="pubc tap tap-soft" data-r="16" href="${x.href.replace('#', `${location.search}#`)}"><span class="pubc-im ${x.img ? '' : 'col'}" style="--c:${x.c}">${x.img ? `<img class="cover" src="${x.img}" alt="" loading="lazy">` : `<span class="pubc-ic">${ic(x.ic, 26, 1.8)}</span>`}<i>${x.lab}</i></span><b>${esc(x.t)}</b></a>`).join('');
 }
 function pubHTML(posts, empty) {
   PUBK.k = 'Tutti'; const n = (w) => posts.filter((x) => x[1] === w).length; const both = n('Dieta') && n('Allenamento');
@@ -956,22 +1015,22 @@ const PRO_REQ_KEY = 'livness-richieste-pro';
 const PRO_WD = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 // senza i dati di prova ci sono solo i professionisti veri (chi ha creato il suo studio)
 const PROS0 = NUOVO ? [] : [
-  { n: 'Giulia Rossi', geo: [43.7731, 11.2486], tag: 'giulia.rossi', tipo: 'Nutrizionista', c: 'var(--m-pranzo)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5], dal: '09:00', al: '18:00', durata: 30, prima: 60,
+  { n: 'Giulia Rossi', geo: [43.7731, 11.2486], voto: 4.9, op: 36, rev: [["Martina B.", 5, "Piani semplici e una spesa che finalmente riesco a fare. In tre mesi ho cambiato abitudini, non solo peso."], ["Luca C.", 5, "Precisa e sempre presente in chat. Mi ha aiutato a mettere massa senza stravolgere la mia giornata."], ["Sara L.", 4, "Brava e paziente. Avrei voluto un controllo in più a metà mese."]], tag: 'giulia.rossi', tipo: 'Nutrizionista', c: 'var(--m-pranzo)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5], dal: '09:00', al: '18:00', durata: 30, prima: 60,
     albo: 'Biologa nutrizionista · Ordine dei Biologi', bio: 'Mi occupo di alimentazione per chi vuole stare meglio senza rinunce: piani semplici, spesa compresa, e un controllo ogni mese.', spec: ['Dimagrimento', 'Sport', 'Intolleranze'],
     pk: [{ t: 'Prima visita', s: "Un'ora: storia, abitudini, obiettivi", p: 70 }, { t: 'Percorso di 3 mesi', s: 'Dieta su misura, spesa, un controllo al mese, chat', p: 240 }, { t: 'Controllo', s: 'Mezz\'ora, con le misure', p: 40 }] },
-  { n: 'Marco Bianchi', geo: [43.7792, 11.2710], tag: 'marco.bianchi', tipo: 'Personal trainer', c: 'var(--sc-2)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '07:00', al: '21:00', durata: 60, prima: 60,
+  { n: 'Marco Bianchi', geo: [43.7792, 11.2710], voto: 4.8, op: 25, rev: [["Andrea G.", 5, "Le correzioni dai video sono oro: in un mese corro meglio e senza dolori."], ["Elena R.", 5, "Schede brevi, fatte bene, che stanno davvero nella mia settimana."]], tag: 'marco.bianchi', tipo: 'Personal trainer', c: 'var(--sc-2)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '07:00', al: '21:00', durata: 60, prima: 60,
     albo: 'Laurea in Scienze motorie · istruttore certificato', bio: 'Corsa, forza e mobilità: allenamenti brevi e fatti bene, che stanno nella tua settimana. Correggo la tecnica dai video che mi mandi.', spec: ['Corsa', 'Forza', 'Sport'],
     pk: [{ t: 'Lezione singola', s: "Un'ora in palestra o all'aperto", p: 45 }, { t: 'Scheda su misura', s: '4 settimane, con le correzioni in chat', p: 60 }, { t: '10 lezioni', s: 'Da usare in due mesi', p: 400 }] },
-  { n: 'Elena Conti', geo: [41.9028, 12.4964], tag: 'elena.nutri', tipo: 'Nutrizionista', c: 'var(--m-colazione)', citta: 'Roma', dove: ['Online'], giorni: [1, 3, 5], dal: '14:00', al: '20:00', durata: 30, prima: 60,
+  { n: 'Elena Conti', geo: [41.9028, 12.4964], voto: 4.7, op: 25, rev: [["Chiara F.", 5, "Perfetta per chi fa tanto sport: finalmente recupero bene."], ["Paolo M.", 4, "Tutto online e funziona, anche con orari strani."]], tag: 'elena.nutri', tipo: 'Nutrizionista', c: 'var(--m-colazione)', citta: 'Roma', dove: ['Online'], giorni: [1, 3, 5], dal: '14:00', al: '20:00', durata: 30, prima: 60,
     albo: 'Dietista · Albo dei Dietisti', bio: 'Nutrizione per lo sport e per chi si allena tanto: energia giusta prima, durante e dopo. Lavoro solo online, ovunque tu sia.', spec: ['Sport', 'Massa muscolare', 'Benessere'],
     pk: [{ t: 'Prima visita online', s: "Un'ora in videochiamata", p: 60 }, { t: 'Percorso di 2 mesi', s: 'Piano, due controlli, chat', p: 150 }] },
-  { n: 'Davide Sala', geo: [45.4720, 9.1890], tag: 'davide.sala', tipo: 'Personal trainer', c: 'var(--sc-4)', citta: 'Milano', dove: ['Studio'], giorni: [1, 2, 3, 4, 5], dal: '06:30', al: '20:00', durata: 60, prima: 45,
+  { n: 'Davide Sala', geo: [43.7650, 11.2790], voto: 4.6, op: 25, rev: [["Davide C.", 5, "Parte dalle basi e misura tutto: si vede il progresso."], ["Giorgia T.", 4, "Esigente, ma è quello che cercavo."]], tag: 'davide.sala', tipo: 'Personal trainer', c: 'var(--sc-4)', citta: 'Firenze', dove: ['Studio'], giorni: [1, 2, 3, 4, 5], dal: '06:30', al: '20:00', durata: 60, prima: 45,
     albo: 'Laurea magistrale in Scienze motorie', bio: 'Forza e ricomposizione corporea. Si parte dai movimenti di base e si cresce un passo alla volta, misurando tutto.', spec: ['Forza', 'Dimagrimento', 'Massa muscolare'],
     pk: [{ t: 'Prova', s: '45 minuti, per conoscersi', p: 0 }, { t: 'Mese di allenamento', s: '8 lezioni e la scheda per i giorni da solo', p: 320 }] },
-  { n: 'Francesca Neri', geo: [44.4949, 11.3426], tag: 'francesca.dietista', tipo: 'Nutrizionista', c: 'var(--m-cena)', citta: 'Bologna', dove: ['Studio', 'Online'], giorni: [2, 3, 4], dal: '09:00', al: '17:00', durata: 45, prima: 60,
+  { n: 'Francesca Neri', geo: [43.7905, 11.2235], voto: 4.9, op: 25, rev: [["Sofia B.", 5, "In gravidanza mi ha seguita con una cura incredibile."], ["Elisa F.", 5, "Ha risolto le mie intolleranze con ricette buone davvero."]], tag: 'francesca.dietista', tipo: 'Nutrizionista', c: 'var(--m-cena)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [2, 3, 4], dal: '09:00', al: '17:00', durata: 45, prima: 60,
     albo: 'Dietista · Albo dei Dietisti', bio: 'Gravidanza, allattamento, intolleranze: piani su misura e tanta pazienza. Ti aiuto anche con la spesa e le ricette di famiglia.', spec: ['Gravidanza', 'Intolleranze', 'Benessere'],
     pk: [{ t: 'Prima visita', s: 'Un\'ora, anche online', p: 80 }, { t: 'Controllo', s: '45 minuti', p: 50 }] },
-  { n: 'Luca Ferrara', geo: [45.0703, 7.6869], tag: 'luca.ferrara', tipo: 'Nutrizionista e trainer', c: 'var(--m-spuntino)', citta: 'Torino', dove: ['Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '08:00', al: '19:00', durata: 45, prima: 60,
+  { n: 'Luca Ferrara', geo: [45.0703, 7.6869], voto: 4.5, op: 25, rev: [["Andrea C.", 5, "Dieta e scheda che si parlano: comodissimo."], ["Marta F.", 4, "Bravo, a volte risponde un po' tardi."]], tag: 'luca.ferrara', tipo: 'Nutrizionista e trainer', c: 'var(--m-spuntino)', citta: 'Torino', dove: ['Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '08:00', al: '19:00', durata: 45, prima: 60,
     albo: 'Biologo nutrizionista e istruttore', bio: 'Dieta e allenamento insieme, da una persona sola: un piano che si parla, per chi vuole mettere massa o correre di più.', spec: ['Massa muscolare', 'Sport', 'Corsa'],
     pk: [{ t: 'Dieta e scheda', s: 'Un mese, con un controllo a metà', p: 120 }, { t: 'Percorso di 3 mesi', s: 'Dieta, schede, tre controlli, chat', p: 320 }] },
 ];
@@ -1004,7 +1063,13 @@ const proReqs = () => { try { return JSON.parse(localStorage.getItem(PRO_REQ_KEY
 const proReqOf = (tag) => proReqs().find((r) => r.tag === tag && r.st !== 'ritirata');
 const proFirst = (p) => p.n.split(' ')[0];
 // la pagina pubblica: self = il professionista che si guarda dallo Studio (niente tasti, una nota)
+// le valutazioni: le stelle, la media e le opinioni di chi è stato seguito; chi ti segue lo puoi valutare tu
+const PRO_VOTI = 'livness-voti'; let PVOTE = 0;
+const myVote = (tag) => { try { return JSON.parse(localStorage.getItem(PRO_VOTI) || '{}')[tag] || null; } catch { return null; } };
+const starsHTML = (v, size = 14) => `<span class="stars" aria-label="${String(v).replace('.', ',')} su 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${v >= i - 0.25 ? 'on' : v >= i - 0.75 ? 'half' : ''}">${ic('star', size, 2)}</i>`).join('')}</span>`;
+function proRating(p) { const mv = myVote(p.tag); const rev = [...(mv ? [['Tu', mv.v, mv.t || '']] : []), ...(p.rev || [])]; const n = (p.op || 0) + (mv ? 1 : 0); const v = n ? ((p.voto || 0) * (p.op || 0) + (mv ? mv.v : 0)) / n : 0; return { v: Math.round(v * 10) / 10, n, rev }; }
 function proPageHTML(p, self = false) {
+  const R = proRating(p); const canVote = !self && myPros().includes(p.n);
   const req = !self && proReqOf(p.tag); const mine = !self && myPros().includes(p.n);
   const chatHref = `profilo.html${location.search}#chat=${encodeURIComponent(p.n)}`;
   const acts = self ? `<p class="pp-note">Così ti vedono i clienti${PPSELF ? ` · tocca il nome per cambiarlo${(p.gallery || []).length > 1 ? ', tieni premuta una foto per spostarla' : ''}` : ''}</p>`
@@ -1014,10 +1079,14 @@ function proPageHTML(p, self = false) {
   const info = (i, t, s2) => `<div class="prow"><span class="pico">${ic(i, 19, 2)}</span><span class="grow"><b>${t}</b><small>${esc(s2)}</small></span></div>`;
   const edit = self && Boolean(PPSELF);
   return `<header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}${ppName(p.n, edit)}<p class="pp-tag">@${esc(p.tag)}</p>
+      ${R.n ? `<button type="button" class="pp-vote tap" data-act="proRev" data-tag="${esc(p.tag)}">${starsHTML(R.v, 15)}<b>${String(R.v).replace('.', ',')}</b><small>${R.n} opinioni</small></button>` : '<p class="pp-vote none">Ancora nessuna opinione</p>'}
       <div class="pp-chips"><span class="tagc">${ic(p.k === 'pt' ? 'dumbbell' : 'leaf', 14, 2)}${esc(p.tipo)}</span><span class="tagc n">${ic(p.dove?.includes('Studio') ? 'pin' : 'video', 14, 2)}${esc(proWhere(p))}</span></div>${acts}</header>
     ${gal.length ? `<section class="pp-sec"><div class="pp-gal ${self && PPSELF ? 'movable' : ''}" id="pp-gal">${gal.map((g, i) => `<span class="pp-ph" data-gi="${i}" style="background-image:url(${g.src})"></span>`).join('')}</div></section>` : ''}
     <section class="pp-sec"><h3 class="title">Chi sono</h3><p class="pp-bio">${esc(p.bio || 'Presto due righe su di me.')}</p>${p.spec?.length ? `<div class="pf-tags">${p.spec.map((x) => `<span class="tagc">${esc(x)}</span>`).join('')}</div>` : ''}${p.albo ? `<p class="pp-albo">${ic('shield', 16, 2)}<span>${esc(p.albo)}<small>Titolo verificato da LIVnESS</small></span></p>` : ''}</section>
     ${p.pk?.length ? `<section class="pp-sec"><h3 class="title">Pacchetti</h3><div class="pkl">${p.pk.map((k, i) => `<${self ? 'div' : 'button type="button"'} class="pk ${self ? '' : 'tap tap-soft'}" data-r="16" ${self ? '' : `data-act="proAsk" data-tag="${esc(p.tag)}" data-k="${i}"`}><span class="grow"><b>${esc(k.t)}</b><small>${esc(k.s)}</small></span><span class="pk-p num">${fmtEur(k.p)}</span></${self ? 'div' : 'button'}>`).join('')}</div><p class="pp-small">Il pagamento si concorda con ${self ? 'te' : esc(proFirst(p))} quando la richiesta è accettata.</p></section>` : ''}
+    <section class="pp-sec" id="pp-rev"><div class="pubs-h"><h3 class="title">Le opinioni</h3>${R.n ? `<span class="pubs-n">${String(R.v).replace('.', ',')} · ${R.n}</span>` : ''}</div>
+      ${R.rev.length ? `<div class="revs">${R.rev.slice(0, 3).map(([n, v, t]) => `<div class="rev" data-r="16"><div class="rev-h"><b>${esc(n)}</b>${starsHTML(v, 12)}</div>${t ? `<p>${esc(t)}</p>` : ''}</div>`).join('')}</div>` : '<p class="pub-none">Le opinioni arrivano da chi è stato seguito.</p>'}
+      ${canVote ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="proVote" data-tag="${esc(p.tag)}" style="margin-top:12px">${ic('star', 18, 2)}${myVote(p.tag) ? 'Cambia la tua opinione' : `Valuta ${esc(proFirst(p))}`}</button>` : ''}</section>
     <section class="pp-sec"><h3 class="title">Dove e quando</h3><div class="plist">${info('pin', 'Dove', proWhere(p))}${info('clock', 'Quando', proWhen(p))}${info('calendar', 'Le visite', `${p.durata} minuti · la prima ${p.prima}`)}</div></section>`;
 }
 function openPro(p, self = false) { ppMount(proPageHTML(p, self)); if (self && PPSELF) ppSelfOn(); }
@@ -1044,11 +1113,17 @@ function proChatSay(n, t) { let ch = {}; try { ch = JSON.parse(localStorage.getI
   ch[n] ||= { role: p?.tipo || '', c: p?.c || 'var(--g-soft)', msgs: [], unread: 0 }; ch[n].msgs.push({ me: true, t, at: new Date().toTimeString().slice(0, 5) }); try { localStorage.setItem('livness-chat', JSON.stringify(ch)); } catch {} }
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act="ppClose"], [data-act="ppFollow"], [data-act="person"], [data-act^="pro"]'); if (!el) return;
-  const a = el.dataset.act; if (a.startsWith('pro') && !['proAsk', 'proPk', 'proSend', 'proUndo', 'proMine'].includes(a)) return;
+  const a = el.dataset.act; if (a.startsWith('pro') && !['proAsk', 'proPk', 'proSend', 'proUndo', 'proMine', 'proRev', 'proVote', 'proStar', 'proVoteOk'].includes(a)) return;
   e.stopPropagation();
   if (a === 'ppClose') { navBack(closePerson); return; }
   if (a === 'person') { openPerson(el.dataset.n); return; }
   if (a === 'proAsk') { const p = proFind(el.dataset.tag); if (p) sheetProAsk(p, Number(el.dataset.k || 0)); return; }
+  if (a === 'proRev') { $('#pp-rev')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; }
+  if (a === 'proVote') { const p = proFind(el.dataset.tag); if (!p) return; const mv = myVote(p.tag); PVOTE = mv?.v || 0;
+    openSheet({ title: `Valuta ${esc(proFirst(p))}`, sub: 'La tua opinione aiuta chi cerca un professionista', body: `<div class="vote-st" id="vote-st">${[1, 2, 3, 4, 5].map((i) => `<button type="button" class="tap ${i <= PVOTE ? 'on' : ''}" data-act="proStar" data-v="${i}" aria-label="${i} stelle">${ic('star', 34, 1.8)}</button>`).join('')}</div>
+      <textarea class="input" id="vote-t" rows="3" maxlength="300" placeholder="Com'è andata? (facoltativo)">${esc(mv?.t || '')}</textarea><button type="button" class="btn green block tap" data-r="20" data-act="proVoteOk" data-tag="${esc(p.tag)}">Pubblica l'opinione</button>` }); return; }
+  if (a === 'proStar') { PVOTE = Number(el.dataset.v); $$('#vote-st button').forEach((b, i) => b.classList.toggle('on', i < PVOTE)); navigator.vibrate?.(6); return; }
+  if (a === 'proVoteOk') { if (!PVOTE) { toast('Scegli le stelle'); return; } let all = {}; try { all = JSON.parse(localStorage.getItem(PRO_VOTI) || '{}'); } catch {} all[el.dataset.tag] = { v: PVOTE, t: ($('#vote-t')?.value || '').trim() }; try { localStorage.setItem(PRO_VOTI, JSON.stringify(all)); } catch {} closeSheet(); const p = proFind(el.dataset.tag); if (p && $('#pp')?.classList.contains('on')) openPro(p); toast('Grazie: la tua opinione è pubblicata'); return; }
   if (a === 'proMine') { const p = proFind(el.dataset.tag); toast(`${p ? p.n : 'Ti segue'} ti segue già · scrivi in chat`); return; }
   if (a === 'proPk') { $$('#pk-opts .opt').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); return; }
   if (a === 'proSend' || a === 'proUndo') {

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011600">
+<link rel="stylesheet" href="ds.css?v=2612021400">
 <style>
 /* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
 html.mia #pasti-seg { display: none; }
@@ -145,6 +145,14 @@ html.mia #pasti-seg { display: none; }
       </button>
       <div class="block-b"><div class="block-in" id="ob-list"></div></div>
     </section>
+    <section class="block closed rise" style="--d:8" data-r="30" id="fotocal">
+      <button type="button" class="block-h" data-fold="fotocal" aria-expanded="false">
+        <span class="sec-ic solo"><span class="in" data-ic="camera"></span></span>
+        <span class="grow"><h2 class="title">Le foto dei piatti</h2><p class="sub" id="fc-sub"></p></span>
+        <span class="chev" data-ic="chevD"></span>
+      </button>
+      <div class="block-b"><div class="block-in" id="fc-list"></div></div>
+    </section>
     <button type="button" class="btn ghost edit-w tap" data-act="editW" id="edit-w"><span class="ic" data-ic="grid"></span>Modifica widget</button>
   </section>
 
@@ -171,7 +179,7 @@ html.mia #pasti-seg { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011600"></script>
+<script src="ds.js?v=2612021400"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -209,7 +217,7 @@ const S = {
   ing: new Set(), // ingredienti spuntati: «pasto:numero»
   changes: [], // i cambi «ogni …»: { wd, slot, from, to }
   wd: TODAY_WD, // il giorno che stai guardando nella fila della settimana
-  widgets: [{ key: 'regole', on: true }, { key: 'obiettivi', on: true }],
+  widgets: [{ key: 'regole', on: true }, { key: 'obiettivi', on: true }, { key: 'foto', on: true }],
 };
 // Chi ha appena iniziato non ha una dieta finché non la crea (VUOTA). Con la sua dieta (MIA_DIETA)
 // pasti, orari e obiettivi vengono da lì; ogni giorno ha gli stessi piatti, poi li cambia lui.
@@ -231,6 +239,7 @@ function saveDay() { try { const d = dayStore(); d.meals = Object.fromEntries(S.
 const WIDGETS = {
   regole: { el: '#regole', label: 'Regole del giorno', sub: 'Le 5 regole del piano' },
   obiettivi: { el: '#obiettivi', label: 'Obiettivi del piano', sub: 'Calorie, proteine, acqua' },
+  foto: { el: '#fotocal', label: 'Le foto dei piatti', sub: 'Un calendario con i piatti che hai fotografato' },
 };
 const GOALS = [
   { t: 'Calorie', s: '3.150 nei giorni di allenamento al mattino', v: '3.000 kcal' },
@@ -284,7 +293,7 @@ function showPart(v, animate = true) {
   if (from !== v) { ui.search = false; $('#dsearch').classList.remove('on'); }
   PARTS.forEach((k) => { $(`#v-${k}`).hidden = k !== v; });
   RENDER[v]();
-  setTopActions(TOP[v](), animate && from !== v);
+  setTopActions(TOP[v](), animate && from !== v); tabPub(false);
   // il selettore: l'indicatore scivola dalla parte di prima alla nuova
   const btns = $$('#dnav button'); const on = btns.find((b) => b.dataset.v === v); const was = btns.find((b) => b.dataset.v === from);
   btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-selected', String(b === on)); });
@@ -578,7 +587,7 @@ function closeDetail() { if (!$('#mreel').classList.contains('on')) return; navD
 function closeDetailV() {
   const el = $('#mreel'); if (!el.classList.contains('on')) return;
   const from = $('.mr-plate', el); const to = DET.src && document.contains(DET.src) ? DET.src : null;
-  RENDER[part](); el.classList.remove('on'); document.documentElement.style.overflow = '';
+  RENDER[part](); el.classList.remove('on'); document.documentElement.style.overflow = ''; ui.pubAfter = false; tabPub(false);
   ui.medit = false; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); setTopActions(TOP[part](), false);
   const tb = to?.getBoundingClientRect();
   if (to && tb.bottom > 0 && tb.top < innerHeight) { from.style.transform = ''; fly(from, to); }
@@ -792,7 +801,16 @@ function sDelete(id) {
     if (!st) return; const s2 = st; st = null; if (!s2.moved) return;
     const x = Math.min(0, s2.base + (e.clientX - s2.x)); s2.row.style.transition = ''; e.preventDefault();
     document.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
-    if (x < -s2.sw.offsetWidth * 0.55) { s2.row.style.transform = `translateX(${-s2.sw.offsetWidth}px)`; if (s2.sw.dataset.did) setTimeout(() => dishDelete(s2.sw.dataset.did), 220); else sDelete(s2.sw.dataset.sid); return; }
+    if (x < -s2.sw.offsetWidth * 0.55) {
+      const sw = s2.sw; const go = () => (sw.dataset.did ? dishDelete(sw.dataset.did) : sDelete(sw.dataset.sid));
+      if (reduce || !sw.dataset.did) { s2.row.style.transform = `translateX(${-sw.offsetWidth}px)`; setTimeout(go, reduce ? 0 : 200); return; }
+      // il piatto esce del tutto a sinistra, poi lo spazio si chiude: la lista sale piano, senza scatti
+      s2.row.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${-sw.offsetWidth - 20}px)` }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => {
+        const h = sw.offsetHeight; const gap = parseFloat(getComputedStyle(sw.parentElement).rowGap) || 0; sw.style.overflow = 'hidden';
+        sw.animate([{ height: `${h}px`, marginBottom: '0px', opacity: 1 }, { height: '0px', marginBottom: `${-gap}px`, opacity: 0 }], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).onfinish = go;
+      };
+      return;
+    }
     const open = x < -48; s2.sw.classList.toggle('open', open); s2.row.style.transform = open ? 'translateX(-96px)' : '';
     $$('.swipe.open').forEach((o) => { if (o !== s2.sw) { o.classList.remove('open'); $('.stile', o).style.transform = ''; } });
   };
@@ -878,7 +896,7 @@ PL.fav ||= [];
 const savePL = () => save('livness-piatti', PL);
 // i piatti che hai eliminato (anche quelli già pronti) non tornano
 const HIDD = new Set((() => { try { return JSON.parse(localStorage.getItem('livness-piatti-tolti') || '[]'); } catch { return []; } })());
-const myDishes = () => [...PL.mine.map((r) => ({ ...r, mine: true })), ...(NUOVO ? RECIPES.filter((r) => MIA_DIETA?.slots?.some((x) => x.dish === r.id) || Object.values(WOVER).some((d) => Object.values(d || {}).includes(r.id)) || PL.saved.includes(r.id) || PL.fav?.includes(r.id)) : RECIPES)].filter((r) => !HIDD.has(r.id));
+const myDishes = () => [...PL.mine.map((r) => ({ ...r, mine: true })), ...RECIPES].filter((r) => !HIDD.has(r.id));
 function dishDelete(id) {
   const mine = PL.mine.find((x) => x.id === id); const name = (mine || R[id])?.name || 'Piatto';
   if (mine) { PL.mine = PL.mine.filter((x) => x.id !== id); PL.posts = PL.posts.filter((p) => p.from !== id); savePL(); }
@@ -903,7 +921,7 @@ const PCATS = [['', 'Tutti', () => true], ['creati', 'Creati da me', (r) => r.mi
 const filterChips = (cats, list, cur, act) => `<div class="chips scroll">${cats.map(([k, l, f]) => `<button type="button" class="chip tap ${cur === k ? 'on' : ''}" data-act="${act}" data-v="${k}" aria-pressed="${cur === k}">${l}<span class="n">${list.filter(f).length}</span></button>`).join('')}</div>`;
 const dishRow = (r, i = 0) => `<button type="button" class="dmeal tap tap-soft" data-r="24" data-act="dish" data-id="${r.id}" style="--mc:var(--m-${r.slot})">
     <span class="pl"${(MEDIA[`dish:${r.id}`] || [])[0] ? ` style="background:url(${MEDIA[`dish:${r.id}`][0].src}) center/cover;border-radius:50%"` : ''}>${(MEDIA[`dish:${r.id}`] || [])[0] ? '' : `<img src="${plateFor(r.slot, i)}" alt="" width="56" height="56" draggable="false">`}</span>
-    <span class="tx"><small>${SLOT_L[r.slot]}${r.min ? ` · ${r.min} min` : ''}</small><b>${esc(r.name)}</b>${r.mine ? '<span class="tags"><span class="tag g">Creato da te</span></span>' : ''}</span>
+    <span class="tx"><small>${SLOT_L[r.slot]}${r.min ? ` · ${r.min} min` : ''}</small><b>${esc(r.name)}</b>${r.mine ? `<span class="tags">${PL.posts.some((p) => p.from === r.id) ? '<span class="tag g">Pubblicato</span>' : '<span class="tag">Archiviato</span>'}</span>` : ''}</span>
     <span class="kc"><span class="num">${fmtK(r.kcal)}</span><small>kcal</small></span></button>`;
 function craveHTML() {
   const slot = baseSlot(ui.crave || nextMeal()?.slot || slotNow()); const v = ui.voglia;
@@ -1006,24 +1024,21 @@ function renderCommunity() {
   const all = allPosts().sort((a, b) => (isFollowing(b.author) - isFollowing(a.author)) || (matchOf(b) >= 0.75) - (matchOf(a) >= 0.75) || savesOf(b) - savesOf(a));
   const q = (ui.q.community || '').trim().toLowerCase(); const cat = CCATS2.find(([k]) => k === ui.ccat) || CCATS2[0];
   const top = ui.ccat === 'top';
-  let others = all.filter((p) => (ui.ccat === 'pubblicati' || !p.mine) && !(PL.hidden || []).includes(p.id) && (top || cat[3](p)) && (!q || `${p.name} ${p.ing.join(' ')} ${p.author}`.toLowerCase().includes(q)));
+  let others = all.filter((p) => (ui.ccat === 'pubblicati' || !p.mine) && (ui.carch ? (PL.hidden || []).includes(p.id) : !(PL.hidden || []).includes(p.id)) && (ui.carch || top || cat[3](p)) && (!q || `${p.name} ${p.ing.join(' ')} ${p.author}`.toLowerCase().includes(q)));
   if (top) others = others.sort((a, b) => wkOf(b) - wkOf(a)).slice(0, 10);
   const best = all.filter((p) => !p.mine && !(PL.hidden || []).includes(p.id)).sort((a, b) => wkOf(b) - wkOf(a)).slice(0, 3);
   const mine = all.filter((p) => p.mine);
   $('#v-community').innerHTML = `${catCards(CCATS2, all, ui.ccat, 'cCat')}
     ${!ui.ccat && !q && best.length ? fanHTML(best.map((p) => { const m = mediaOf(`post:${p.id}`)[0]; return { c: `var(--m-${p.slot})`, inner: m && m.t !== 'video' ? `<img src="${m.src}" alt="" style="object-fit:cover">` : `<img src="${plateFor(p.slot)}" alt="">` }; }), 'cTop') : ''}
     ${q ? peopleResHTML(ui.q.community) : ''}
-    <div class="dsec-h"><h2 class="title">${top ? 'Le migliori della settimana' : ui.ccat ? cat[1] : q ? 'Risultati' : 'Consigliati per te'}</h2><span class="n">${others.length}</span></div>
+    ${ui.ccat === 'pubblicati' && !q ? (() => { const free = PL.mine.filter((r) => !PL.posts.some((p) => p.from === r.id)); return free.length ? `<div class="dsec-h"><h2 class="title">Archiviati</h2><span class="n">${free.length}</span></div><div class="opts drafts">${free.map((r) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="pubPickOpen" data-id="${r.id}"><span class="ico" style="background:var(--m-${baseSlot(r.slot)});color:var(--ink)">${ic('leaf', 18, 2)}</span><span class="grow"><b>${esc(r.name)}</b><small>${SLOT_L[r.slot]} · non pubblicato</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>` : ''; })() : ''}
+    <div class="dsec-h"><h2 class="title">${top ? 'Le migliori della settimana' : ui.ccat === 'pubblicati' ? 'Pubblicati' : ui.ccat ? cat[1] : q ? 'Risultati' : 'Consigliati per te'}</h2><span class="n">${others.length}</span></div>
     <div class="feed">${others.map((p, i) => postCard(p, i, top ? i + 1 : 0)).join('') || `<div class="pempty" data-r="26"><p>${ui.ccat === 'salvati' && !q ? 'Ancora nessun preferito: tocca la stellina sui piatti che ti piacciono.' : 'Niente trovato.'}</p></div>`}</div>`;
   sqScan($('#v-community')); watchCards(); catsRestore('#v-community', keep);
 }
 function sheetPublish(fromId = null) {
   const mine = PL.mine;
-  if (!mine.length) {
-    openSheet({ title: 'Pubblica un tuo piatto', sub: 'Nella community vanno solo i piatti creati da te',
-      body: `<div class="pempty" data-r="26"><b>Prima crea un piatto</b><p>Lo componi con gli alimenti e i grammi, poi lo pubblichi da qui.</p><button type="button" class="btn green tap" data-r="20" data-act="create">${ic('plus', 18, 2.2)}Crea un piatto</button></div>` });
-    return;
-  }
+  if (!mine.length) { ui.pubAfter = true; openCreate(); return; }
   ui.pub = fromId || ui.pub || mine[0].id;
   openSheet({ title: 'Pubblica un tuo piatto', sub: 'Lo vedono tutti e compare nel tuo Profilo',
     body: `${mine.map((r) => `<button type="button" class="opt tap tap-soft ${ui.pub === r.id ? 'on' : ''}" data-r="20" data-act="pubPick" data-id="${r.id}" aria-pressed="${ui.pub === r.id}"><span class="grow"><b>${esc(r.name)}</b><small>${SLOT_L[r.slot]} · ${fmtK(r.kcal)} kcal · ${r.prot} g</small></span><span class="radio"></span></button>`).join('')}
@@ -1096,9 +1111,76 @@ function sheetWidgets() {
         ${switchHTML(w.on, `data-act="wToggle" data-k="${w.key}" aria-label="Mostra ${WIDGETS[w.key].label}"`)}</div>`).join('')}</div>`,
     onOpen: () => dragList($('#wlist'), (rows) => { S.widgets = rows.map((r) => S.widgets.find((w) => w.key === r.dataset.row)); applyWidgets(); }) });
 }
+// LE FOTO DEI PIATTI — un calendario come quello dello slancio: ogni giorno in cui hai fotografato un pasto mostra la
+// foto (e quante sono); i mesi sono card che scorrono di lato. Toccando un giorno vedi tutte le foto di quel giorno.
+const FC_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+function fotoByDay() { const by = {}; Object.entries(MEDIA).forEach(([k, arr]) => { if (!k.startsWith('meal:')) return; (arr || []).forEach((m) => { if (m?.t === 'img' && m.d) (by[m.d] ||= []).push({ ...m, slot: m.slot || k.slice(5) }); }); }); return by; }
+// il widget: le foto di OGGI (i pasti fotografati in giornata) e il tasto per aprire il calendario
+function renderFotoCal() {
+  const box = $('#fc-list'); if (!box) return; const by = fotoByDay(); const tk = ymd(new Date()); const oggi = by[tk] || [];
+  const tot = Object.values(by).flat().length;
+  $('#fc-sub').textContent = oggi.length ? `${oggi.length} ${oggi.length === 1 ? 'foto' : 'foto'} oggi` : tot ? 'Oggi ancora nessuna foto' : 'Fotografa un pasto e lo ritrovi qui';
+  box.innerHTML = `${oggi.length ? `<div class="fc-last">${oggi.map((m) => `<button type="button" class="fc-th tap" data-r="16" data-act="fcDay" data-k="${tk}" style="background-image:url(${m.src})" aria-label="${esc(SLOT_N[baseSlot(m.slot)] || 'Pasto')} di oggi"><i>${esc(SLOT_N[baseSlot(m.slot)] || 'Pasto')}</i></button>`).join('')}</div>`
+    : '<p class="sub" style="margin:0 2px">Oggi ancora nessuna foto: nella Home, sul pasto, tocca la fotocamera.</p>'}
+    <button type="button" class="btn tonal block tap" data-r="20" data-act="fcCal">${ic('calendar', 18, 2)}Il calendario delle foto</button>`;
+  sqScan(box);
+}
+// la tendina: i mesi sono un mazzo di card, come le schede in Allenamento. Davanti il mese di adesso, dietro sbucano
+// quelli prima; trascini la card a sinistra (o tocchi ‹ ›) e passi al mese prima, a destra torni a quello dopo
+let FCI = 0;
+function sheetFcCal() {
+  const by = fotoByDay(); const t = new Date(); const tk = ymd(t); const days = Object.keys(by).sort(); const first = days[0] ? new Date(`${days[0]}T12:00:00`) : t;
+  const months = []; for (let d = new Date(t.getFullYear(), t.getMonth(), 1, 12); d >= new Date(first.getFullYear(), first.getMonth(), 1, 12) || months.length < 3; d.setMonth(d.getMonth() - 1)) months.push(new Date(d));
+  FCI = 0; const tot = Object.values(by).flat().length;
+  openSheet({ title: 'Le foto dei piatti', sub: tot ? `${tot} foto · tocca un giorno per vederle` : 'Ancora nessuna foto',
+    body: `<div class="fdeck" id="fdeck">${months.map((m) => { const y = m.getFullYear(); const mo = m.getMonth(); const n = new Date(y, mo + 1, 0).getDate(); const pad = (new Date(y, mo, 1).getDay() + 6) % 7;
+      const nm = Array.from({ length: n }, (_, i) => by[ymd(new Date(y, mo, i + 1, 12))]?.length || 0).reduce((a, c) => a + c, 0);
+      return `<div class="fc-m" data-r="28" data-lab="${FC_MESI[mo].replace(/^./, (c) => c.toUpperCase())} ${y}"><p class="fc-mh"><b>${FC_MESI[mo].replace(/^./, (c) => c.toUpperCase())} ${y}</b><small>${nm ? `${nm} foto` : 'nessuna foto'}</small></p>
+        <div class="stk-g">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((w) => `<span class="stk-w">${w}</span>`).join('')}${'<span></span>'.repeat(pad)}${Array.from({ length: n }, (_, i) => { const k = ymd(new Date(y, mo, i + 1, 12)); const ph = by[k];
+          return ph ? `<button type="button" class="stk-d fc-d tap" data-act="fcDay" data-k="${k}" style="background-image:url(${ph.at(-1).src})" aria-label="${i + 1} ${FC_MESI[mo]}: ${ph.length} foto"><b>${i + 1}</b>${ph.length > 1 ? `<i>${ph.length}</i>` : ''}</button>`
+            : `<span class="stk-d ${k === tk ? 'today' : ''} ${k > tk ? 'fut' : ''}"><b>${i + 1}</b></span>`; }).join('')}</div></div>`; }).join('')}</div>
+      <div class="deck-ctl"><button type="button" class="ib tap" data-r="16" data-act="fcStep" data-d="1" aria-label="Il mese prima">${ic('back', 18, 2.2)}</button><span id="fc-n"></span><button type="button" class="ib tap" data-r="16" data-act="fcStep" data-d="-1" aria-label="Il mese dopo">${ic('chevR', 18, 2.2)}</button></div>`,
+    onOpen: (sh) => { requestAnimationFrame(() => { fcLayout(true); fcDrag($('#fdeck', sh)); }); } });
+}
+function fcLayout(first = false) {
+  const deck = $('#fdeck'); if (!deck) return; const cards = $$('.fc-m', deck); const n = cards.length; FCI = Math.max(0, Math.min(n - 1, FCI));
+  deck.style.height = `${Math.max(...cards.map((c) => c.offsetHeight)) + 34}px`;
+  cards.forEach((c, k) => { const d = k - FCI; const b = Math.min(Math.max(d, 0), 2);
+    if (first) c.style.transition = 'none';
+    c.style.transform = d < 0 ? 'translateX(118%) rotate(9deg)' : d === 0 ? 'none' : `translateY(${b * 15}px) scale(${1 - b * 0.05})`;
+    c.style.opacity = d < 0 || d > 2 ? '0' : d === 2 ? '.55' : '1'; c.style.zIndex = String(60 - Math.abs(d)); c.inert = d !== 0; c.classList.toggle('front', d === 0); });
+  if (first) { void deck.offsetWidth; cards.forEach((c) => { c.style.transition = ''; }); }
+  const t = $('#fc-n'); if (t) t.textContent = cards[FCI].dataset.lab;
+  $$('[data-act="fcStep"]').forEach((bt) => { bt.disabled = (bt.dataset.d === '1' && FCI >= n - 1) || (bt.dataset.d === '-1' && FCI <= 0); });
+}
+function fcGo(k) { const n = $$('#fdeck .fc-m').length; if (k < 0 || k >= n || k === FCI) { fcLayout(); return; } FCI = k; fcLayout(); navigator.vibrate?.(6);
+  const f = $('#fdeck .fc-m.front'); if (f && !reduce) f.animate([{ translate: '0 0' }, { translate: '0 -12px', offset: 0.35 }, { translate: '0 3px', offset: 0.7 }, { translate: '0 0' }], { duration: 650, delay: 100, easing: 'cubic-bezier(.3,.7,.4,1)' }); }
+// trascinare il mese davanti: a sinistra il mese prima, a destra quello dopo (come il mazzo delle schede)
+function fcDrag(deck) {
+  if (!deck) return; let st = null;
+  deck.addEventListener('pointerdown', (e) => { const c = e.target.closest('.fc-m.front'); if (!c || e.button) return; st = { x: e.clientX, y: e.clientY, c, moved: false, t: performance.now(), dx: 0 }; });
+  deck.addEventListener('pointermove', (e) => {
+    if (!st) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
+    if (!st.moved) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { st.moved = true; st.c.setPointerCapture(e.pointerId); st.c.style.transition = 'none'; } else if (Math.abs(dy) > 10) { st = null; return; } else return; }
+    st.dx = dx; st.c.style.transform = `translateX(${dx}px) rotate(${dx * 0.035}deg)`;
+  });
+  const end = () => {
+    if (!st) return; const s2 = st; st = null; if (!s2.moved) return; s2.c.style.transition = ''; const v = s2.dx / Math.max(1, performance.now() - s2.t);
+    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, { capture: true }), 350);
+    if (s2.dx < -70 || v < -0.6) fcGo(FCI + 1); else if (s2.dx > 70 || v > 0.6) fcGo(FCI - 1); else fcLayout();
+  };
+  deck.addEventListener('pointerup', end); deck.addEventListener('pointercancel', end);
+}
+function sheetFcDay(k) {
+  const ph = fotoByDay()[k] || []; const d = new Date(`${k}T12:00:00`);
+  openSheet({ title: `${['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'][d.getDay()]} ${d.getDate()} ${FC_MESI[d.getMonth()]}`, sub: `${ph.length} ${ph.length === 1 ? 'foto' : 'foto'} dei tuoi pasti`,
+    body: `<div class="fc-ph">${ph.map((m) => `<figure><img src="${m.src}" alt=""><figcaption>${esc(SLOT_N[baseSlot(m.slot)] || 'Pasto')}</figcaption></figure>`).join('')}</div>` });
+}
 function applyWidgets() {
   const anchor = $('#edit-w');
+  if (!S.widgets.some((w) => w.key === 'foto')) S.widgets.push({ key: 'foto', on: true });
   S.widgets.forEach((w) => { const el = $(WIDGETS[w.key].el); if (!el) return; anchor.parentNode.insertBefore(el, anchor); el.hidden = !w.on; });
+  renderFotoCal();
 }
 
 // =============================================================================
@@ -1196,7 +1278,7 @@ async function addMedia(files, key, replaceAt = null) {
   const first = !mediaOf(key).length;
   for (const f of [...files]) {
     if (f.type.startsWith('video/')) { const v = { t: 'video', src: URL.createObjectURL(f) }; VIDEO[key] ||= []; VIDEO[key].push(v); continue; }
-    const src = await readImage(f); if (!src) continue; MEDIA[key] ||= []; MEDIA[key].push({ t: 'img', src });
+    const src = await readImage(f); if (!src) continue; MEDIA[key] ||= []; MEDIA[key].push(key.startsWith('meal:') ? { t: 'img', src, d: calToday(), slot: key.slice(5) } : { t: 'img', src });
   }
   if (replaceAt != null) { delMedia(key, replaceAt, true); }
   try { saveMedia(); } catch {}
@@ -1265,8 +1347,13 @@ function detDishId() { if (DET.kind === 'meal') return meal(DET.id).dish; if (DE
 function detActions() {
   // creando o modificando un piatto: accanto alla campanella «Salva» (largo due posti: il box resta uguale)
   // creando o modificando un piatto: campanella, spunta (salva), tre puntini (elimina)
-  if (DET.kind === 'create') { setTopActions([{ ic: 'check', label: ui.cr?.id ? 'Salva le modifiche' : 'Salva il piatto', act: 'crSave' }, { ic: 'more', label: 'Altro: elimina', act: 'crMore' }], false); return; }
-  if (DET.kind === 'post') { setTopActions([{ ic: 'star', label: favOf() ? 'Togli dai preferiti' : 'Salva nei preferiti', act: 'detFav', on: favOf() }, { ic: 'share', label: 'Condividi', act: 'detShare' }], false); return; }
+  // creando un piatto: in alto al centro «Salva e archivia» (resta tra i tuoi piatti, senza pubblicarlo), in basso nella
+  // barra «Pubblica» (lo salva e lo mette nella community). Modificando un piatto del piano resta solo «Salva».
+  if (DET.kind === 'dish') { const r = PL.mine.find((x) => x.id === DET.id); tabPub(Boolean(r) && !PL.posts.some((p) => p.from === r.id), 'dishPub', 'Pubblica'); }
+  const canPub = DET.kind === 'create' && !ui.cr?.plan && !(ui.cr?.id && PL.posts.some((p) => p.from === ui.cr.id));
+  if (DET.kind !== 'dish') tabPub(canPub, 'crPub', 'Pubblica');
+  if (DET.kind === 'create') { setTopActions([canPub ? { ic: 'archive', label: 'Salva e archivia: resta tra i tuoi piatti, senza pubblicarlo', act: 'crArch' } : { ic: 'check', label: 'Salva le modifiche', act: 'crSave' }, { ic: 'more', label: 'Altro: elimina', act: 'crMore' }], false); return; }
+  if (DET.kind === 'post') { setTopActions([{ ic: 'star', label: favOf() ? 'Togli dai salvati' : 'Salva', act: 'detFav', on: favOf() }, { ic: 'archive', label: (PL.hidden || []).includes(DET.id) ? 'Togli dalle archiviate' : 'Archivia', act: 'detArch', on: (PL.hidden || []).includes(DET.id) }], false); return; }
   setTopActions([{ ic: 'camera', label: 'Foto e video', act: 'mManage' }, { ic: 'more', label: 'Altro: preferiti, modifica, condividi', act: 'detMore' }], false);
 }
 // =============================================================================
@@ -1296,7 +1383,7 @@ function renderPasti(dir = 0) {
 // =============================================================================
 const PCATS2 = [['', 'Tutti', 'tutti', () => true], ['creati', 'Creati da me', 'creati', (r) => r.mine], ['preferiti', 'Preferiti', 'salvati', (r) => (PL.fav || []).includes(r.id)],
   ['colazione', 'Colazione', 'colazione', (r) => r.slot === 'colazione'], ['pranzo', 'Pranzo', 'pranzo', (r) => r.slot === 'pranzo'], ['spuntino', 'Spuntini', 'spuntini', (r) => r.slot === 'spuntino'], ['cena', 'Cena', 'cena', (r) => r.slot === 'cena']];
-const CCATS2 = [['', 'Per te', 'community', () => true], ['pubblicati', 'Pubblicati da me', 'creati', (p) => p.mine], ['salvati', 'Preferiti', 'salvati', (p) => PL.saved.includes(p.id)], ['colazione', 'Colazione', 'colazione', (p) => p.slot === 'colazione'],
+const CCATS2 = [['', 'Per te', 'community', () => true], ['pubblicati', 'Creati da me', 'creati', (p) => p.mine], ['salvati', 'Preferiti', 'salvati', (p) => PL.saved.includes(p.id)], ['colazione', 'Colazione', 'colazione', (p) => p.slot === 'colazione'],
   ['pranzo', 'Pranzo', 'pranzo', (p) => p.slot === 'pranzo'], ['spuntino', 'Spuntini', 'spuntini', (p) => p.slot === 'spuntino'], ['cena', 'Cena', 'cena', (p) => p.slot === 'cena']];
 const catCards = (cats, list, cur, act) => `<div class="cats">${cats.map(([k, l, img, f]) => `<button type="button" class="cat tap tap-soft ${cur === k ? 'on' : ''}" data-act="${act}" data-v="${k}" aria-pressed="${cur === k}"><span class="ph" data-r="26"><span class="im" data-r="23" style="background-image:url('immagini/categorie/${img}.jpg')"></span></span><span class="cat-t"><b>${l}</b><small class="num">${list.filter(f).length}</small></span></button>`).join('')}</div>`;
 function craveClosed() {
@@ -1348,6 +1435,7 @@ function onP5(el, d) {
     case 'vClose': $('#viewer').classList.remove('on'); $$('#viewer video').forEach((v) => v.pause()); return true;
     case 'mDel': delMedia(detKey(), Number(d.i)); return true;
     case 'detShare': sharePlate(); return true;
+    case 'detArch': { PL.hidden ||= []; const i = PL.hidden.indexOf(DET.id); if (i >= 0) PL.hidden.splice(i, 1); else PL.hidden.push(DET.id); savePL(); detActions(); toast(i < 0 ? 'Archiviato: lo ritrovi nelle archiviate' : 'Tornato nella community'); renderCommunity(); return true; }
     case 'detFav': {
       if (DET.kind === 'post') { const i = PL.saved.indexOf(DET.id); if (i >= 0) PL.saved.splice(i, 1); else PL.saved.push(DET.id); toast(i < 0 ? 'Nei tuoi preferiti' : 'Tolto dai preferiti'); }
       else { const id = detDishId(); const i = PL.fav.indexOf(id); if (i >= 0) PL.fav.splice(i, 1); else PL.fav.push(id); toast(i < 0 ? 'Nei tuoi preferiti' : 'Tolto dai preferiti'); }
@@ -1453,7 +1541,7 @@ function createPage() {
     <section class="mr-sec" data-r="28"><h3 class="title">Come si fa</h3>
       ${cr.steps.length ? `<ol class="steps">${cr.steps.map((x, i) => `<li data-r="18"><span class="sn num">${i + 1}</span><span class="grow">${esc(x)}</span><button type="button" class="sub-x rm-x tap" data-act="crStepDel" data-i="${i}" aria-label="Togli il passo ${i + 1}">${ic('x', 14, 2)}</button></li>`).join('')}</ol>` : ''}
       <div class="cr-add" data-r="20" style="margin-top:${cr.steps.length ? 8 : 0}px"><input id="cr-s" placeholder="${cr.steps.length ? 'Il passo dopo' : 'Il primo passo'}" autocomplete="off" aria-label="Passo"><button type="button" class="ib tap" data-r="14" data-act="crStep" aria-label="Aggiungi il passo">${ic('plus', 20, 2.4)}</button></div></section>
-    <button type="button" class="btn green block tap" data-r="20" data-act="crSave">${ic('check', 20, 2.2)}${cr.id ? 'Salva le modifiche' : 'Salva il piatto'}</button>
+    ${cr.plan ? `<button type="button" class="btn green block tap" data-r="20" data-act="crSave">Salva le modifiche</button>` : ''}
     ${cr.plan && R[cr.id].edited ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="epReset2">${ic('undo', 18, 2)}Torna al piatto del piano</button>` : ''}
     <datalist id="foods">${FOODS.filter((f) => f.g !== 'fuori').map((f) => `<option value="${esc(f.n)}">`).join('')}</datalist>`;
 }
@@ -1489,6 +1577,8 @@ function crSave() {
   if (id) { Object.assign(PL.mine.find((x) => x.id === id), data); PL.posts.forEach((p) => { if (p.from === id) Object.assign(p, { name, kcal: data.kcal, prot: data.prot, ing: data.ing, how: data.how || p.how }); }); }
   else { id = `my${++SUID}`; PL.mine.unshift({ id, ...data }); if (MEDIA['new:draft']) { MEDIA[`dish:${id}`] = MEDIA['new:draft']; delete MEDIA['new:draft']; saveMedia(); } if (VIDEO['new:draft']) { VIDEO[`dish:${id}`] = VIDEO['new:draft']; delete VIDEO['new:draft']; } }
   savePL(); toast(cr.id ? 'Piatto salvato' : `«${name}» nei tuoi piatti`); ui.cr = null;
+  if (ui.pubNow && !cr.id) { ui.pubNow = false; ui.pub = id; setTimeout(() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.act = 'doPublish'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }, 120); }
+  ui.pubAfter = false; tabPub(false);
   DET = { kind: 'dish', id, src: null }; crRender(); ui.pcat = 'creati'; if (part === 'piatti') renderPiatti();
 }
 function onP7(el, d) {
@@ -1522,6 +1612,8 @@ function onP7(el, d) {
     case 'crStep': { const v = $('#cr-s').value.trim(); if (!v) { $('#cr-s').focus(); return true; } ui.cr.name = $('#cr-n').value; ui.cr.steps.push(v.endsWith('.') ? v : `${v}.`); crRender(); setTimeout(() => $('#cr-s')?.focus({ preventScroll: true }), 30); return true; }
     case 'crStepDel': ui.cr.name = $('#cr-n').value; ui.cr.steps.splice(Number(d.i), 1); crRender(); return true;
     case 'crSave': crSave(); return true;
+    case 'crArch': { const nw = !ui.cr?.id; crSave(); if (!ui.cr) toast(nw ? 'Salvato e archiviato nei tuoi piatti: lo pubblichi quando vuoi' : 'Salvato'); return true; }
+    case 'crPub': ui.pubNow = true; crSave(); if (ui.pubNow) ui.pubNow = false; return true;
     case 'crMore': {
       const cr = ui.cr; const rows = cr.plan
         ? [{ i: 'undo', t: 'Torna al piatto del piano', s: 'Via le tue modifiche', act: 'crReset', off: !R[cr.id].edited }]
@@ -1558,7 +1650,7 @@ const watchCards = () => $$('#v-community .pcard4').forEach((c) => { if (pcIO &&
 function decorateCard() {
   const card = $('#mreel .mr-card'); if (!card) return;
   const key = detKey(); const list = mediaOf(key);
-  if (DET.kind === 'create') { if (list.length) card.insertAdjacentHTML('afterbegin', `<button type="button" class="mc-add tap" data-act="mManage">${ic('camera', 17, 2.2)}Foto e video</button>`); else $('.meal-in', card).insertAdjacentHTML('beforeend', `<button type="button" class="mc-add2 tap" data-r="18" data-act="mManage">${ic('camera', 18, 2.2)}Aggiungi foto o video</button>`); }
+  if (DET.kind === 'create') { if (list.length) card.insertAdjacentHTML('afterbegin', `<button type="button" class="mc-add tap" data-act="mManage">${ic('pencil', 16, 2.2)}Modifica</button>`); else $('.meal-in', card).insertAdjacentHTML('beforeend', `<button type="button" class="mc-add2 tap" data-r="18" data-act="mManage">${ic('camera', 18, 2.2)}Aggiungi foto o video</button>`); }
   if (!list.length) return;
   const i = Math.min(mIdx[key] || 0, list.length - 1);
   card.classList.add('has-media'); $('.mr-plate', card)?.remove();
@@ -1780,6 +1872,10 @@ document.addEventListener('click', (e) => {
   if (onP5(el, d)) return;
   switch (d.act) {
     case 'part': showPart(d.v); break;
+    case 'commArch': ui.carch = !ui.carch; renderCommunity(); setTopActions(TOP[part](), false); toast(ui.carch ? 'I piatti che hai archiviato' : 'La community'); scrollTo({ top: 0 }); break;
+    case 'fcDay': sheetFcDay(d.k); break;
+    case 'fcCal': sheetFcCal(); break;
+    case 'fcStep': fcGo(FCI + Number(d.d)); break;
     case 'search': toggleSearch(); break;
     case 'seg': {
       const segEl = el.closest('.seg'); $$('button', segEl).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
@@ -1914,7 +2010,14 @@ document.addEventListener('click', (e) => {
       if (ui.ccat === 'salvati') setTimeout(renderCommunity, 600);
       break;
     }
-    case 'publish': sheetPublish(); break;
+    case 'publish': { const free = PL.mine.filter((r) => !PL.posts.some((p) => p.from === r.id));
+      if (!free.length) { ui.pubAfter = true; openCreate(); break; }
+      openSheet({ title: 'Pubblica un piatto', body: `<div class="opts"><button type="button" class="opt tap tap-soft" data-r="20" data-act="pubNew"><span class="ico">${ic('plus', 20, 2.2)}</span><span class="grow"><b>Un piatto nuovo</b><small>Lo componi adesso, poi lo pubblichi</small></span>${ic('chevR', 16, 2.2)}</button>
+        <button type="button" class="opt tap tap-soft" data-r="20" data-act="pubOld"><span class="ico">${ic('leaf', 20, 2)}</span><span class="grow"><b>Un piatto che hai già</b><small>${free.length === 1 ? 'Uno dei tuoi piatti, non ancora pubblicato' : `${free.length} tuoi piatti non ancora pubblicati`}</small></span>${ic('chevR', 16, 2.2)}</button></div>` }); break; }
+    case 'pubNew': closeSheet(); ui.pubAfter = true; setTimeout(() => openCreate(), 250); break;
+    case 'pubOld': { const free = PL.mine.filter((r) => !PL.posts.some((p) => p.from === r.id)); openSheet({ title: 'Quale piatto?', sub: 'Entri nel piatto: aggiungi foto o video, poi Pubblica', body: `<div class="opts">${free.map((r) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="pubPickOpen" data-id="${r.id}"><span class="grow"><b>${esc(r.name)}</b><small>${SLOT_L[r.slot]} · ${fmtK(r.kcal)} kcal</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>` }); break; }
+    case 'pubPickOpen': if ($('#sheet').classList.contains('on')) { closeSheet(); setTimeout(() => openDetail('dish', d.id), 250); } else openDetail('dish', d.id); break;
+    case 'dishPub': ui.pub = DET.id; { const b = document.createElement('button'); b.type = 'button'; b.dataset.act = 'doPublish'; b.hidden = true; document.body.appendChild(b); setTimeout(() => { b.click(); b.remove(); }, 0); } break;
     case 'pubPick': ui.pub = d.id; pick(el, '[data-act="pubPick"]'); break;
     case 'doPublish': {
       const r = PL.mine.find((x) => x.id === ui.pub); if (!r) break;
@@ -2113,6 +2216,20 @@ if (MIA_DIETA) {
   $('#obiettivi .block-h .title').textContent = 'I tuoi obiettivi'; $('#obiettivi .block-h .sub').textContent = 'Li hai scelti tu · li cambi quando vuoi';
   $('#p-v').parentElement.lastChild.textContent = ` di ${MIA_DIETA.prot} g`;
 }
+renderFotoCal();
+// TENENDO PREMUTA LA TESTATA DI UNA SEZIONE (come nella Home e nel Profilo): tenerla sempre aperta o chiusa di default,
+// toglierla dalla pagina. Le scelte restano («livness-dieta-aperti»).
+const DOPEN = load('livness-dieta-aperti', {});
+const DSEC = { pasti: 'I pasti di oggi', regole: 'Regole del giorno', obiettivi: 'Obiettivi del piano', fotocal: 'Le foto dei piatti' };
+Object.entries(DOPEN).forEach(([id, on]) => { const b = $(`#${id}`); if (b && on && b.classList.contains('closed')) { b.classList.remove('closed'); $('.block-h', b)?.setAttribute('aria-expanded', 'true'); } });
+holdMenu('#v-dieta .block > .block-h', (h) => { const b = h.closest('.block'); const id = b?.id; if (!DSEC[id]) return null; const w = Object.entries(WIDGETS).find(([, x]) => x.el === `#${id}`)?.[0];
+  return [DOPEN[id] ? { i: 'chevD', t: 'Chiudi di default', s: 'Si apre quando lo tocchi', act: 'dPin', data: { id } } : { i: 'checks', t: 'Tieni sempre aperto', s: 'Anche le prossime volte', act: 'dPin', data: { id } },
+    ...(w ? [{ i: 'minus', t: 'Togli dalla pagina', s: 'La rimetti con «Modifica widget»', act: 'dHide', data: { w } }] : [])]; });
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#peek [data-act="dPin"], #peek [data-act="dHide"]'); if (!el) return;
+  if (el.dataset.act === 'dPin') { const id = el.dataset.id; DOPEN[id] = !DOPEN[id]; save('livness-dieta-aperti', DOPEN); const b = $(`#${id}`); if (DOPEN[id] === b.classList.contains('closed')) toggleBlock($('.block-h', b)); toast(DOPEN[id] ? `${DSEC[id]}: sempre aperta` : `${DSEC[id]}: chiusa di default`); return; }
+  const w = S.widgets.find((x) => x.key === el.dataset.w); if (!w) return; w.on = false; applyWidgets(); toast(`${WIDGETS[w.key].label}: tolto · lo rimetti con «Modifica widget»`);
+});
 if (VUOTA) renderVuota();
 else { renderWeek(); renderFuel(); renderPasti(); renderRules(); renderGoals(); applyEdits(); syncAll(); }
 first = false;
