@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011900">
+<link rel="stylesheet" href="ds.css?v=2612021200">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -68,7 +68,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011900"></script>
+<script src="ds.js?v=2612021200"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -1028,9 +1028,9 @@ document.addEventListener('click', (e) => {
     case 'wEdit': setWEdit(true); break;
     case 'wDone': setWEdit(false); break;
     case 'wAdd': sheetWAdd(); break;
-    case 'wShow': PW.find((w) => w.k === d.w).on = true; savePW(); closeSheet(); renderProfilo(); toast(`${WDEF[d.w]}: aggiunto`); break;
-    case 'wHide': if (el.closest('#ptw')) { const w = PTW.find((x) => x.k === d.w); w.on = false; savePTW(); const sec = el.closest('[data-w]'); const go = () => ptRedraw(); if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); toast(`${PTDEF[d.w].t}: tolto · lo rimetti col +`); break; }
-    { const w = PW.find((x) => x.k === d.w); w.on = false; savePW(); const sec = el.closest('[data-w]'); const go = () => renderProfilo(); if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); toast(`${WDEF[d.w]}: tolto · lo rimetti col +`); } break;
+    case 'wShow': { PW.find((w) => w.k === d.w).on = true; savePW(); closeSheet(); const sec = $(`#pw-${d.w}`); if (sec) { setTimeout(() => wReveal(sec), 280); } else renderProfilo(); toast(`${WDEF[d.w]}: aggiunto`); break; }
+    case 'wHide': if (el.closest('#ptw')) { const w = PTW.find((x) => x.k === d.w); w.on = false; savePTW(); wRemove(el.parentElement.closest('[data-w]')); toast(`${PTDEF[d.w].t}: tolto · lo rimetti col +`); break; }
+    { const w = PW.find((x) => x.k === d.w); w.on = false; savePW(); wRemove(el.parentElement.closest('[data-w]')); toast(`${WDEF[d.w]}: tolto · lo rimetti col +`); } break;
     case 'gal': { const k = Number(d.k); openSheet({ title: 'La tua foto', body: `<img class="pbig" src="${ME.gallery[k].src}" alt=""><button type="button" class="btn danger block tap" data-r="20" data-act="galDel" data-k="${k}">${ic('trash', 18, 2)}Togli dal profilo</button>` }); break; }
     case 'galDel': ME.gallery.splice(Number(d.k), 1); saveMe(); closeSheet(); renderProfilo(); toast('Foto tolta'); break;
     case 'openChat': if (part !== 'chat') showPart('chat', false); openChat(d.n); break;

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011900">
+<link rel="stylesheet" href="ds.css?v=2612021200">
 <!-- senza un account dello Studio si passa dall'ingresso dei professionisti (con ?demo si entra nello studio d'esempio) -->
 <script>(function () { try { var s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); if ((!s || !s.acc || s.acc.out) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -299,7 +299,7 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011900"></script>
+<script src="ds.js?v=2612021200"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -1216,7 +1216,7 @@ document.addEventListener('click', (e) => {
     case 'wDone': setWEdit(null); break;
     case 'wAdd': sheetWAdd(); break;
     case 'wShow': { const list = ui.part === 'home' ? hwList() : pwList(); list.find((w) => w.k === d.w).on = true; saveS(); closeSheet(); RENDER[ui.part](); toast('Widget aggiunto'); break; }
-    case 'wHide': { const list = ui.part === 'home' ? hwList() : pwList(); const w = list.find((y) => y.k === d.w); if (!w) break; w.on = false; saveS(); const sec = el.closest('[data-w]'); const go = () => RENDER[ui.part](); if (!reduce && sec) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go; else go(); toast('Tolto · lo rimetti col +'); break; }
+    case 'wHide': { const list = ui.part === 'home' ? hwList() : pwList(); const w = list.find((y) => y.k === d.w); if (!w) break; w.on = false; saveS(); wRemove(el.parentElement.closest('[data-w]')); toast('Tolto · lo rimetti col +'); break; }
     default:
   }
 });

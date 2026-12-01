@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011900">
+<link rel="stylesheet" href="ds.css?v=2612021200">
 <style>
 /* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
 html.mia #pasti-seg { display: none; }
@@ -153,6 +153,7 @@ html.mia #pasti-seg { display: none; }
       </button>
       <div class="block-b"><div class="block-in" id="fc-list"></div></div>
     </section>
+    <div class="wbox" id="dw"></div>
     <button type="button" class="btn ghost edit-w tap" data-act="editW" id="edit-w"><span class="ic" data-ic="grid"></span>Modifica widget</button>
   </section>
 
@@ -179,7 +180,7 @@ html.mia #pasti-seg { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011900"></script>
+<script src="ds.js?v=2612021200"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -219,6 +220,9 @@ const S = {
   wd: TODAY_WD, // il giorno che stai guardando nella fila della settimana
   widgets: [{ key: 'regole', on: true }, { key: 'obiettivi', on: true }, { key: 'foto', on: true }],
 };
+// i widget (quali e in che ordine) restano anche riaprendo l'app
+{ const sw = load('livness-dieta-widget', null); if (Array.isArray(sw) && sw.length) S.widgets = sw.filter((w) => ['regole', 'obiettivi', 'foto'].includes(w.key)); }
+function saveWidgets() { try { localStorage.setItem('livness-dieta-widget', JSON.stringify(S.widgets)); } catch {} }
 // Chi ha appena iniziato non ha una dieta finché non la crea (VUOTA). Con la sua dieta (MIA_DIETA)
 // pasti, orari e obiettivi vengono da lì; ogni giorno ha gli stessi piatti, poi li cambia lui.
 const VUOTA = NUOVO && !MIA_DIETA;
@@ -1177,10 +1181,25 @@ function sheetFcDay(k) {
     body: `<div class="fc-ph">${ph.map((m) => `<figure><img src="${m.src}" alt=""><figcaption>${esc(SLOT_N[baseSlot(m.slot)] || 'Pasto')}</figcaption></figure>`).join('')}</div>` });
 }
 function applyWidgets() {
-  const anchor = $('#edit-w');
+  const box = $('#dw');
   if (!S.widgets.some((w) => w.key === 'foto')) S.widgets.push({ key: 'foto', on: true });
-  S.widgets.forEach((w) => { const el = $(WIDGETS[w.key].el); if (!el) return; anchor.parentNode.insertBefore(el, anchor); el.hidden = !w.on; });
+  S.widgets.forEach((w) => { const el = $(WIDGETS[w.key].el); if (!el) return; el.dataset.w = w.key; box.appendChild(el); el.hidden = !w.on; });
   renderFotoCal();
+}
+// «Modifica widget»: come in Home e nel Profilo. Le sezioni tremano, si spostano tenendole premute, il «−» le toglie,
+// in alto il + per rimetterle e la spunta; in fondo «Fine»
+let wEdit = false;
+function setWEdit(on) {
+  wEdit = on; wEditOn($('#dw'), on);
+  $('#edit-w').outerHTML = on ? `<button type="button" class="btn green block tap w-done" data-r="20" data-act="wDone" id="edit-w">${ic('check', 18, 2.4)}Fine</button>`
+    : `<button type="button" class="btn ghost edit-w tap" data-act="editW" id="edit-w"><span class="ic">${ic('grid', 18, 1.9)}</span>Modifica widget</button>`;
+  sqScan($('#edit-w').parentElement); setTopActions(on ? [{ ic: 'plus', label: 'Aggiungi un widget', act: 'wAdd' }, { ic: 'check', label: 'Fine', act: 'wDone' }] : TOP[part](), true);
+  if (on) { $$('#dw > [data-w]:not(.closed)').forEach((b) => { const f = $('[data-fold]', b); if (f) toggleBlock(f); }); $('#dw').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  toast(on ? 'Tieni premuta una sezione e spostala' : 'Widget salvati');
+}
+function sheetWAdd() {
+  const off = S.widgets.filter((w) => !w.on);
+  openSheet({ title: 'Aggiungi un widget', body: off.length ? off.map((w) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="wShow" data-w="${w.key}"><span class="grow"><b>${WIDGETS[w.key].label}</b><small>${WIDGETS[w.key].sub}</small></span>${ic('plus', 20, 2.2)}</button>`).join('') : '<p class="sub" style="margin:0 2px">Ci sono già tutti.</p>' });
 }
 
 // =============================================================================
@@ -1929,7 +1948,11 @@ document.addEventListener('click', (e) => {
       save('livness-orari', TIMES); S.meals.forEach((m) => { m.time = TIMES[m.slot] || TIMES0[m.slot]; }); closeSheet(); syncAll(); toast('Orari salvati'); break;
     }
     case 'orariReset': Object.keys(TIMES).forEach((k) => delete TIMES[k]); save('livness-orari', TIMES); S.meals.forEach((m) => { m.time = TIMES0[m.slot]; }); closeSheet(); syncAll(); toast('Orari del piano'); break;
-    case 'editW': sheetWidgets(); break;
+    case 'editW': setWEdit(true); break;
+    case 'wDone': setWEdit(false); break;
+    case 'wAdd': sheetWAdd(); break;
+    case 'wHide': { const w = S.widgets.find((x) => x.key === d.w); w.on = false; saveWidgets(); wRemove(el.parentElement.closest('[data-w]')); toast(`${WIDGETS[d.w].label}: tolto · lo rimetti col +`); break; }
+    case 'wShow': { const w = S.widgets.find((x) => x.key === d.w); w.on = true; saveWidgets(); closeSheet(); const sec = $(WIDGETS[d.w].el); if (sec) setTimeout(() => wReveal(sec), 280); wEditOn($('#dw'), wEdit); toast(`${WIDGETS[d.w].label}: aggiunto`); break; }
     case 'wToggle': {
       const w = S.widgets.find((x) => x.key === d.k); w.on = !w.on;
       el.classList.toggle('on', w.on); el.setAttribute('aria-checked', String(w.on)); el.closest('.rrow').classList.toggle('off', !w.on);
@@ -2230,8 +2253,10 @@ holdMenu('#v-dieta .block > .block-h', (h) => { const b = h.closest('.block'); c
 document.addEventListener('click', (e) => {
   const el = e.target.closest('#peek [data-act="dPin"], #peek [data-act="dHide"]'); if (!el) return;
   if (el.dataset.act === 'dPin') { const id = el.dataset.id; DOPEN[id] = !DOPEN[id]; save('livness-dieta-aperti', DOPEN); const b = $(`#${id}`); if (DOPEN[id] === b.classList.contains('closed')) toggleBlock($('.block-h', b)); toast(DOPEN[id] ? `${DSEC[id]}: sempre aperta` : `${DSEC[id]}: chiusa di default`); return; }
-  const w = S.widgets.find((x) => x.key === el.dataset.w); if (!w) return; w.on = false; applyWidgets(); toast(`${WIDGETS[w.key].label}: tolto · lo rimetti con «Modifica widget»`);
+  const w = S.widgets.find((x) => x.key === el.dataset.w); if (!w) return; w.on = false; saveWidgets(); wRemove($(WIDGETS[w.key].el)); toast(`${WIDGETS[w.key].label}: tolto · lo rimetti con «Modifica widget»`);
 });
+applyWidgets();
+wDrag($('#dw'), (order) => { S.widgets = order.map((k) => S.widgets.find((w) => w.key === k)).concat(S.widgets.filter((w) => !order.includes(w.key))); saveWidgets(); });
 if (VUOTA) renderVuota();
 else { renderWeek(); renderFuel(); renderPasti(); renderRules(); renderGoals(); applyEdits(); syncAll(); }
 first = false;

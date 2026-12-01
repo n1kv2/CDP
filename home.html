@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011900">
+<link rel="stylesheet" href="ds.css?v=2612021200">
 <style>
 /* la giornata di chi ha appena iniziato: i posti vuoti, e la card che invita a costruirla */
 .day-empty { position: relative; flex: 0 0 calc(100% - 76px); height: 92px; margin: 0 38px; }
@@ -167,7 +167,7 @@ html.rpop-on { overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011900"></script>
+<script src="ds.js?v=2612021200"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -773,7 +773,7 @@ function setWEdit(on) {
   wEdit = on; wEditOn($('#hw'), on);
   $('#edit-w').outerHTML = on ? `<button type="button" class="btn green block tap w-done" data-r="20" data-act="wDone" id="edit-w">${ic('check', 18, 2.4)}Fine</button>`
     : `<button type="button" class="btn ghost edit-w tap" data-act="editW" id="edit-w"><span class="ic">${ic('grid', 18, 1.9)}</span>Modifica widget</button>`;
-  sqScan($('#p-fai')); onPageChange(page, true);
+  sqScan($('#p-fai')); onPageChange(on ? 2 : page, true);
   toast(on ? 'Tieni premuta una sezione e spostala' : 'Widget salvati');
 }
 function sheetWAdd() {
@@ -1068,8 +1068,8 @@ document.addEventListener('click', (e) => {
     case 'editW': if (page !== 2) goPage(2); setWEdit(true); break;
     case 'wDone': setWEdit(false); break;
     case 'wAdd': sheetWAdd(); break;
-    case 'wShow': { const w = S.widgets.find((x) => x.key === d.w); w.on = true; if (d.w === 'registro' && !regPending()) toast('Il registro compare qui solo quando lo rimandi'); saveW(); applyWidgets(); closeSheet(); wEditOn($('#hw'), true); break; }
-    case 'wHide': { const w = S.widgets.find((x) => x.key === d.w); w.on = false; saveW(); const sec = el.closest('[data-w]'); const go = () => { sec.hidden = true; sec.style.opacity = ''; sec.style.scale = ''; }; if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in' }).onfinish = go; else go(); toast(`${WIDGETS[d.w].label}: tolto · lo rimetti col +`); break; }
+    case 'wShow': { const w = S.widgets.find((x) => x.key === d.w); w.on = true; if (d.w === 'registro' && !regPending()) toast('Il registro compare qui solo quando lo rimandi'); saveW(); const sec = $(WIDGETS[d.w].el); const was = sec?.hidden; applyWidgets(); closeSheet(); wEditOn($('#hw'), true); if (sec && was && !sec.hidden) { sec.hidden = true; setTimeout(() => wReveal(sec), 280); } break; }
+    case 'wHide': { const w = S.widgets.find((x) => x.key === d.w); w.on = false; saveW(); wRemove(el.parentElement.closest('[data-w]')); toast(`${WIDGETS[d.w].label}: tolto · lo rimetti col +`); break; }
     case 'story': openStories(following().filter((n) => person(n)), Number(d.k)); break;
     case 'hcFollow': { const on = !isFollowing(d.n); setFollow(d.n, on); toast(on ? `Segui ${d.n}` : `Non segui più ${d.n}`); break; }
     case 'hcManage': openSheet({ title: 'Chi segui', body: following().map(person).filter(Boolean).map((p) => `<div class="opt" data-r="20">${avHTML(p.n, p.c, 36)}<span class="grow"><b>${esc(p.n)}</b></span><button type="button" data-r="20" class="btn sm danger tap" data-act="hcUnf" data-n="${esc(p.n)}">Non seguire</button></div>`).join('') || '<p class="sub">Non segui nessuno.</p>' }); break;

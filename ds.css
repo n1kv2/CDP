@@ -2904,3 +2904,27 @@ span.pq-s { background: var(--s2); color: var(--tx); }
 .pph-m svg { flex: none; color: var(--g); }
 .pp-h.pro .pp-b { margin-top: 18px; }
 .pp-h.pro .pp-note { margin-top: 14px; text-align: left; }
+
+/* la barra in basso: le voci non si schiacciano al tocco (la barra sembrava saltellare); scivola solo l'indicatore */
+.tabbar .tab.tap:active, .tabbar .tab:active { transform: none; transition: none; }
+
+/* ---- LA PAGINA «PUBBLICATI» (Vedi tutti): stesse misure delle altre pagine ------------------------- */
+#pa .pp-in { gap: 16px; }
+.pa-h { padding: 66px 4px 0; }
+.pa-h .display { font-size: 34px; margin: 0; }
+.pa-h .sub { margin: 6px 0 0; }
+.pa-top { display: flex; align-items: center; gap: 14px; padding: 12px; background: var(--s1); color: var(--tx); text-decoration: none; }
+.pa-top .pa-im { width: 96px; height: 96px; flex: none; border-radius: 18px; }
+.pa-top .pa-tx { padding: 0; gap: 4px; }
+.pa-top small { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--g); }
+.pa-top b { font: 400 22px/1.15 var(--f-title); font-variation-settings: var(--f-title-var); -webkit-line-clamp: 2; }
+#pa .pub-ch { margin: 0; }
+.pa-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pa-c { display: flex; flex-direction: column; background: var(--s1); color: var(--tx); text-decoration: none; overflow: hidden; }
+.pa-im { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--c); color: var(--ink); overflow: hidden; }
+.pa-im img { width: 100%; height: 100%; object-fit: cover; }
+.pa-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; }
+.pa-tx b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.pa-m { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; font-size: 12.5px; color: var(--tx2); }
+.pa-f { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--tx); font-variant-numeric: tabular-nums; }
+.pa-f svg { color: #e8b04a; fill: currentColor; }

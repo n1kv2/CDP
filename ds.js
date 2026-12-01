@@ -576,13 +576,13 @@ function initReel() {
 // =============================================================================
 const TAB_PAGES = { home: 'home.html', dieta: 'dieta.html', allenamento: 'allenamento.html', profilo: 'profilo.html' };
 // arrivando da un'altra voce della barra: l'indicatore parte da quella voce e scivola sulla propria
-let tabSliding = false;
+let tabSliding = false; let tabGoing = false;
+addEventListener('pageshow', () => { tabGoing = false; });
 function slideTabFrom() {
   let from = null; try { from = sessionStorage.getItem('livness-tab-from'); sessionStorage.removeItem('livness-tab-from'); } catch {}
   const own = $(`.tab[data-tab="${document.body.dataset.tab}"]`); const src = from && $(`.tab[data-tab="${from}"]`);
-  if (!own || !src || src === own || reduce) return;
-  liquid($('#tab-ind'), src, false);
-  requestAnimationFrame(() => requestAnimationFrame(() => liquid($('#tab-ind'), own)));
+  if (!own) return; liquid($('#tab-ind'), own, false); if (!src || src === own) return;
+  // lo scivolamento l'ha già fatto la pagina di prima (al tocco): qui l'indicatore è già al suo posto, fermo
   // via-tab resta: toglierlo farebbe ripartire le entrate «rise» della pagina
   tabSliding = true; setTimeout(() => { tabSliding = false; }, 700);
 }
@@ -606,7 +606,8 @@ function tabTap(tab) {
   if (to === here) { if (typeof goMain === 'function') goMain(); else if (typeof goPage === 'function') goPage(1); return; }
   const setOn = (t) => { $$('.tab').forEach((x) => { x.classList.toggle('on', x === t); x.toggleAttribute('aria-current', x === t); }); liquid($('#tab-ind'), t); };
   // pagina che esiste: si va subito; è la pagina nuova a far scivolare l'indicatore da qui
-  if (TAB_PAGES[to]) { try { sessionStorage.setItem('livness-tab-from', here); } catch {} location.href = TAB_PAGES[to] + location.search; return; }
+  // l'indicatore scivola subito qui, al tocco; finito lo scivolamento si cambia pagina (dove resta fermo)
+  if (TAB_PAGES[to]) { if (tabGoing) return; tabGoing = true; setOn(tab); try { sessionStorage.setItem('livness-tab-from', here); } catch {} setTimeout(() => { location.href = TAB_PAGES[to] + location.search; }, reduce ? 0 : 300); return; }
   setOn(tab);
   // il Profilo non c'è ancora: per ora apre solo l'Aspetto (il tema)
   if (to === 'profilo') sheetTheme(); else toast(`${tab.textContent.trim()}: arriva più avanti`);
@@ -996,23 +997,24 @@ function pubHTML(posts, empty) {
     ${all.length ? `<div class="pubr">${pubCards(last, true)}</div>${all.length > 3 ? `<button type="button" class="btn tonal block tap" data-r="20" data-act="pubAll">Vedi tutti · ${all.length}</button>` : ''}`
       : `<p class="pub-none">${empty}</p>`}</section>`;
 }
-// la pagina di tutti i pubblicati: in cima i numeri (quanti, quanti preferiti, il più amato), poi Tutti · Dieta ·
-// Allenamento e i post divisi per categoria (Colazione, Pranzo… Allenamenti, Percorsi…), i più amati per primi
+// la pagina di tutti i pubblicati: il titolo con una riga chiara (quanti, quanti preferiti), il più amato in evidenza,
+// i filtri Tutti · Dieta · Allenamento, poi la griglia: ogni post con la sua immagine, il nome, la categoria e le stelle
 let PA = { posts: [], k: 'Tutti' };
+const paCard = (x) => `<a class="pa-c tap tap-soft" data-r="20" href="${x.href.replace('#', `${location.search}#`)}"><span class="pa-im" style="--c:${x.c}">${x.img ? `<img src="${x.img}" alt="" loading="lazy">` : `<span class="pubc-ic">${ic(x.ic, 24, 1.8)}</span>`}</span>
+  <span class="pa-tx"><b>${esc(x.t)}</b><span class="pa-m"><span>${esc(x.lab)}</span><span class="pa-f">${ic('star', 12, 2.4)}${x.fav}</span></span></span></a>`;
 function paBody() {
   const all = pubInfos(PA.posts); const n = (w) => all.filter((x) => x.w === w).length; const both = n('Dieta') && n('Allenamento');
-  const list = all.filter((x) => PA.k === 'Tutti' || x.w === PA.k);
-  const groups = []; list.forEach((x) => { const g = groups.find((y) => y.w === x.w); if (g) g.l.push(x); else groups.push({ lab: x.w, w: x.w, l: [x] }); });
-  groups.sort((a) => (a.w === 'Dieta' ? -1 : 1));
+  const list = all.filter((x) => PA.k === 'Tutti' || x.w === PA.k).reverse(); // dal più recente
   return `${both ? `<div class="chips pub-ch">${['Tutti', 'Dieta', 'Allenamento'].map((k) => `<button type="button" class="chip tap ${PA.k === k ? 'on' : ''}" data-act="paCat" data-k="${k}" aria-pressed="${PA.k === k}">${k}<span class="n">${k === 'Tutti' ? all.length : n(k)}</span></button>`).join('')}</div>` : ''}
-    ${groups.map((g) => `<section class="pa-g"><p class="pa-gt"><b>${esc(g.lab)}</b><small>${g.l.length} · ${ic('star', 12, 2.4)} ${g.l.reduce((a, x) => a + x.fav, 0)}</small></p><div class="pubg">${pubCards(g.l.sort((a, b2) => b2.fav - a.fav))}</div></section>`).join('')}`;
+    <div class="pa-g">${list.map(paCard).join('')}</div>`;
 }
 function openPubAll(posts, who) {
   PA = { posts, k: 'Tutti' }; const all = pubInfos(posts); const tot = all.reduce((a, x) => a + x.fav, 0); const top = [...all].sort((a, b2) => b2.fav - a.fav)[0];
   let v = $('#pa'); if (!v) { document.body.insertAdjacentHTML('beforeend', '<div class="pp pa" id="pa" role="dialog" aria-modal="true" aria-label="Pubblicati"></div>'); v = $('#pa'); }
   v.innerHTML = `<div class="pp-in"><button type="button" class="back on glassbox tap pp-x" data-r="17" data-act="paClose" aria-label="Indietro">${ic('back', 22, 2)}</button>
-    <header class="pa-h"><span class="eyebrow">${esc(who || 'Il tuo profilo')}</span><h1 class="display">Pubblicati</h1></header>
-    <section class="pa-stats" data-r="32"><span><b class="num">${all.length}</b><small>pubblicati</small></span><span><b class="num">${tot}</b><small>preferiti in tutto</small></span>${top ? `<span><b class="num">${top.fav}</b><small>il più amato: ${esc(top.t)}</small></span>` : ''}</section>
+    <header class="pa-h"><h1 class="display">Pubblicati</h1><p class="sub">${who ? `${esc(who)} · ` : ''}${all.length} post · ${tot} ${tot === 1 ? 'preferito ricevuto' : 'preferiti ricevuti'}</p></header>
+    ${top && all.length > 1 ? `<a class="pa-top tap tap-soft" data-r="28" href="${top.href.replace('#', `${location.search}#`)}"><span class="pa-im" style="--c:${top.c}">${top.img ? `<img src="${top.img}" alt="">` : `<span class="pubc-ic">${ic(top.ic, 28, 1.8)}</span>`}</span>
+      <span class="pa-tx"><small>Il più amato</small><b>${esc(top.t)}</b><span class="pa-m"><span>${esc(top.lab)}</span><span class="pa-f">${ic('star', 13, 2.4)}${top.fav} preferiti</span></span></span></a>` : ''}
     <div id="pa-b">${paBody()}</div></div>`;
   const fresh = !v.classList.contains('on'); if (fresh) navPush(closePubAllV);
   v.classList.add('on'); sqScan(v); if (fresh) v.scrollTop = 0;
@@ -1208,6 +1210,22 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePerso
 // in alto + (aggiungi un widget) e la spunta (fine), che c'è anche in fondo alla pagina.
 // wDrag(contenitore, ordine => …) va chiamata una volta; wEditOn(contenitore, sì/no) accende la modifica.
 // =============================================================================
+// «−» su un widget: si rimpicciolisce, sfuma e si chiude in altezza; quelli sotto salgono senza scatti
+function wRemove(sec, done) {
+  if (!sec) { done?.(); return; } const fin = () => { sec.hidden = true; sec.style.overflow = ''; sec.getAnimations().forEach((a) => a.cancel()); done?.(); };
+  if (reduce) { fin(); return; }
+  const gap = parseFloat(getComputedStyle(sec.parentElement).rowGap) || 0; const h = sec.offsetHeight; sec.style.overflow = 'hidden';
+  sec.animate([{ height: `${h}px`, opacity: 1, transform: 'scale(1)', marginBottom: '0px' }, { height: `${h * 0.6}px`, opacity: 0, transform: 'scale(.94)', marginBottom: '0px', offset: 0.45 }, { height: '0px', opacity: 0, transform: 'scale(.94)', marginBottom: `${-gap}px` }],
+    { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = fin;
+}
+// rimesso col +: si apre in altezza e compare
+function wReveal(sec) {
+  if (!sec) return; sec.hidden = false; if (reduce) return;
+  const gap = parseFloat(getComputedStyle(sec.parentElement).rowGap) || 0; const h = sec.offsetHeight; sec.style.overflow = 'hidden';
+  sec.animate([{ height: '0px', opacity: 0, transform: 'scale(.94)', marginBottom: `${-gap}px` }, { height: `${h}px`, opacity: 0, transform: 'scale(.94)', marginBottom: '0px', offset: 0.5 }, { height: `${h}px`, opacity: 1, transform: 'scale(1)', marginBottom: '0px' }],
+    { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => { sec.style.overflow = ''; };
+  setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 300);
+}
 function wEditOn(box, on) {
   box.classList.toggle('w-edit', on);
   $$(':scope > [data-w]', box).forEach((w, k) => { w.style.setProperty('--wk', k % 3); if (on && !$('.w-x', w)) w.insertAdjacentHTML('afterbegin', `<button type="button" class="w-x tap" data-act="wHide" data-w="${w.dataset.w}" aria-label="Togli il widget">${ic('minus', 16, 3)}</button>`); if (!on) $('.w-x', w)?.remove(); });
