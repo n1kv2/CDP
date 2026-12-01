@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011045">
+<link rel="stylesheet" href="ds.css?v=2612011600">
 <style>
 /* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
 html.mia #pasti-seg { display: none; }
@@ -171,7 +171,7 @@ html.mia #pasti-seg { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011045"></script>
+<script src="ds.js?v=2612011600"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -673,7 +673,7 @@ function groupHTML(g) {
   const left = g.rows.filter((r) => !r.done).length; const ed = ui.sedit === g.key || ui.sedit === '*';
   const name = ed && g.manage ? `<button type="button" class="grow sg-name" ${g.manage}><h2 class="title">${esc(g.label)} ${ic('pencil', 14, 2)}</h2><p class="sub">Tocca per rinominare o eliminare</p></button>`
     : `<span class="grow"><h2 class="title">${esc(g.label)}</h2><p class="sub">${g.sub || (g.rows.length ? (left ? `${left} da prendere` : 'Tutto preso') : '')}</p></span>`;
-  const btns = ui.sedit === g.key ? `<button type="button" class="btn green sm tap" data-act="sEdit" data-g="${g.key}">Fine</button>`
+  const btns = ui.sedit === g.key ? `<button type="button" data-r="20" class="btn green sm tap" data-act="sEdit" data-g="${g.key}">Fine</button>`
     : ed || g.noBtns ? '' : `<button type="button" class="ib tap" data-r="14" data-act="sEdit" data-g="${g.key}" aria-label="Modifica ${esc(g.label)}">${ic('pencil', 17, 2)}</button>${g.add ? `<button type="button" class="ib add tap" data-r="14" ${g.add} aria-label="Aggiungi in ${esc(g.label)}">${ic('plus', 19, 2.4)}</button>` : ''}`;
   return `<section class="sgroup" data-r="30"><div class="sgroup-h">${kdot(g.k)}${name}${btns}</div>
     <div class="sgroup-b">${g.rows.length ? sortRows(g.rows).map((it) => (g.row ? g.row(it) : stileHTML(it, g.key, { assign: g.assign }))).join('') : `<p class="s-empty">${g.empty}</p>`}</div></section>`;
@@ -698,7 +698,7 @@ function renderSpesa() {
       <span class="bar"><i style="transform:scaleX(${all.length ? done / all.length : 0})"></i></span>
       <p class="sub">${left ? `Ti ${left === 1 ? 'manca' : 'mancano'} ${left} ${left === 1 ? 'cosa' : 'cose'} · circa 42–45 € a settimana` : 'Tutto preso!'}</p></section>
     <div class="seg-w full" style="margin-top:14px">${segHTML('sview', ['Tutto', 'Reparto', 'Supermercato'], { areas: 'Reparto', all: 'Tutto', shops: 'Supermercato' }[ui.sview])}</div>
-    ${ui.sedit === '*' ? `<div class="s-editbar" data-r="20">${ic('pencil', 18, 2)}<span>Tocca un alimento o un nome per cambiarlo</span><button type="button" class="btn green sm tap" data-act="sEdit" data-g="*">Fine</button></div>` : ''}
+    ${ui.sedit === '*' ? `<div class="s-editbar" data-r="20">${ic('pencil', 18, 2)}<span>Tocca un alimento o un nome per cambiarlo</span><button type="button" data-r="20" class="btn green sm tap" data-act="sEdit" data-g="*">Fine</button></div>` : ''}
     ${ui.sview === 'shops' && !SP.shops.length ? `<button type="button" class="sg-cta tap tap-soft" data-r="30" data-act="sName" data-kind="shop">${kdot('negozio', 46)}<span class="grow"><b>Dividi la spesa per supermercato</b><small>Facoltativo · crea il primo, poi sposta gli alimenti col carrello</small></span><span class="ib add" data-r="14">${ic('plus', 19, 2.4)}</span></button>` : ''}
     ${miss}${low}${groups.map(groupHTML).join('')}`; });
   refreshSegs($('#v-spesa')); sqScan($('#v-spesa'));
@@ -722,8 +722,8 @@ function sresHTML(raw) {
   const have = new Set(SP.items.map((i) => i.name.toLowerCase()));
   return `<div class="sres" data-r="22">${foodHits(q).map((f) => { const inL = have.has(f.n.toLowerCase());
     return `<div class="sres-r"><span class="grow"><b>${esc(f.n)}</b><small>${f.k} kcal · ${String(f.p).replace('.', ',')} g di proteine per 100 g</small></span>
-      ${inL ? '<span class="tag g">In lista</span>' : `<button type="button" class="btn green sm tap" data-act="sAddFood" data-n="${esc(f.n)}" data-area="${GROUP_AREA[f.g] || 'altro'}">${ic('plus', 15, 2.4)}Aggiungi</button>`}</div>`; }).join('')}
-    ${have.has(q) ? '' : `<div class="sres-r"><span class="grow"><b>«${esc(raw.trim())}»</b><small>Non c'è? Aggiungilo così</small></span><button type="button" class="btn tonal sm tap" data-act="sAddFood" data-n="${esc(raw.trim())}" data-area="altro">${ic('plus', 15, 2.4)}Aggiungi</button></div>`}</div>`;
+      ${inL ? '<span class="tag g">In lista</span>' : `<button type="button" data-r="20" class="btn green sm tap" data-act="sAddFood" data-n="${esc(f.n)}" data-area="${GROUP_AREA[f.g] || 'altro'}">${ic('plus', 15, 2.4)}Aggiungi</button>`}</div>`; }).join('')}
+    ${have.has(q) ? '' : `<div class="sres-r"><span class="grow"><b>«${esc(raw.trim())}»</b><small>Non c'è? Aggiungilo così</small></span><button type="button" data-r="20" class="btn tonal sm tap" data-act="sAddFood" data-n="${esc(raw.trim())}" data-area="altro">${ic('plus', 15, 2.4)}Aggiungi</button></div>`}</div>`;
 }
 function sToggle(id) {
   const it = SP.items.find((i) => i.id === id); it.done = !it.done;
@@ -878,7 +878,7 @@ PL.fav ||= [];
 const savePL = () => save('livness-piatti', PL);
 // i piatti che hai eliminato (anche quelli già pronti) non tornano
 const HIDD = new Set((() => { try { return JSON.parse(localStorage.getItem('livness-piatti-tolti') || '[]'); } catch { return []; } })());
-const myDishes = () => [...PL.mine.map((r) => ({ ...r, mine: true })), ...RECIPES].filter((r) => !HIDD.has(r.id));
+const myDishes = () => [...PL.mine.map((r) => ({ ...r, mine: true })), ...(NUOVO ? RECIPES.filter((r) => MIA_DIETA?.slots?.some((x) => x.dish === r.id) || Object.values(WOVER).some((d) => Object.values(d || {}).includes(r.id)) || PL.saved.includes(r.id) || PL.fav?.includes(r.id)) : RECIPES)].filter((r) => !HIDD.has(r.id));
 function dishDelete(id) {
   const mine = PL.mine.find((x) => x.id === id); const name = (mine || R[id])?.name || 'Piatto';
   if (mine) { PL.mine = PL.mine.filter((x) => x.id !== id); PL.posts = PL.posts.filter((p) => p.from !== id); savePL(); }
@@ -996,7 +996,7 @@ const SEED = [{"id": "c-1", "author": "Martina R.", "name": "Bowl di yogurt grec
 // (i chip dei gruppi nel «Crea un piatto»: bordo e fondo che si vedono)
 const PLAN_FOODS = new Set(RECIPES.flatMap((r) => r.ing.map((t) => findFood(t)?.n)).filter(Boolean));
 const withNumbers = (p) => { if (p.kcal != null && p.foods) return p; const rows = p.ing.map(parseIng).filter(Boolean); return { ...p, kcal: p.kcal ?? Math.round(rows.reduce((a, x) => a + (x.f.k * x.g) / 100, 0)), prot: p.prot ?? Math.round(rows.reduce((a, x) => a + (x.f.p * x.g) / 100, 0)), foods: rows.map((x) => x.f.n) }; };
-const allPosts = () => [...PL.posts.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...SEED].map(withNumbers);
+const allPosts = () => [...PL.posts.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...(NUOVO ? [] : SEED)].map(withNumbers);
 const matchOf = (p) => { const f = p.foods || []; return f.length ? f.filter((x) => PLAN_FOODS.has(x)).length / f.length : 0; };
 const savesOf = (p) => (p.saves || 0) + (PL.saved.includes(p.id) ? 1 : 0);
 const CCATS = [['', 'Per te', () => true], ['salvati', 'Preferiti', (p) => PL.saved.includes(p.id)], ['colazione', 'Colazione', (p) => p.slot === 'colazione'], ['pranzo', 'Pranzo', (p) => p.slot === 'pranzo'], ['spuntino', 'Spuntini', (p) => p.slot === 'spuntino'], ['cena', 'Cena', (p) => p.slot === 'cena']];
@@ -1067,7 +1067,7 @@ function sheetGusto(food) {
     body: `${Object.entries(LEVELS).map(([lv, [l, s]]) => `<button type="button" class="opt tap tap-soft ${g.level === lv ? 'on' : ''}" data-r="20" data-act="gustoLv" data-f="${esc(food)}" data-v="${lv}" aria-pressed="${g.level === lv}"><span class="grow"><b>${l}</b><small>${s}</small></span><span class="radio"></span></button>`).join('')}
       ${g.level === 'limit' ? pbox('Al massimo a settimana', `<div class="seg-w full">${segHTML('gMax', ['Libero', '1', '2', '3', '4'], g.max ? String(g.max) : 'Libero')}</div>`) : ''}
       <button type="button" class="btn danger block tap" data-r="20" data-act="gustoDel" data-f="${esc(food)}">${ic('trash', 18, 2)}Togli dai gusti</button>
-      <button type="button" class="btn ghost tap" data-act="gusti" style="margin:4px auto 0">Torna ai gusti</button>` });
+      <button type="button" data-r="20" class="btn ghost tap" data-act="gusti" style="margin:4px auto 0">Torna ai gusti</button>` });
   ui.gFood = food; refreshSegs($('#sheet'));
 }
 function sheetGustoAdd(lv) {
@@ -1691,7 +1691,7 @@ function sheetPick() {
     body: `<div class="seg-w full" id="pk-src">${segHTML('pkSrc', [`Della dieta · ${plan.length}`, `Creati da me · ${mine.length}`], p.src === 'mine' ? `Creati da me · ${mine.length}` : `Della dieta · ${plan.length}`)}</div>
       <div class="pk-list" id="pk-list">${list.map((r) => pickRow(r, d0)).join('') || `<p class="sub" style="margin:4px 2px">${p.src === 'mine' ? 'Non hai ancora creato piatti per questo pasto.' : 'Nessun altro piatto per questo pasto.'}</p>`}</div>
       <div id="pk-foot">${foot}</div>
-      <button type="button" class="btn ghost tap" data-act="pkCreate" style="margin:6px auto 0">${ic('plus', 16, 2)}Crea un nuovo piatto</button>` });
+      <button type="button" data-r="20" class="btn ghost tap" data-act="pkCreate" style="margin:6px auto 0">${ic('plus', 16, 2)}Crea un nuovo piatto</button>` });
 }
 // una riga della scelta: il piatto, i numeri e (se serve) di che pasto è o quante volte l'hai mangiato
 function pickRow(r, d0 = null, extra = '') {
@@ -1723,7 +1723,7 @@ function sheetSnack() {
     body: `<label class="search pk-search">${ic('search', 18, 2)}<input class="input" type="search" id="pk-q" value="${esc(ui.pk.q || '')}" placeholder="Cerca, anche un pranzo o una cena" autocomplete="off" enterkeyhint="search" aria-label="Cerca uno spuntino"></label>
       <div class="pk-list" id="pk-list">${snackList()}</div>
       <div id="pk-foot">${snackFoot()}</div>
-      <button type="button" class="btn ghost tap" data-act="pkCreate" style="margin:6px auto 0">${ic('plus', 16, 2)}Crea uno spuntino</button>` });
+      <button type="button" data-r="20" class="btn ghost tap" data-act="pkCreate" style="margin:6px auto 0">${ic('plus', 16, 2)}Crea uno spuntino</button>` });
 }
 // scrivendo: cambia solo l'elenco (il campo non perde il cursore)
 function refreshSnackList() { $('#pk-list').innerHTML = snackList(); $('#pk-foot').innerHTML = snackFoot(); sqScan($('#pk-list')); sqScan($('#pk-foot')); }

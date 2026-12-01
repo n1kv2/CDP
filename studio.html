@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011045">
+<link rel="stylesheet" href="ds.css?v=2612011600">
 <!-- senza un account dello Studio si passa dall'ingresso dei professionisti (con ?demo si entra nello studio d'esempio) -->
-<script>(function () { try { var s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); if ((!s || !s.acc || s.acc.out) && !/[?&]demo/.test(location.search)) location.replace('studio-accesso.html' + location.search); } catch (e) {} })();</script>
+<script>(function () { try { var s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); if ((!s || !s.acc || s.acc.out) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -52,20 +52,23 @@
 .p1 { min-height: 100svh; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 14px) 0 calc(108px + env(safe-area-inset-bottom)); }
 .p1 .breath { flex: 1; min-height: 28px; }
 .p2 { min-height: 100svh; display: flex; flex-direction: column; gap: var(--gap); padding: calc(env(safe-area-inset-top) + 14px) 0 calc(130px + env(safe-area-inset-bottom)); }
-/* la fila delle visite di oggi: come la fila dei pasti. La scelta prende il riquadro del colore del cliente */
-.vrow { display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(-1 * var(--gut)); padding: 4px var(--gut) 16px; scrollbar-width: none; scroll-snap-type: x proximity; }
-.vrow::-webkit-scrollbar { display: none; }
-.vi { position: relative; flex: none; width: 88px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; color: var(--tx); scroll-snap-align: center; transition: background .45s var(--ease-out), color .45s; }
-.vi .pav { transition: transform .6s var(--spring), box-shadow .4s; }
-.vi .t { font-size: 13px; font-weight: 600; color: var(--tx2); font-variant-numeric: tabular-nums; transition: color .4s; }
-.vi .n { max-width: 100%; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vi.on { background: var(--mc); color: var(--ink); }
-.vi.on .t { color: var(--ink); opacity: .65; }
-.vi.on .pav { box-shadow: 0 0 0 3px rgba(18, 19, 15, .18); transform: scale(1.04); }
-.vi.done .pav { opacity: .45; }
-.vi .ok { position: absolute; top: 46px; right: 20px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: var(--g-ink); box-shadow: 0 0 0 2px var(--bg); }
-.vi.on .ok { box-shadow: 0 0 0 2px var(--mc); }
-.vi.own .pav { background: var(--s2) !important; color: var(--tx2); }
+/* LA TUA GIORNATA: la fila di oggi, fatta con gli stessi pezzi della fila dei pasti dell'app (.dm: il cerchio,
+   il filo pieno per quello che è passato e tratteggiato per quello che viene, il punto di adesso, la spunta).
+   Dentro ci sono le visite, i tuoi impegni e gli orari LIBERI dentro il tuo orario di lavoro: toccandone uno
+   la card sotto propone di fissarci una visita. In alto una riga dice com'è la giornata. */
+.dday { margin: 0 0 16px; }
+.dday .day-h { padding: 0 4px 10px; }
+.dday .day-h b { font-size: 15px; font-weight: 600; }
+.dday .day-h .sub { font-size: 14px; color: var(--tx2); }
+.dm.vv { color: var(--tx); }
+.dm.vv .cl-ic { display: grid; place-items: center; background: var(--mc); color: var(--ink); font: 400 24px/1 var(--f-title); font-variation-settings: var(--f-title-var); }
+.dm.vv .cl-ic img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.dm.vv.eaten .cl-ic { opacity: .55; }
+.dm.vv.on .cl-ic { box-shadow: 0 0 0 3px rgba(18, 19, 15, .16); }
+.dm.free .dm-plate { display: grid; place-items: center; border: 2px dashed var(--tx3); color: var(--tx2); }
+.dm.free.on .dm-plate { border-color: var(--g); color: var(--g); }
+.dm.free .dm-l { color: var(--tx2); }
+.dm.free.on .dm-t, .dm.free.on .dm-l { color: var(--g); }
 .vnone { margin: 0 4px 16px; font-size: 15px; color: var(--tx2); }
 /* la card della visita: il nome grande come il piatto */
 .nv .meal-name { margin: 16px 0 4px; }
@@ -126,6 +129,32 @@
 .cd.vi2 { background: var(--g); }
 .cal-d.sel .cd.vi2, .cal-c.sel .cd.vi2 { background: var(--g-ink); }
 #ag-day .vlist + .btn, #ag-day .vempty + .btn { margin-top: 12px; }
+/* IL TUO STUDIO: tre riquadri da toccare (dove, quando, le visite) che si leggono a colpo d'occhio:
+   le due modalità accese o spente, i sette giorni e la fascia oraria sulla giornata, le due durate */
+.ws { display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 16px; background: var(--s2); color: var(--tx); text-align: left; }
+.ws-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ws-h .eyebrow { color: var(--tx2); }
+.ws-h > svg { color: var(--tx3); flex: none; }
+.ws-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ws-mode span { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: var(--s3); }
+.ws-mode span svg { color: var(--tx3); margin-bottom: 6px; }
+.ws-mode b { font-size: 15px; font-weight: 600; }
+.ws-mode small { font-size: 12.5px; color: var(--tx2); }
+.ws-mode span.on { background: var(--g-soft); }
+.ws-mode span.on svg, .ws-mode span.on b { color: var(--g); }
+.ws-mode span:not(.on) b { color: var(--tx3); }
+.ws-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.ws-days i { height: 34px; border-radius: 17px; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 600; background: var(--s3); color: var(--tx3); }
+.ws-days i.on { background: var(--g); color: var(--g-ink); }
+.ws-hours { position: relative; height: 8px; margin-top: 2px; border-radius: 4px; background: var(--s3); }
+.ws-hours i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--g); }
+.ws-scale { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--tx3); font-variant-numeric: tabular-nums; }
+.ws-scale b { color: var(--tx); font-weight: 600; }
+.ws-dur { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ws-dur span { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: var(--s3); }
+.ws-dur b { font: 400 26px/1.05 var(--f-title); font-variation-settings: var(--f-title-var); font-variant-numeric: tabular-nums; }
+.ws-dur b em { font: 500 13px var(--f-body); font-style: normal; color: var(--tx2); margin-left: 3px; }
+.ws-dur small { font-size: 12.5px; color: var(--tx2); }
 /* i numeri */
 .st-st { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .st-st .stat { padding: 16px; background: var(--s2); }
@@ -260,7 +289,7 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011045"></script>
+<script src="ds.js?v=2612011600"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -464,8 +493,28 @@ const vEnd = (v) => new Date(vAt(v).getTime() + (v.ty === 'Prima visita' ? S.pro
 function nextVisit() { const now = new Date(); return S.visits.filter((v) => v.cl && !v.done && vAt(v) > now).sort((a, b) => vAt(a) - vAt(b))[0]; }
 // a che punto è una visita: fatta, in corso, passata e da segnare, oppure ancora da fare
 const vState = (v) => { const now = new Date(); return v.done ? 'done' : vEnd(v) < now ? 'past' : vAt(v) <= now ? 'now' : 'next'; };
+// la giornata di oggi: visite e impegni in ordine d'ora, con gli orari liberi (almeno un'ora) dentro il tuo orario
+const toM = (h) => { const [x, y] = hh(h).split(':').map(Number); return x * 60 + y; };
+const fromM = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const vLen = (v) => (v.ty === 'Prima visita' ? S.pro.prima : v.ty === 'Impegno' ? 60 : S.pro.durata);
+const nowMin = () => new Date().getHours() * 60 + new Date().getMinutes();
+function dayPlan() {
+  const items = vts(calToday()).map((v) => ({ id: v.id, v, t0: toM(v.h), t1: toM(v.h) + vLen(v) }));
+  if (S.pro.giorni.includes(new Date().getDay())) {
+    let cur = Math.max(toM(S.pro.dal), Math.ceil(nowMin() / 30) * 30); const end = toM(S.pro.al); const free = [];
+    [...items, { t0: end, t1: end }].sort((x, y) => x.t0 - y.t0).forEach((it) => { if (it.t0 - cur >= 60 && cur < end) free.push({ id: `f-${fromM(cur)}`, free: true, t0: cur, t1: Math.min(it.t0, end) }); cur = Math.max(cur, it.t1); });
+    items.push(...free);
+  }
+  return items.sort((x, y) => x.t0 - y.t0);
+}
 function homeCard() {
-  const today = vts(calToday()); let v = today.find((y) => y.id === ui.vsel) || null;
+  const plan = dayPlan(); const today = plan.filter((i) => !i.free).map((i) => i.v);
+  const f = plan.find((i) => i.free && i.id === ui.vsel);
+  if (f) { const len = f.t1 - f.t0;
+    return `<article class="meal nv rise" style="--d:4;--mc:var(--s1);color:var(--tx)" data-r="32"><div class="meal-in"><div class="meal-top"><span class="eyebrow" style="color:var(--g);opacity:1">Libero · ${ht(fromM(f.t0))}–${ht(fromM(f.t1))}</span></div>
+    <span class="meal-name" style="color:var(--tx)">${len >= 120 ? `${Math.floor(len / 60)} ore libere` : len >= 90 ? "Un'ora e mezza libera" : "Un'ora libera"}</span><span class="nv-s" style="color:var(--tx2);opacity:1">C'è posto per ${plural(Math.floor(len / S.pro.durata), 'controllo', 'controlli')} da ${S.pro.durata} minuti</span>
+    <div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="newVisit" data-k="${calToday()}" data-h="${fromM(f.t0)}" style="flex:1">${ic('plus', 18, 2.4)}Fissa una visita alle ${ht(fromM(f.t0))}</button></div></div></article>`; }
+  let v = today.find((y) => y.id === ui.vsel) || null;
   if (!v) v = today.find((y) => !y.done && vEnd(y) > new Date()) || nextVisit() || today.at(-1) || null;
   if (!v) return `<article class="meal nv empty rise" style="--d:4" data-r="32"><div class="meal-in"><div class="meal-top"><span class="eyebrow">Prossima visita</span></div><span class="meal-name">Nessuna visita in programma</span><span class="nv-s">Fissane una: al cliente arriva un messaggio in chat.</span><div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="newVisit" style="flex:1">${ic('plus', 18, 2.4)}Fissa una visita</button></div></div></article>`;
   ui.vsel = v.id; const x = v.cl && cl(v.cl);
@@ -479,10 +528,16 @@ function homeCard() {
 }
 function renderHome() {
   const h = new Date().getHours(); const hi = h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera';
-  const today = vts(calToday()); homeCard();
-  const vrow = today.length ? `<div class="vrow rise" style="--d:3" id="vrow">${today.map((v) => { const x = v.cl && cl(v.cl);
-      return `<button type="button" class="vi tap ${ui.vsel === v.id ? 'on' : ''} ${v.done ? 'done' : ''} ${x ? '' : 'own'}" data-r="22" data-act="vSel" data-id="${v.id}" style="--mc:${x ? C(x.c) : 'var(--s1)'}" aria-pressed="${ui.vsel === v.id}">${x ? avOf(x, 48) : `<span class="pav" style="width:48px;height:48px">${ic('pencil', 20, 2)}</span>`}${v.done ? `<span class="ok">${ic('check', 11, 3)}</span>` : ''}<span class="t">${ht(v.h)}</span><span class="n">${esc(x ? first(x) : 'Impegno')}</span></button>`; }).join('')}</div>`
-    : '<p class="vnone rise" style="--d:3">Oggi niente visite in agenda.</p>';
+  homeCard(); const plan = dayPlan(); const nowM = nowMin();
+  const vis = plan.filter((i) => !i.free && i.v.cl); const left = vis.filter((i) => !i.v.done && i.t1 > nowM).length; const freeM = plan.filter((i) => i.free).reduce((n, i) => n + i.t1 - i.t0, 0);
+  const nextI = plan.find((i) => !i.free && !i.v.done && i.t0 >= nowM);
+  const node = (it, i) => { const nx = plan[i + 1]; const seg = nx ? `<span class="dm-seg ${it.t1 <= nowM ? 'done' : ''}" aria-hidden="true">${nowM >= it.t0 && nowM < nx.t0 ? `<span class="dm-now" style="--p:${((nowM - it.t0) / Math.max(1, nx.t0 - it.t0)).toFixed(3)}"></span>` : ''}</span>` : '';
+    if (it.free) return `<button type="button" class="dm free tap ${ui.vsel === it.id ? 'on' : ''}" data-act="vSel" data-id="${it.id}" style="--mc:var(--g-soft)" aria-pressed="${ui.vsel === it.id}" aria-label="Libero dalle ${ht(fromM(it.t0))} alle ${ht(fromM(it.t1))}"><span class="dm-bg" data-r="24" aria-hidden="true"></span>${seg}<span class="dm-plate">${ic('plus', 22, 2)}</span><span class="dm-t">${ht(fromM(it.t0))}–${ht(fromM(it.t1))}</span><span class="dm-l">Libero</span></button>`;
+    const v = it.v; const x = v.cl && cl(v.cl);
+    return `<button type="button" class="dm vv tap ${ui.vsel === v.id ? 'on' : ''} ${v.done ? 'eaten' : ''} ${nextI === it ? 'next' : ''}" data-act="vSel" data-id="${v.id}" style="--mc:${x ? C(x.c) : 'var(--m-colazione)'}" aria-pressed="${ui.vsel === v.id}" aria-label="${esc(x ? x.n : v.own)} alle ${ht(v.h)}${v.done ? ', fatta' : ''}"><span class="dm-bg" data-r="24" aria-hidden="true"></span>${seg}<span class="dm-plate cl-ic">${x ? (x.photo ? `<img src="${x.photo}" alt="">` : esc(x.n.charAt(0))) : ic('pencil', 22, 2)}<span class="dm-st" aria-hidden="true">${v.done ? ic('check', 13, 2.8) : ''}</span></span><span class="dm-t">${ht(v.h)}</span><span class="dm-l">${esc(x ? first(x) : 'Impegno')}</span></button>`; };
+  const fr = freeM >= 60 ? `${String(Math.round(freeM / 6) / 10).replace('.', ',')} ${freeM >= 90 ? 'ore libere' : 'ora libera'}` : '';
+  const sum = vis.length ? `${plural(vis.length, 'visita', 'visite')}${left ? ` · ancora ${left}` : ' · tutte fatte'}${fr ? ` · ${fr}` : ''}` : fr ? `Nessuna visita · ${fr}` : 'Oggi non ricevi';
+  const vrow = `<section class="day dday rise" style="--d:3" aria-label="La tua giornata"><div class="day-h"><b>La tua giornata</b><span class="sub">${sum}</span></div>${plan.length ? `<div class="day-row" id="vrow">${plan.map(node).join('')}</div>` : ''}</section>`;
   const hw = hwList().filter((w) => w.on).map((w) => hwBody(w.k)).filter(Boolean).join('');
   $('#v-home').innerHTML = `<section class="page p1" id="p-oggi" aria-label="Oggi">${BRAND}
       <section class="hello"><span class="eyebrow rise" style="--d:1">${dLongK(calToday())}</span><h1 class="display rise" style="--d:2">${hi}, ${esc(S.pro.nome)}</h1></section>
@@ -496,10 +551,10 @@ function renderHome() {
   hwList().forEach((w) => { const el = $(`#hw-${w.k}`); if (el && ui.open[`hw-${w.k}`] == null && !w.open && w.k !== 'start') { el.classList.add('closed'); $('.block-h', el).setAttribute('aria-expanded', 'false'); } });
   wDrag($('#hw'), (order) => { S.hw = order.map((k) => S.hw.find((w) => w.k === k)).concat(S.hw.filter((w) => !order.includes(w.k))); saveS(); });
   if (ui.wEdit === 'home') wEditOn($('#hw'), true);
-  const on = $('#vrow .vi.on'); if (on) requestAnimationFrame(() => on.scrollIntoView({ inline: 'center', block: 'nearest' }));
+  const row = $('#vrow'); const on = $('#vrow .dm.on'); if (on) requestAnimationFrame(() => row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 }));
 }
 function selVisit(id) {
-  ui.vsel = id; $$('#vrow .vi').forEach((b) => { const on = b.dataset.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  ui.vsel = id; $$('#vrow .dm').forEach((b) => { const on = b.dataset.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   const old = $('#v-home .nv'); const tmp = document.createElement('div'); tmp.innerHTML = homeCard(); const card = tmp.firstElementChild; card.classList.remove('rise');
   old.replaceWith(card); sqScan(card.parentElement);
   if (!reduce) card.animate([{ opacity: 0.4, transform: 'translateY(10px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 560, easing: SPRING_SOFT });
@@ -546,24 +601,46 @@ function agSel(k) {
 // le azioni su una visita (la finestra e il menu a pressione lunga)
 const visRows = (id) => { const v = S.visits.find((y) => y.id === id); return [{ i: 'check', t: v?.done ? 'Non ancora fatta' : 'Segna come fatta', act: 'vDone', data: { id } }, { i: 'swap', t: 'Sposta la visita', s: 'Un altro giorno o un altro orario', act: 'vMove', data: { id } }, { i: 'clock', t: "Cambia l'orario", s: 'Lo stesso giorno', act: 'vTime', data: { id } }, { i: 'trash', t: 'Elimina la visita', act: 'visDel', data: { id }, danger: true }]; };
 holdMenu('.vis', (el) => visRows(el.dataset.id));
-holdMenu('.vi[data-id]', (el) => visRows(el.dataset.id));
+holdMenu('#vrow .dm.vv[data-id]', (el) => visRows(el.dataset.id));
 holdMenu('[data-hc]', (el) => { const x = cl(el.dataset.hc); if (!x) return null; return [{ i: 'chat', t: 'Scrivi', act: 'chat', data: { id: x.id } }, { i: 'calendar', t: 'Fissa una visita', act: 'visit', data: { id: x.id } }, { i: 'user', t: 'Il suo profilo', act: 'clPub', data: { id: x.id } }, ...(x.st === 'seguito' ? [{ i: 'archive', t: 'Archivia', s: 'Il percorso finisce', act: 'archC', data: { id: x.id }, danger: true }] : [])]; });
 holdMenu('.cal-d[data-k], .cal-c[data-k]', (el) => [{ i: 'plus', t: 'Nuova visita', s: cap(dLongK(el.dataset.k)), act: 'newVisit', data: { k: el.dataset.k } }, { i: 'calendar', t: 'Guarda questo giorno', act: 'agDay', data: { k: el.dataset.k } }]);
 
+// NUOVA VISITA: che cosa (prima visita, controllo, misure, impegno), poi CHI si scrive: nome o cognome, e sotto
+// compaiono i clienti che corrispondono (nome e cognome interi, il Livtag e la fase, perché di Luca ce ne sono tanti).
+// Con «Prima visita» si può scrivere anche una persona nuova: diventa un cliente in attesa della prima visita.
 function sheetVisit(clId = null, k = null) {
-  ui.nv = { cl: clId || seguiti()[0]?.id || S.clients.find((x) => x.st === 'attesa')?.id || null, ty: clId && cl(clId)?.st === 'attesa' ? 'Prima visita' : 'Controllo', wh: S.pro.dove[0] || 'Studio', d: k || (ui.page === 'ag' ? AG.sel : ui.adk) || calToday(), h: '10:00', own: '' };
-  if (!ui.nv.cl) ui.nv.ty = 'Impegno'; drawVisit();
+  const x = clId && cl(clId);
+  ui.nv = { cl: x ? x.id : null, nw: '', q: '', ty: x ? (x.st === 'attesa' ? 'Prima visita' : 'Controllo') : 'Prima visita', wh: S.pro.dove[0] || 'Studio', d: k || (ui.page === 'ag' ? AG.sel : ui.adk) || calToday(), h: '10:00', own: '' };
+  drawVisit();
+}
+const ST_LAB = { seguito: 'Seguito', attesa: 'Aspetta la prima visita', richiesta: 'Richiesta', archiviato: 'Archiviato' };
+function nvHits(q) {
+  const v = q.trim().toLowerCase().replace(/^@/, ''); if (!v) return [];
+  const ok = ui.nv.ty === 'Prima visita' ? ['attesa', 'richiesta', 'seguito', 'archiviato'] : ['seguito', 'attesa'];
+  return S.clients.filter((x) => ok.includes(x.st) && (x.n.toLowerCase().split(/\s+/).some((w) => w.startsWith(v)) || x.n.toLowerCase().startsWith(v) || (x.tag || '').startsWith(v)))
+    .sort((a, b) => ok.indexOf(a.st) - ok.indexOf(b.st) || a.n.localeCompare(b.n)).slice(0, 5);
+}
+function nvResHTML() {
+  const q = ui.nv.q.trim(); if (!q) return '';
+  const hits = nvHits(q); const exact = hits.some((x) => x.n.toLowerCase() === q.toLowerCase());
+  const rows = hits.map((x) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="nvPick" data-id="${x.id}">${avOf(x, 36)}<span class="grow"><b>${esc(x.n)}</b><small>${x.tag ? `@${esc(x.tag)} · ` : ''}${ST_LAB[x.st]}</small></span></button>`).join('');
+  const nuovo = ui.nv.ty === 'Prima visita' && q.length >= 3 && !exact ? `<button type="button" class="opt tap tap-soft" data-r="20" data-act="nvNew"><span class="ico">${ic('plus', 20, 2.2)}</span><span class="grow"><b>Nuovo cliente: ${esc(q)}</b><small>Non è ancora tra i tuoi clienti</small></span></button>` : '';
+  return rows + nuovo || `<p class="ptxt">${ui.nv.ty === 'Prima visita' ? 'Scrivi nome e cognome: almeno 3 lettere.' : `Nessun cliente seguito con «${esc(q)}».`}</p>`;
 }
 function drawVisit() {
-  const n = ui.nv; const own = n.ty === 'Impegno'; const opts = S.clients.filter((x) => x.st === 'seguito' || x.st === 'attesa');
-  const chips = (act, list, cur, lab = (v) => v) => `<div class="chips">${list.map((v) => `<button type="button" class="chip tap ${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${String(cur) === String(v)}">${lab(v)}</button>`).join('')}</div>`;
-  openSheet({ title: 'Nuova visita', sub: own ? 'Un impegno solo tuo: il cliente non lo vede' : 'Al cliente arriva un messaggio in chat',
+  const n = ui.nv; const own = n.ty === 'Impegno'; const x = n.cl && cl(n.cl);
+  const chips = (act, list, cur) => `<div class="chips">${list.map((v) => `<button type="button" class="chip tap ${cur === v ? 'on' : ''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${cur === v}">${v}</button>`).join('')}</div>`;
+  const who = x ? `<div class="opt on" data-r="20">${avOf(x, 36)}<span class="grow"><b>${esc(x.n)}</b><small>${x.tag ? `@${esc(x.tag)} · ` : ''}${ST_LAB[x.st]}</small></span><button type="button" class="rm-x tap" data-act="nvClX" aria-label="Cambia persona">${ic('x', 14, 2.4)}</button></div>`
+    : n.nw ? `<div class="opt on" data-r="20"><span class="ico">${ic('user', 20, 2)}</span><span class="grow"><b>${esc(n.nw)}</b><small>Nuovo cliente · gli mandi il tuo codice</small></span><button type="button" class="rm-x tap" data-act="nvClX" aria-label="Cambia persona">${ic('x', 14, 2.4)}</button></div>`
+    : `<label class="fp-q" data-r="16">${ic('search', 18, 2)}<input id="nv-q" type="search" value="${esc(n.q)}" placeholder="${n.ty === 'Prima visita' ? 'Nome e cognome' : 'Cerca tra i tuoi clienti'}" autocomplete="off" autocapitalize="words" aria-label="Con chi"></label><div class="opts" id="nv-res">${nvResHTML()}</div>`;
+  openSheet({ title: 'Nuova visita', sub: own ? 'Un impegno solo tuo: i clienti non lo vedono' : 'Se il cliente ha l\'app, gli arriva un messaggio in chat',
     body: `${pbox('Che cosa', chips('nvTy', ['Prima visita', 'Controllo', 'Misure', 'Impegno'], n.ty))}
-      ${own ? pbox('Titolo', `<input class="input" id="nv-t" value="${esc(n.own)}" maxlength="60" placeholder="Es. Aggiornare le diete" autocomplete="off" aria-label="Titolo">`) : pbox('Con chi', opts.length ? chips('nvCl', opts.map((x) => x.id), n.cl, (id) => esc(first(cl(id)))) : '<p class="ptxt">Ancora nessun cliente: quando ne accetti uno lo trovi qui.</p>')}
+      ${own ? pbox('Titolo', `<input class="input" id="nv-t" value="${esc(n.own)}" maxlength="60" placeholder="Es. Aggiornare le diete" autocomplete="off" aria-label="Titolo">`) : pbox('Con chi', who)}
       ${pbox('Quando', `<div class="fields"><label class="fld" data-r="16"><span>Giorno</span><input type="date" id="nv-d" value="${n.d}"></label><label class="fld" data-r="16"><span>Ora</span><input type="time" id="nv-h" value="${n.h}" step="900"></label></div>`)}
       ${own ? '' : pbox('Dove', chips('nvWh', ['Studio', 'Online'], n.wh))}
       <button type="button" class="btn green block tap" data-r="20" data-act="nvSave">Fissa</button>` });
 }
+document.addEventListener('input', (e) => { if (e.target.id !== 'nv-q' || !ui.nv) return; ui.nv.q = e.target.value; const r = $('#nv-res'); if (r) { r.innerHTML = nvResHTML(); sqScan(r); } });
 function keepNv() { const n = ui.nv; if (!n) return; n.d = $('#nv-d')?.value || n.d; n.h = $('#nv-h')?.value || n.h; if ($('#nv-t')) n.own = $('#nv-t').value; }
 function sheetMove(id, focus) {
   const v = S.visits.find((y) => y.id === id); if (!v) return; const x = v.cl && cl(v.cl); ui.mv = { id };
@@ -597,15 +674,21 @@ function renderClienti() {
 // MESSAGGI — le chat coi clienti (non letti in cima). Toccando la testata della chat si apre il
 // profilo pubblico del cliente (e da lì la sua scheda).
 // =============================================================================
+// in alto il box con l'archivio e il +; scorri una chat per eliminarla, tienila premuta per archiviarla
 function renderMessaggi() {
-  const list = S.clients.filter((x) => x.st !== 'archiviato' && (S.msgs[x.id]?.length || x.unread)).sort((a, b) => (b.unread || 0) - (a.unread || 0));
+  const arch = S.arch || []; const all = S.clients.filter((x) => x.st !== 'archiviato' && (S.msgs[x.id]?.length || x.unread));
+  const list = all.filter((x) => arch.includes(x.id) === Boolean(ui.cha)).sort((a, b) => (b.unread || 0) - (a.unread || 0)); const nArch = all.filter((x) => arch.includes(x.id)).length;
   const n = unreadN();
-  $('#v-messaggi').innerHTML = `${BRAND}<header class="hd"><h1 class="display">Messaggi</h1><p class="sub">${n ? `${n} da leggere` : 'Sei in pari con tutti'}</p></header>
+  $('#v-messaggi').innerHTML = `${BRAND}<header class="hd"><h1 class="display">${ui.cha ? 'Archiviate' : 'Messaggi'}</h1><p class="sub">${ui.cha ? plural(list.length, 'chat archiviata', 'chat archiviate') : n ? `${n} da leggere` : 'Sei in pari con tutti'}</p></header>
     ${list.length ? `<section class="mr-sec" data-r="32"><div class="plist">${list.map((x) => { const m = (S.msgs[x.id] || []).at(-1);
-      return `<button type="button" class="prow chrow tap tap-soft" data-act="chat" data-id="${x.id}" data-hc="${x.id}">${avOf(x, 44)}<span class="grow"><b>${esc(x.n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : ''}</small></span><span class="ch-r"><small>${m?.at || ''}</small>${x.unread ? '<i class="udot"></i>' : ''}</span></button>`; }).join('')}</div></section>
-      <button type="button" class="btn ghost edit-w tap" data-act="newChat">${ic('plus', 16, 2)}Scrivi a un cliente</button>`
-      : `<div class="pempty" data-r="32"><b>Ancora nessuna chat</b><p>Dalla scheda di un cliente tocca «Scrivi», oppure scegli da qui.</p><button type="button" class="btn green tap" data-r="20" data-act="newChat">${ic('plus', 16, 2.2)}Scrivi a un cliente</button></div>`}`;
+      return chswHTML(x.id, `<button type="button" class="prow chrow tap tap-soft" data-act="chat" data-id="${x.id}">${avOf(x, 44)}<span class="grow"><b>${esc(x.n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : ''}</small></span><span class="ch-r"><small>${m?.at || ''}</small>${x.unread ? '<i class="udot"></i>' : ''}</span></button>`); }).join('')}</div></section>
+      ${!ui.cha && nArch ? `<button type="button" class="btn ghost edit-w tap" data-act="chArch"><span class="ic">${ic('archive', 18, 1.9)}</span>Archiviate · ${nArch}</button>` : ''}`
+      : `<div class="pempty" data-r="32"><b>${ui.cha ? 'Nessuna chat archiviata' : 'Ancora nessuna chat'}</b><p>${ui.cha ? 'Tieni premuta una chat per archiviarla: la ritrovi qui.' : 'Tocca + in alto per scrivere a un cliente.'}</p></div>`}`;
 }
+function chDelS(id) { const x = cl(id); if (!x) return; delete S.msgs[id]; x.unread = 0; S.arch = (S.arch || []).filter((k) => k !== id); saveS(); renderMessaggi(); syncDot(); toast('Chat eliminata'); }
+chatSwipe((id) => chDelS(id));
+holdMenu('#v-messaggi .chrow', (el) => { const x = cl(el.dataset.id); if (!x) return null; const ar = (S.arch || []).includes(x.id);
+  return [{ i: 'archive', t: ar ? 'Riporta tra le chat' : 'Archivia', act: 'chArchOne', data: { id: x.id } }, { i: 'check', t: x.unread ? 'Segna come letta' : 'Segna come da leggere', act: 'chRead', data: { id: x.id } }, { i: 'user', t: 'Apri la scheda', act: 'openCl', data: { id: x.id } }, { i: 'trash', t: 'Elimina la chat', act: 'chDel', data: { k: x.id }, danger: true }]; });
 function openChat(id) {
   const x = cl(id); if (!x) return; ui.chat = id; x.unread = 0; saveS();
   const v = $('#chatv'); const ms = S.msgs[id] || [];
@@ -618,9 +701,17 @@ function openChat(id) {
   const m = $('#cv-m'); m.scrollTop = m.scrollHeight; syncDot();
 }
 function closeChatV() { const v = $('#chatv'); if (!v.classList.contains('on')) return; v.classList.remove('on'); document.documentElement.classList.remove('chat-on'); if (!ui.page) $('#b-back').classList.remove('on'); ui.chat = null; if (ui.page) topForPage(); else topFor(); redrawAll(); }
+// la nuova chat: la ricerca tra i clienti e, senza niente scritto, al massimo 5 suggerimenti (chi ha scritto da poco, poi i seguiti)
 function sheetNewChat() {
-  const opts = S.clients.filter((x) => x.st !== 'archiviato' && x.st !== 'richiesta');
-  openSheet({ title: 'Scrivi a', body: opts.length ? `<div class="opts">${opts.map((x) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="chatS" data-id="${x.id}">${avOf(x, 40)}<span class="grow"><b>${esc(x.n)}</b><small>${esc(x.goal)}</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>` : '<p class="ptxt">Ancora nessun cliente da scrivere.</p>' });
+  const opt = (x) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="chatS" data-id="${x.id}">${avOf(x, 40)}<span class="grow"><b>${esc(x.n)}</b><small>${x.tag ? `@${esc(x.tag)} · ` : ''}${esc(ST_LAB[x.st] || '')}</small></span>${ic('chat', 18, 2)}</button>`;
+  const pool = S.clients.filter((x) => x.st === 'seguito' || x.st === 'attesa');
+  sheetChatNew((q0) => {
+    const q = String(q0 || '').trim().toLowerCase().replace(/^@/, '');
+    if (!q) { const sug = [...pool].sort((a, b) => (b.unread || 0) - (a.unread || 0) || (S.msgs[b.id]?.length || 0) - (S.msgs[a.id]?.length || 0)).slice(0, 5);
+      return sug.length ? `<p class="pbox-t">Suggeriti</p>${sug.map(opt).join('')}` : '<p class="ptxt">Ancora nessun cliente a cui scrivere.</p>'; }
+    const hits = pool.filter((x) => x.n.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)) || (x.tag || '').startsWith(q)).slice(0, 6);
+    return hits.length ? hits.map(opt).join('') : `<p class="ptxt">Nessun cliente con «${esc(q0.trim())}».</p>`;
+  });
 }
 
 // =============================================================================
@@ -645,7 +736,15 @@ function planBox() {
 }
 function pwBody(k) {
   const p = S.pro;
-  if (k === 'studio') return blk('pw-studio', 'pin', PWD.studio.t, esc(DOVE(p)), `<div class="plist">${row('pin', 'Dove ricevi', esc(DOVE(p)), 'eDove')}${row('clock', 'Quando', esc(ORARI(p)), 'eOrari')}${row('calendar', 'Durata delle visite', `${p.durata} minuti · la prima ${p.prima}`, 'eDurata')}</div>`, false, 'studio');
+  if (k === 'studio') {
+    const st = p.dove.includes('Studio'); const on = p.dove.includes('Online'); const a = toM(p.dal); const b = toM(p.al);
+    const head = (t) => `<span class="ws-h"><span class="eyebrow">${t}</span>${ic('pencil', 16, 2)}</span>`;
+    return blk('pw-studio', 'pin', PWD.studio.t, `${esc(DOVE(p))} · ${esc(ORARI(p))}`, `
+      <button type="button" class="ws tap tap-soft" data-r="16" data-act="eDove">${head('Dove ricevi')}<span class="ws-mode"><span class="${st ? 'on' : ''}">${ic('pin', 18, 2)}<b>In studio</b><small>${st ? esc(p.citta || 'Città da scrivere') : 'Non attivo'}</small></span><span class="${on ? 'on' : ''}">${ic('video', 18, 2)}<b>Online</b><small>${on ? 'In videochiamata' : 'Non attivo'}</small></span></span></button>
+      <button type="button" class="ws tap tap-soft" data-r="16" data-act="eOrari">${head('Quando ricevi')}<span class="ws-days">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<i class="${p.giorni.includes(d) ? 'on' : ''}">${WD[d].charAt(0)}</i>`).join('')}</span>
+        <span class="ws-hours" aria-hidden="true"><i style="left:${((a - 360) / 960) * 100}%;right:${100 - ((b - 360) / 960) * 100}%"></i></span><span class="ws-scale"><span>6</span><b>${ht(p.dal)}–${ht(p.al)}</b><span>22</span></span></button>
+      <button type="button" class="ws tap tap-soft" data-r="16" data-act="eDurata">${head('Le visite')}<span class="ws-dur"><span><b class="num">${p.prima}<em>min</em></b><small>Prima visita</small></span><span><b class="num">${p.durata}<em>min</em></b><small>Controllo e misure</small></span></span></button>`, false, 'studio');
+  }
   if (k === 'pacchetti') return blk('pw-pacchetti', 'receipt', PWD.pacchetti.t, p.pk.length ? `${plural(p.pk.length, 'pacchetto', 'pacchetti')} · da ${fmtEur(Math.min(...p.pk.map((x) => x.p)))}` : 'Ancora nessun pacchetto',
     `${p.pk.length ? `<div class="pkl">${p.pk.map((x, i) => `<button type="button" class="pk tap tap-soft" data-r="16" data-act="pkEdit" data-i="${i}"><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="pk-p num">${fmtEur(x.p)}</span></button>`).join('')}</div>` : '<p class="vempty">I clienti li vedono nel tuo profilo e scelgono da lì cosa chiederti.</p>'}
       <button type="button" class="btn tonal block tap" data-r="16" data-act="pkNew">${ic('plus', 18, 2.4)}Aggiungi un pacchetto</button>`, false, 'pacchetti');
@@ -674,7 +773,17 @@ function renderProfilo() {
   if (ui.wEdit === 'profilo') wEditOn($('#pw'), true);
 }
 // il profilo pubblico: la stessa pagina che vedono i clienti nell'app (ds.js · proPageHTML)
-function openPub() { saveS(); const p = proFind(S.pro.tag); if (p) openPro(p, true); }
+// l'anteprima: l'occhio resta acceso (lo ritocchi per uscire), l'omino apre la modifica del profilo; il nome si
+// cambia toccandolo, le foto si spostano tenendole premute (ds.js · PPSELF)
+function openPub() {
+  saveS(); const p = proFind(S.pro.tag); if (!p) return;
+  PPSELF = { acts: [{ ic: 'eye', label: "Esci dall'anteprima", act: 'pubClose', on: true }, { ic: 'user', label: 'Modifica il profilo', act: 'ePro' }],
+    onName: (v) => { const w = v.split(' '); S.pro.nome = w.shift(); S.pro.cognome = w.join(' '); saveS(); RENDER[ui.part](); toast('Nome cambiato'); },
+    onOrder: (order) => { S.pro.gallery = order.map((i) => S.pro.gallery[i]); saveS(); RENDER[ui.part](); toast('Foto spostate'); },
+    restore: () => { if (ui.page) topForPage(); else topFor(); } };
+  openPro(p, true);
+}
+const pubRefresh = () => { if (PPSELF && $('#pp')?.classList.contains('on')) { const y = $('#pp').scrollTop; openPub(); $('#pp').scrollTop = y; } };
 function sheetPro() {
   const p = S.pro; const chip = (g, v, on, one = false) => `<button type="button" class="chip tap ${on ? 'on' : ''}" data-act="tg" data-g="${g}" data-v="${esc(v)}" ${one ? 'data-one="1"' : ''} aria-pressed="${on}">${esc(v)}</button>`;
   openSheet({ title: 'Il tuo profilo', sub: 'Come ti vedono i clienti',
@@ -746,7 +855,7 @@ function sheetPiano(k) {
       : trial ? `Per 14 giorni hai tutto ${P.t} gratis. Il ${dMon(dk(14))} parte il primo pagamento: te lo ricordiamo tre giorni prima, e puoi disdire quando vuoi.` : `Da oggi hai ${P.t}. Paghi solo la differenza per i giorni che restano.`}</p>
       ${P.k !== 'base' && !S.acc.carta ? `<p class="ptxt">Nel prototipo non si paga: al lancio paghi con carta, Apple Pay o Google Pay.</p>` : ''}
       <button type="button" class="btn ${P.k === 'base' ? 'danger' : 'green'} block tap" data-r="20" data-act="pianoOk" data-k="${k}">${P.k === 'base' ? 'Torna a Base' : trial ? 'Inizia la prova' : 'Conferma'}</button>
-      <button type="button" class="btn ghost center tap" data-act="close">Annulla</button>` });
+      <button type="button" data-r="20" class="btn ghost center tap" data-act="close">Annulla</button>` });
 }
 function setPiano(k) {
   const P = PIANI.find((x) => x.k === k); const y = (ui.ciclo || S.acc.ciclo) === 'anno'; const a = S.acc;
@@ -759,7 +868,7 @@ function setPiano(k) {
 // il limite del piano: con Base al massimo 3 clienti seguiti
 function roomFor() { const P = piano(); if (P.max === Infinity || seguiti().length < P.max) return true;
   openSheet({ title: `Il piano ${P.t} è pieno`, sub: `Segui già ${P.max} clienti`, body: `<p class="ptxt">Per prenderne altri passa a un piano più grande, oppure archivia chi ha finito il percorso.</p>
-    <button type="button" class="btn green block tap" data-r="20" data-act="piani">Vedi i piani</button><button type="button" class="btn ghost center tap" data-act="close">Non ora</button>` }); return false; }
+    <button type="button" class="btn green block tap" data-r="20" data-act="piani">Vedi i piani</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Non ora</button>` }); return false; }
 
 // ---- le impostazioni: una pagina a parte, come nell'app -------------------------------------
 function openSettings() {
@@ -830,7 +939,7 @@ function sheetQuest(id) {
   openSheet({ title: 'Manda il questionario', sub: `${esc(first(x))} lo compila nella sua app prima della prima visita`,
     body: `${pbox('Cosa gli chiedi', `<div class="qlist">${QUEST.map(([t, s]) => `<button type="button" class="opt tap tap-soft on" data-r="20" data-act="qTg" aria-pressed="true"><span class="grow"><b>${t}</b><small>${s}</small></span><span class="radio"></span></button>`).join('')}</div>`)}
       <button type="button" class="btn green block tap" data-r="20" data-act="qSend" data-id="${x.id}">${ic('send', 18, 2)}Manda il questionario</button>
-      <button type="button" class="btn ghost center tap" data-act="close">Più tardi</button>` });
+      <button type="button" data-r="20" class="btn ghost center tap" data-act="close">Più tardi</button>` });
 }
 // una pagina sopra le parti (la scheda di un cliente, le impostazioni, l'agenda, i piani)
 function topForPage() { setTopActions(({ cl: [{ ic: 'more', label: 'Altro', act: 'clMore' }], set: [{ ic: 'sun', label: 'Aspetto', act: 'theme0' }, { ic: 'user', label: 'Account', act: 'account' }], ag: AGACTS, piani: [] })[ui.page] || [], false); }
@@ -861,7 +970,7 @@ const RENDER = { home: renderHome, clienti: renderClienti, messaggi: renderMessa
 const TOP = {
   home: () => (ui.wEdit === 'home' ? [{ ic: 'plus', label: 'Aggiungi un widget', act: 'wAdd' }, { ic: 'check', label: 'Fine', act: 'wDone' }] : [{ ic: 'plus', label: 'Nuova visita o nuovo cliente', act: 'newMenu' }, { ic: 'calendar', label: "L'agenda", act: 'openAg' }]),
   clienti: () => [{ ic: 'plus', label: 'Nuovo cliente', act: 'newCl' }, { ic: 'calendar', label: "L'agenda", act: 'openAg' }],
-  messaggi: () => [{ ic: 'plus', label: 'Nuova chat', act: 'newChat' }],
+  messaggi: () => [{ ic: 'archive', label: ui.cha ? 'Torna ai messaggi' : 'Le chat archiviate', act: 'chArch', on: Boolean(ui.cha) }, { ic: 'plus', label: 'Nuova chat', act: 'newChat' }],
   profilo: () => (ui.wEdit === 'profilo' ? [{ ic: 'plus', label: 'Aggiungi un widget', act: 'wAdd' }, { ic: 'check', label: 'Fine', act: 'wDone' }] : [{ ic: 'eye', label: 'Il tuo profilo pubblico', act: 'pub' }, { ic: 'gear', label: 'Impostazioni', act: 'settings' }]),
 };
 const topFor = () => setTopActions(TOP[ui.part](), false);
@@ -869,6 +978,7 @@ const syncDot = () => { const d = $('#msg-dot'); if (d) d.hidden = !unreadN() ||
 function redrawAll() {
   RENDER[ui.part]();
   if (ui.page === 'cl') reCl(); else if (ui.page === 'ag') agRe(); else if (ui.page === 'piani') piRe();
+  pubRefresh();
   syncDot();
 }
 function showPart(v, anim = true) {
@@ -912,7 +1022,7 @@ document.addEventListener('change', (e) => {
 // =============================================================================
 const sheetOn = () => $('#sheet').classList.contains('on');
 const later = (fn) => { if (sheetOn()) { closeSheet(); setTimeout(fn, 280); } else fn(); };
-const confirmSheet = (title, sub, label, act, id = '', keep = 'Annulla') => openSheet({ title, sub, body: `<button type="button" class="btn danger block tap" data-r="20" data-act="${act}" ${id ? `data-id="${id}"` : ''}>${label}</button><button type="button" class="btn ghost center tap" data-act="close">${keep}</button>` });
+const confirmSheet = (title, sub, label, act, id = '', keep = 'Annulla') => openSheet({ title, sub, body: `<button type="button" class="btn danger block tap" data-r="20" data-act="${act}" ${id ? `data-id="${id}"` : ''}>${label}</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">${keep}</button>` });
 function linkApp(x, on) {
   // se il cliente è chi usa l'app in questo telefono: nell'app ti trova tra «Chi ti segue», e la richiesta sparisce
   if (!x || x.tag !== userTag()) return;
@@ -950,6 +1060,10 @@ document.addEventListener('click', (e) => {
     case 'chatS': closeSheet(); setTimeout(() => openChat(d.id), 280); break;
     case 'chatCl': { const id = ui.chat; navBack(closeChatV); setTimeout(() => { if (ui.page !== 'cl') openCl(id); }, 300); break; }
     case 'newChat': sheetNewChat(); break;
+    case 'chDel': chDelS(d.k); break;
+    case 'chArch': ui.cha = !ui.cha; renderMessaggi(); topFor(); scrollTo({ top: 0 }); break;
+    case 'chArchOne': { S.arch ||= []; const on = S.arch.includes(d.id); S.arch = on ? S.arch.filter((k) => k !== d.id) : [...S.arch, d.id]; saveS(); renderMessaggi(); topFor(); toast(on ? 'Chat riportata tra le altre' : 'Chat archiviata'); break; }
+    case 'chRead': { const x = cl(d.id); x.unread = x.unread ? 0 : 1; saveS(); renderMessaggi(); syncDot(); break; }
     case 'take': { const c = cl(d.id); if (!c) break; if (!roomFor()) break; c.st = 'attesa'; const v = { id: `v${Date.now()}`, d: dk(3), h: '10:00', cl: c.id, ty: 'Prima visita', wh: S.pro.dove[0] || 'Studio' }; S.visits.push(v);
       say(c.id, `Ciao ${first(c)}, ti seguo volentieri! Ti ho fissato la prima visita: ${dRel(v.d)} alle ${ht(v.h)}. Se non ti va bene, la spostiamo.`); linkApp(c, true); saveS(); redrawAll(); toast(`${c.n}: richiesta accettata`); setTimeout(() => sheetQuest(c.id), 380); break; }
     case 'refuseAsk': { const c = cl(d.id); if (c) confirmSheet(`Rifiuti ${esc(first(c))}?`, 'Gli arriva un messaggio gentile: puoi suggerirgli un collega', 'Rifiuta la richiesta', 'refuse', c.id); break; }
@@ -963,11 +1077,11 @@ document.addEventListener('click', (e) => {
     case 'clMore': openTopMenu(el, [{ i: 'user', t: 'Il suo profilo', act: 'clPub' }, { i: 'chat', t: 'Scrivi', act: 'chatX' }, { i: 'calendar', t: 'Fissa una visita', act: 'visitX' }, ...(x.st === 'seguito' ? [{ i: 'archive', t: 'Archivia', s: 'Il percorso finisce', act: 'archX', danger: true }] : x.st === 'archiviato' ? [{ i: 'undo', t: 'Riprendi', s: 'Lo segui di nuovo', act: 'riprX' }] : [])]); break;
     // le visite
     case 'visit': case 'visitX': { const id = d.id || x?.id; later(() => sheetVisit(id)); break; }
-    case 'newVisit': { const k = d.k || null; later(() => sheetVisit(null, k)); break; }
+    case 'newVisit': { const k = d.k || null; const h = d.h || null; later(() => { sheetVisit(null, k); if (h) { ui.nv.h = h; drawVisit(); } }); break; }
     case 'visOpen': { const v = S.visits.find((y) => y.id === d.id); if (!v) break; const c = v.cl && cl(v.cl);
       const orow = (act, i, t, s, id) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="${act}" data-id="${id}"><span class="ico">${ic(i, 20)}</span><span class="grow"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${ic('chevR', 16, 2.2)}</button>`;
-      later(() => openSheet({ title: esc(c ? c.n : v.own), sub: `${v.ty} · ${cap(dRel(v.d))} alle ${ht(v.h)}${v.wh ? ` · ${v.wh}` : ''}`, body: `<button type="button" class="btn ${v.done ? 'tonal' : 'green'} block tap" data-r="20" data-act="vDone" data-id="${v.id}">${v.done ? 'Non ancora fatta' : 'Segna come fatta'}</button>
-        <div class="opts">${c ? `${orow('openCl', 'user', 'Apri la scheda', '', c.id)}${orow('chat', 'chat', 'Scrivi', '', c.id)}` : ''}${orow('vMove', 'swap', 'Sposta la visita', 'Un altro giorno o un altro orario', v.id)}${orow('vTime', 'clock', "Cambia l'orario", 'Lo stesso giorno', v.id)}</div>
+      later(() => openSheet({ title: esc(c ? c.n : v.own), sub: `${v.ty} · ${cap(dRel(v.d))} alle ${ht(v.h)}${v.wh ? ` · ${v.wh}` : ''}`, body: `<div class="opts">${c ? `${orow('openCl', 'user', 'Apri la scheda', '', c.id)}${orow('chat', 'chat', 'Scrivi', '', c.id)}` : ''}${orow('vMove', 'swap', 'Sposta la visita', 'Un altro giorno o un altro orario', v.id)}${orow('vTime', 'clock', "Cambia l'orario", 'Lo stesso giorno', v.id)}</div>
+        <button type="button" class="btn ${v.done ? 'tonal' : 'green'} block tap" data-r="20" data-act="vDone" data-id="${v.id}">${v.done ? 'Non ancora fatta' : 'Segna come fatta'}</button>
         <button type="button" class="btn danger block tap" data-r="20" data-act="visDel" data-id="${v.id}">Elimina ${v.cl ? 'la visita' : "l'impegno"}</button>` })); break; }
     case 'vMove': later(() => sheetMove(d.id, 'day')); break;
     case 'vTime': later(() => sheetMove(d.id, 'time')); break;
@@ -977,13 +1091,20 @@ document.addEventListener('click', (e) => {
     case 'tg': { const g = d.g; const on = el.classList.contains('on');
       if (d.one) $$(`#sheet [data-g="${g}"]`).forEach((b) => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', String(b === el)); });
       else { el.classList.toggle('on', !on); el.setAttribute('aria-pressed', String(!on)); } break; }
-    case 'nvCl': keepNv(); ui.nv.cl = d.v; drawVisit(); break;
-    case 'nvTy': keepNv(); ui.nv.ty = d.v; drawVisit(); break;
+    case 'nvPick': keepNv(); ui.nv.cl = d.id; ui.nv.nw = ''; { const c = cl(d.id); if (c.st === 'attesa') ui.nv.ty = 'Prima visita'; else if (ui.nv.ty === 'Prima visita' && c.st === 'seguito') ui.nv.ty = 'Controllo'; } drawVisit(); break;
+    case 'nvNew': keepNv(); ui.nv.nw = ui.nv.q.trim().replace(/\s+/g, ' ').replace(/(^|\s)\S/g, (m) => m.toUpperCase()); ui.nv.cl = null; drawVisit(); break;
+    case 'nvClX': keepNv(); ui.nv.cl = null; ui.nv.nw = ''; drawVisit(); setTimeout(() => $('#nv-q')?.focus(), 200); break;
+    case 'nvTy': keepNv(); ui.nv.ty = d.v; if (d.v !== 'Prima visita' && ui.nv.nw) ui.nv.nw = ''; drawVisit(); break;
     case 'nvWh': keepNv(); ui.nv.wh = d.v; drawVisit(); break;
-    case 'nvSave': { keepNv(); const nv = ui.nv; const own = nv.ty === 'Impegno'; if (own && !nv.own.trim()) { toast('Scrivi il titolo'); break; } if (!own && !nv.cl) { toast('Scegli con chi'); break; } if (!nv.d || !nv.h) { toast('Scegli giorno e ora'); break; }
+    case 'nvSave': { keepNv(); const nv = ui.nv; const own = nv.ty === 'Impegno';
+      if (own && !nv.own.trim()) { toast('Scrivi il titolo'); break; }
+      if (!own && !nv.cl && !nv.nw) { toast(nv.ty === 'Prima visita' ? 'Scrivi con chi, o scegli un cliente' : 'Scegli il cliente'); $('#nv-q')?.focus(); break; }
+      if (!nv.d || !nv.h) { toast('Scegli giorno e ora'); break; }
+      if (!own && nv.nw) { const id = `c${Date.now()}`; S.clients.push({ id, n: nv.nw, tag: '', age: '–', goal: 'Da definire', since: '', c: 1 + (S.clients.length % 6), st: 'attesa', adh: [], wk: [0, 0], w: [], cm: {}, unread: 0, meals: [], sess: [], notes: [] }); nv.cl = id; }
       const v = own ? { id: `v${Date.now()}`, d: nv.d, h: nv.h, own: nv.own.trim(), ty: 'Impegno', wh: '' } : { id: `v${Date.now()}`, d: nv.d, h: nv.h, cl: nv.cl, ty: nv.ty, wh: nv.wh }; S.visits.push(v);
-      if (!own) say(nv.cl, `Ti ho fissato una visita (${nv.ty.toLowerCase()}, ${nv.wh === 'Online' ? 'online' : 'in studio'}): ${dRel(nv.d)} alle ${ht(nv.h)}.`);
-      saveS(); ui.adk = nv.d; if (nv.d === calToday()) ui.vsel = v.id; if (ui.page === 'ag') AG.sel = nv.d; afterVisit(`Fissato: ${dRel(nv.d)} alle ${ht(nv.h)}`); break; }
+      if (!own && cl(nv.cl).tag) say(nv.cl, `Ti ho fissato una visita (${nv.ty.toLowerCase()}, ${nv.wh === 'Online' ? 'online' : 'in studio'}): ${dRel(nv.d)} alle ${ht(nv.h)}.`);
+      saveS(); ui.adk = nv.d; if (nv.d === calToday()) ui.vsel = v.id; if (ui.page === 'ag') AG.sel = nv.d;
+      afterVisit(nv.nw ? `Fissato con ${nv.nw}: mandagli il tuo codice per collegarvi` : `Fissato: ${dRel(nv.d)} alle ${ht(nv.h)}`); break; }
     // la dieta, le schede, le misure, le note
     case 'mealEdit': { const i = Number(d.i); const [s] = x.meals[i]; openSheet({ title: `Cambia ${SLOT[s][0].toLowerCase()}`, sub: `Per ${esc(first(x))}: lo vede subito nella sua dieta`, body: `<div class="opts">${DISHES[s].map((n) => `<button type="button" class="opt tap tap-soft ${x.meals[i][1] === n ? 'on' : ''}" data-r="20" data-act="mealPick" data-i="${i}" data-id="${x.id}" data-n="${esc(n)}"><span class="grow"><b>${esc(n)}</b></span><span class="radio"></span></button>`).join('')}</div>` }); break; }
     case 'mealPick': { const i = Number(d.i); x.meals[i][1] = d.n; say(x.id, `Ti ho cambiato ${SLOT[x.meals[i][0]][0].toLowerCase()}: ${d.n}.`); saveS(); closeSheet(); reCl(); toast('Piatto cambiato: gli è arrivato in chat'); break; }
@@ -1007,6 +1128,7 @@ document.addEventListener('click', (e) => {
     case 'shareCode': S.pro.codeSent = true; saveS(); navigator.share?.({ text: `Seguimi su LIVnESS: nell'app scrivi il codice ${S.pro.code}` }).catch(() => {}); closeSheet(); redrawAll(); break;
     // il profilo
     case 'pub': openPub(); break;
+    case 'pubClose': navBack(closePerson); break;
     case 'stPhoto': { $('#st-file')?.remove(); document.body.insertAdjacentHTML('beforeend', '<input type="file" accept="image/*" id="st-file" hidden>'); $('#st-file').click(); break; }
     case 'ePro': later(sheetPro); break;
     case 'eProOk': { const n = $('#ep-n').value.trim(); const c = $('#ep-c').value.trim(); if (!n) { toast('Scrivi il tuo nome'); break; }
@@ -1029,7 +1151,7 @@ document.addEventListener('click', (e) => {
     case 'pianoGo': sheetPiano(d.k); break;
     case 'pianoStop': sheetPiano('base'); break;
     case 'pianoOk': { const m = setPiano(d.k); closeSheet(); piRe(); redrawAll(); toast(m); break; }
-    case 'payM': openSheet({ title: 'Metodo di pagamento', sub: 'Carta, Apple Pay o Google Pay', body: `<p class="ptxt">Nel prototipo non si paga niente. Al lancio l'abbonamento si paga con Stripe: la carta la scrivi solo nella loro pagina sicura, mai nello Studio.</p><button type="button" class="btn ghost center tap" data-act="close">Ho capito</button>` }); break;
+    case 'payM': openSheet({ title: 'Metodo di pagamento', sub: 'Carta, Apple Pay o Google Pay', body: `<p class="ptxt">Nel prototipo non si paga niente. Al lancio l'abbonamento si paga con Stripe: la carta la scrivi solo nella loro pagina sicura, mai nello Studio.</p><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Ho capito</button>` }); break;
     case 'bills': openSheet({ title: 'Ricevute', sub: S.bills.length ? 'Ogni pagamento dell\'abbonamento' : '', body: S.bills.length ? `<div class="opts">${S.bills.map((b) => `<div class="opt row" data-r="20"><span class="ico">${ic('receipt', 20)}</span><span class="grow"><b>${esc(b.t)}</b><small>${dMon(b.d)} · pagata</small></span><span class="pk-p num" style="font-size:18px">${fmtEur(b.p)}</span></div>`).join('')}</div>` : '<p class="ptxt">Ancora nessun pagamento: con Base non paghi niente.</p>' }); break;
     // le impostazioni
     case 'settings': openSettings(); break;
@@ -1042,9 +1164,9 @@ document.addEventListener('click', (e) => {
     case 'accPw': later(() => openSheet({ title: 'Cambia la password', body: `${pbox('Password attuale', '<input class="input" id="ap-o" type="password" autocomplete="current-password" aria-label="Password attuale">')}${pbox('Nuova password', '<input class="input" id="ap-n" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri" aria-label="Nuova password">')}<button type="button" class="btn green block tap" data-r="20" data-act="accPwOk">Cambia</button>` })); break;
     case 'accPwOk': if (($('#ap-n').value || '').length < 8) { toast('Almeno 8 caratteri'); break; } closeSheet(); toast('Password cambiata'); break;
     case 'accDel': later(() => confirmSheet("Elimini l'account?", 'Clienti, agenda e messaggi spariscono per sempre. L\'abbonamento si ferma subito.', 'Elimina per sempre', 'accDelGo')); break;
-    case 'accDelGo': try { localStorage.removeItem(KEY); } catch {} location.replace('studio-accesso.html'); break;
+    case 'accDelGo': try { localStorage.removeItem(KEY); } catch {} location.replace('accesso.html'); break;
     case 'logout': confirmSheet('Vuoi uscire?', 'Il tuo studio resta salvato: rientri con email e password.', 'Esci', 'logoutGo', '', 'Resto'); break;
-    case 'logoutGo': S.acc.out = true; saveS(); location.replace('studio-accesso.html'); break;
+    case 'logoutGo': S.acc.out = true; saveS(); location.replace('accesso.html?passo=entra'); break;
     case 'theme0': sheetTheme(); break;
     case 'toApp': location.href = 'home.html'; break;
     case 'resetS': S = DEMO(); saveS(); ui.adk = null; ui.vsel = null; leaveOverlays(); showPart('home', false); toast("Studio d'esempio rimesso"); break;

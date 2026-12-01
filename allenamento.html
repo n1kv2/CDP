@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011045">
+<link rel="stylesheet" href="ds.css?v=2612011600">
 <style>
 /* chi ha appena iniziato: nessuna scheda, un invito a crearne una */
 .av0 { margin-top: 24px; padding: 24px 20px 20px; background: var(--s1); }
@@ -199,6 +199,16 @@ html.live-on #b-ntf { display: none; }
 .vid-g + .vid-g { margin-top: 18px; }
 .vid-g > p { margin: 0 2px 8px; font-size: 15px; font-weight: 600; }
 .vid-g > p small { font-weight: 400; color: var(--tx3); }
+/* le foto e i video degli allenamenti, nelle Schede: un gruppo per esercizio, si toccano per mandarli o pubblicarli */
+.md-g + .md-g { margin-top: 12px; }
+.md-g > p { margin: 0 2px 8px; font-size: 14px; font-weight: 600; }
+.md-g > p small { font-weight: 400; color: var(--tx3); }
+.md-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.md-it { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #000; }
+.md-it img, .md-it video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.md-it i { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(18, 19, 15, .55); color: #fff; font-style: normal; font-size: 11px; font-weight: 600; }
+.md-it .sent { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: var(--g-ink); }
+.md-big { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 16px; background: #000; }
 
 /* l'icona della scheda: il pacchetto tra cui scegliere */
 .ic-pick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -380,7 +390,7 @@ html.live-on #b-ntf { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011045"></script>
+<script src="ds.js?v=2612011600"></script>
 <script src="muscoli.js"></script>
 <script>
 'use strict';
@@ -546,7 +556,7 @@ const demoExSport = (skId, seed) => SK0.find((x) => x.id === skId).items.filter(
   : { name: x.name, kind: 'block', unit: '', target: x.reps, done: true, skipped: false, added: false, note: '', sets: [] }));
 ST0.forEach((h) => { if (h.ex) return; if (h.id === 'h2') h.ex = demoExSport('corsa', 3); if (h.id === 'h5') h.ex = demoExSport('nuoto', 5); if (h.id === 'h6') h.ex = demoExSport('nuoto', 9); });
 ST0.forEach((h) => { if (h.ex) return; if (h.id === 'h1') h.ex = demoEx('A', 0); if (h.id === 'h4') h.ex = demoEx('A', 2, { skip: 'Curl con manubri' }); if (h.id === 'h3') { h.ex = demoEx('B', 1); h.ex.push({ name: 'Calf raise in piedi', kind: 'gym', unit: '', target: '15', done: true, skipped: false, added: true, note: '', sets: [{ kg: 40, reps: '15', done: true }, { kg: 40, reps: '15', done: true }].map((o) => ({ ...o, skip: false, add: false, lap: null })) }); } });
-let ST = load('livness-storico-all', null) || ST0;
+let ST = load('livness-storico-all', null) || (NUOVO ? [] : ST0);
 // chi ha già lo storico salvato: gli esempi prendono il dettaglio (una volta)
 ST.forEach((h) => { const d = ST0.find((x) => x.id === h.id); if (d && !h.ex && d.ex) h.ex = d.ex; });
 const saveST = () => save('livness-storico-all', ST);
@@ -738,8 +748,8 @@ function renderSchede() {
   const skBody = `<div class="chips scroll">${F.map(([k, l, f]) => `<button type="button" class="chip tap ${fc[0] === k ? 'on' : ''}" data-act="lf" data-v="${k}" aria-pressed="${fc[0] === k}">${l}<span class="n">${all.filter(f).length}</span></button>`).join('')}</div>
     <div class="sa-rows">${list.map((x) => `<div class="sa-row sk-r" data-sk="${x.id}"><button type="button" class="sr-main tap tap-soft" data-act="openSk" data-id="${x.id}"><span class="sr-ic" style="--sc:${scol(x.c)}">${ic(skIc(x), 15, 2)}</span><span class="grow">${esc(x.name)}<small>${skMeta(x)}</small></span></button><button type="button" class="sr-fav tap ${x.fav ? 'on' : ''}" data-act="skFav" data-id="${x.id}" aria-pressed="${Boolean(x.fav)}" aria-label="${x.fav ? 'Togli dalle preferite' : 'Metti tra le preferite'}">${ic('star', 17, 2)}</button></div>`).join('')}
       <button type="button" class="sa-row tap tap-soft sr-new" data-act="newSk"><span class="sr-ic">${ic('plus', 15, 2.4)}</span><span class="grow">Nuova scheda</span></button></div>`;
-  $('#v-schede').innerHTML = `<div class="sa">${blk('wk', 'calendar', 'La tua settimana', days, wkBody)}${blk('sk', 'dumbbell', 'Le tue schede', dots, skBody)}</div>`;
-  sqScan($('#v-schede')); refreshSegs($('#v-schede'));
+  $('#v-schede').innerHTML = `<div class="sa">${blk('wk', 'calendar', 'La tua settimana', days, wkBody)}${blk('sk', 'dumbbell', 'Le tue schede', dots, skBody)}${blk('md', 'camera', 'Foto e video', '<p class="sub md-sum" id="md-sum" style="margin:-4px 16px 16px">Quelli che ti fai durante gli allenamenti</p>', '<div id="md-b"><p class="sub" style="margin:0 2px">Un attimo…</p></div>')}</div>`;
+  sqScan($('#v-schede')); refreshSegs($('#v-schede')); mediaFill();
 }
 function weekPage() { return weekBody(false); }
 function weekBody(inline) {
@@ -926,6 +936,31 @@ async function sheetVideos() {
   if (!all.length) { b.innerHTML = '<p class="sub" style="margin:0 2px">Ancora nessun video. Durante un allenamento tocca la fotocamera sul box colorato dell\'esercizio: il video finisce qui, nello storico di quel giorno e in «Come si fa».</p>'; return; }
   const by = {}; all.sort((a, z) => z.at - a.at).forEach((v) => { (by[v.name] ||= []).push(v); });
   b.innerHTML = Object.entries(by).map(([n, vs]) => `<div class="vid-g"><p>${esc(n)} <small>· ${vs.length}</small></p><div class="vids">${vs.map(vidTag).join('')}</div></div>`).join('');
+}
+// LE FOTO E I VIDEO DEGLI ALLENAMENTI — quelli che ti fai durante una seduta (la fotocamera sul box dell'esercizio)
+// restano nel telefono e li ritrovi qui, nelle Schede, divisi per esercizio. Toccandone uno: lo guardi, lo mandi a chi
+// ti segue (il trainer lo vede solo quando glielo mandi tu), lo pubblichi nella community, o lo elimini.
+let MEDIA = [];
+function mediaFill() {
+  VDB.all().then((all) => {
+    MEDIA = all.sort((a, z) => z.at - a.at); const b = $('#md-b'); const sm = $('#md-sum'); if (!b) return;
+    if (sm) sm.textContent = MEDIA.length ? `${MEDIA.length} ${MEDIA.length === 1 ? 'foto o video' : 'foto e video'} · ${MEDIA.filter((v) => v.sent).length} mandati` : 'Quelli che ti fai durante gli allenamenti';
+    if (!MEDIA.length) { b.innerHTML = '<p class="sub" style="margin:0 2px">Ancora niente. Durante un allenamento tocca la fotocamera sul box dell\'esercizio: la foto o il video finisce qui.</p>'; return; }
+    const by = {}; MEDIA.forEach((v) => { (by[v.name] ||= []).push(v); });
+    b.innerHTML = Object.entries(by).map(([n, vs]) => `<div class="md-g"><p>${esc(n)} <small>· ${vs.length}</small></p><div class="md-row">${vs.map((v) => { let u = VURL.get(v.id); if (!u) { u = URL.createObjectURL(v.blob); VURL.set(v.id, u); }
+      return `<button type="button" class="md-it tap" data-r="14" data-act="mdOpen" data-id="${v.id}" aria-label="${v.video ? 'Video' : 'Foto'} di ${esc(n)}, ${vDate(v.at)}">${v.video ? `<video src="${u}#t=0.1" muted playsinline preload="metadata"></video>` : `<img src="${u}" alt="">`}<i>${v.video ? ic('play', 10, 2.6) : ''}${vDate(v.at)}</i>${v.sent ? `<span class="sent">${ic('check', 11, 3)}</span>` : ''}</button>`; }).join('')}</div></div>`).join('');
+    sqScan(b);
+  }).catch(() => { const b = $('#md-b'); if (b) b.innerHTML = '<p class="sub" style="margin:0 2px">Questo telefono non riesce a tenere le foto e i video.</p>'; });
+}
+function sheetMedia(id) {
+  const v = MEDIA.find((x) => x.id === id); if (!v) return; const u = VURL.get(v.id) || URL.createObjectURL(v.blob);
+  let pros = []; try { pros = JSON.parse(localStorage.getItem('livness-miei-pro') || 'null') ?? (NUOVO ? [] : ['Giulia Rossi', 'Marco Bianchi']); } catch {}
+  const pt = pros.map(proFind).filter(Boolean).find((x) => x.k !== 'nutri') || pros.map(proFind).filter(Boolean)[0];
+  openSheet({ title: esc(v.name), sub: `${v.video ? 'Video' : 'Foto'} del ${vDate(v.at)}${v.sk ? ` · ${esc(v.sk)}` : ''}`,
+    body: `${v.video ? `<video class="md-big" src="${u}" controls playsinline></video>` : `<img class="md-big" src="${u}" alt="">`}
+      ${pt ? `<button type="button" class="btn ${v.sent ? 'tonal' : 'green'} block tap" data-r="20" data-act="mdSend" data-id="${v.id}" data-n="${esc(pt.n)}">${v.sent ? `${ic('check', 18, 2.4)}Mandato a ${esc(pt.n.split(' ')[0])}` : `${ic('send', 18, 2)}Manda a ${esc(pt.n.split(' ')[0])}`}</button>` : ''}
+      <button type="button" class="btn tonal block tap" data-r="20" data-act="mdPub" data-id="${v.id}">${ic('share', 18, 2)}Pubblica nella community</button>
+      <button type="button" class="btn danger block tap" data-r="20" data-act="mdDel" data-id="${v.id}">Elimina</button>` });
 }
 function histVideos(h) { if (!h.sid) return; VDB.all().then((all) => { const vs = all.filter((v) => v.sid === h.sid); const b = $('#hist-v'); if (vs.length && b) b.innerHTML = pbox('I video', `<div class="vids">${vs.map(vidTag).join('')}</div>`); }).catch(() => {}); }
 function infoVideos(name) { VDB.all().then((all) => { const vs = all.filter((v) => v.name === name).sort((a, z) => z.at - a.at).slice(0, 6); const b = $('#info-v'); if (vs.length && b) b.innerHTML = pbox('I tuoi video', `<div class="vids">${vs.map(vidTag).join('')}</div>`); }).catch(() => {}); }
@@ -1266,7 +1301,7 @@ function cardHTML() {
     </div></article>
     ${x.kind === 'gym' || x.kind === 'rounds' ? `<section class="sets" data-r="28"><div class="sets-h"><span class="c1"></span>${x.timed ? '' : `<span class="c2">${x.kind === 'gym' ? 'kg' : 'Giro'}</span>`}<span class="c3">${x.kind === 'gym' ? (x.timed ? 'Tempo' : 'Ripetizioni') : 'Tempo'}</span><span class="c4"></span></div>
       ${sets.map((o, j) => setRowHTML(x, o, j, nextSet)).join('')}
-      <button type="button" class="btn ghost tap add-set" data-act="setAdd">${ic('plus', 16, 2)}${x.kind === 'gym' ? 'Aggiungi una serie' : 'Aggiungi un giro'}</button></section>` : ''}
+      <button type="button" data-r="20" class="btn ghost tap add-set" data-act="setAdd">${ic('plus', 16, 2)}${x.kind === 'gym' ? 'Aggiungi una serie' : 'Aggiungi un giro'}</button></section>` : ''}
     ${x.kind === 'steps' ? `<section class="wsteps" data-r="28">${x.steps.map((o, j) => `<div class="sub-i ${o.done ? 'done' : ''}"><button type="button" class="sub-tg" data-act="stepTg" data-j="${j}" aria-pressed="${o.done}"><span class="check sm ${o.done ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(o.t)}</b></span></button></div>`).join('')}</section>` : ''}
     ${x.warm ? '' : `<textarea class="lv-note" data-lvnote rows="2" maxlength="300" placeholder="Una nota su questo esercizio (es. sedile al 4, spalla rigida): resta anche le prossime volte" aria-label="Nota sull'esercizio, resta anche le prossime volte">${esc(x.note || '')}</textarea>`}`;
 }
@@ -1647,7 +1682,7 @@ const PLA = load('livness-all-community', null) || { fav: [], mine: [], hide: []
 const savePLA = () => save('livness-all-community', PLA);
 // prima i percorsi presi dalla community diventavano schede: ora stanno nei preferiti
 (() => { const ids = new Set(TP0.filter((p) => p.type === 'percorso').map((p) => p.id)); const moved = SK.filter((x) => x.from && ids.has(x.from)); if (!moved.length) return; moved.forEach((x) => { if (!PLA.fav.includes(x.from)) PLA.fav.push(x.from); }); SK = SK.filter((x) => !moved.includes(x)); saveSK(); savePLA(); })();
-const allPosts = () => [...PLA.mine.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...TP0].filter((p) => !PLA.hide.includes(p.id));
+const allPosts = () => [...PLA.mine.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...(NUOVO ? [] : TP0)].filter((p) => !PLA.hide.includes(p.id));
 const starsOf = (p) => (p.stars || 0) + (PLA.fav.includes(p.id) ? 1 : 0);
 // i preferiti ricevuti questa settimana (la classifica riparte ogni lunedì)
 const wkOf = (p) => (p.wk || 0) + (PLA.fav.includes(p.id) ? 1 : 0);
@@ -1849,7 +1884,7 @@ function sheetStorico() {
 }
 function sheetArchive() {
   const arc = SK.filter((s) => s.archived);
-  openSheet({ title: 'Schede archiviate', body: arc.map((s) => `<div class="opt" data-r="20"><span class="ico" style="background:${scol(s.c)};color:var(--ink)">${ic((SPORTS[s.sport] || SPORTS.altro).ic, 18, 2)}</span><span class="grow"><b>${esc(s.name)}</b><small>${skMeta(s)}</small></span><button type="button" class="btn sm tonal tap" data-act="unarchive" data-id="${s.id}">Ripristina</button></div>`).join('') || '<p class="sub" style="margin:0 2px">Nessuna scheda archiviata.</p>' });
+  openSheet({ title: 'Schede archiviate', body: arc.map((s) => `<div class="opt" data-r="20"><span class="ico" style="background:${scol(s.c)};color:var(--ink)">${ic((SPORTS[s.sport] || SPORTS.altro).ic, 18, 2)}</span><span class="grow"><b>${esc(s.name)}</b><small>${skMeta(s)}</small></span><button type="button" data-r="20" class="btn sm tonal tap" data-act="unarchive" data-id="${s.id}">Ripristina</button></div>`).join('') || '<p class="sub" style="margin:0 2px">Nessuna scheda archiviata.</p>' });
 }
 function sheetFree() {
   ui.free ||= { sport: 'corsa' };
@@ -1920,6 +1955,11 @@ document.addEventListener('click', (e) => {
     case 'menuMio': openTopMenu(el, [{ i: 'history', t: 'Storico allenamenti', s: `${ST.length} allenamenti`, act: 'storico' }, { i: 'video', t: 'I miei video', s: 'Le esecuzioni che hai registrato', act: 'videos' }, { i: 'pulse', t: 'Allenamento libero', s: 'Fatto fuori dalle schede', act: 'free' }, { i: 'archive', t: 'Schede archiviate', s: `${SK.filter((x) => x.archived).length}`, act: 'archived' }]); break;
     case 'storico': sheetStorico(); break;
     case 'videos': sheetVideos(); break;
+    case 'mdOpen': sheetMedia(d.id); break;
+    case 'mdSend': { const v = MEDIA.find((x) => x.id === d.id); if (!v || v.sent) break; v.sent = Date.now(); VDB.add(v).then(() => { proChatSay(d.n, `Ti ho mandato ${v.video ? 'un video' : 'una foto'}: ${v.name}, ${vDate(v.at)}. Mi dici se l'esecuzione va bene?`); closeSheet(); mediaFill(); toast(`Mandato a ${d.n}: lo vede nella vostra chat`); }); break; }
+    case 'mdPub': { const v = MEDIA.find((x) => x.id === d.id); if (!v) break; const go = (photo) => { ui.pub = { type: 'esecuzione', title: v.name, text: '', sk: orderedSK()[0]?.id, steps: [], place: '', km: '', dplus: '', photo }; closeSheet(); setTimeout(sheetPublish, 250); };
+      if (v.video) go(null); else { const rd = new FileReader(); rd.onload = () => go(String(rd.result)); rd.readAsDataURL(v.blob); } break; }
+    case 'mdDel': VDB.del(d.id).then(() => { closeSheet(); mediaFill(); toast('Eliminato'); }); break;
     case 'axNew': { const t = sk(ui.add.sk) || { id: ui.add.sk, sport: LIVE?.sport || 'palestra', items: [] }; closeSheet(); setTimeout(() => sheetEdit(t, null, true), 260); break; }
     case 'hist': sheetHist(d.id); break;
     case 'histSk': closeSheet(); setTimeout(() => openDetail('sk', d.id), 240); break;
@@ -1942,7 +1982,7 @@ document.addEventListener('click', (e) => {
     case 'skFavD': s.fav = !s.fav; saveSK(); toast(s.fav ? `${s.name}: tra le preferite` : `${s.name}: tolta dalle preferite`); break;
     case 'skDup': { const c = JSON.parse(JSON.stringify(s)); c.id = nid('s'); c.name = `${s.name} (copia)`; c.items.forEach((x) => { x.id = nid('i'); }); SK.splice(SK.indexOf(s) + 1, 0, c); saveSK(); DET.id = c.id; renderDetail(); toast('Scheda duplicata'); break; }
     case 'skArc': s.archived = true; saveSK(); closeDetail(); toast(`${s.name}: archiviata`); break;
-    case 'skDel': openSheet({ title: `Eliminare ${esc(s.name)}?`, sub: 'Lo storico degli allenamenti resta', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="skDelGo">${ic('trash', 18, 2)}Elimina la scheda</button><button type="button" class="btn ghost center tap" data-act="close">Annulla</button>` }); break;
+    case 'skDel': openSheet({ title: `Eliminare ${esc(s.name)}?`, sub: 'Lo storico degli allenamenti resta', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="skDelGo">${ic('trash', 18, 2)}Elimina la scheda</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Annulla</button>` }); break;
     case 'skDelGo': { SK = SK.filter((x) => x !== s); saveSK(); closeSheet(); closeDetail(); toast('Scheda eliminata'); break; }
     case 'skTask': { TASKS.has(d.k) ? TASKS.delete(d.k) : TASKS.add(d.k); save('livness-all-task', [...TASKS]); const on = TASKS.has(d.k); const row = el.closest('.sub-i'); row.classList.toggle('done', on); const c = $('.check', row); if (on) popCheck(c); c.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
     case 'xInfo': sheetInfo(s, s.items.find((x) => x.id === d.id)); break;
@@ -2013,7 +2053,7 @@ document.addEventListener('click', (e) => {
     case 'lvEndAsk': readSetInputs(); endAsk(); break;
     case 'lvFinish': finish(); break;
     case 'lvSave': saveLiveEnd(); break;
-    case 'lvDiscardAsk': openSheet({ title: 'Eliminare la sessione?', sub: 'Non resta nello storico e non si può recuperare', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="lvDiscard">${ic('trash', 18, 2)}Elimina la sessione</button><button type="button" class="btn ghost center tap" data-act="close">Annulla</button>` }); break;
+    case 'lvDiscardAsk': openSheet({ title: 'Eliminare la sessione?', sub: 'Non resta nello storico e non si può recuperare', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="lvDiscard">${ic('trash', 18, 2)}Elimina la sessione</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Annulla</button>` }); break;
     case 'lvDiscard': discardLive(); break;
     case 'menuEnd': openTopMenu(el, [{ i: 'trash', t: 'Elimina la sessione', act: 'lvDiscardAsk', danger: true }]); break;
     case 'shareLive': { const S2 = liveStats(); const text = `${LIVE.name}: ${S2.min} minuti${LIVE.gym ? `, ${S2.sets} serie` : ''} — da LIVnESS`; (navigator.share ? navigator.share({ title: LIVE.name, text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
@@ -2081,7 +2121,7 @@ document.addEventListener('change', (e) => {
   if (t.id === 'sk-name') saveName();
   if (t.matches('[data-lvvideo]') && t.files?.[0]) {
     const f = t.files[0]; const x = curIt(); const v = { id: nid('v'), name: x.name, sid: LIVE.t0, sk: LIVE.name, at: Date.now(), video: f.type.startsWith('video'), blob: f };
-    VDB.add(v).then(() => toast('Video salvato: lo trovi nei tre puntini, «I miei video»')).catch(() => { (MYV[x.name] ||= []).push({ src: URL.createObjectURL(f), video: v.video }); toast('Salvato solo per oggi: lo rivedi in «Come si fa»'); });
+    VDB.add(v).then(() => toast(`${v.video ? 'Video salvato' : 'Foto salvata'}: la ritrovi in Schede, «Foto e video»`)).catch(() => { (MYV[x.name] ||= []).push({ src: URL.createObjectURL(f), video: v.video }); toast('Salvato solo per oggi: lo rivedi in «Come si fa»'); });
     t.value = '';
   }
   if (t.id === 'pb-gpx' && t.files?.[0]) { readPub(); t.files[0].text().then((x) => { const g = parseGPX(x); if (!g) { toast('Il file non ha una traccia'); return; } Object.assign(ui.pub, { route: g.route, km: fmtN(g.km), dplus: String(g.dplus) }); pubRender(); }); }

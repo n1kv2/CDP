@@ -8,14 +8,12 @@
 <link rel="apple-touch-icon" href="immagini/icona-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-// ACCESSO SALTATO (provvisorio): entra direttamente con l'account d'esempio. Da togliere quando sistemiamo il login.
+// L'ingresso dell'app: con un account si va alla Home, senza si passa dal benvenuto (utenti e professionisti).
+// I dati di prova si accendono dal Profilo (Impostazioni · Dati di prova).
 (function () {
-  try {
-    var a = JSON.parse(localStorage.getItem('livness-account') || 'null');
-    if (a && a.demo && !a.tag) { a.tag = 'nik'; localStorage.setItem('livness-account', JSON.stringify(a)); }
-    if (!a || a.fuori) localStorage.setItem('livness-account', JSON.stringify({ nome: 'Nik', tag: 'nik', dob: '1996-03-14', age: 30, sesso: 'M', alt: 180, peso: 76.4, obi: 'definire', rit: 'abb', demo: true }));
-  } catch (e) {}
-  location.replace('home.html');
+  var a = null; try { a = JSON.parse(localStorage.getItem('livness-account') || 'null'); } catch (e) {}
+  var s = null; try { s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); } catch (e) {}
+  location.replace(a && !a.fuori ? 'home.html' : s && s.acc && !s.acc.out ? 'studio.html' : 'accesso.html');
 })();
 </script></head>
 <body><a href="home.html">Apri LIVnESS</a></body></html>

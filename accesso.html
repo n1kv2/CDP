@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011045">
+<link rel="stylesheet" href="ds.css?v=2612011600">
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -408,6 +408,15 @@ body { background: var(--bg); }
 @media (max-height: 700px) { .t-tx .h1 { font-size: 28px; } .t-ill { min-height: 210px; } .tday .drow { padding: 6px 2px; } }
 /* l'ingresso nell'app: un cerchio verde che si allarga */
 .wipe { position: fixed; z-index: 90; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: var(--g); transform: scale(0); pointer-events: none; }
+/* i «link» sono tasti come gli altri: sotto il testo, larghi quanto la pagina; due affiancati si dividono la riga */
+.foot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.foot .link { margin: 0; }
+.twins .link { flex: 1; width: auto; }
+.cta .link { align-self: stretch; }
+/* niente luci sfumate dietro: lo sfondo è quello dell'app */
+.aur { display: none; }
+.foot-l { align-self: center; margin-top: 20px; }
+.t-end .link, .t-go .link { align-self: center; }
 </style>
 </head>
 <body>
@@ -492,9 +501,9 @@ body { background: var(--bg); }
       <div class="cta t-cta">
         <div class="t-go" id="t-go"><button type="button" class="btn green block tap" data-r="20" data-act="tNext">Avanti</button><button type="button" class="link tap t-have" data-act="to" data-to="entra">Ho già un account</button></div>
         <div class="t-end" id="t-end">
-          <button type="button" class="btn green block tap" data-r="20" data-act="to" data-to="crea">Inizia</button>
-          <button type="button" class="btn ghost2 block tap" data-r="20" data-act="to" data-to="entra">Ho già un account</button>
-          <button type="button" class="pro-l tap" data-act="pro"></button>
+          <button type="button" class="btn green block tap" data-r="20" data-act="to" data-to="crea">Uso LIVnESS per me</button>
+          <button type="button" class="btn tonal block tap" data-r="20" data-act="proGo">Sono un nutrizionista o un trainer</button>
+          <button type="button" class="link tap" data-act="to" data-to="entra">Ho già un account</button>
           <p class="legal">Continuando accetti i <u>Termini</u> e l'<u>Informativa privacy</u>.</p>
         </div>
       </div>
@@ -515,7 +524,7 @@ body { background: var(--bg); }
       <p class="err" id="e-crea"></p>
       <button type="submit" class="btn green block tap go" data-r="20">Continua</button>
     </form>
-    <p class="foot">Hai già un account? <button type="button" class="link tap" data-act="to" data-to="entra">Accedi</button></p>
+    <button type="button" class="link tap foot-l" data-act="to" data-to="entra">Hai già un account? Accedi</button>
   </section>
 
   <!-- 3 · Il codice -->
@@ -620,7 +629,8 @@ body { background: var(--bg); }
       <p class="err" id="e-entra"></p>
       <button type="submit" class="btn green block tap go" data-r="20">Entra</button>
     </form>
-    <p class="foot">Non hai un account? <button type="button" class="link tap" data-act="to" data-to="crea">Creane uno</button></p>
+    <span class="grow"></span>
+    <button type="button" class="link tap foot-l" data-act="to" data-to="splash">Non hai un account? Inizia da qui</button>
   </section>
 
   <!-- Password dimenticata -->
@@ -654,7 +664,7 @@ body { background: var(--bg); }
 <div class="peek" data-r="20" id="peek" role="menu"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011045"></script>
+<script src="ds.js?v=2612011600"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -796,6 +806,9 @@ $('#f-entra').addEventListener('submit', (e) => {
   e.preventDefault(); const f = e.target; clearErr(f); const em = f.email.value.trim();
   if (!okMail(em)) return bad(f.email, 'Controlla l\'email.', 'e-entra');
   if (f.pw.value.length < 8) return bad(f.pw, 'La password ha almeno 8 caratteri.', 'e-entra');
+  let st = null; try { st = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); } catch {}
+  if (st?.acc && st.acc.email.toLowerCase() === em.toLowerCase()) { st.acc.out = false; try { localStorage.setItem('livness-studio-4', JSON.stringify(st)); } catch {} location.replace(`studio.html${location.search}`); return; }
+  if (em.toLowerCase() === 'giulia@studiorossi.it') { try { localStorage.removeItem('livness-studio-4'); } catch {} location.replace('studio.html?demo'); return; }
   busy(e.submitter || $('button[type=submit]', f), 800, () => { const old = account(); enterApp(old && old.email === em ? { ...old, fuori: false } : { ...demoAccount(), email: em }); });
 });
 $('#f-rec').addEventListener('submit', (e) => {
@@ -971,7 +984,7 @@ function magia() {
 // =============================================================================
 const account = () => { try { return JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); } catch { return null; } };
 // l'account d'esempio (Nik, con la sua dieta e le sue schede): solo per chi entra con un'email mai vista nel prototipo
-const demoAccount = () => ({ nome: 'Nik', tag: 'nik', dob: '1996-03-14', age: 30, sesso: 'M', alt: 180, peso: 76.4, obi: 'definire', rit: 'abb', demo: true });
+const demoAccount = () => ({ nome: 'Nik', tag: 'nik', dob: '1996-03-14', age: 30, sesso: 'M', alt: 180, peso: 76.4, obi: 'definire', rit: 'abb', demo: true, nuovo: true }); // si entra con l'app vuota: i dati di prova si accendono dal Profilo
 function enterApp(acc0 = null, origin = null, to = 'home') {
   // un account nuovo nasce vuoto: nessuna dieta, nessuna scheda (nuovo: true)
   const data = acc0 || { email: A.email, via: A.via, nome: A.nome, tag: A.tag, dob: A.dob, age: A.age, sesso: A.sesso, alt: A.alt, peso: A.peso, obi: A.obi, obis: A.obis, rit: A.rit, nuovo: true, creato: new Date().toISOString().slice(0, 10) };
@@ -1012,6 +1025,7 @@ document.addEventListener('click', (e) => {
     case 'magia': magia(); break;
     case 'later': toast(d.v === 'profilo' ? 'Lo trovi nel Profilo, quando vuoi' : 'Dal Profilo: «Collega un professionista»'); break;
     case 'enter': enterApp(null, el, d.to || 'home'); break;
+    case 'proGo': location.href = `studio-accesso.html${location.search}`; break;
     case 'pro': openSheet({ title: 'Sei un professionista?', sub: 'Nutrizionisti e personal trainer',
       body: `<p class="sub" style="margin:0 2px 14px;line-height:1.5;font-size:15px">Con <b style="color:var(--tx)">LIVnESS Studio</b> prepari diete e schede strutturate, vedi tutti i dati dei tuoi clienti e li segui passo passo. Dal telefono segui clienti, agenda e messaggi; dal computer prepari diete e schede.</p>
         <button type="button" class="btn green block tap" data-r="20" data-act="studio">Vai a LIVnESS Studio</button>` }); break;
@@ -1029,7 +1043,7 @@ $('#b-back').innerHTML = ic('back', 22, 2);
 $$('[data-i]').forEach((el) => { el.outerHTML = ic(el.dataset.i, 18, 2); });
 $$('.eye').forEach((el) => { el.innerHTML = ic('eye', 20, 1.9); });
 $('#consent .box').innerHTML = ic('check', 15, 3);
-$('[data-act="pro"]').innerHTML = `${ic('users', 16, 2)}<span>Sei un nutrizionista o un trainer? <b>Scopri Studio</b></span>`;
+
 $('.scr[data-s="splash"]').classList.add('on');
 sqScan();
 splash();

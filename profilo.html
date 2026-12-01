@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011045">
+<link rel="stylesheet" href="ds.css?v=2612011600">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -68,7 +68,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011045"></script>
+<script src="ds.js?v=2612011600"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -184,7 +184,7 @@ const TOP = {
   profilo: () => (wEdit ? [{ ic: 'plus', label: 'Aggiungi un widget', act: 'wAdd' }, { ic: 'check', label: 'Fine', act: 'wDone' }]
     : [{ ic: 'eye', label: 'Il tuo profilo pubblico', act: 'pub' }, { ic: 'gear', label: 'Impostazioni', act: 'settings' }]),
   percorso: () => [{ ic: 'plus', label: 'Aggiungi le misure di oggi', act: 'addMis' }, { ic: 'camera', label: 'Aggiungi una foto', act: 'addPhoto' }],
-  chat: () => [{ ic: 'users', label: 'Le persone che segui', act: 'newChat' }, { ic: 'plus', label: 'Nuova chat', act: 'newChat' }],
+  chat: () => [{ ic: 'archive', label: CHA ? 'Torna alle chat' : 'Le chat archiviate', act: 'chArch', on: CHA }, { ic: 'plus', label: 'Nuova chat', act: 'newChat' }],
 };
 const RENDER = { profilo: () => renderProfilo(), percorso: () => renderPercorso(), chat: () => renderChat() };
 function showPart(v, animate = true) {
@@ -210,10 +210,11 @@ function showPart(v, animate = true) {
 // cosa hai pubblicato nelle community, le impostazioni. Niente altro.
 // =============================================================================
 function myPosts() {
-  const d = (load('livness-piatti', {}).posts || []).map((p) => ({ t: p.name, s: 'Dieta', ic: 'leaf', href: `dieta.html${location.search}#post=${p.id}` }));
-  const a = (load('livness-all-community', {}).mine || []).map((p) => ({ t: p.title, s: 'Allenamento', ic: 'pulse', href: `allenamento.html${location.search}#post=${p.id}` }));
+  const d = (load('livness-piatti', {}).posts || []).map((p) => ({ t: p.name, s: 'Dieta', ic: 'leaf', k: p.slot, href: `dieta.html${location.search}#post=${p.id}` }));
+  const a = (load('livness-all-community', {}).mine || []).map((p) => ({ t: p.title, s: 'Allenamento', ic: 'pulse', k: p.type, href: `allenamento.html${location.search}#post=${p.id}` }));
   return [...d, ...a];
 }
+const myPostsT = () => myPosts().map((p) => [p.t, p.s, p.href.replace(location.search, ''), p.k]);
 const row = (ic2, t, s2, act = '') => `<button type="button" class="prow tap tap-soft" ${act ? `data-act="${act}"` : ''}><span class="pico">${ic(ic2, 19, 2)}</span><span class="grow"><b>${t}</b>${s2 ? `<small>${s2}</small>` : ''}</span>${ic('chevR', 16, 2.2)}</button>`;
 // ogni widget: una sezione bianca col suo titolo
 // l'indice di benessere (0–100): sonno, alimentazione, allenamento e umore insieme, giorno per giorno
@@ -259,19 +260,24 @@ function wbHTML() {
 // TROVA UN PROFESSIONISTA — cerchi per nome, città o di cosa si occupa; scegli nutrizionisti o personal
 // trainer. Ognuno apre il suo profilo pubblico (pacchetti, dove e quando, «Chiedi di seguirti», «Scrivi»).
 let FPQ = ''; let FPK = 'Tutti';
-function fpListHTML() {
+function fpList() {
   const q = FPQ.trim().toLowerCase().replace(/^@/, '');
-  const list = proList().filter((p) => (FPK === 'Tutti' || (FPK === 'Nutrizionisti' ? p.k !== 'pt' : p.k !== 'nutri'))
+  return proList().filter((p) => (FPK === 'Tutti' || (FPK === 'Nutrizionisti' ? p.k !== 'pt' : p.k !== 'nutri'))
     && (!q || `${p.n} ${p.tag} ${p.citta} ${p.tipo} ${(p.spec || []).join(' ')}`.toLowerCase().includes(q)));
-  if (!list.length) return `<p class="fp-none">${q ? `Nessuno con «${esc(FPQ.trim())}».` : 'Nessuno, per ora.'}</p>`;
+}
+function fpListHTML() {
+  const q = FPQ.trim(); const list = fpList();
+  if (!list.length) return `<p class="fp-none">${q ? `Nessuno con «${esc(q)}».` : 'Nessuno, per ora.'}</p>`;
   const mine = myPros(); const reqs = proReqs();
   return `<div class="plist">${list.map((p) => `<button type="button" class="prow tap tap-soft" data-act="person" data-n="${esc(p.n)}">${p.photo ? `<img class="pav" style="width:44px;height:44px" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 44)}<span class="grow"><b>${esc(p.n)}</b><small>${esc(p.tipo)} · ${esc(p.dove?.includes('Studio') ? p.citta : 'online')}</small></span><span class="fp-p">${mine.includes(p.n) ? 'Ti segue' : reqs.some((r) => r.tag === p.tag) ? 'Richiesta inviata' : proFrom(p) ? `da ${fmtEur(proFrom(p))}` : 'Prova gratis'}</span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>`;
 }
 function widgetHTML(k) {
   if (k === 'benessere') return wbHTML();
   if (k === 'cerca') {
-    return `<label class="fp-q" data-r="16">${ic('search', 18, 2)}<input id="fp-q" type="search" enterkeyhint="search" placeholder="Nome, città o di cosa si occupa" value="${esc(FPQ)}" autocomplete="off" aria-label="Cerca un professionista"></label>
-      <div class="seg-w full">${segHTML('fpk', ['Tutti', 'Nutrizionisti', 'Personal trainer'], FPK)}</div><div class="fp-l" id="fp-l">${fpListHTML()}</div>`;
+    return `<div class="fp"><label class="fp-q" data-r="16">${ic('search', 18, 2)}<input id="fp-q" type="search" enterkeyhint="search" placeholder="Nome, città o di cosa si occupa" value="${esc(FPQ)}" autocomplete="off" aria-label="Cerca un professionista"></label>
+      <div class="seg-w full">${segHTML('fpk', ['Tutti', 'Nutrizionisti', 'Personal trainer'], FPK)}</div>
+      <div class="fp-map" data-r="16" id="fp-map" aria-label="La mappa degli studi"><span class="fp-map-n" id="fp-map-n">${ic('pin', 14, 2.2)}Studi sulla mappa</span></div>
+      <div class="fp-l" id="fp-l">${fpListHTML()}</div></div>`;
   }
   if (k === 'seguono') {
     return `<h3 class="title">Chi ti segue</h3><div class="plist">${FOLLOW.map((f) => `<button type="button" class="prow tap tap-soft" data-act="person" data-n="${esc(f.n)}"><span class="pico" style="background:${f.c};color:var(--ink)">${esc(f.n.charAt(0))}</span><span class="grow"><b>${esc(f.n)}</b><small>${f.r} · ${f.since.toLowerCase()}</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>`;
@@ -298,8 +304,7 @@ function renderProfilo() {
       <div class="me-part">
         <div class="pgrid g3">${g.map((x, i) => `<button type="button" class="pph sq tap" data-r="16" data-act="gal" data-k="${i}" style="background-image:url(${x.src})" aria-label="Foto ${i + 1}"></button>`).join('')}
           ${g.length < 9 ? `<label class="pph sq add tap" data-r="16">${ic('plus', 22, 2.2)}<input type="file" accept="image/*" id="gal-file" hidden></label>` : ''}</div></div>
-      <div class="me-part"><div class="me-ph-h"><b>Pubblicati da me</b></div>
-        ${posts.length ? `<div class="plist">${posts.map((p) => `<a class="prow tap tap-soft" href="${p.href}"><span class="pico">${ic(p.ic, 19, 2)}</span><span class="grow"><b>${esc(p.t)}</b><small>Community · ${p.s}</small></span>${ic('chevR', 16, 2.2)}</a>`).join('')}</div>` : '<p class="sub" style="margin:0 2px 4px">Ancora niente: quello che pubblichi nelle community lo ritrovi qui.</p>'}</div>
+      <div class="me-part">${pubHTML(myPostsT(), 'Ancora niente: quello che pubblichi nelle community lo ritrovi qui.')}</div>
     </section>
     <div class="wbox rise" style="--d:3" id="pw">${PW.map((w) => `<section class="block pw-sec ${PWO[w.k] ?? w.open ? '' : 'closed'}" data-r="30" id="pw-${w.k}" data-w="${w.k}" ${w.on ? '' : 'hidden'}>
       <button type="button" class="block-h" data-fold="pw-${w.k}" aria-expanded="${Boolean(PWO[w.k] ?? w.open)}">
@@ -313,6 +318,7 @@ function renderProfilo() {
   segsIn($('#v-profilo')); requestAnimationFrame(wbRestore); const wbs = WB30.slice(-WBR); if ($('#ch-wb')) { const st = new Date('2026-12-10T12:00:00'); st.setDate(st.getDate() - (wbs.length - 1)); chartHover('ch-wb', wbs.map((v, i) => { const d2 = new Date(st); d2.setDate(st.getDate() + i); return { d: d2.toISOString().slice(0, 10), v }; })); }
   wDrag($('#pw'), (order) => { PW = order.map((k) => PW.find((w) => w.k === k)).concat(PW.filter((w) => !order.includes(w.k))); savePW(); });
   if (wEdit) wEditOn($('#pw'), true);
+  if ($('#pw-cerca') && !$('#pw-cerca').classList.contains('closed')) setTimeout(fpMap, 120);
 }
 // LA PAGINA DEI LIVPOINT — in alto il riquadro fisso (livello, le 4 tappe su una linea, slancio, settimana,
 // medaglie, gli ultimi 7 giorni); sotto i widget: chiudibili, da riordinare, togliere e rimettere
@@ -484,21 +490,37 @@ function showMreel(acts) {
 function closeSettings() { if (!$('#mreel').classList.contains('on')) return false; navDrop((f) => f === closeSettingsV); return closeSettingsV(); }
 function closeSettingsV() { const el = $('#mreel'); if (!el.classList.contains('on')) return false; el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); setTopActions(TOP[part](), false); renderProfilo(); return true; }
 // il tuo profilo come lo vedono gli altri (senza codice)
-const openPublic = () => openPerson(ME.name, { n: ME.name, tag: accUser(), since: dLabel(ME.since), photo: ME.photo, gallery: ME.gallery.length ? ME.gallery : null, c: 'var(--g-soft)', posts: myPosts().map((p) => [p.t, p.s, p.href.replace(location.search, '')]) });
+function openPublic() {
+  PPSELF = { acts: [{ ic: 'eye', label: "Esci dall'anteprima", act: 'pubClose', on: true }, { ic: 'user', label: 'Il tuo account: nome, Livtag, foto', act: 'account' }],
+    onName: (v) => { ME.name = v; saveMe(); accSave({ nome: v }); renderProfilo(); toast('Nome cambiato'); },
+    onOrder: (order) => { ME.gallery = order.map((i) => ME.gallery[i]); saveMe(); renderProfilo(); toast('Foto spostate'); },
+    restore: () => setTopActions(TOP[part](), false) };
+  openPerson(ME.name, { n: ME.name, tag: accUser(), since: dLabel(ME.since), photo: ME.photo, gallery: ME.gallery.length ? ME.gallery : null, c: 'var(--g-soft)', posts: myPostsT() });
+}
+// l'anteprima aperta si aggiorna quando cambi qualcosa del profilo
+const pubRefresh = () => { if (PPSELF && $('#pp')?.classList.contains('on')) { const y = $('#pp').scrollTop; openPublic(); $('#pp').scrollTop = y; } };
 
 // =============================================================================
 // CHAT — con chi ti segue (nutrizionista, trainer) e con le persone che segui. Una riga per
 // persona: l'ultimo messaggio e un puntino se è nuovo. Toccando si apre la conversazione.
 // =============================================================================
+// LE CHAT: in alto il box con l'archivio e il + (nuova chat). Ogni chat: tocchi per aprirla, la scorri da destra a
+// sinistra per eliminarla, la tieni premuta per archiviarla o segnarla come letta. Niente altri tasti in fondo.
+let CHA = false; // stai guardando le archiviate
 function renderChat() {
-  const list = Object.entries(CH);
-  // nessuna chat: niente riquadro vuoto, un invito
-  if (!list.length) { $('#v-chat').innerHTML = `<div class="pempty rise" style="--d:2;margin-top:16px;padding:30px 22px" data-r="30"><span class="pi" style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--g-soft);color:var(--g);margin-bottom:6px">${ic('chat', 24, 2)}</span><b>Ancora nessuna chat</b><p>Qui scrivi al tuo nutrizionista, al tuo trainer e alle persone che segui.</p><button type="button" class="btn green tap" data-r="20" data-act="newChat">${ic('plus', 16, 2.2)}Scrivi a qualcuno</button></div>`; sqScan($('#v-chat')); return; }
-  $('#v-chat').innerHTML = `<section class="mr-sec rise" style="--d:2;margin-top:16px" data-r="28"><div class="plist">${list.map(([n, c]) => { const m = c.msgs.at(-1);
-      return `<button type="button" class="prow chrow tap tap-soft" data-act="openChat" data-n="${esc(n)}">${avHTML(n, c.c, 44)}<span class="grow"><b>${esc(n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : esc(c.role || '')}</small></span><span class="ch-r"><small>${m?.at || ''}</small>${c.unread ? '<i class="udot"></i>' : ''}</span></button>`; }).join('')}</div></section>
-    <button type="button" class="btn ghost center tap rise" style="--d:3;" data-act="newChat">${ic('plus', 16, 2)}Scrivi a qualcuno</button>`;
+  const all = Object.entries(CH); const list = all.filter(([, c]) => Boolean(c.arch) === CHA).sort((x, y) => (y[1].unread || 0) - (x[1].unread || 0));
+  const nArch = all.filter(([, c]) => c.arch).length;
+  const head = CHA ? '<p class="ch-t rise" style="--d:2;margin-top:16px">Chat archiviate</p>' : '';
+  if (!list.length) { $('#v-chat').innerHTML = `${head}<div class="pempty rise" style="--d:2;margin-top:16px;padding:30px 22px" data-r="30"><span class="pi" style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--g-soft);color:var(--g);margin-bottom:6px">${ic(CHA ? 'archive' : 'chat', 24, 2)}</span><b>${CHA ? 'Nessuna chat archiviata' : 'Ancora nessuna chat'}</b><p>${CHA ? 'Tieni premuta una chat per archiviarla: la ritrovi qui.' : 'Tocca + in alto per scrivere al tuo nutrizionista, al tuo trainer o a chi segui.'}</p></div>`; sqScan($('#v-chat')); return; }
+  $('#v-chat').innerHTML = `${head}<section class="mr-sec rise" style="--d:2;margin-top:16px" data-r="28"><div class="plist">${list.map(([n, c]) => { const m = c.msgs.at(-1);
+      return chswHTML(n, `<button type="button" class="prow chrow tap tap-soft" data-act="openChat" data-n="${esc(n)}">${avHTML(n, c.c, 44)}<span class="grow"><b>${esc(n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : esc(c.role || '')}</small></span><span class="ch-r"><small>${m?.at || ''}</small>${c.unread ? '<i class="udot"></i>' : ''}</span></button>`); }).join('')}</div></section>
+    ${!CHA && nArch ? `<button type="button" class="btn ghost edit-w tap" data-act="chArch"><span class="ic">${ic('archive', 18, 1.9)}</span>Archiviate · ${nArch}</button>` : ''}`;
   sqScan($('#v-chat'));
 }
+function chatDel(n) { if (!CH[n]) return; delete CH[n]; saveCH(); renderChat(); toast('Chat eliminata'); }
+chatSwipe((n) => chatDel(n));
+holdMenu('#v-chat .chrow', (el) => { const n = el.dataset.n; const c = CH[n]; if (!c) return null;
+  return [{ i: 'archive', t: c.arch ? 'Riporta tra le chat' : 'Archivia', s: c.arch ? '' : 'La ritrovi nelle archiviate', act: 'chArchOne', data: { n } }, { i: 'check', t: c.unread ? 'Segna come letta' : 'Segna come da leggere', act: 'chRead', data: { n } }, { i: 'trash', t: 'Elimina la chat', act: 'chDel', data: { k: n }, danger: true }]; });
 let CHAT = null;
 function openChat(n, push = true) {
   if (!CH[n]) { const p = person(n); const pr = proFind(n); CH[n] = { role: pr ? pr.tipo : p ? 'Community' : '', c: pr?.c || p?.c || 'var(--g-soft)', msgs: [], unread: 0 }; saveCH(); }
@@ -528,10 +550,21 @@ function sendMsg() {
   const b = $('#cv-m').lastElementChild; if (!reduce) b.animate([{ opacity: 0, transform: 'translateY(10px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: SPRING_SOFT });
   $('#cv-m').scrollTop = $('#cv-m').scrollHeight;
 }
+// la nuova chat: la ricerca e, senza niente scritto, al massimo 5 suggerimenti: prima chi ti segue (nutrizionista,
+// trainer), poi qualcuno di quelli che segui. Si cerca tra i professionisti e le persone delle community
 function sheetNewChat() {
-  const pros = FOLLOW.map((f) => f.n); const fol = following();
-  openSheet({ title: 'Scrivi a', body: `${pbox('Chi ti segue', `<div class="opts">${pros.map((n) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="openChatS" data-n="${esc(n)}">${avHTML(n, FOLLOW.find((f) => f.n === n).c, 36)}<span class="grow"><b>${esc(n)}</b><small>${FOLLOW.find((f) => f.n === n).r}</small></span></button>`).join('')}</div>`)}
-    ${pbox('Le persone che segui', fol.length ? `<div class="opts">${fol.map((n) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="openChatS" data-n="${esc(n)}">${avHTML(n, person(n)?.c, 36)}<span class="grow"><b>${esc(n)}</b><small>Community</small></span></button>`).join('')}</div>` : '<p class="ptxt">Non segui ancora nessuno: le persone le trovi nella Home, nel widget Community.</p>')}` });
+  const opt = (n, c, sub) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="openChatS" data-n="${esc(n)}">${avHTML(n, c, 40)}<span class="grow"><b>${esc(n)}</b><small>${esc(sub)}</small></span>${ic('chat', 18, 2)}</button>`;
+  sheetChatNew((q0) => {
+    const q = String(q0 || '').trim().toLowerCase().replace(/^@/, '');
+    if (!q) {
+      const pros = FOLLOW.map((f) => ({ n: f.n, c: f.c, s: `${f.r} · ti segue` })); const ppl = following().filter((n) => !pros.some((x) => x.n === n)).map(person).filter(Boolean).map((x) => ({ n: x.n, c: x.c, s: `@${x.tag}` }));
+      const sug = [...pros, ...ppl].slice(0, 5);
+      return sug.length ? `<p class="pbox-t">Suggeriti</p>${sug.map((x) => opt(x.n, x.c, x.s)).join('')}` : '<p class="ptxt">Cerca la persona a cui scrivere.</p>';
+    }
+    const hits = [...proList().map((x) => ({ n: x.n, c: x.c, s: `${x.tipo} · @${x.tag}`, k: `${x.n} ${x.tag}` })), ...PEOPLE.map((x) => ({ n: x.n, c: x.c, s: `@${x.tag}`, k: `${x.n} ${x.tag}` }))]
+      .filter((x) => x.k.toLowerCase().split(/[\s.]+/).some((w) => w.startsWith(q)) || x.k.toLowerCase().includes(q)).slice(0, 6);
+    return hits.length ? hits.map((x) => opt(x.n, x.c, x.s)).join('') : `<p class="ptxt">Nessuno con «${esc(q0.trim())}».</p>`;
+  });
 }
 
 // =============================================================================
@@ -633,6 +666,63 @@ function misInner() {
       <div class="msel"><div class="msel-h"><b>${ml}</b><span class="num">${ms.length ? `${fmtN(ms.at(-1).v)} cm` : '–'}</span>${ms.length > 1 ? `<span class="mdelta ${Math.abs(mdd) < 0.3 ? 'equal' : mdd < 0 ? 'down' : 'up'}">${Math.abs(mdd) < 0.3 ? '=' : `${mdd < 0 ? '−' : '+'}${fmtN(Math.abs(mdd))}`}</span>` : ''}</div>
         ${ms.length > 1 ? lineChart('ch-mis', ms, 'cm', null, 'var(--c-kcal)') : ''}</div><button type="button" class="btn tonal block tap" data-r="16" data-act="addMisK" data-k="${BSEL}">${ic('plus', 18, 2.4)}Aggiungi misura</button>`;
 }
+// L'OBIETTIVO — in cima al Percorso, in evidenza: cosa vuoi raggiungere (un peso forma, più massa, il girovita, la
+// costanza), da dove sei partito, quanto manca, e le tappe (un quarto, metà, tre quarti, traguardo) che si accendono:
+// ognuna è un piccolo traguardo raggiunto. Lo scegli tu (o con chi ti segue); salvato in ME.obi.
+const OBK = {
+  peso: { t: 'Peso forma', i: 'down', u: 'kg', s: 'Arrivare al tuo peso' },
+  massa: { t: 'Più massa', i: 'dumbbell', u: 'kg', s: 'Mettere su chili buoni' },
+  vita: { t: 'Girovita', i: 'target', u: 'cm', s: 'Meno centimetri in vita' },
+  costanza: { t: 'Costanza', i: 'flame', u: 'settimane', s: 'Settimane di fila col piano' },
+};
+if (ME.obi === undefined) { ME.obi = NUOVO ? null : { k: 'peso', target: 75, start: 81, d0: '2026-10-12', by: '2027-03-01', seen: 2 }; }
+const obiNow = (o) => (o.k === 'costanza' ? Math.floor(STREAK / 7) : (series(o.k === 'vita' ? 'vita' : 'peso').at(-1)?.v ?? o.start));
+const obiProg = (o) => { const now = obiNow(o); if (o.k === 'costanza') return Math.max(0, Math.min(1, now / Math.max(1, o.target))); const span = o.target - o.start; return span ? Math.max(0, Math.min(1, (now - o.start) / span)) : 1; };
+const TAPPE = [[0, 'Partenza'], [0.25, 'Un quarto'], [0.5, 'A metà'], [0.75, 'Tre quarti'], [1, 'Traguardo']];
+const obiTitle = (o) => (o.k === 'costanza' ? `${o.target} settimane di fila` : o.k === 'vita' ? `Girovita a ${fmtN(o.target)} cm` : `Arrivare a ${fmtN(o.target)} kg`);
+function obiHTML() {
+  const o = ME.obi;
+  if (!o) {
+    return `<section class="mr-sec obi rise" style="--d:2" data-r="32"><span class="eyebrow">Il tuo obiettivo</span><h3 class="obi-t">Dove vuoi arrivare?</h3>
+      <p class="sub">Un traguardo tuo, da raggiungere con calma: un peso forma, più massa, il girovita o la costanza. Le tappe ti dicono quanto ti manca.</p>
+      <button type="button" class="btn green block tap" data-r="20" data-act="obiEdit">Scegli il tuo obiettivo</button></section>`;
+  }
+  const f = obiProg(o); const now = obiNow(o); const K = OBK[o.k]; const left = Math.abs(o.target - now);
+  const lab = f >= 1 ? 'Obiettivo raggiunto' : o.k === 'costanza' ? `Sei a ${now} · ne mancano ${o.target - now}` : `Sei a ${fmtN(now)} ${K.u} · mancano ${fmtN(left)} ${K.u}`;
+  const R = 34; const C = 2 * Math.PI * R;
+  return `<section class="mr-sec obi rise" style="--d:2" data-r="32">
+    <div class="obi-h"><span class="eyebrow">Il tuo obiettivo · ${K.t}${o.by ? ` · entro il ${dLabel(o.by)}` : ''}</span><button type="button" class="ib tap" data-r="15" data-act="obiEdit" aria-label="Cambia l'obiettivo">${ic('pencil', 17, 2)}</button></div>
+    <div class="obi-m"><span class="obi-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="t" cx="40" cy="40" r="${R}"/><circle class="p" cx="40" cy="40" r="${R}" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - f)}"/></svg><b class="num">${Math.round(f * 100)}<small>%</small></b></span>
+      <span class="grow"><h3 class="obi-t">${obiTitle(o)}</h3><p class="sub">${lab}</p></span></div>
+    <div class="tp obi-tp" aria-label="Le tappe dell'obiettivo"><div class="tp-line"><i style="--f:${f}"></i></div>${TAPPE.map(([x, l]) => `<span class="tp-pt ${f >= x ? 'done' : ''}" style="--x:${x}"><i>${f >= x ? ic('check', 12, 3) : ''}</i><small>${l}</small></span>`).join('')}</div></section>`;
+}
+// una tappa nuova: un piccolo festeggiamento (una volta sola per tappa)
+function obiCheck() {
+  const o = ME.obi; if (!o) return; const k = TAPPE.filter(([x]) => obiProg(o) >= x).length - 1;
+  if (k > (o.seen ?? 0)) { o.seen = k; saveMe(); setTimeout(() => toast(k === 4 ? 'Obiettivo raggiunto: bravissimo lavoro' : `Tappa raggiunta: ${TAPPE[k][1].toLowerCase()} del tuo obiettivo`), 700); navigator.vibrate?.([10, 40, 14]); }
+}
+function sheetObi(k0) {
+  const o = ME.obi; const k = k0 || o?.k || ({ perdere: 'peso', massa: 'massa', definire: 'vita' }[ACC?.obi] || 'peso'); ui_obiK = k;
+  const now = obiNow({ k, start: 0 }); const K = OBK[k];
+  const def = o && o.k === k ? o.target : k === 'costanza' ? 8 : k === 'massa' ? Math.round((now || 70) + 3) : k === 'vita' ? Math.round((now || 90) - 4) : Math.round((now || 75) - 4);
+  openSheet({ title: o ? "Cambia l'obiettivo" : 'Il tuo obiettivo', sub: 'Un traguardo tuo: le tappe si accendono man mano',
+    body: `${pbox('Che cosa', `<div class="opts">${Object.entries(OBK).map(([kk, x]) => `<button type="button" class="opt tap tap-soft ${kk === k ? 'on' : ''}" data-r="20" data-act="obiK" data-k="${kk}" aria-pressed="${kk === k}"><span class="ico">${ic(x.i, 20, 2)}</span><span class="grow"><b>${x.t}</b><small>${x.s}</small></span><span class="radio"></span></button>`).join('')}</div>`)}
+      ${pbox('Il traguardo', `<div class="fields"><label class="fld" data-r="16"><span>${k === 'costanza' ? 'Settimane' : K.u === 'kg' ? 'Chili' : 'Centimetri'}${k !== 'costanza' && now ? ` · ora ${fmtN(now)}` : ''}</span><input id="ob-t" inputmode="decimal" value="${fmtN(def)}" autocomplete="off"></label><label class="fld" data-r="16"><span>Entro · facoltativo</span><input id="ob-by" type="date" value="${o?.by || ''}"></label></div>`)}
+      <button type="button" class="btn green block tap" data-r="20" data-act="obiSave">Salva l'obiettivo</button>
+      ${o ? '<button type="button" class="btn danger block tap" data-r="20" data-act="obiDel">Togli l\'obiettivo</button>' : ''}` });
+}
+let ui_obiK = null;
+// LE TUE MISURE: il grafico di quella che scegli tu (non per forza il peso)
+const METS = [['peso', 'Peso', 'kg'], ...MEAS.map(([k, l]) => [k, l, 'cm'])];
+function metHTML() {
+  const k = ME.met || 'peso'; const [, l, u] = METS.find((m) => m[0] === k) || METS[0]; const ws = series(k); const a = ws[0]; const b = ws.at(-1);
+  const goal = ME.obi && ((ME.obi.k === 'vita' && k === 'vita') || (['peso', 'massa'].includes(ME.obi.k) && k === 'peso')) ? ME.obi.target : null;
+  return `<section class="fuel rise" style="--d:2" data-r="30"><div class="met-h"><span class="eyebrow">${l}${b ? ` · ${dLabel(b.d)}` : ''}</span></div>
+    <div class="chips met-ch">${METS.map(([kk, ll]) => `<button type="button" class="chip tap ${kk === k ? 'on' : ''}" data-act="metK" data-k="${kk}" aria-pressed="${kk === k}">${ll}</button>`).join('')}</div>
+    ${b ? `<div class="fuel-k"><span class="fuel-n num">${fmtN(b.v)}</span><small>${u}${ws.length > 1 ? ` · ${b.v - a.v <= 0 ? '−' : '+'}${fmtN(Math.abs(b.v - a.v))} ${u} dal ${dLabel(a.d)}` : ''}</small></div>
+      ${ws.length > 1 ? lineChart('ch-peso', ws, u, goal, 'var(--c-sleep)') : `<p class="sub" style="margin:12px 2px 0;font-size:14px">Il tuo punto di partenza: aggiungi la misura ogni settimana e qui vedrai come cambia.</p>`}`
+      : `<p class="sub" style="margin:12px 2px 0;font-size:14px">Ancora nessuna misura di ${l.toLowerCase()}: la aggiungi col + in alto.</p>`}</section>`;
+}
 function renderPercorso() {
   const ws = series('peso'); const a = ws[0]; const b = ws.at(-1); const diff = b.v - a.v; const toGo = b.v - ME.goal;
   const prog = Math.max(0, Math.min(1, (a.v - b.v) / Math.max(0.1, a.v - ME.goal)));
@@ -641,11 +731,8 @@ function renderPercorso() {
   const ch = MEAS.map(([k, l]) => { const s2 = series(k); return s2.length > 1 ? [k, l, s2.at(-1).v - s2[0].v] : null; }).filter(Boolean);
   const mx = Math.max(1, ...ch.map((x) => Math.abs(x[2])));
   $('#v-percorso').innerHTML = `
-    <section class="fuel rise" style="--d:2" data-r="30"><span class="eyebrow">Peso · ${dLabel(b.d)}</span>
-      <div class="fuel-k"><span class="fuel-n num">${fmtN(b.v)}</span><small>kg · ${diff <= 0 ? '−' : '+'}${fmtN(Math.abs(diff))} kg dal ${dLabel(a.d)}</small></div>
-      ${lineChart('ch-peso', ws, 'kg', ME.goal, 'var(--c-sleep)')}
-      ${ME.goal == null ? `<p class="sub" style="margin:14px 2px 0;font-size:14px">${ws.length < 2 ? 'Il tuo punto di partenza. Pesati ogni settimana: qui vedrai come cambia.' : ''} Un obiettivo di peso lo fissi tu, quando vuoi (o con il tuo nutrizionista).</p>`
-        : `<div class="prot"><span>Obiettivo</span><span class="bar"><i style="transform:scaleX(${prog})"></i></span><span class="num">${toGo > 0 ? `<b>${fmtN(toGo)}</b> kg ancora` : '<b>Raggiunto</b>'}</span></div>`}</section>
+    ${obiHTML()}
+    ${metHTML()}
     <section class="mr-sec rise" style="--d:3" data-r="28"><h3 class="title">Il periodo in breve</h3>
       <div class="seg-w full" style="margin-bottom:12px">${segHTML('per', ['Settimana', 'Mese', '3 mesi'], { sett: 'Settimana', mese: 'Mese', tre: '3 mesi' }[PER])}</div>${perBlock()}</section>
     <section class="mr-sec rise" style="--d:3" data-r="28" id="mis-sec">${misInner()}</section>
@@ -655,7 +742,7 @@ function renderPercorso() {
     <section class="mr-sec rise" style="--d:5" data-r="28"><h3 class="title">Le foto</h3>
       <div class="pgrid">${PHOTOS.map((p2, k) => `<button type="button" class="pph tap" data-r="18" data-act="photo" data-k="${k}" style="background-image:url(${p2.src})"><span>${dLabel(p2.d)}</span></button>`).join('')}
         <label class="pph add tap" data-r="18">${ic('camera', 22, 2)}<span>Aggiungi</span><input type="file" accept="image/*" id="ph-file" hidden></label></div></section>`;
-  sqScan($('#v-percorso')); segsIn($('#v-percorso')); perHover(); chartHover('ch-peso', ws); if (ms.length > 1) chartHover('ch-mis', ms);
+  sqScan($('#v-percorso')); segsIn($('#v-percorso')); perHover(); { const mw = series(ME.met || 'peso'); if (mw.length > 1) chartHover('ch-peso', mw); } obiCheck(); if (ms.length > 1) chartHover('ch-mis', ms);
 }
 function chartHover(id, pts) {
   const box = $(`#${id}`); if (!box) return; const unit = box.dataset.unit;
@@ -675,9 +762,45 @@ function sheetMis() {
 
 function levelOf(p) { let k = 0; LEVELS.forEach(([min], i) => { if (p >= min) k = i; }); return k; }
 
+// azzera i dati salvati dell'app (non l'account, il tema e lo Studio): serve per passare dai dati di prova all'app vuota
+function appReset() {
+  const keep = ['livness-account', 'livness-tema', 'livness-studio-4'];
+  try { Object.keys(localStorage).filter((k) => k.startsWith('livness-') && !keep.includes(k)).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); } catch {}
+  try { indexedDB.deleteDatabase('livness-video'); } catch {}
+}
 function notifRows() { return []; }
 // la ricerca dei professionisti: si aggiorna solo l'elenco (il campo tiene il cursore)
-document.addEventListener('input', (e) => { if (e.target.id !== 'fp-q') return; FPQ = e.target.value; const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } });
+document.addEventListener('input', (e) => { if (e.target.id !== 'fp-q') return; FPQ = e.target.value; const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } fpMapSync(); });
+// LA MAPPA degli studi: Leaflet con le mappe grigie di Esri (chiare o scure come l'app), caricata solo quando apri il widget.
+// Un tondo col colore e l'iniziale di ogni professionista che riceve in studio; toccandolo si apre il suo profilo.
+// Chi lavora solo online non ha un punto: lo trovi nell'elenco sotto.
+let FPM = null;
+function fpDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+function fpLeaflet() {
+  if (window.L) return Promise.resolve(window.L); if (fpLeaflet.p) return fpLeaflet.p;
+  fpLeaflet.p = new Promise((ok, ko) => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
+    const j = document.createElement('script'); j.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; j.onload = () => ok(window.L); j.onerror = ko; document.head.appendChild(j); });
+  return fpLeaflet.p;
+}
+function fpMap() {
+  const box = $('#fp-map'); if (!box || !box.offsetHeight) return;
+  if (FPM && FPM.box === box) { FPM.map.invalidateSize(); fpMapSync(); return; }
+  fpLeaflet().then((L) => {
+    if (!box.isConnected) return; FPM?.map.remove();
+    const map = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, tap: true }).setView([43.2, 11.5], 5);
+    L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${fpDark() ? 'Dark' : 'Light'}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: '© Esri' }).addTo(map);
+    map.attributionControl.setPrefix(false);
+    FPM = { box, map, layer: L.layerGroup().addTo(map), L }; fpMapSync(true);
+  }).catch(() => { const n = $('#fp-map-n'); if (n) n.textContent = 'La mappa non si carica: sei offline?'; });
+}
+function fpMapSync(first = false) {
+  if (!FPM || !FPM.box.isConnected) return; const { L, map, layer } = FPM; layer.clearLayers();
+  const vis = fpList().filter((p) => p.geo && p.dove?.includes('Studio'));
+  vis.forEach((p) => { const m = L.marker(p.geo, { icon: L.divIcon({ className: '', html: `<span class="fp-pin" style="--c:${p.c}">${esc(p.n.charAt(0))}</span>`, iconSize: [38, 38] }), title: p.n, keyboard: true }).addTo(layer); m.on('click', () => openPerson(p.n)); });
+  const n = $('#fp-map-n'); if (n) n.innerHTML = `${ic('pin', 14, 2.2)}${vis.length ? `${vis.length} ${vis.length === 1 ? 'studio' : 'studi'} sulla mappa` : 'Nessuno studio: solo online'}`;
+  if (vis.length) map.flyToBounds(L.latLngBounds(vis.map((p) => p.geo)).pad(0.35), { maxZoom: 12, duration: first || reduce ? 0 : 0.8 });
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-fold="pw-cerca"]')) setTimeout(fpMap, 700); });
 document.addEventListener('proreq', () => { const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } if (part === 'chat') renderChat(); }); // i messaggi non letti sono tra gli avvisi comuni (ds.js)
 
 // =============================================================================
@@ -698,8 +821,9 @@ document.addEventListener('click', (e) => {
     case 'medal': openMedal(d.k); break;
     case 'settings': openSettings(); break;
     case 'toStudio': location.href = 'studio.html'; break;
-    case 'demoData': { const on = Boolean(ACC?.nuovo); accSave({ nuovo: !on }); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); toast(on ? 'Dati di prova accesi' : 'Dati di prova spenti: l\'app torna vuota'); setTimeout(() => location.reload(), 900); break; }
+    case 'demoData': { const on = Boolean(ACC?.nuovo); accSave({ nuovo: !on }); appReset(); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); toast(on ? 'Dati di prova accesi' : 'Dati di prova spenti: l\'app torna vuota'); setTimeout(() => location.reload(), 900); break; }
     case 'pub': openPublic(); break;
+    case 'pubClose': navBack(closePerson); break;
     case 'wEdit': setWEdit(true); break;
     case 'wDone': setWEdit(false); break;
     case 'wAdd': sheetWAdd(); break;
@@ -712,13 +836,17 @@ document.addEventListener('click', (e) => {
     case 'openChatS': closeSheet(); setTimeout(() => openChat(d.n), 220); break;
     case 'newChat': sheetNewChat(); break;
     case 'chatPerson': openPerson(CHAT); break;
-    case 'chatMore': openTopMenu(el, [{ i: 'trash', t: 'Elimina la conversazione', danger: true, act: 'chatDel' }]); break;
+    case 'chatMore': openTopMenu(el, [{ i: 'archive', t: CH[CHAT]?.arch ? 'Riporta tra le chat' : 'Archivia', act: 'chArchOne', data: { n: CHAT } }, { i: 'trash', t: 'Elimina la conversazione', danger: true, act: 'chatDel' }]); break;
     case 'chatDel': { const n = CHAT; closeChat(); delete CH[n]; saveCH(); renderChat(); toast('Conversazione eliminata'); break; }
+    case 'chDel': chatDel(d.k); break;
+    case 'chArch': CHA = !CHA; renderChat(); setTopActions(TOP.chat(), false); scrollTo({ top: 0 }); break;
+    case 'chArchOne': { const n = d.n || CHAT; const c = CH[n]; if (!c) break; if (CHAT === n && $('#chatv').classList.contains('on')) closeChat(); c.arch = !c.arch; saveCH(); renderChat(); setTopActions(TOP.chat(), false); toast(c.arch ? 'Chat archiviata' : 'Chat riportata tra le altre'); break; }
+    case 'chRead': { const c = CH[d.n]; if (!c) break; c.unread = c.unread ? 0 : 1; saveCH(); renderChat(); break; }
     case 'close': closeSheet(); break;
     case 'copyCode': navigator.clipboard?.writeText(ME.code).then(() => toast('Codice copiato: dallo a chi ti segue'), () => toast(ME.code)); break;
     case 'shareCode': { const text = `Il mio codice LIVnESS: ${ME.code}`; (navigator.share ? navigator.share({ text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
     case 'theme0': sheetTheme(); break;
-    case 'logout': closeSheet(); setTimeout(() => openSheet({ title: 'Vuoi uscire?', sub: 'I tuoi dati restano salvati: rientri quando vuoi.', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="logoutGo">Esci</button><button type="button" class="btn ghost center tap" data-act="close">Resto</button>` }), 220); break;
+    case 'logout': closeSheet(); setTimeout(() => openSheet({ title: 'Vuoi uscire?', sub: 'I tuoi dati restano salvati: rientri quando vuoi.', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="logoutGo">Esci</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Resto</button>` }), 220); break;
     case 'logoutGo': try { localStorage.setItem('livness-account', JSON.stringify({ ...ACC, fuori: true })); sessionStorage.clear(); } catch {} location.href = `accesso.html${location.search.replace(/[?&]demo\b/, '')}`; break;
     case 'editName': openSheet({ title: 'Il tuo nome', body: `${pbox('Come ti chiamiamo', `<input class="input" id="me-name" maxlength="30" value="${esc(ME.name)}" autocomplete="off" aria-label="Il tuo nome">`)}<button type="button" class="btn green block tap" data-r="20" data-act="nameSave">${ic('check', 18, 2.4)}Salva</button>` }); setTimeout(() => $('#me-name')?.focus(), 350); break;
     case 'nameSave': { const v = $('#me-name').value.trim(); if (!v) { toast('Scrivi un nome'); break; } ME.name = v; saveMe(); closeSheet(); renderProfilo(); toast('Salvato'); break; }
@@ -729,7 +857,7 @@ document.addEventListener('click', (e) => {
     case 'nt': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); break; }
     case 'account': sheetAccount(); break;
     case 'accName': reopenS(() => openSheet({ title: 'Il tuo nome', sub: 'Lo vedono chi ti segue e la community', body: `<input class="input" id="acc-n" maxlength="30" value="${esc(ME.name)}" autocomplete="given-name" aria-label="Il tuo nome"><button type="button" class="btn green block tap" data-r="20" data-act="accNameOk">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-n')?.focus(), 360) })); break;
-    case 'accNameOk': { const v = $('#acc-n').value.trim(); if (v.length < 2) { toast('Scrivi il tuo nome'); break; } ME.name = v; saveMe(); accSave({ nome: v }); reopenS(sheetAccount); renderProfilo(); toast('Nome cambiato'); break; }
+    case 'accNameOk': { const v = $('#acc-n').value.trim(); if (v.length < 2) { toast('Scrivi il tuo nome'); break; } ME.name = v; saveMe(); accSave({ nome: v }); reopenS(sheetAccount); renderProfilo(); pubRefresh(); toast('Nome cambiato'); break; }
     case 'accUser': reopenS(() => openSheet({ title: 'Il tuo Livtag', sub: 'Ti trovano così nella community', body: `<label class="fld" data-r="18"><span>Livtag</span><input id="acc-u" maxlength="24" value="${esc(accUser())}" autocomplete="username" autocapitalize="off" aria-label="Nome utente"></label><p class="sub" style="margin:8px 4px 0">Da 3 a 20: lettere minuscole, numeri, punto e trattino basso. Deve essere solo tuo.</p><button type="button" class="btn green block tap" data-r="20" data-act="accUserOk">${ic('check', 18, 2.4)}Salva</button>`, onOpen: () => setTimeout(() => $('#acc-u')?.focus(), 360) })); break;
     case 'accUserOk': { const raw = $('#acc-u').value.trim().replace(/^@/, '').toLowerCase(); const v = tagClean(raw); if (v !== raw || !tagOk(v)) { toast('Da 3 a 20: lettere minuscole, numeri, punto e trattino basso'); break; } if (v !== ACC?.tag && tagTaken(v)) { toast(`@${v} è già preso`); break; } accSave({ tag: v, utente: v }); reopenS(sheetAccount); toast(`Ora sei @${v}`); break; }
     case 'accMail': reopenS(() => openSheet({ title: 'Cambia email', sub: `Adesso è ${esc(ACC?.email || '–')}`, body: `<label class="fld" data-r="18"><span>Email nuova</span><input id="acc-m" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@email.it" aria-label="Email nuova"></label><p class="sub" style="margin:8px 4px 0">Ti mandiamo un codice per confermarla: finché non lo scrivi resta quella di prima.</p><button type="button" class="btn green block tap" data-r="20" data-act="accMailGo">Mandami il codice</button>`, onOpen: () => setTimeout(() => $('#acc-m')?.focus(), 360) })); break;
@@ -746,7 +874,7 @@ document.addEventListener('click', (e) => {
     case 'accData': { const out = {}; Object.keys(localStorage).filter((k) => k.startsWith('livness-')).forEach((k) => { try { out[k] = JSON.parse(localStorage.getItem(k)); } catch { out[k] = localStorage.getItem(k); } });
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' })); a.download = 'i-miei-dati-livness.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('I tuoi dati: scaricati'); break; }
     case 'accDel': reopenS(() => openSheet({ title: 'Eliminare l\'account?', sub: 'Si cancellano il profilo, la dieta, gli allenamenti, le foto e i messaggi. Non si torna indietro.',
-      body: `<button type="button" class="btn danger block tap" data-r="20" data-act="accDelGo">${ic('trash', 18, 2)}Elimina per sempre</button><button type="button" class="btn ghost center tap" data-act="close">Annulla</button>` })); break;
+      body: `<button type="button" class="btn danger block tap" data-r="20" data-act="accDelGo">${ic('trash', 18, 2)}Elimina per sempre</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Annulla</button>` })); break;
     case 'accDelGo': Object.keys(localStorage).filter((k) => k.startsWith('livness-') && k !== 'livness-tema').forEach((k) => localStorage.removeItem(k)); try { sessionStorage.clear(); } catch {} location.href = 'accesso.html'; break;
     case 'addMis': sheetMis(); break;
     case 'perTile': {
@@ -765,9 +893,16 @@ document.addEventListener('click', (e) => {
         onOpen: () => setTimeout(() => $(`.sheet [data-m="${d.k}"]`)?.focus(), 360) }); break; }
     case 'seg': { const segEl = el.closest('.seg'); $$('button', segEl).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); liquid($('.seg-ind', segEl), el);
       if (d.name === 'per') { PER = { Settimana: 'sett', Mese: 'mese', '3 mesi': 'tre' }[d.v]; setTimeout(() => { $('#per-b').outerHTML = perBlock(); sqScan($('#per-b')); perHover(); }, 160); }
-      if (d.name === 'fpk') { FPK = d.v; const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } }
+      if (d.name === 'fpk') { FPK = d.v; const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } fpMapSync(); }
       if (d.name === 'wbr') { WBR = d.v === '2 settimane' ? 14 : 30; setTimeout(() => { const y = scrollY; renderProfilo(); scrollTo(0, y); }, 200); }
       break; }
+    case 'obiEdit': sheetObi(); break;
+    case 'obiK': sheetObi(d.k); break;
+    case 'obiSave': { const t = Number(String($('#ob-t').value).replace(',', '.')); if (!(t > 0)) { toast('Scrivi il traguardo'); break; } const k = ui_obiK || 'peso';
+      const start = k === 'costanza' ? 0 : obiNow({ k, start: t }); if (k !== 'costanza' && Math.abs(start - t) < 0.1) { toast('Il traguardo è dove sei già: scegline un altro'); break; }
+      ME.obi = { k, target: t, start, d0: calToday(), by: $('#ob-by').value || '', seen: 0 }; if (k === 'peso' || k === 'massa') ME.goal = t; saveMe(); closeSheet(); renderPercorso(); toast('Obiettivo salvato: le tappe si accendono man mano'); break; }
+    case 'obiDel': ME.obi = null; ME.goal = null; saveMe(); closeSheet(); renderPercorso(); toast('Obiettivo tolto'); break;
+    case 'metK': ME.met = d.k; saveMe(); { const y = scrollY; renderPercorso(); scrollTo(0, y); } break;
     case 'misSave': {
       const v = Object.fromEntries($$('[data-m]').map((i) => [i.dataset.m, Number(i.value.replace(',', '.')) || null]).filter(([, x]) => x));
       if (!Object.keys(v).length) { toast('Scrivi almeno una misura'); break; }

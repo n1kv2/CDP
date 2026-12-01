@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011045">
+<link rel="stylesheet" href="ds.css?v=2612011600">
 <style>
 /* la giornata di chi ha appena iniziato: i posti vuoti, e la card che invita a costruirla */
 .day-empty { position: relative; flex: 0 0 calc(100% - 76px); height: 92px; margin: 0 38px; }
@@ -167,7 +167,7 @@ html.rpop-on { overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011045"></script>
+<script src="ds.js?v=2612011600"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -611,7 +611,7 @@ function renderTasks() {
     </div>
     <div style="display:contents" id="tlist">${S.tasks.map(tileHTML).join('')}</div>
     <button type="button" class="btn tonal block tap add" data-r="20" data-act="addTask">${ic('plus', 20, 2)}Aggiungi un task</button>`;
-  sqScan($('#tasks'));
+  sqScan($('#task-list'));
   W8.target = Math.min(1, S.water / S.waterGoal); W8.level = reduce ? W8.target : 0; W8.slosh = 1.2;
   syncTasks();
 }
@@ -710,7 +710,7 @@ function openRegPop(k) {
     <h2 class="rpop-h">${esc(R.h(S.name))}</h2><p class="sub rpop-s">${R.s}</p>
     <div class="rpop-q">${regQHTML(k, 'rp-')}</div>
     <button type="button" class="btn green block tap" data-r="20" data-act="rpDone" ${regDone(k) === 3 ? '' : 'disabled'}>Fatto</button>
-    <button type="button" class="btn ghost center tap rpop-later" data-act="rpLater">Più tardi</button></div></div>`);
+    <button type="button" data-r="20" class="btn ghost center tap rpop-later" data-act="rpLater">Più tardi</button></div></div>`);
   const pop = $('#rpop'); sqScan(pop); document.documentElement.classList.add('rpop-on');
   requestAnimationFrame(() => { regSync(pop, k, 'rp-', false); pop.classList.add('on'); });
   if (!reduce) [...$('.rpop-card', pop).children].forEach((c, n) => c.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 160 + n * 55, easing: SPRING, fill: 'backwards' }));
@@ -757,7 +757,7 @@ let wEdit = false;
 const saveW = () => { try { localStorage.setItem('livness-home-widget', JSON.stringify(S.widgets)); } catch {} };
 function applyWidgets(first = false) {
   const box = $('#hw');
-  S.widgets.forEach((w) => { const el = $(WIDGETS[w.key].el); if (!el) return; box.appendChild(el); el.hidden = !w.on || (w.key === 'registro' && !regPending());
+  S.widgets.forEach((w) => { const el = $(WIDGETS[w.key].el); if (!el) return; box.appendChild(el); el.hidden = !w.on || w.key === 'task' || (w.key === 'registro' && !regPending());
     if (first && !w.open) { el.classList.add('closed'); $('.block-h', el)?.setAttribute('aria-expanded', 'false'); $('.block-b', el).style.height = ''; } });
 }
 // tenendo premuta l'intestazione di un widget: tenerlo sempre aperto, o tornare chiuso di default
@@ -777,14 +777,14 @@ function setWEdit(on) {
   toast(on ? 'Tieni premuta una sezione e spostala' : 'Widget salvati');
 }
 function sheetWAdd() {
-  const off = S.widgets.filter((w) => !w.on || !$(WIDGETS[w.key].el));
+  const off = S.widgets.filter((w) => w.key !== 'task' && (!w.on || !$(WIDGETS[w.key].el)));
   openSheet({ title: 'Aggiungi un widget', body: off.length ? off.map((w) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="wShow" data-w="${w.key}"><span class="grow"><b>${WIDGETS[w.key].label}</b><small>${WIDGETS[w.key].sub}</small></span>${ic('plus', 20, 2.2)}</button>`).join('') : '<p class="sub" style="margin:0 2px">Ci sono già tutti.</p>' });
 }
 // le azioni in alto: la prima pagina (+ per un pasto o un allenamento, calendario), la seconda (un task, i widget), la modifica (+, fine)
 function onPageChange(n, force = false) {
   if (wEdit && n === 2) { setTopActions([{ ic: 'plus', label: 'Aggiungi un widget', act: 'wAdd' }, { ic: 'check', label: 'Fine', act: 'wDone' }], true); return; }
   if (wEdit && n === 1) { wEdit = false; wEditOn($('#hw'), false); setWEditBtn(); }
-  setTopActions(n === 2 ? [{ ic: 'plus', label: 'Aggiungi un task', act: 'addTask' }, { ic: 'grid', label: 'Modifica widget', act: 'editW' }]
+  setTopActions(n === 2 ? [{ ic: 'checks', label: 'I task di oggi', act: 'tasksOpen' }, { ic: 'plus', label: 'Aggiungi un task', act: 'addTask' }]
     : [{ ic: 'plus', label: 'Aggiungi un pasto o un allenamento', act: 'topAdd' }, { ic: 'calendar', label: 'Calendario', act: 'topCal', id: 'b-cal' }], !force || true);
 }
 const setWEditBtn = () => { $('#edit-w').outerHTML = `<button type="button" class="btn ghost edit-w tap" data-act="editW" id="edit-w"><span class="ic">${ic('grid', 18, 1.9)}</span>Modifica widget</button>`; };
@@ -793,14 +793,14 @@ const setWEditBtn = () => { $('#edit-w').outerHTML = `<button type="button" clas
 // Il widget Community: cerca le persone, chi segui (tocchi e vedi il profilo), qualche
 // suggerimento con «Segui», e «Gestisci» per smettere di seguire qualcuno
 // =============================================================================
-const hcRow = (p) => `<div class="hc-row"><button type="button" class="hc-p tap" data-act="person" data-n="${esc(p.n)}">${avHTML(p.n, p.c, 40)}<span class="grow"><b>${esc(p.n)}</b><small>${esc(p.posts[0]?.[0] || '')}</small></span></button><button type="button" class="btn sm ${isFollowing(p.n) ? 'tonal' : 'green'} tap" data-act="hcFollow" data-n="${esc(p.n)}">${isFollowing(p.n) ? 'Segui già' : 'Segui'}</button></div>`;
+const hcRow = (p) => `<div class="hc-row"><button type="button" class="hc-p tap" data-act="person" data-n="${esc(p.n)}">${avHTML(p.n, p.c, 40)}<span class="grow"><b>${esc(p.n)}</b><small>${esc(p.posts[0]?.[0] || '')}</small></span></button><button type="button" data-r="20" class="btn sm ${isFollowing(p.n) ? 'tonal' : 'green'} tap" data-act="hcFollow" data-n="${esc(p.n)}">${isFollowing(p.n) ? 'Segui già' : 'Segui'}</button></div>`;
 function renderComm() {
   const fol = following().map(person).filter(Boolean); const sug = PEOPLE.filter((p) => !isFollowing(p.n)).slice(0, 5);
   $('#c-sub').textContent = fol.length ? `Segui ${fol.length} ${fol.length === 1 ? 'persona' : 'persone'}` : 'Trova chi ti ispira';
   $('#comm-in').innerHTML = `<label class="search pk-search">${ic('search', 18, 2)}<input class="input" type="search" id="hc-q" placeholder="Cerca una persona" autocomplete="off" aria-label="Cerca una persona"></label>
     <div id="hc-res"></div>
     ${fol.length ? `<p class="hc-t">Aggiornamenti</p><div class="hc-ring"><button type="button" class="tap hc-plus" data-act="hcManage"><span class="ring-av plus">${ic('users', 22, 2)}</span><small>Chi segui</small></button>${fol.map((p, k) => `<button type="button" class="tap" data-act="story" data-k="${k}" aria-label="Gli aggiornamenti di ${esc(p.n)}"><span class="ring-av ${allSeen(p.n) ? 'seen' : ''}">${avHTML(p.n, p.c, 58)}</span><small>${esc(p.n.split(/[ ,]/)[0])}</small></button>`).join('')}</div>` : ''}
-    ${sug.length ? `<p class="hc-t">Da scoprire</p><div class="hc-cards">${sug.map((p) => `<div class="hc-card sug" data-r="24" style="--hc:${p.c}"><button type="button" class="hc-open tap" data-act="person" data-n="${esc(p.n)}">${avHTML(p.n, '#fff', 54)}<b>${esc(p.n)}</b><small>${esc(p.posts[0]?.[0] || '')}</small></button><button type="button" class="btn sm hc-fol tap" data-act="hcFollow" data-n="${esc(p.n)}">${ic('plus', 15, 2.4)}Segui</button></div>`).join('')}</div>` : ''}`;
+    ${sug.length ? `<p class="hc-t">Da scoprire</p><div class="hc-cards">${sug.map((p) => `<div class="hc-card sug" data-r="24" style="--hc:${p.c}"><button type="button" class="hc-open tap" data-act="person" data-n="${esc(p.n)}">${avHTML(p.n, '#fff', 54)}<b>${esc(p.n)}</b><small>${esc(p.posts[0]?.[0] || '')}</small></button><button type="button" data-r="20" class="btn sm hc-fol tap" data-act="hcFollow" data-n="${esc(p.n)}">${ic('plus', 15, 2.4)}Segui</button></div>`).join('')}</div>` : ''}`;
   sqScan($('#comm'));
 }
 function hcSearch(q) {
@@ -944,6 +944,16 @@ function sheetWhich() {
       <button type="button" class="btn green block tap" data-r="20" data-act="addExtra">Aggiungi</button>` });
 }
 // nuovo task: il nome e, se servono, i sottotask (Invio su un sottotask ne aggiunge un altro)
+// I TASK DI OGGI non sono più una sezione della Home: si aprono dall'icona in alto (pagina 2), in una finestra.
+// Dentro c'è la stessa lista (acqua, task, «Aggiungi un task»), spostata lì finché la finestra resta aperta.
+function openTasks() {
+  const st = S.tasks; const done = st.filter((t) => t.done).length;
+  openSheet({ title: 'Task di oggi', sub: `${done} di ${st.length} fatti`, body: '<div class="tasks-s" id="tasks-host"></div>',
+    onOpen: (sh) => { const l = $('#task-list'); if (l && !sh.contains(l)) { $('#tasks-host', sh).replaceWith(l); l.classList.add('tasks-s'); sqScan(sh); } } });
+}
+const closeSheet0 = closeSheet;
+// eslint-disable-next-line no-global-assign
+closeSheet = function closeSheetTasks(...a) { const l = $('#sheet #task-list'); if (l) { l.classList.remove('tasks-s'); $('#tasks .block-b').appendChild(l); } return closeSheet0(...a); };
 function sheetTask() {
   openSheet({ title: 'Nuovo task', sub: 'Una cosa da ricordarti oggi',
     body: `<form id="task-form" style="display:flex;flex-direction:column;gap:8px">
@@ -1035,6 +1045,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'addTask': sheetTask(); break;
+    case 'tasksOpen': openTasks(); break;
     case 'sfDel': el.closest('.sub-i').remove(); break;
     case 'seg': if (/^r[ps]-/.test(d.name)) regPick(d.name, d.v); break;
     case 'rpDone': { const k = $('#rpop').dataset.k; REG[`${k}S`] = 'done'; saveReg(); closeRegPop(); renderReg(); toast(k === 'am' ? 'Registro del mattino fatto · buona giornata' : 'Registro della sera fatto · buona notte'); break; }
@@ -1061,7 +1072,7 @@ document.addEventListener('click', (e) => {
     case 'wHide': { const w = S.widgets.find((x) => x.key === d.w); w.on = false; saveW(); const sec = el.closest('[data-w]'); const go = () => { sec.hidden = true; sec.style.opacity = ''; sec.style.scale = ''; }; if (!reduce) sec.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.9 }], { duration: 240, easing: 'ease-in' }).onfinish = go; else go(); toast(`${WIDGETS[d.w].label}: tolto · lo rimetti col +`); break; }
     case 'story': openStories(following().filter((n) => person(n)), Number(d.k)); break;
     case 'hcFollow': { const on = !isFollowing(d.n); setFollow(d.n, on); toast(on ? `Segui ${d.n}` : `Non segui più ${d.n}`); break; }
-    case 'hcManage': openSheet({ title: 'Chi segui', body: following().map(person).filter(Boolean).map((p) => `<div class="opt" data-r="20">${avHTML(p.n, p.c, 36)}<span class="grow"><b>${esc(p.n)}</b></span><button type="button" class="btn sm danger tap" data-act="hcUnf" data-n="${esc(p.n)}">Non seguire</button></div>`).join('') || '<p class="sub">Non segui nessuno.</p>' }); break;
+    case 'hcManage': openSheet({ title: 'Chi segui', body: following().map(person).filter(Boolean).map((p) => `<div class="opt" data-r="20">${avHTML(p.n, p.c, 36)}<span class="grow"><b>${esc(p.n)}</b></span><button type="button" data-r="20" class="btn sm danger tap" data-act="hcUnf" data-n="${esc(p.n)}">Non seguire</button></div>`).join('') || '<p class="sub">Non segui nessuno.</p>' }); break;
     case 'hcUnf': setFollow(d.n, false); el.closest('.opt').remove(); toast(`Non segui più ${d.n}`); break;
     case 'wkStart': location.href = `allenamento.html${location.search}#go=${curWk().id}`; break;
     case 'wkOpen': location.href = `allenamento.html${location.search}#scheda=${curWk().id}`; break;
@@ -1118,6 +1129,7 @@ $$('[data-ic]').forEach((el) => el.insertAdjacentHTML('afterbegin', el.classList
 $('#b-back').innerHTML = ic('back', 22, 2);
 if (q.get('indietro')) $('#b-back').classList.add('on'); // in Home non c'è: si vede solo con ?indietro=1
 $('#t-ring').innerHTML = ringHTML('checks');
+$('.bar-in').insertAdjacentHTML('afterbegin', `<span class="bar-brand" aria-hidden="true">${$('.top .brand').innerHTML}</span>`);
 $('#r-ring').innerHTML = ringHTML('pencil');
 // la data di oggi (la stessa del calendario) e gli allenamenti del giorno
 { const t = new Date(); $('#date').textContent = `${WD_L[wdOf(t)]} ${t.getDate()} ${CAL_MESI[t.getMonth()]}`; }

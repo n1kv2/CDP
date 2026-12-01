@@ -780,7 +780,8 @@ function initTopBar() {
 // foto (al massimo 9) e quello che ha pubblicato. Due tasti: Segui e Scrivi. Niente numeri di
 // follower. Chi segui finisce in cima ai «Per te» delle community.
 // =============================================================================
-const PEOPLE = [
+// (senza i dati di prova la community è vuota: arriveranno le persone vere)
+const PEOPLE = NUOVO ? [] : [
   { n: 'Sara L.', tag: 'sara.lupi', since: '3 febbraio', c: 'var(--sc-2)', posts: [['Sentiero degli Dei', 'Allenamento', 'allenamento.html#post=t1']] },
   { n: 'Giulia M.', tag: 'giuliamove', since: '18 marzo', c: 'var(--sc-6)', posts: [['Gambe in 25 minuti, senza attrezzi', 'Allenamento', 'allenamento.html#post=t2']] },
   { n: 'Marco, personal trainer', tag: 'marco.pt', since: '2 gennaio', c: 'var(--sc-4)', posts: [['Stacco rumeno: la schiena giusta', 'Allenamento', 'allenamento.html#post=t3']] },
@@ -830,15 +831,116 @@ function ppMount(html) {
 function openPerson(n, me = null, data = null) {
   const pr = !me && !data && proFind(n); if (pr) { openPro(pr); return; }
   const p = me || data || person(n) || { n, since: '', c: 'var(--g-soft)', posts: [] };
-  const on = !me && !data && isFollowing(p.n);
+  const on = !me && !data && isFollowing(p.n); const self = Boolean(me) && Boolean(PPSELF);
+  const real = Boolean(p.gallery?.length);
   const gal = (p.gallery || Array.from({ length: 6 }, (_, k) => ({ c: [p.c, 'var(--s2)', 'var(--sc-3)', 'var(--sc-1)', 'var(--sc-2)', 'var(--sc-4)'][k % 6] }))).slice(0, 9);
-  const acts = me ? '<p class="pp-note">Così ti vedono gli altri</p>' : data ? (data.acts || '')
+  const acts = me ? `<p class="pp-note">${self ? `Così ti vedono gli altri · tocca il nome per cambiarlo${real && gal.length > 1 ? ', tieni premuta una foto per spostarla' : ''}` : 'Così ti vedono gli altri'}</p>` : data ? (data.acts || '')
     : `<div class="pp-b"><button type="button" class="btn ${on ? 'tonal' : 'green'} tap" data-r="20" data-act="ppFollow" data-n="${esc(p.n)}">${on ? `${ic('check', 18, 2.4)}Segui già` : `${ic('plus', 18, 2.4)}Segui`}</button><a class="btn tonal tap" data-r="20" href="profilo.html${location.search}#chat=${encodeURIComponent(p.n)}">${ic('chat', 18, 2)}Scrivi</a></div>`;
-  ppMount(`<header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}<h2 class="display">${esc(p.n)}</h2>${p.tag ? `<p class="pp-tag">@${esc(p.tag)}</p>` : ''}${p.since ? `<p class="sub">Con LIVnESS dal ${esc(p.since)}</p>` : ''}${acts}</header>
-    <section class="pp-sec"><div class="pp-gal">${gal.map((g) => (g.src ? `<span class="pp-ph" style="background-image:url(${g.src})"></span>` : `<span class="pp-ph" style="background:${g.c}"></span>`)).join('')}</div></section>
-    <section class="pp-sec"><h3 class="title">Pubblicati</h3>${p.posts?.length ? p.posts.map(([t, w, href]) => `<a class="prow tap tap-soft" href="${href.replace('#', `${location.search}#`)}"><span class="pico">${ic(w === 'Dieta' ? 'leaf' : 'pulse', 19, 2)}</span><span class="grow"><b>${esc(t)}</b><small>Community · ${w}</small></span>${ic('chevR', 16, 2.2)}</a>`).join('') : '<p class="sub" style="margin:0">Ancora niente.</p>'}</section>`);
+  ppMount(`<header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}${ppName(p.n, self)}${p.tag ? `<p class="pp-tag">@${esc(p.tag)}</p>` : ''}${p.since ? `<p class="sub">Con LIVnESS dal ${esc(p.since)}</p>` : ''}${acts}</header>
+    <section class="pp-sec"><div class="pp-gal ${self && real ? 'movable' : ''}" id="pp-gal">${gal.map((g, i) => (g.src ? `<span class="pp-ph" data-gi="${i}" style="background-image:url(${g.src})"></span>` : `<span class="pp-ph" style="background:${g.c}"></span>`)).join('')}</div></section>
+    ${pubHTML(p.posts || [], self ? 'Quello che pubblichi nelle community lo ritrovi qui.' : 'Ancora niente.')}`);
+  if (self) ppSelfOn();
 }
-function closePersonV() { $('#pp')?.classList.remove('on'); document.documentElement.classList.remove('pp-on'); }
+function closePersonV() { $('#pp')?.classList.remove('on'); document.documentElement.classList.remove('pp-on'); if (PPSELF) { const r = PPSELF.restore; PPSELF = null; r?.(); } }
+// LE CHAT (app e Studio): ogni riga sta in un .chsw. Scorrendola da destra a sinistra compare «Elimina» (fino in
+// fondo: elimina subito); tenendola premuta il menu (lo dà la pagina con holdMenu). onDel(chiave) lo dà la pagina.
+function chatSwipe(onDel) {
+  let st = null;
+  const close = (except) => $$('.chsw.open').forEach((o) => { if (o !== except) { o.classList.remove('open'); $('.chrow', o).style.transform = ''; } });
+  document.addEventListener('pointerdown', (e) => { const sw = e.target.closest('.chsw'); if (!sw || e.button || e.target.closest('.chsw-del')) { if (!e.target.closest('.chsw')) close(); return; } st = { sw, row: $('.chrow', sw), x: e.clientX, y: e.clientY, base: sw.classList.contains('open') ? -88 : 0, moved: false }; });
+  document.addEventListener('pointermove', (e) => {
+    if (!st) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
+    if (!st.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { st.moved = true; st.row.style.transition = 'none'; }
+    if (!st.moved) return; const x = Math.min(0, st.base + dx); st.row.style.transform = `translateX(${x}px)`; st.sw.classList.toggle('far', x < -st.sw.offsetWidth * 0.55);
+  });
+  const end = (e) => {
+    if (!st) return; const s2 = st; st = null; if (!s2.moved) return;
+    const x = Math.min(0, s2.base + (e.clientX - s2.x)); s2.row.style.transition = '';
+    document.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+    if (x < -s2.sw.offsetWidth * 0.55) { s2.row.style.transform = `translateX(${-s2.sw.offsetWidth}px)`; setTimeout(() => onDel(s2.sw.dataset.k), 200); return; }
+    const open = x < -44; s2.sw.classList.toggle('open', open); s2.sw.classList.remove('far'); s2.row.style.transform = open ? 'translateX(-88px)' : ''; close(s2.sw);
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+}
+const chswHTML = (k, row) => `<div class="chsw" data-k="${esc(k)}"><button type="button" class="chsw-del" data-act="chDel" data-k="${esc(k)}" tabindex="-1">${ic('trash', 20, 2)}<span>Elimina</span></button>${row}</div>`;
+// la nuova chat: in alto la ricerca, sotto al massimo 5 suggerimenti (la pagina dice quali e come cercare)
+function sheetChatNew(res) {
+  openSheet({ title: 'Nuova chat', body: `<label class="fp-q" data-r="16">${ic('search', 18, 2)}<input id="nc-q" type="search" placeholder="Cerca per nome o @livtag" autocomplete="off" aria-label="Cerca a chi scrivere"></label><div class="nc-res" id="nc-res">${res('')}</div>`,
+    onOpen: () => { const i = $('#nc-q'); i.addEventListener('input', () => { const r = $('#nc-res'); r.innerHTML = res(i.value); sqScan(r); }); } });
+}
+
+// L'ANTEPRIMA DEL TUO PROFILO — la pagina pubblica com'è, ma tua: l'occhio in alto resta acceso (lo ritocchi per
+// uscire), accanto l'omino apre la modifica del profilo; il nome si cambia toccandolo, le foto si spostano tenendole
+// premute e trascinandole. La pagina che apre l'anteprima mette in PPSELF cosa fare: { acts, onName, onOrder, restore }.
+let PPSELF = null;
+const ppName = (n, edit) => (edit ? `<h2 class="display pp-name" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Il tuo nome: tocca per cambiarlo">${esc(n)}</h2>` : `<h2 class="display">${esc(n)}</h2>`);
+function ppSelfOn() {
+  if (!PPSELF) return; setTopActions(PPSELF.acts, false);
+  const nm = $('#pp .pp-name');
+  if (nm) {
+    let was = nm.textContent;
+    nm.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); nm.blur(); } if (e.key === 'Escape') { nm.textContent = was; nm.blur(); } });
+    nm.addEventListener('blur', () => { const v = nm.textContent.replace(/\s+/g, ' ').trim().slice(0, 40); if (v.length < 2) { nm.textContent = was; toast('Il nome deve avere almeno 2 lettere'); return; } nm.textContent = v; if (v !== was) { was = v; PPSELF?.onName(v); } });
+  }
+  const g = $('#pp-gal.movable'); if (g) galDrag(g, (order) => PPSELF?.onOrder(order));
+}
+// spostare le foto: tieni premuta una foto un attimo e trascinala; le altre le fanno posto
+function galDrag(box, onOrder) {
+  let st = null;
+  box.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.pp-ph[data-gi]'); if (!el || e.button) return;
+    st = { el, x0: e.clientX, y0: e.clientY, ol: el.offsetLeft, ot: el.offsetTop, id: e.pointerId, on: false, t: setTimeout(() => { if (!st) return; st.on = true; el.classList.add('lift'); try { el.setPointerCapture(st.id); } catch {} navigator.vibrate?.(10); }, 220) };
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!st) return; const { el } = st;
+    if (!st.on) { if (Math.hypot(e.clientX - st.x0, e.clientY - st.y0) > 8) { clearTimeout(st.t); st = null; } return; }
+    el.style.pointerEvents = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('#pp-gal .pp-ph[data-gi]'); el.style.pointerEvents = '';
+    if (under && under !== el) {
+      const kids = [...box.children]; const before = new Map(kids.map((k) => [k, k.getBoundingClientRect()]));
+      if (kids.indexOf(under) > kids.indexOf(el)) under.after(el); else under.before(el);
+      kids.forEach((k) => { if (k === el) return; const r0 = before.get(k); const r1 = k.getBoundingClientRect(); if (!reduce && (r0.left !== r1.left || r0.top !== r1.top)) k.animate([{ transform: `translate(${r0.left - r1.left}px,${r0.top - r1.top}px)` }, { transform: 'none' }], { duration: 320, easing: SPRING_SOFT }); });
+    }
+    el.style.transform = `translate(${e.clientX - st.x0 - (el.offsetLeft - st.ol)}px,${e.clientY - st.y0 - (el.offsetTop - st.ot)}px) scale(1.06)`;
+  });
+  const end = () => {
+    if (!st) return; const { el, on } = st; clearTimeout(st.t); st = null; if (!on) return;
+    const from = el.style.transform; el.style.transform = ''; el.classList.remove('lift');
+    if (!reduce && from) el.animate([{ transform: from }, { transform: 'none' }], { duration: 380, easing: SPRING });
+    const order = [...box.children].map((k) => Number(k.dataset.gi)); if (order.some((v, i) => v !== i)) onOrder(order);
+    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, { capture: true }), 300);
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  box.addEventListener('touchmove', (e) => { if (st?.on) e.preventDefault(); }, { passive: false });
+  box.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+// I PUBBLICATI — non una lista: schede con l'immagine (il piatto sul colore del suo pasto, la foto dell'allenamento),
+// divise per community (Tutti · Dieta · Allenamento). posts = [titolo, 'Dieta'|'Allenamento', link, slot o tipo?]
+const POST_SLOT = { 'c-1': 'colazione', 'c-2': 'pranzo', 'c-3': 'cena', 'c-4': 'colazione', 'c-5': 'cena', 'c-6': 'spuntino', 'c-7': 'pranzo' };
+const POST_TYPE = { t1: 'percorso', t2: 'allenamento', t3: 'esecuzione', t4: 'percorso', t5: 'allenamento', t6: 'esecuzione', t7: 'percorso', t8: 'allenamento' };
+const TYPE_IMG = { percorso: 'percorsi', allenamento: 'allenamenti', esecuzione: 'esecuzioni' };
+const TYPE_LAB = { percorso: 'Percorso', allenamento: 'Allenamento', esecuzione: 'Esecuzione' };
+function postInfo([t, w, href, kind]) {
+  const id = (/#post=([\w-]+)/.exec(href) || [])[1] || '';
+  if (w === 'Dieta') { const sl = kind || POST_SLOT[id] || 'pranzo'; return { t, w, href, img: `immagini/piatti/${sl === 'spuntino' ? 'spuntino_01_intreccio' : sl}.png`, c: `var(--m-${sl})`, lab: sl.charAt(0).toUpperCase() + sl.slice(1), plate: true }; }
+  const ty = kind || POST_TYPE[id] || 'allenamento'; return { t, w, href, img: `immagini/foto allenamento/${TYPE_IMG[ty] || 'allenamenti'}.png`, c: 'var(--s3)', lab: TYPE_LAB[ty] || 'Allenamento', plate: false };
+}
+const PUBK = { k: 'Tutti' };
+function pubCards(posts) {
+  const list = posts.map(postInfo).filter((x) => PUBK.k === 'Tutti' || x.w === PUBK.k);
+  return list.map((x) => `<a class="pubc tap tap-soft" data-r="16" href="${x.href.replace('#', `${location.search}#`)}"><span class="pubc-im ${x.plate ? 'plate' : ''}" style="--c:${x.c}">${x.plate ? `<img src="${x.img}" alt="" loading="lazy">` : `<img class="cover" src="${encodeURI(x.img)}" alt="" loading="lazy">`}<i>${ic(x.w === 'Dieta' ? 'leaf' : 'pulse', 13, 2.2)}${x.lab}</i></span><b>${esc(x.t)}</b></a>`).join('');
+}
+function pubHTML(posts, empty) {
+  PUBK.k = 'Tutti'; const n = (w) => posts.filter((x) => x[1] === w).length; const both = n('Dieta') && n('Allenamento');
+  return `<section class="pp-sec pubs"><div class="pubs-h"><h3 class="title">Pubblicati</h3>${posts.length ? `<span class="pubs-n">${posts.length}</span>` : ''}</div>
+    ${posts.length ? `${both ? `<div class="chips pub-ch">${['Tutti', 'Dieta', 'Allenamento'].map((k) => `<button type="button" class="chip tap ${k === 'Tutti' ? 'on' : ''}" data-act="pubCat" data-k="${k}" aria-pressed="${k === 'Tutti'}">${k}${k === 'Tutti' ? '' : `<span class="n">${n(k)}</span>`}</button>`).join('')}</div>` : ''}<div class="pubg" data-posts="${esc(JSON.stringify(posts))}">${pubCards(posts)}</div>`
+      : `<p class="pub-none">${empty}</p>`}</section>`;
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act="pubCat"]'); if (!el) return; e.stopPropagation();
+  const sec = el.closest('.pubs'); PUBK.k = el.dataset.k; $$('[data-act="pubCat"]', sec).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  const g = $('.pubg', sec); g.innerHTML = pubCards(JSON.parse(g.dataset.posts)); sqScan(g);
+  if (!reduce) [...g.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 40, easing: SPRING_SOFT, fill: 'backwards' }));
+}, true);
 function closePerson() { if (!$('#pp')?.classList.contains('on')) return; navDrop((f) => f === closePersonV); closePersonV(); }
 
 // =============================================================================
@@ -852,32 +954,35 @@ function closePerson() { if (!$('#pp')?.classList.contains('on')) return; navDro
 const STUDIO_KEY = 'livness-studio-4';
 const PRO_REQ_KEY = 'livness-richieste-pro';
 const PRO_WD = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
-const PROS0 = [
-  { n: 'Giulia Rossi', tag: 'giulia.rossi', tipo: 'Nutrizionista', c: 'var(--m-pranzo)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5], dal: '09:00', al: '18:00', durata: 30, prima: 60,
+// senza i dati di prova ci sono solo i professionisti veri (chi ha creato il suo studio)
+const PROS0 = NUOVO ? [] : [
+  { n: 'Giulia Rossi', geo: [43.7731, 11.2486], tag: 'giulia.rossi', tipo: 'Nutrizionista', c: 'var(--m-pranzo)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5], dal: '09:00', al: '18:00', durata: 30, prima: 60,
     albo: 'Biologa nutrizionista · Ordine dei Biologi', bio: 'Mi occupo di alimentazione per chi vuole stare meglio senza rinunce: piani semplici, spesa compresa, e un controllo ogni mese.', spec: ['Dimagrimento', 'Sport', 'Intolleranze'],
     pk: [{ t: 'Prima visita', s: "Un'ora: storia, abitudini, obiettivi", p: 70 }, { t: 'Percorso di 3 mesi', s: 'Dieta su misura, spesa, un controllo al mese, chat', p: 240 }, { t: 'Controllo', s: 'Mezz\'ora, con le misure', p: 40 }] },
-  { n: 'Marco Bianchi', tag: 'marco.bianchi', tipo: 'Personal trainer', c: 'var(--sc-2)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '07:00', al: '21:00', durata: 60, prima: 60,
+  { n: 'Marco Bianchi', geo: [43.7792, 11.2710], tag: 'marco.bianchi', tipo: 'Personal trainer', c: 'var(--sc-2)', citta: 'Firenze', dove: ['Studio', 'Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '07:00', al: '21:00', durata: 60, prima: 60,
     albo: 'Laurea in Scienze motorie · istruttore certificato', bio: 'Corsa, forza e mobilità: allenamenti brevi e fatti bene, che stanno nella tua settimana. Correggo la tecnica dai video che mi mandi.', spec: ['Corsa', 'Forza', 'Sport'],
     pk: [{ t: 'Lezione singola', s: "Un'ora in palestra o all'aperto", p: 45 }, { t: 'Scheda su misura', s: '4 settimane, con le correzioni in chat', p: 60 }, { t: '10 lezioni', s: 'Da usare in due mesi', p: 400 }] },
-  { n: 'Elena Conti', tag: 'elena.nutri', tipo: 'Nutrizionista', c: 'var(--m-colazione)', citta: 'Roma', dove: ['Online'], giorni: [1, 3, 5], dal: '14:00', al: '20:00', durata: 30, prima: 60,
+  { n: 'Elena Conti', geo: [41.9028, 12.4964], tag: 'elena.nutri', tipo: 'Nutrizionista', c: 'var(--m-colazione)', citta: 'Roma', dove: ['Online'], giorni: [1, 3, 5], dal: '14:00', al: '20:00', durata: 30, prima: 60,
     albo: 'Dietista · Albo dei Dietisti', bio: 'Nutrizione per lo sport e per chi si allena tanto: energia giusta prima, durante e dopo. Lavoro solo online, ovunque tu sia.', spec: ['Sport', 'Massa muscolare', 'Benessere'],
     pk: [{ t: 'Prima visita online', s: "Un'ora in videochiamata", p: 60 }, { t: 'Percorso di 2 mesi', s: 'Piano, due controlli, chat', p: 150 }] },
-  { n: 'Davide Sala', tag: 'davide.sala', tipo: 'Personal trainer', c: 'var(--sc-4)', citta: 'Milano', dove: ['Studio'], giorni: [1, 2, 3, 4, 5], dal: '06:30', al: '20:00', durata: 60, prima: 45,
+  { n: 'Davide Sala', geo: [45.4720, 9.1890], tag: 'davide.sala', tipo: 'Personal trainer', c: 'var(--sc-4)', citta: 'Milano', dove: ['Studio'], giorni: [1, 2, 3, 4, 5], dal: '06:30', al: '20:00', durata: 60, prima: 45,
     albo: 'Laurea magistrale in Scienze motorie', bio: 'Forza e ricomposizione corporea. Si parte dai movimenti di base e si cresce un passo alla volta, misurando tutto.', spec: ['Forza', 'Dimagrimento', 'Massa muscolare'],
     pk: [{ t: 'Prova', s: '45 minuti, per conoscersi', p: 0 }, { t: 'Mese di allenamento', s: '8 lezioni e la scheda per i giorni da solo', p: 320 }] },
-  { n: 'Francesca Neri', tag: 'francesca.dietista', tipo: 'Nutrizionista', c: 'var(--m-cena)', citta: 'Bologna', dove: ['Studio', 'Online'], giorni: [2, 3, 4], dal: '09:00', al: '17:00', durata: 45, prima: 60,
+  { n: 'Francesca Neri', geo: [44.4949, 11.3426], tag: 'francesca.dietista', tipo: 'Nutrizionista', c: 'var(--m-cena)', citta: 'Bologna', dove: ['Studio', 'Online'], giorni: [2, 3, 4], dal: '09:00', al: '17:00', durata: 45, prima: 60,
     albo: 'Dietista · Albo dei Dietisti', bio: 'Gravidanza, allattamento, intolleranze: piani su misura e tanta pazienza. Ti aiuto anche con la spesa e le ricette di famiglia.', spec: ['Gravidanza', 'Intolleranze', 'Benessere'],
     pk: [{ t: 'Prima visita', s: 'Un\'ora, anche online', p: 80 }, { t: 'Controllo', s: '45 minuti', p: 50 }] },
-  { n: 'Luca Ferrara', tag: 'luca.ferrara', tipo: 'Nutrizionista e trainer', c: 'var(--m-spuntino)', citta: 'Torino', dove: ['Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '08:00', al: '19:00', durata: 45, prima: 60,
+  { n: 'Luca Ferrara', geo: [45.0703, 7.6869], tag: 'luca.ferrara', tipo: 'Nutrizionista e trainer', c: 'var(--m-spuntino)', citta: 'Torino', dove: ['Online'], giorni: [1, 2, 3, 4, 5, 6], dal: '08:00', al: '19:00', durata: 45, prima: 60,
     albo: 'Biologo nutrizionista e istruttore', bio: 'Dieta e allenamento insieme, da una persona sola: un piano che si parla, per chi vuole mettere massa o correre di più.', spec: ['Massa muscolare', 'Sport', 'Corsa'],
     pk: [{ t: 'Dieta e scheda', s: 'Un mese, con un controllo a metà', p: 120 }, { t: 'Percorso di 3 mesi', s: 'Dieta, schede, tre controlli, chat', p: 320 }] },
 ];
+// le città per la mappa (il professionista che crea il suo studio scrive solo la città)
+const CITY_GEO = { firenze: [43.7696, 11.2558], roma: [41.9028, 12.4964], milano: [45.4642, 9.19], bologna: [44.4949, 11.3426], torino: [45.0703, 7.6869], napoli: [40.8518, 14.2681], genova: [44.4056, 8.9463], venezia: [45.4408, 12.3155], verona: [45.4384, 10.9916], padova: [45.4064, 11.8768], pisa: [43.7228, 10.4017], bari: [41.1171, 16.8719], palermo: [38.1157, 13.3615], catania: [37.5079, 15.083], cagliari: [39.2238, 9.1217], trieste: [45.6495, 13.7768], perugia: [43.1107, 12.3908], ancona: [43.6158, 13.5189], parma: [44.8015, 10.3279], brescia: [45.5416, 10.2118], bergamo: [45.6983, 9.6773], 'reggio emilia': [44.6983, 10.6312], modena: [44.6471, 10.9252], siena: [43.3188, 11.3308], lucca: [43.8429, 10.5027], prato: [43.8777, 11.1022] };
 const proKind = (t) => (t === 'Personal trainer' ? 'pt' : t === 'Nutrizionista' ? 'nutri' : 'both');
 // il professionista dello Studio (se ha creato il suo studio in questo telefono), coi dati di adesso
 function studioPro() {
   let st = null; try { st = JSON.parse(localStorage.getItem(STUDIO_KEY) || 'null'); } catch {}
   const q = st?.acc && st.pro; if (!q) return null;
-  return { n: `${q.nome} ${q.cognome}`.trim(), tag: q.tag, tipo: q.tipo, c: 'var(--g-soft)', citta: q.citta, dove: q.dove, giorni: q.giorni, dal: q.dal, al: q.al, durata: q.durata, prima: q.prima, albo: q.albo, bio: q.bio, spec: q.spec, pk: q.pk || [], photo: q.photo, gallery: q.gallery, studio: true };
+  return { geo: CITY_GEO[String(q.citta || '').trim().toLowerCase()] || null, n: `${q.nome} ${q.cognome}`.trim(), tag: q.tag, tipo: q.tipo, c: 'var(--g-soft)', citta: q.citta, dove: q.dove, giorni: q.giorni, dal: q.dal, al: q.al, durata: q.durata, prima: q.prima, albo: q.albo, bio: q.bio, spec: q.spec, pk: q.pk || [], photo: q.photo, gallery: q.gallery, studio: true };
 }
 function proList() {
   const mine = studioPro(); let list = PROS0.map((p) => (mine && p.tag === mine.tag ? { ...p, ...mine, c: p.c } : p));
@@ -902,19 +1007,20 @@ const proFirst = (p) => p.n.split(' ')[0];
 function proPageHTML(p, self = false) {
   const req = !self && proReqOf(p.tag); const mine = !self && myPros().includes(p.n);
   const chatHref = `profilo.html${location.search}#chat=${encodeURIComponent(p.n)}`;
-  const acts = self ? '<p class="pp-note">Così ti vedono i clienti</p>'
+  const acts = self ? `<p class="pp-note">Così ti vedono i clienti${PPSELF ? ` · tocca il nome per cambiarlo${(p.gallery || []).length > 1 ? ', tieni premuta una foto per spostarla' : ''}` : ''}</p>`
     : mine ? `<div class="pp-b"><a class="btn green tap" data-r="20" href="${chatHref}">${ic('chat', 18, 2)}Scrivi</a><button type="button" class="btn tonal tap" data-r="20" data-act="proMine" data-tag="${esc(p.tag)}">${ic('check', 18, 2.4)}Ti segue</button></div>`
     : `<div class="pp-b"><button type="button" class="btn ${req ? 'tonal' : 'green'} tap" data-r="20" data-act="proAsk" data-tag="${esc(p.tag)}">${req ? `${ic('check', 18, 2.4)}Inviata` : 'Fatti seguire'}</button><a class="btn tonal tap" data-r="20" href="${chatHref}">${ic('chat', 18, 2)}Scrivi</a></div>`;
   const gal = (p.gallery || []).slice(0, 9);
   const info = (i, t, s2) => `<div class="prow"><span class="pico">${ic(i, 19, 2)}</span><span class="grow"><b>${t}</b><small>${esc(s2)}</small></span></div>`;
-  return `<header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}<h2 class="display">${esc(p.n)}</h2><p class="pp-tag">@${esc(p.tag)}</p>
+  const edit = self && Boolean(PPSELF);
+  return `<header class="pp-h">${p.photo ? `<img class="pav big" src="${p.photo}" alt="">` : avHTML(p.n, p.c, 96)}${ppName(p.n, edit)}<p class="pp-tag">@${esc(p.tag)}</p>
       <div class="pp-chips"><span class="tagc">${ic(p.k === 'pt' ? 'dumbbell' : 'leaf', 14, 2)}${esc(p.tipo)}</span><span class="tagc n">${ic(p.dove?.includes('Studio') ? 'pin' : 'video', 14, 2)}${esc(proWhere(p))}</span></div>${acts}</header>
-    ${gal.length ? `<section class="pp-sec"><div class="pp-gal">${gal.map((g) => `<span class="pp-ph" style="background-image:url(${g.src})"></span>`).join('')}</div></section>` : ''}
+    ${gal.length ? `<section class="pp-sec"><div class="pp-gal ${self && PPSELF ? 'movable' : ''}" id="pp-gal">${gal.map((g, i) => `<span class="pp-ph" data-gi="${i}" style="background-image:url(${g.src})"></span>`).join('')}</div></section>` : ''}
     <section class="pp-sec"><h3 class="title">Chi sono</h3><p class="pp-bio">${esc(p.bio || 'Presto due righe su di me.')}</p>${p.spec?.length ? `<div class="pf-tags">${p.spec.map((x) => `<span class="tagc">${esc(x)}</span>`).join('')}</div>` : ''}${p.albo ? `<p class="pp-albo">${ic('shield', 16, 2)}<span>${esc(p.albo)}<small>Titolo verificato da LIVnESS</small></span></p>` : ''}</section>
     ${p.pk?.length ? `<section class="pp-sec"><h3 class="title">Pacchetti</h3><div class="pkl">${p.pk.map((k, i) => `<${self ? 'div' : 'button type="button"'} class="pk ${self ? '' : 'tap tap-soft'}" data-r="16" ${self ? '' : `data-act="proAsk" data-tag="${esc(p.tag)}" data-k="${i}"`}><span class="grow"><b>${esc(k.t)}</b><small>${esc(k.s)}</small></span><span class="pk-p num">${fmtEur(k.p)}</span></${self ? 'div' : 'button'}>`).join('')}</div><p class="pp-small">Il pagamento si concorda con ${self ? 'te' : esc(proFirst(p))} quando la richiesta è accettata.</p></section>` : ''}
     <section class="pp-sec"><h3 class="title">Dove e quando</h3><div class="plist">${info('pin', 'Dove', proWhere(p))}${info('clock', 'Quando', proWhen(p))}${info('calendar', 'Le visite', `${p.durata} minuti · la prima ${p.prima}`)}</div></section>`;
 }
-function openPro(p, self = false) { ppMount(proPageHTML(p, self)); }
+function openPro(p, self = false) { ppMount(proPageHTML(p, self)); if (self && PPSELF) ppSelfOn(); }
 // chiedere di essere seguiti: il pacchetto e due righe; la richiesta arriva nello Studio
 function sheetProAsk(p, k = 0) {
   const r = proReqOf(p.tag);

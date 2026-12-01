@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612011045">
+<link rel="stylesheet" href="ds.css?v=2612011600">
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -152,35 +152,23 @@ html, body { height: 100%; overflow: hidden; }
 .tag-in { margin-top: 0; }
 .tag-st { margin: 8px 4px 0; }
 .sp-h { padding-top: 32px; }
+/* i «link» sono tasti come gli altri: sotto il testo, larghi quanto la pagina; due affiancati si dividono la riga */
+.foot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.foot .link { margin: 0; }
+.twins .link { flex: 1; width: auto; }
+.cta .link { align-self: stretch; }
+.aur { display: none; }
+.foot-l { align-self: center; margin-top: 20px; }
 </style>
 </head>
 <body>
 
-<div class="acc" id="acc" data-s="splash">
+<div class="acc" id="acc" data-s="crea">
   <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="acc-top"><button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button><span class="asteps" id="steps"><i></i><i></i><i></i><i></i><i></i></span></div>
 
-  <!-- Benvenuto -->
-  <section class="scr on" data-s="splash" aria-label="Benvenuto">
-    <span class="sp-brand"><svg viewBox="594 681 451 502" aria-hidden="true"><path fill="currentColor" d="M1039.8 685C1039.8 685 1040.9 684.1 1040.5 687.4C1040.1 690.6 1038.8 698.1 1037.5 704.5C1036.1 710.9 1034 719.9 1032.5 725.5C1031 731.1 1029.9 733.7 1028.3 738C1026.8 742.3 1026.6 744.1 1023.1 751.5C1019.6 758.9 1011.9 773.7 1007.1 782.5C1002.2 791.3 999.2 796.3 994 804.5C988.9 812.7 982 823.3 976 831.5C970.1 839.7 962.5 847.8 958.2 853.5C953.8 859.2 960 852.4 950 865.5C940 878.6 898.1 932 898.1 932C898.1 932 893 933.1 899.5 932.8C906 932.6 920.1 931.1 937 930.3C953.9 929.4 985.8 927.9 1001 927.6C1016.2 927.2 1022.9 928.1 1028.5 928.1C1034.1 928.1 1033.2 927.5 1034.5 927.5C1035.8 927.5 1036.4 928 1036.4 928C1036.4 928 1037 929.5 1037 929.5C1037 929.5 1039.3 928.3 1034.5 933.6C1029.7 938.8 1016.9 952.5 1008 960.9C999.1 969.3 992.2 975.1 981.3 984C970.4 992.9 958 1001.7 942.5 1014.3C927 1026.9 902.6 1047.9 888 1059.6C873.4 1071.4 861.8 1079.5 855 1084.8C848.2 1090.1 850.9 1089 847.5 1091.5C844 1094 843.7 1092.9 834.5 1100C825.3 1107.1 802.1 1126.5 792.4 1134C782.8 1141.5 782.6 1140.6 776.5 1145.2C770.4 1149.8 761.7 1156.6 755.6 1161.5C749.5 1166.4 744 1171.6 740.1 1174.5C736.3 1177.4 732.5 1178.8 732.5 1178.8L729 1176.9C729 1176.9 723.5 1181.6 729.3 1173.5C735.2 1165.4 747.3 1148.2 764.3 1128.5C781.3 1108.8 815.2 1072.6 831.3 1055.5C847.5 1038.4 851.3 1035.8 861 1025.7C870.7 1015.7 889.4 995 889.4 995C889.4 995 894.9 993.5 887.5 994.2C880.1 995 859.2 997.4 845 999.6C830.8 1001.8 814.2 1005.1 802 1007.6C789.8 1010 777.4 1013.4 771.5 1014.5C765.6 1015.6 766.9 1014 766.9 1014L766.8 1009C768.6 1006 771.7 1002.3 777.5 996.1C783.3 990 793.4 979.8 801.6 972C809.9 964.2 812.3 963.7 827 949.6C841.7 935.5 872.3 904.5 890.1 887.5C907.9 870.5 933.8 847.5 933.8 847.5L926 849.9C921.3 852.1 911 857.6 905 860.4C899 863.1 896.5 864 890 866.3C883.5 868.7 871.8 872.6 866 874.4C860.2 876.1 861.9 874.8 855.5 876.7C849.1 878.5 836.3 883.2 827.5 885.5C818.7 887.8 813.3 888.1 802.5 890.7C791.7 893.2 774.4 897.3 762.5 900.7C750.6 904 739.4 907.7 731 910.9C722.6 914 717.8 916.8 712 919.8C706.2 922.8 700.4 926.1 696 928.8C691.6 931.6 690.6 932.1 685.5 936.2C680.4 940.3 670.6 948.5 665.1 953.5C659.6 958.5 656 962.2 652.5 966.1C649 970 646.4 973.2 644 976.7C641.6 980.2 640.7 981.8 637.8 987C635 992.2 629.4 1002.8 626.8 1008C624.3 1013.2 623.8 1015.1 622.7 1018.5C621.5 1021.9 620.5 1024.8 619.7 1028.5C618.8 1032.2 617.9 1037.1 617.6 1041C617.2 1044.9 617.4 1049.7 617.6 1052C617.7 1054.3 618.2 1051.8 618.5 1055C618.9 1058.2 618.7 1065.2 619.6 1071.5C620.5 1077.8 622.2 1086.9 623.8 1093C625.3 1099.1 626 1101.7 628.7 1108C631.5 1114.3 638.3 1126.9 640.2 1131L640.4 1132.5L639 1132.5C639 1132.5 627.8 1117.9 624.1 1112.5C620.3 1107.1 619.1 1104.6 616.8 1100C614.4 1095.4 612.3 1091.2 609.8 1085C607.3 1078.8 603.6 1069.2 601.8 1063C599.9 1056.8 599.2 1051.3 598.6 1047.5C598.1 1043.7 598.7 1041.8 598.5 1040C598.4 1038.2 597.7 1043.4 597.6 1037C597.4 1030.6 596.9 1010.9 597.6 1001.5C598.2 992.1 599.4 988.2 601.7 980.5C603.9 972.8 608.1 961.6 610.8 955C613.5 948.4 615.3 945.3 617.8 941C620.3 936.7 622.3 933.6 625.8 929C629.4 924.4 634.1 919.1 639.2 913.5C644.2 907.9 651.4 900.2 656.1 895.5C660.9 890.8 662.9 888.9 667.5 885.2C672.1 881.5 678.2 876.7 683.5 873.2C688.8 869.6 690.8 868.2 699 863.8C707.2 859.5 722.4 851.5 733 846.9C743.6 842.2 755.8 837.9 762.5 835.7C769.2 833.5 766.8 835.2 773.5 833.6C780.2 831.9 793.7 827.8 802.5 825.7C811.3 823.7 820.3 822.9 826.5 821.5C832.7 820.2 835.5 818.7 839.5 817.7C843.5 816.7 845.7 816.8 850.5 815.5C855.3 814.2 863.1 811.2 868.5 809.7C873.9 808.2 873.9 809.2 883 806.4C892.1 803.5 912.7 796.2 923 792.4C933.3 788.5 939.3 786 945 783.5C950.7 781 953.8 779.1 957 777.4C960.2 775.6 958.4 777.1 964.5 773.1C970.6 769 987.2 757.4 993.5 753C999.8 748.6 999.3 749 1002 746.6C1004.7 744.3 1007.1 741.7 1009.6 739C1012.1 736.3 1014.3 734.3 1017 730.5C1019.8 726.7 1023.6 720.8 1026.3 716C1029.1 711.2 1031.1 707.2 1033.3 702C1035.6 696.8 1039.8 685 1039.8 685Z"/></svg>LIVnESS Studio</span>
-    <div class="sp-h">
-      <h1 class="h1">Il tuo studio,<br><em>in tasca</em>.</h1>
-      <p class="lead">Per nutrizionisti e personal trainer: clienti, agenda, diete, schede e messaggi in un posto solo.</p>
-    </div>
-    <div class="feats">
-      <div class="feat" data-r="20" style="--c:var(--g)"><span class="pi" data-i="search"></span><span><b>I clienti ti trovano</b><small>Il tuo profilo nella ricerca dell'app</small></span></div>
-      <div class="feat" data-r="20" style="--c:var(--m-spuntino)"><span class="pi" data-i="pulse"></span><span><b>Li segui ogni giorno</b><small>Pasti, allenamenti, misure: quello che fanno davvero</small></span></div>
-      <div class="feat" data-r="20" style="--c:var(--m-cena)"><span class="pi" data-i="calendar"></span><span><b>Agenda e chat</b><small>Visite, promemoria e messaggi, senza altre app</small></span></div>
-    </div>
-    <div class="cta">
-      <button type="button" class="btn green block tap" data-r="20" data-act="to" data-to="crea">Crea il tuo studio</button>
-      <button type="button" class="btn tonal block tap" data-r="20" data-act="to" data-to="entra">Ho già un account</button>
-      <button type="button" class="link tap" data-act="demo">Guarda lo studio d'esempio</button>
-    </div>
-  </section>
-
   <!-- 1 · L'account -->
-  <section class="scr" data-s="crea" aria-label="Crea l'account">
+  <section class="scr on" data-s="crea" aria-label="Crea l'account">
     <h1 class="h1">Crea il tuo <em>account</em>.</h1>
     <p class="lead">Con l'email del lavoro: la vedono i clienti solo se lo scegli tu.</p>
     <form class="form" id="f-crea" novalidate>
@@ -190,7 +178,8 @@ html, body { height: 100%; overflow: hidden; }
       <p class="err" id="e-crea"></p>
       <button type="submit" class="btn green block tap" data-r="20">Continua</button>
     </form>
-    <p class="foot">Hai già un account?<button type="button" class="link tap" data-act="to" data-to="entra">Accedi</button></p>
+    <span class="grow"></span>
+    <button type="button" class="link tap foot-l" data-act="login">Hai già un account? Accedi</button>
   </section>
 
   <!-- 2 · Il codice -->
@@ -270,37 +259,13 @@ html, body { height: 100%; overflow: hidden; }
     <div class="cta"><button type="button" class="btn green block tap" data-r="20" data-act="enter">Entra nello Studio</button></div>
   </section>
 
-  <!-- Accedi -->
-  <section class="scr" data-s="entra" aria-label="Accedi">
-    <h1 class="h1">Accedi allo <em>Studio</em>.</h1>
-    <form class="form" id="f-entra" novalidate>
-      <label class="f" data-r="20"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@studio.it"></label>
-      <label class="f" data-r="20"><span>Password</span><input name="pw" type="password" autocomplete="current-password" placeholder="La tua password"><button type="button" class="eye tap" data-act="eye" aria-label="Mostra la password"></button></label>
-      <button type="button" class="link tap" data-act="to" data-to="recupera" style="align-self:flex-end;margin-top:0">Password dimenticata?</button>
-      <p class="err" id="e-entra"></p>
-      <button type="submit" class="btn green block tap" data-r="20">Entra</button>
-    </form>
-    <p class="hint" data-r="20"><span data-i="bulb"></span><span>Nel prototipo: <b>giulia@studiorossi.it</b>, con qualsiasi password, apre lo studio d'esempio.</span></p>
-    <p class="foot">Non hai un account?<button type="button" class="link tap" data-act="to" data-to="crea">Creane uno</button></p>
-  </section>
-
-  <!-- Password dimenticata -->
-  <section class="scr" data-s="recupera" aria-label="Password dimenticata">
-    <h1 class="h1">Nessun <em>problema</em>.</h1>
-    <p class="lead">Scrivi l'email dello Studio: ti mandiamo un link per sceglierne una nuova.</p>
-    <form class="form" id="f-rec" novalidate>
-      <label class="f" data-r="20"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@studio.it"></label>
-      <p class="err" id="e-rec"></p>
-      <button type="submit" class="btn green block tap" data-r="20">Mandami il link</button>
-    </form>
-  </section>
 </div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612011045"></script>
+<script src="ds.js?v=2612011600"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -327,7 +292,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'
 const mailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
 // ---- le schermate: una alla volta, avanti da destra e indietro da sinistra ----------------
-const acc = $('#acc'); let cur = 'splash'; const hist = [];
+const acc = $('#acc'); let cur = 'crea'; const hist = [];
 function go(to, { back = false } = {}) {
   if (to === cur) return; const a = $(`.scr[data-s="${cur}"]`); const b = $(`.scr[data-s="${to}"]`); if (!b) return;
   if (!back) hist.push(cur);
@@ -340,11 +305,11 @@ function go(to, { back = false } = {}) {
     $$(':scope > *', b).forEach((el, k) => { if (el.classList.contains('grow')) return; el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 60 + k * 55, easing: SPRING_SOFT, fill: 'backwards' }); });
   } else a.classList.remove('on');
   cur = to; acc.dataset.s = to;
-  $('#b-back').classList.toggle('on', to !== 'splash' && to !== 'pronto');
+  $('#b-back').classList.toggle('on', to !== 'pronto');
   const n = STEP_OF[to]; $('#steps').classList.toggle('on', Boolean(n)); $$('#steps i').forEach((i, k) => i.classList.toggle('on', Boolean(n) && k < n));
   ENTER[to]?.(); sqScan(b);
 }
-function back() { let to = hist.pop(); if (to === 'codice' && cur === 'ruolo') to = hist.pop() || 'crea'; if (to) go(to, { back: true }); }
+function back() { if (cur === 'crea') { location.href = `accesso.html${location.search}`; return; } let to = hist.pop(); if (to === 'codice' && cur === 'ruolo') to = hist.pop() || 'crea'; if (to) go(to, { back: true }); }
 const ENTER = {
   codice: () => { $('#cod-lead').innerHTML = `Abbiamo scritto a <b style="color:var(--tx)">${esc(A.email)}</b> un codice di 6 cifre.`; $('#otp-in').value = ''; otpDraw(); setTimeout(() => $('#otp-in').focus({ preventScroll: true }), 450); },
   ruolo: () => drawRuolo(),
@@ -352,7 +317,6 @@ const ENTER = {
   titolo: () => drawTitolo(),
   lavoro: () => drawLavoro(),
   piano: () => drawPiano(),
-  entra: () => { const s = load(); if (s?.acc?.email) $('#f-entra [name=email]').value = s.acc.email; },
 };
 
 // ---- l'account ---------------------------------------------------------------------------
@@ -435,18 +399,6 @@ function makeStudio() {
   sqScan($('#pr-c'));
 }
 
-// ---- accedi e password dimenticata -----------------------------------------------------------------------------
-$('#f-entra').addEventListener('submit', (e) => {
-  e.preventDefault(); const f = e.target; const em = f.email.value.trim().toLowerCase(); const pw = f.pw.value; const er = $('#e-entra'); er.textContent = '';
-  if (!mailOk(em)) { er.textContent = "Scrivi un'email valida."; return; }
-  if (!pw) { er.textContent = 'Scrivi la password.'; return; }
-  const s = load();
-  if (s?.acc && s.acc.email.toLowerCase() === em) { s.acc.out = false; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} location.replace(`studio.html${location.search}`); return; }
-  if (em === DEMO_MAIL) { try { localStorage.removeItem(KEY); } catch {} location.replace('studio.html?demo'); return; }
-  er.textContent = 'Nessuno studio con questa email. Controlla, oppure creane uno.';
-});
-$('#f-rec').addEventListener('submit', (e) => { e.preventDefault(); const em = e.target.email.value.trim(); if (!mailOk(em)) { $('#e-rec').textContent = "Scrivi un'email valida."; return; } $('#e-rec').textContent = ''; toast(`Link mandato a ${em}`); back(); });
-
 // ---- tocchi ----------------------------------------------------------------------------------------------------
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
@@ -454,6 +406,7 @@ document.addEventListener('click', (e) => {
     case 'to': go(d.to); break;
     case 'back': back(); break;
     case 'next': if (!el.disabled) go(d.to); break;
+    case 'login': location.href = 'accesso.html?passo=entra'; break;
     case 'demo': try { if (!load()?.acc) localStorage.removeItem(KEY); } catch {} location.href = 'studio.html?demo'; break;
     case 'eye': { const i = el.parentElement.querySelector('input'); const on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.innerHTML = ic(on ? 'eye' : 'lock', 20, 2); el.setAttribute('aria-label', on ? 'Nascondi la password' : 'Mostra la password'); break; }
     case 'consent': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
@@ -478,7 +431,7 @@ $$('.eye').forEach((b) => { b.innerHTML = ic('lock', 20, 2); });
 $('#consent .box').innerHTML = ic('check', 14, 3);
 sqScan();
 document.fonts?.ready.then(() => sqScan());
-if (/[?&]entra/.test(location.search)) go('entra');
+$('#b-back').classList.add('on');
 </script>
 </body>
 </html>
