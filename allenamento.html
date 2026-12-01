@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021200">
+<link rel="stylesheet" href="ds.css?v=2612021800">
 <style>
 /* chi ha appena iniziato: nessuna scheda, un invito a crearne una */
 .av0 { margin-top: 24px; padding: 24px 20px 20px; background: var(--s1); }
@@ -65,6 +65,13 @@ html.live-on #b-ntf { display: none; }
 .lc-sum b { color: var(--tx); }
 /* la barra della pausa, quando non c'è: tutta fuori dallo schermo (vuota, ne restava un bordo sotto la barra in basso) */
 .rest:not(.on) { visibility: hidden; transform: translate(-50%, calc(100% + 60px)); transition: transform .5s var(--ease-out), visibility 0s linear .5s; }
+/* «Aggiungi»: in cima i due tasti per creare, ognuno col suo colore */
+.ax-new { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.ax-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; text-align: left; }
+.ax-t b { font-size: 15.5px; font-weight: 600; margin-top: 6px; } .ax-t small { font-size: 12.5px; line-height: 1.3; opacity: .8; }
+.ax-t.ex { background: var(--g-soft); color: var(--g); }
+.ax-t.ci { background: color-mix(in srgb, var(--sc-4) 22%, transparent); color: var(--sc-4); }
+.ax-t small { color: var(--tx2); opacity: 1; }
 /* la pausa: in alto, dentro il box, l'esercizio (appena fatto o il prossimo); sotto il tempo e i tasti */
 .rest { flex-direction: column; align-items: stretch; gap: 8px; }
 .rest-row { display: flex; align-items: center; gap: 12px; }
@@ -437,7 +444,7 @@ html.live-on #b-ntf { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021200"></script>
+<script src="ds.js?v=2612021800"></script>
 <script src="muscoli.js"></script>
 <script>
 'use strict';
@@ -1187,7 +1194,7 @@ function edRedraw() { edRead(); const b = $('#ed-b'); if (!b) return; b.innerHTM
 function sheetAddGym(s) {
   ui.add = { sk: s.id, q: '' };
   openSheet({ title: 'Aggiungi un esercizio', sub: `A ${esc(s.name)}`,
-    body: `<label class="search pk-search">${ic('search', 18, 2)}<input class="input" type="search" id="ax-q" placeholder="Cerca un esercizio o un muscolo" autocomplete="off" aria-label="Cerca un esercizio"></label>
+    body: `${`<div class="ax-new"><button type="button" class="ax-t ex tap" data-r="20" data-act="axNew">${ic('pencil', 20, 2)}<b>Nuovo esercizio</b><small>Scrivi tu nome, serie e ripetizioni</small></button><button type="button" class="ax-t ci tap" data-r="20" data-act="axCirc">${ic('timer', 20, 2)}<b>Nuovo circuito</b><small>Più esercizi di fila: cardio, a tempo, a ripetizioni</small></button></div>`}<label class="search pk-search">${ic('search', 18, 2)}<input class="input" type="search" id="ax-q" placeholder="Cerca un esercizio o un muscolo" autocomplete="off" aria-label="Cerca un esercizio"></label>
       <div class="pk-list" id="ax-list">${addList(s, '')}</div>` });
 }
 function addList(s, q) {
@@ -1195,8 +1202,7 @@ function addList(s, q) {
   const hits = ESERCIZI.filter((e) => !have.has(e.name) && (!q || f(e.name).includes(f(q)) || f(e.group).includes(f(q)))).slice(0, q ? 20 : 8);
   return `${q ? '' : '<p class="f-lab">I più usati</p>'}${hits.map((e) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="axPick" data-n="${esc(e.name)}"><span class="grow"><b>${esc(e.name)}</b><small>${e.group}</small></span>${ic('plus', 20, 2.2)}</button>`).join('')}
     ${q && !hits.some((e) => f(e.name) === f(q)) ? `<button type="button" class="opt tap tap-soft" data-r="20" data-act="axOwn"><span class="grow"><b>«${esc(q)}»</b><small>Un esercizio tuo, con questo nome</small></span>${ic('plus', 20, 2.2)}</button>` : ''}
-    <button type="button" class="opt tap tap-soft" data-r="20" data-act="axCirc"><span class="grow"><b>Crea un circuito</b><small>Più esercizi di fila: cardio, a tempo, a ripetizioni</small></span>${ic('timer', 20, 2)}</button>
-    <button type="button" class="opt tap tap-soft" data-r="20" data-act="axNew"><span class="grow"><b>Crea un esercizio nuovo</b><small>Non c'è o non sai come si chiama: scrivi tu nome, serie e ripetizioni</small></span>${ic('pencil', 20, 2)}</button>`;
+    ${q ? `<button type="button" class="opt tap tap-soft" data-r="20" data-act="axNew"><span class="grow"><b>Nuovo esercizio</b><small>Non c'è o non sai come si chiama: scrivi tu nome, serie e ripetizioni</small></span>${ic('pencil', 20, 2)}</button>` : ''}`;
 }
 
 // =============================================================================
@@ -1209,8 +1215,8 @@ function sheetStart(id) {
   ui.start ||= { id, mood: null, done: false, all: true, got: new Set(), f: {} };
   const st = ui.start; const sp = SPORTS[s.sport] || SPORTS.altro;
   const tasks = s.tasks?.length ? pbox('Prima di iniziare', `<div class="circ">${s.tasks.map((t, k) => { const on = TASKS.has(`${s.id}:${k}`); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="skTask" data-k="${s.id}:${k}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(t)}</b></span></button></div>`; }).join('')}</div>`) : '';
-  const already = pbox('Hai già fatto questo allenamento?', `<div class="opts"><button type="button" class="opt tap tap-soft ${st.done ? '' : 'on'}" data-r="20" data-act="stDone" data-v="0" aria-pressed="${!st.done}"><span class="grow"><b>No, inizio adesso</b></span><span class="radio"></span></button>
-      <button type="button" class="opt tap tap-soft ${st.done ? 'on' : ''}" data-r="20" data-act="stDone" data-v="1" aria-pressed="${st.done}"><span class="grow"><b>Sì, l'ho già fatto</b></span><span class="radio"></span></button></div>`);
+  const already = `<div class="opts"><button type="button" class="opt tap tap-soft ${st.done ? '' : 'on'}" data-r="20" data-act="stDone" data-v="0" aria-pressed="${!st.done}"><span class="grow"><b>Inizio adesso</b></span><span class="radio"></span></button>
+      <button type="button" class="opt tap tap-soft ${st.done ? 'on' : ''}" data-r="20" data-act="stDone" data-v="1" aria-pressed="${st.done}"><span class="grow"><b>L'ho già fatto</b></span><span class="radio"></span></button></div>`;
   const doneBody = `${pbox('I numeri', fieldsHTML(s.sport, st.f))}
         ${pbox(gym ? 'Gli esercizi' : 'Il circuito', `<div class="circ-all" data-r="18"><span class="grow"><b>Completato tutto</b></span>${switchHTML(st.all, 'data-act="stAll" aria-label="Tutto completato"')}</div>
         ${st.all ? '' : `<div class="circ">${s.items.map((x) => { const on = st.got.has(x.id); return `<div class="sub-i ${on ? 'done' : ''}"><button type="button" class="sub-tg" data-act="stGot" data-id="${x.id}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(x.name)}</b><small>${esc(itemQ(x, gym))}</small></span></button></div>`; }).join('')}</div>`}`)}
@@ -2057,8 +2063,8 @@ document.addEventListener('click', (e) => {
     case 'skDel': openSheet({ title: `Eliminare ${esc(s.name)}?`, sub: 'Lo storico degli allenamenti resta', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="skDelGo">${ic('trash', 18, 2)}Elimina la scheda</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Annulla</button>` }); break;
     case 'skDelGo': { SK = SK.filter((x) => x !== s); saveSK(); closeSheet(); closeDetail(); toast('Scheda eliminata'); break; }
     case 'skTask': { TASKS.has(d.k) ? TASKS.delete(d.k) : TASKS.add(d.k); save('livness-all-task', [...TASKS]); const on = TASKS.has(d.k); const row = el.closest('.sub-i'); row.classList.toggle('done', on); const c = $('.check', row); if (on) popCheck(c); c.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
-    case 'xInfo': { const y = s.items.find((x) => x.id === d.id); if (y?.circ) sheetCirc(s, y); else sheetInfo(s, y); break; }
-    case 'xEdit': { const y = s.items.find((x) => x.id === d.id); if (y?.circ) sheetCirc(s, y); else sheetEdit(s, y); break; }
+    case 'xInfo': { const y = s.items.find((x) => x.id === d.id); if (y?.warm) sheetWarm(s, y); else if (y?.circ) sheetCirc(s, y); else sheetInfo(s, y); break; }
+    case 'xEdit': { const y = s.items.find((x) => x.id === d.id); if (y?.warm) sheetWarm(s, y); else if (y?.circ) sheetCirc(s, y); else sheetEdit(s, y); break; }
     case 'xDel': { const x = s.items.find((y) => y.id === d.id); const row = el.closest('.xrow'); const done = () => { s.items = s.items.filter((y) => y !== x); saveSK(); const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; toast(`${x.name}: tolto`); }; if (reduce) done(); else row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30px)' }], { duration: 260, easing: 'ease-in' }).onfinish = done; break; }
     case 'xCirc': LIVE_ADD = false; sheetCirc(s); break;
     case 'xAdd': LIVE_ADD = false; if (isGym(s)) sheetAddGym(s); else sheetEdit(s, null, true); break;
@@ -2121,7 +2127,7 @@ document.addEventListener('click', (e) => {
     case 'restSkip': stopRest(); break;
     case 'lvList': sheetLvList(); break;
     case 'lvJumpS': { closeSheet(); readSetInputs(); const k = LIVE.items.findIndex((y) => y.id === d.id); if (k >= 0) setTimeout(() => goItem(k, k > LIVE.i ? 1 : -1), 200); break; }
-    case 'menuLive': openTopMenu(el, [...(curIt().warm ? [] : [{ i: 'pencil', t: curIt().kind === 'circ' ? 'Modifica il circuito' : "Modifica l'esercizio", s: 'Nome, serie, ripetizioni, pausa', act: 'lvEdit' }]), { i: LIVE.paused ? 'play' : 'pause', t: LIVE.paused ? 'Riprendi' : 'Metti in pausa', s: 'Ferma il tempo', act: 'lvPause' }, { i: 'plus', t: LIVE.gym ? 'Aggiungi un esercizio' : 'Aggiungi un blocco', s: 'Solo per oggi', act: 'lvAdd' }, { i: 'trash', t: 'Elimina la sessione', act: 'lvDiscardAsk', danger: true }]); break;
+    case 'menuLive': openTopMenu(el, [{ i: 'pencil', t: curIt().warm ? 'Modifica il riscaldamento' : curIt().kind === 'circ' ? 'Modifica il circuito' : "Modifica l'esercizio", s: curIt().warm ? 'Quanto dura e cosa fare' : 'Nome, serie, ripetizioni, pausa', act: 'lvEdit' }, { i: LIVE.paused ? 'play' : 'pause', t: LIVE.paused ? 'Riprendi' : 'Metti in pausa', s: 'Ferma il tempo', act: 'lvPause' }, { i: 'plus', t: LIVE.gym ? 'Aggiungi un esercizio' : 'Aggiungi un blocco', s: 'Solo per oggi', act: 'lvAdd' }, { i: 'trash', t: 'Elimina la sessione', act: 'lvDiscardAsk', danger: true }]); break;
     case 'lvPause': togglePause(); break;
     case 'ccTpl': { const T = CIRC_TPL.find((t) => t.k === d.k); const v = ui.add.v; Object.assign(v, { name: T.name, mode: T.mode, rounds: T.rounds, work: T.work, pause: T.pause, rest: T.rest, ex: T.ex.map((e) => (Array.isArray(e) ? { n: e[0], q: e[1] } : { n: e, q: '' })) }); const b = $('#cc-b'); b.innerHTML = circBody(); sqScan(b); break; }
     case 'ccMode': ccRead(); ui.add.v.mode = d.v; ccRedraw(); break;
@@ -2129,8 +2135,12 @@ document.addEventListener('click', (e) => {
     case 'ccAdd': { const n = $('#cc-new').value.trim(); if (!n) { $('#cc-new').focus(); break; } ccRead(); ui.add.v.ex.push({ n, q: '' }); ccRedraw(); setTimeout(() => $('#cc-new')?.focus({ preventScroll: true }), 50); break; }
     case 'ccSug': ccRead(); ui.add.v.ex.push({ n: d.n, q: '' }); ccRedraw(); break;
     case 'ccSave': ccSave(); break;
+    case 'wmAdd': { const t = $('#wm-new').value.trim(); if (!t) { $('#wm-new').focus(); break; } ui.add.v.steps.push(t); wmRedraw(); setTimeout(() => $('#wm-new')?.focus({ preventScroll: true }), 50); break; }
+    case 'wmDel': ui.add.v.steps.splice(Number(d.k), 1); wmRedraw(); break;
+    case 'wmSave': wmSave(); break;
     case 'axCirc': { const t = sk(ui.add.sk) || { id: ui.add.sk, sport: LIVE?.sport || 'palestra', items: [] }; closeSheet(); setTimeout(() => sheetCirc(t), 260); break; }
     case 'lvEdit': { const x = curIt(); const t = sk(LIVE.sk) || { id: LIVE.sk, sport: LIVE.sport, items: [] };
+      if (x.warm) { sheetWarm(t, { id: x.id, name: x.name, reps: x.target, steps: x.steps.map((o) => o.t) }, true); break; }
       if (x.kind === 'circ') { sheetCirc(t, { id: x.id, name: x.name, sets: x.sets.length, rest: x.rest, circ: x.circ }, true); break; }
       const kg0 = x.sets.find((o) => !handled(o))?.kg ?? x.sets[0]?.kg ?? '';
       sheetEdit(t, { id: x.id, name: x.name, sets: x.sets.length, reps: x.target, rest: x.rest, note: x.note }); ui.add.live = true; ui.add.keep = false; ui.add.v.kg = kg0; edRedraw(); break; }
@@ -2236,6 +2246,29 @@ const CIRC_TPL = [
   { k: 'forza', l: 'Forza a ripetizioni', name: 'Circuito forza', mode: 'reps', rounds: 4, work: 40, pause: 15, rest: 120, ex: [['Kettlebell swing', '15'], ['Goblet squat', '12'], ['Trazioni', '6'], ['Dip alle parallele', '10']] },
 ];
 const CIRC_SUG = ['Jumping jack', 'Burpee', 'Mountain climber', 'Corda', 'Skip alto', 'Squat jump', 'Squat', 'Flessioni', 'Affondi alternati', 'Plank', 'Crunch', 'Kettlebell swing', 'Box jump', 'Vogatore', 'Bici', 'Tapis roulant'];
+// ---- IL RISCALDAMENTO: quanto dura e cosa fare (una lista che si cambia), nella scheda o solo per oggi
+STEP.wmin = [3, 30, 1, (v) => `${v} min`];
+function sheetWarm(s, x, live = false) {
+  const m = /(\d+)\s*min/.exec(String(x.reps || '')); ui.add = { warm: true, sk: s.id, id: x.id, live, keep: false, v: { name: x.name || 'Riscaldamento', wmin: m ? Number(m[1]) : 10, steps: [...(x.steps || []).map((t) => (typeof t === 'string' ? t : t.t))] } };
+  openSheet({ title: 'Il riscaldamento', sub: live ? 'Cambia quello di oggi, o anche quello della scheda' : `In ${esc(s.name)}`, body: `<div id="wm-b">${warmBody()}</div>` });
+}
+function warmBody() {
+  const A = ui.add; const v = A.v;
+  return `${pbox('Il nome', `<input class="input" id="wm-name" value="${esc(v.name)}" maxlength="40" aria-label="Nome del riscaldamento" autocomplete="off">`)}
+    ${pbox('Quanto dura', stepperHTML('wmin', 'Minuti', '', v.wmin, STEP.wmin[3]))}
+    ${pbox(`Cosa fare · ${v.steps.length}`, `<div class="cc-ed">${v.steps.map((t, k) => `<div class="cc-er" data-r="16"><span class="k">${k + 1}</span><span class="grow"><b>${esc(t)}</b></span><button type="button" class="x rm-x tap" data-act="wmDel" data-k="${k}" aria-label="Togli">${ic('x', 16, 2.4)}</button></div>`).join('') || '<p class="sub" style="margin:0 2px">Ancora niente: scrivi un passo qui sotto.</p>'}</div>
+      <div class="sub-add"><input class="input" id="wm-new" maxlength="80" placeholder="Es. 5 minuti di bici leggera" autocomplete="off" enterkeyhint="done" aria-label="Un passo del riscaldamento"><button type="button" class="ib tap" data-r="14" data-act="wmAdd" aria-label="Aggiungi">${ic('plus', 20, 2.4)}</button></div>`)}
+    ${A.live ? pbox('Dove vale', `<div class="q-lim" data-r="18"><span class="grow"><b>Anche nella scheda</b><small>Spento: cambia solo l'allenamento di oggi</small></span>${switchHTML(Boolean(A.keep), 'data-act="edKeep" aria-label="Salva anche nella scheda"')}</div>`) : ''}
+    <button type="button" class="btn green block tap" data-r="20" data-act="wmSave">${ic('check', 18, 2.4)}Salva</button>`;
+}
+function wmRedraw() { ui.add.v.name = $('#wm-name')?.value ?? ui.add.v.name; const b = $('#wm-b'); if (b) { b.innerHTML = warmBody(); sqScan(b); } }
+function wmSave() {
+  const A = ui.add; const v = A.v; v.name = ($('#wm-name')?.value || '').trim() || 'Riscaldamento'; const reps = `${v.wmin} minuti`;
+  const inSk = () => { const t = sk(A.sk); const y = t?.items.find((z) => z.id === A.id); if (y) { Object.assign(y, { name: v.name, reps, steps: [...v.steps] }); saveSK(); } };
+  if (A.live) { const x = curIt(); const was = new Set(x.steps.filter((o) => o.done).map((o) => o.t)); x.name = v.name; x.target = reps; x.steps = v.steps.map((t) => ({ t, done: was.has(t) })); if (A.keep) inSk(); saveLive(); closeSheet(); syncCur(); toast(A.keep ? 'Salvato, anche nella scheda' : 'Cambiato per oggi'); }
+  else { inSk(); closeSheet(); if (DET) renderDetail(); toast('Riscaldamento salvato'); }
+  ui.add = null;
+}
 STEP.rounds = [1, 10, 1, (v) => String(v)]; STEP.work = [10, 180, 5, (v) => `${v}"`]; STEP.pause = [0, 120, 5, (v) => (v ? `${v}"` : 'niente')];
 function sheetCirc(s, x = null, live = false) {
   const c = x?.circ; ui.add = { circ: true, sk: s.id, id: x?.id || null, live, v: { name: x?.name || '', mode: c?.mode || 'tempo', sets: x?.sets ?? 3, rounds: x?.sets ?? 3, work: c?.work ?? 40, pause: c?.pause ?? 20, rest: x?.rest ?? 60, ex: c ? c.ex.map((e) => ({ ...e })) : [] } };

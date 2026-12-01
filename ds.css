@@ -2928,3 +2928,21 @@ span.pq-s { background: var(--s2); color: var(--tx); }
 .pa-m { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; font-size: 12.5px; color: var(--tx2); }
 .pa-f { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--tx); font-variant-numeric: tabular-nums; }
 .pa-f svg { color: #e8b04a; fill: currentColor; }
+
+/* =====================================================================================
+   SPAZI UGUALI IN TUTTA L'APP (2 dicembre 2026): tra una sezione e l'altra sempre --gap (16px),
+   anche nei feed della community, nei reparti della spesa e prima dei widget; «Modifica widget»
+   e «Fine» stanno a 16px dall'ultima sezione, in ogni pagina
+   ===================================================================================== */
+.feed, .tfeed { gap: var(--gap); }
+.tfeed { margin-top: var(--gap); }
+.sgroup { margin-top: var(--gap); }
+#v-spesa > .seg-w { margin-top: var(--gap) !important; }
+#dw.wbox { margin-top: var(--gap); gap: var(--gap); }
+.btn.ghost.edit-w { margin: var(--gap) auto 0 !important; }
+.btn.w-done { margin-top: var(--gap) !important; }
+/* dove la pagina è già una colonna con lo spazio tra gli elementi (Studio, Profilo), il tasto non aggiunge altro margine */
+:is(.stv, .stv .page, #v-profilo, .apart) > .btn.ghost.edit-w, :is(.stv, .stv .page, #v-profilo, .apart) > .btn.w-done { margin-top: 0 !important; }
+#pa-b { display: flex; flex-direction: column; gap: var(--gap); }
+#pa .pub-ch { margin: 0 !important; }
+#pa .pa-g { margin: 0; }

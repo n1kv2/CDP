@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021200">
+<link rel="stylesheet" href="ds.css?v=2612021800">
 <style>
 /* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
 html.mia #pasti-seg { display: none; }
@@ -180,7 +180,7 @@ html.mia #pasti-seg { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021200"></script>
+<script src="ds.js?v=2612021800"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -218,10 +218,12 @@ const S = {
   ing: new Set(), // ingredienti spuntati: «pasto:numero»
   changes: [], // i cambi «ogni …»: { wd, slot, from, to }
   wd: TODAY_WD, // il giorno che stai guardando nella fila della settimana
-  widgets: [{ key: 'regole', on: true }, { key: 'obiettivi', on: true }, { key: 'foto', on: true }],
+  widgets: [{ key: 'foto', on: true }, { key: 'regole', on: false }, { key: 'obiettivi', on: false }],
 };
 // i widget (quali e in che ordine) restano anche riaprendo l'app
-{ const sw = load('livness-dieta-widget', null); if (Array.isArray(sw) && sw.length) S.widgets = sw.filter((w) => ['regole', 'obiettivi', 'foto'].includes(w.key)); }
+{ const sw = load('livness-dieta-widget', null); if (Array.isArray(sw) && sw.length) S.widgets = sw.filter((w) => ['regole', 'obiettivi', 'foto'].includes(w.key));
+  // dal 2 dicembre le regole e gli obiettivi non ci sono di default: si aggiungono col + di «Modifica widget» (una volta sola)
+  if (!load('livness-dieta-widget-v2', false)) { S.widgets.forEach((w) => { if (w.key !== 'foto') w.on = false; }); try { localStorage.setItem('livness-dieta-widget-v2', 'true'); localStorage.setItem('livness-dieta-widget', JSON.stringify(S.widgets)); } catch {} } }
 function saveWidgets() { try { localStorage.setItem('livness-dieta-widget', JSON.stringify(S.widgets)); } catch {} }
 // Chi ha appena iniziato non ha una dieta finché non la crea (VUOTA). Con la sua dieta (MIA_DIETA)
 // pasti, orari e obiettivi vengono da lì; ogni giorno ha gli stessi piatti, poi li cambia lui.

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021200">
+<link rel="stylesheet" href="ds.css?v=2612021800">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -68,7 +68,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021200"></script>
+<script src="ds.js?v=2612021800"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -935,7 +935,7 @@ function mapMount(box, getList) {
   fpLeaflet().then((L) => {
     if (!box.isConnected || box._m) return; const me = MYCITY();
     const map = L.map(box, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, zoomSnap: 1 }).setView(me.g, 12);
-    map.on('zoomend moveend', () => fpDeclutter(box));
+    map.on('zoomend', () => fpDeclutter(box)); // solo con lo zoom: spostando la mappa i segnaposti restano dove sono
     L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${fpDark() ? 'Dark' : 'Light'}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16, attribution: '© Esri' }).addTo(map);
     map.attributionControl.setPrefix(false);
     L.marker(me.g, { icon: L.divIcon({ className: '', html: '<span class="fp-me"></span>', iconSize: [18, 18] }), interactive: false }).addTo(map);
@@ -945,7 +945,7 @@ function mapMount(box, getList) {
 // due segnaposti troppo vicini non si coprono: dall'alto in basso, chi si sovrappone scende sotto l'altro
 function fpDeclutter(box) {
   const M = box?._m; if (!M) return; const W = box.clientWidth; const H = box.clientHeight; const placed = []; const items = [];
-  M.layer.eachLayer((m) => { const el = m.getElement()?.querySelector('.fp-pin'); if (el) items.push({ el, pt: M.map.latLngToContainerPoint(m.getLatLng()), w: el.offsetWidth, h: el.offsetHeight }); });
+  M.layer.eachLayer((m) => { const el = m.getElement()?.querySelector('.fp-pin'); if (el) items.push({ el, pt: M.map.latLngToLayerPoint(m.getLatLng()), w: el.offsetWidth, h: el.offsetHeight }); });
   items.sort((x, y) => x.pt.y - y.pt.y || x.pt.x - y.pt.x);
   // dove provare a metterlo: al suo posto, poi sopra/sotto, poi ai lati, poi in diagonale
   const tries = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -2], [0, 2], [-2, 0], [2, 0], [-1, -2], [1, -2], [-1, 2], [1, 2]];
@@ -953,7 +953,7 @@ function fpDeclutter(box) {
     let best = null; let any = null;
     for (const [kx, ky] of tries) {
       const dx = kx * (it.w + 6); const dy = ky * (it.h + 6); const x0 = it.pt.x + dx - it.w / 2; const y0 = it.pt.y + dy - it.h / 2;
-      const inside = x0 > 4 && y0 > 4 && x0 + it.w < W - 58 && y0 + it.h < H - 4; // a destra ci sono i tasti della mappa
+      const inside = true; // la posizione dipende solo dallo zoom, non da dove stai guardando la mappa
       const free = !placed.some((o) => x0 < o.x1 + 4 && x0 + it.w > o.x0 - 4 && y0 < o.y1 + 4 && y0 + it.h > o.y0 - 4);
       if (free && !any) any = [dx, dy];
       if (free && inside) { best = [dx, dy]; break; }
