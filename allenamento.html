@@ -489,9 +489,9 @@ const KG = {
   'Leg press': [100, 105, 110, 110, 115, 120], 'Panca piana con manubri': [18, 18, 20, 20, 22, 22], 'Stacco rumeno con manubri': [18, 20, 20, 22, 22, 24],
   'Alzate laterali': [6, 6, 7, 7, 8, 8], 'Curl con manubri': [10, 10, 10, 12, 12, 12], 'Squat bulgaro con manubri': [8, 10, 10, 12, 12, 14],
   'Panca inclinata con manubri': [16, 16, 18, 18, 20, 20], 'Rematore con petto in appoggio': [18, 18, 20, 20, 22, 22], 'Leg curl': [25, 27.5, 30, 30, 32.5, 35],
-  'Face pull (leggero)': [10, 10, 12.5, 12.5, 15, 15],
+  'Face pull (leggero)': [10, 10, 12.5, 12.5, 15, 15], 'Croci ai cavi': [10, 10, 12.5, 12.5, 12.5, 15], 'Pulley basso': [35, 40, 40, 45, 45, 50],
 };
-const LASTREPS = { 'Leg press': [12, 11, 10], 'Panca piana con manubri': [9, 8, 8], 'Trazioni presa prona (assistite se serve)': [7, 6, 5], 'Stacco rumeno con manubri': [10, 10, 9], 'Alzate laterali': [15, 13], 'Curl con manubri': [12, 10],
+const LASTREPS = { 'Croci ai cavi': [14, 13, 12], 'Pulley basso': [12, 11, 10], 'Leg press': [12, 11, 10], 'Panca piana con manubri': [9, 8, 8], 'Trazioni presa prona (assistite se serve)': [7, 6, 5], 'Stacco rumeno con manubri': [10, 10, 9], 'Alzate laterali': [15, 13], 'Curl con manubri': [12, 10],
   'Squat bulgaro con manubri': [10, 9, 9], 'Panca inclinata con manubri': [11, 10, 9], 'Rematore con petto in appoggio': [12, 11, 10], 'Leg curl': [12, 12, 11], Flessioni: [16, 14], 'Face pull (leggero)': [15, 15] };
 
 // ---- le schede: Scheda A e B (palestra), la corsa del mattino e il nuoto -------------------
@@ -504,6 +504,10 @@ const SK0 = [
   { id: 'B', name: 'Scheda B', sport: 'palestra', c: 2, note: 'Total body', items: [{ ...WARM },
     it('Squat bulgaro con manubri', 3, '8–10 per gamba', "2'"), it('Panca inclinata con manubri', 3, '8–12', "2'"), it('Rematore con petto in appoggio', 3, '8–12', "2'"),
     it('Leg curl', 3, '10–12', '90"'), it('Flessioni', 2, 'massimo meno 2', '90"'), it('Face pull (leggero)', 2, '15', '60"'), it('Dead bug', 3, '10 per lato', '40"'), it('Sollevamento gambe', 3, '12', '40"')] },
+  // petto e schiena in un'ora: come la Scheda A (riscaldamento, i multiarticolari pesanti prima, poi i complementari)
+  { id: 'ps', name: 'Petto e schiena', sport: 'palestra', c: 4, note: 'Petto e schiena · 1 ora', items: [{ ...WARM },
+    it('Panca piana con manubri', 4, '6–10', "2'"), it('Trazioni presa prona (assistite se serve)', 4, '6–10', "2'"), it('Panca inclinata con manubri', 3, '8–12', '90"'),
+    it('Rematore con petto in appoggio', 3, '8–12', '90"'), it('Croci ai cavi', 3, '12–15', '60"'), it('Pulley basso', 3, '10–12', '90"')] },
   { id: 'corsa', name: 'Corsa mattutina', sport: 'corsa', c: 5, note: 'Ripetute · velocità', tasks: ['Scarpe da corsa giuste', "Un bicchiere d'acqua prima di partire", 'Stretching appena finisci'], items: [
     it('Riscaldamento', 1, '10 minuti', 0, { warm: true, steps: ['5 minuti di camminata veloce', 'Andature: skip, calciata, passo laterale', '2 allunghi da 80 m'] }),
     it('Corsa lenta', 1, '3 km', 0, { tips: ['Ritmo in cui riesci a parlare', 'Passo corto, appoggio sotto il bacino', 'Spalle sciolte, braccia a 90°'] }),
@@ -516,10 +520,10 @@ const SK0 = [
 ];
 SK0.forEach((sk) => sk.items.forEach((x) => { x.id ||= nid('i'); }));
 // le preferite sono quelle che vedi subito nella prima pagina (le altre stanno in «Le tue schede»)
-['A', 'B', 'corsa', 'nuoto'].forEach((id) => { SK0.find((x) => x.id === id).fav = true; });
+['A', 'B', 'ps', 'corsa', 'nuoto'].forEach((id) => { SK0.find((x) => x.id === id).fav = true; });
 // chi ha appena iniziato non ha schede: le crea lui (oppure gliele prepara un trainer)
 let SK = load('livness-schede', null) || (NUOVO ? [] : SK0);
-if (!SK.some((x) => 'fav' in x)) SK.forEach((x) => { x.fav = ['A', 'B', 'corsa', 'nuoto'].includes(x.id); });
+if (!SK.some((x) => 'fav' in x)) SK.forEach((x) => { x.fav = ['A', 'B', 'ps', 'corsa', 'nuoto'].includes(x.id); });
 const saveSK = () => save('livness-schede', SK);
 // gli addominali «a giri» (plank + crunch, dead bug + gambe) diventano esercizi veri, con serie e tempo
 SK.forEach((x) => { x.items = x.items.flatMap((y) => {
@@ -532,6 +536,8 @@ if (!load('livness-schede-v4', false)) {
   SK = SK.filter((x) => !OUT.includes(x.id)); const c = SK.find((x) => x.id === 'corsa'); if (c && c.name === 'Ripetute in pista') c.name = 'Corsa mattutina';
   save('livness-schede-v4', true); saveSK();
 }
+// la scheda Petto e schiena arriva anche a chi aveva già le schede salvate (solo coi dati di prova)
+if (!NUOVO && !load('livness-schede-ps', false)) { if (!SK.some((x) => x.id === 'ps')) SK.push(JSON.parse(JSON.stringify(SK0.find((x) => x.id === 'ps')))); save('livness-schede-ps', true); saveSK(); }
 const sk = (id) => SK.find((x) => x.id === id);
 const activeSK = () => SK.filter((x) => !x.archived);
 // oggi è riposo; domani la Scheda B (la settimana tipo la decide il calendario)
