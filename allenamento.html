@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612020929">
+<link rel="stylesheet" href="ds.css?v=2612021425">
 <style>
 /* chi ha appena iniziato: nessuna scheda, un invito a crearne una */
 .av0 { margin-top: 24px; padding: 24px 20px 20px; background: var(--s1); }
@@ -412,8 +412,7 @@ html.live-on #b-ntf { display: none; }
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();
 /* arrivo dalla barra in basso: niente entrate ripetute, e il verso dello scivolamento */
 (function () { try { var f = sessionStorage.getItem('livness-tab-from'); if (!f) return; var o = ['home', 'dieta', 'allenamento', 'profilo'];
-  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab');
-  if (o.indexOf(f) > o.indexOf(me)) r.classList.add('vt-back'); } catch (e) {} })();</script>
+  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (o.indexOf(f) >= 0 && f !== me) r.dataset.from = f; } catch (e) {} })();</script>
 <style>html.da-home #allena, html.da-home #tabbar { visibility: hidden; }
 /* in alto il logo, come nelle altre pagine. Il luogo prende il suo posto solo nella community, in «Per te» e in
    «Percorsi» (i percorsi sono vicini a te; allenamenti ed esecuzioni valgono in tutta Italia). Con «indietro» niente dei due */
@@ -466,7 +465,7 @@ html.loc-on #allena > .top .brand, html.top-back #allena > .top .brand { opacity
 <div class="focus" id="focus" role="dialog" aria-label="Modalità focus"></div>
 <div class="cdown" id="cdown" aria-live="assertive"></div>
 
-<nav class="tabbar" data-r="26" id="tabbar" aria-label="Sezioni">
+<nav class="tabbar" id="tabbar" aria-label="Sezioni">
   <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
   <button type="button" class="tab tap" data-tab="home"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</button>
   <button type="button" class="tab tap" data-tab="dieta"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</button>
@@ -480,7 +479,7 @@ html.loc-on #allena > .top .brand, html.top-back #allena > .top .brand { opacity
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612020929"></script>
+<script src="ds.js?v=2612021425"></script>
 <script src="muscoli.js"></script>
 <script>
 'use strict';

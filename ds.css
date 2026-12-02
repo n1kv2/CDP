@@ -1040,22 +1040,15 @@ html.det-on .bar-pos { z-index: 37; }
    e il suo bordo, e alla fine tornava di colpo («salta», «perde il bordo»). Restano nella pagina intera, che fa
    solo una dissolvenza rapida: essendo identici prima e dopo, si vedono fermi. A scivolare è solo il contenuto
    (il <main>), che prende il nome soltanto durante il passaggio (sempre acceso toglierebbe la sfocatura al vetro dentro). */
-html:active-view-transition main.app { view-transition-name: page; }
-::view-transition-old(root) { animation: vt-fade-out .18s linear both; }
-::view-transition-new(root) { animation: vt-fade-in .22s linear both; }
-::view-transition-group(page) { animation: none; }
-::view-transition-old(page) { animation: vt-out .2s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(page) { animation: vt-in .38s cubic-bezier(.2, .8, .2, 1) both; }
-html.vt-back::view-transition-old(page) { animation-name: vt-out-back; }
-html.vt-back::view-transition-new(page) { animation-name: vt-in-back; }
+/* Un solo livello: la pagina intera. La vecchia sparisce e la nuova compare con la STESSA durata e lo stesso ritmo:
+   dove sono uguali (la barra in basso, i tasti in alto) la somma resta piena, quindi la barra non si muove, non
+   diventa trasparente e non finisce mai sotto il contenuto. Il contenuto cambia con una dissolvenza rapida. */
+::view-transition-old(root) { animation: vt-fade-out .26s linear both; }
+::view-transition-new(root) { animation: vt-fade-in .26s linear both; }
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-fade-in { from { opacity: 0; } }
-@keyframes vt-out { to { opacity: 0; transform: translateX(-14px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateX(18px); } }
-@keyframes vt-out-back { to { opacity: 0; transform: translateX(14px); } }
-@keyframes vt-in-back { from { opacity: 0; transform: translateX(-18px); } }
 html.via-tab .rise { animation: none; }
-@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(page), ::view-transition-new(page) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
 /* ---- barra in basso, traslucida -------------------------------------------------- */
 .tabbar {
@@ -1066,8 +1059,12 @@ html.via-tab .rise { animation: none; }
 }
 .tab-ind { position: absolute; top: 6px; bottom: 6px; left: 0; width: calc((100% - 12px) / 4); transform: translateX(calc(6px + 100% * var(--ti, 0))); border-radius: 21px; background: var(--g); }
 body[data-tab="dieta"] .tab-ind { --ti: 1; } body[data-tab="allenamento"] .tab-ind { --ti: 2; } body[data-tab="profilo"] .tab-ind { --ti: 3; }
+/* arrivando da un'altra voce: al primo disegno l'indicatore (e la scritta accesa) sono ancora su quella voce */
+html[data-from="home"] .tab-ind { --ti: 0; } html[data-from="dieta"] .tab-ind { --ti: 1; } html[data-from="allenamento"] .tab-ind { --ti: 2; } html[data-from="profilo"] .tab-ind { --ti: 3; }
+html[data-from] .tab.on { color: var(--tx2); }
+html[data-from="home"] .tab[data-tab="home"], html[data-from="dieta"] .tab[data-tab="dieta"], html[data-from="allenamento"] .tab[data-tab="allenamento"], html[data-from="profilo"] .tab[data-tab="profilo"] { color: var(--g-ink); }
 .tab .tic { display: grid; place-items: center; width: 22px; height: 22px; }
-.tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--tx2); transition: color .22s ease; -webkit-tap-highlight-color: transparent; }
+.tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--tx2); transition: color .35s ease; -webkit-tap-highlight-color: transparent; }
 .tab.on { color: var(--g-ink); }
 
 /* ---- finestre dal basso ------------------------------------------------------------- */

@@ -181,7 +181,7 @@ const sqRO = new ResizeObserver((ents) => ents.forEach((e) => shape(e.target)));
 // SVG con lo stesso tracciato del loro clip: metà del tratto cade fuori ed è tagliata, l'altra
 // metà è un filo interno che segue la smussatura esatta. Colore e spessore dal CSS:
 // --sq-stroke e --sq-sw (si cambiano negli stati: :focus-within, .on, .bad…).
-const STROKED = '[data-stroke], .glassbox, .tabbar, .sres';
+const STROKED = '[data-stroke], .glassbox, .sres';
 const SVGNS = 'http://www.w3.org/2000/svg';
 function shape(el) {
   const w = el.offsetWidth; const h = el.offsetHeight; if (!w || !h) return;
@@ -210,6 +210,8 @@ function sqScan(root = document) { $$('[data-r]', root).forEach((el) => { if (!e
 const exactBox = (t) => { const par = t.offsetParent; if (!par) return { x: t.offsetLeft, w: t.offsetWidth }; const r = t.getBoundingClientRect(); const pr = par.getBoundingClientRect(); return { x: r.left - pr.left - par.clientLeft, w: r.width }; };
 function liquid(ind, target, animate = true) {
   const { x, w } = exactBox(target);
+  // già diretto lì (per esempio Safari che si ridimensiona mentre scorre la barra degli indirizzi): non lo fermo
+  if (!animate && ind.getAnimations().length && Math.abs(parseFloat(ind.style.width) - w) < 0.5 && Math.abs(new DOMMatrixReadOnly(ind.style.transform || undefined).m41 - x) < 0.5) return;
   const cs = getComputedStyle(ind);
   const cur = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform);
   const L0 = cur.m41; const W0 = parseFloat(cs.width) || 0;
@@ -595,10 +597,15 @@ addEventListener('pageshow', () => { tabGoing = false; });
 function slideTabFrom() {
   let from = null; try { from = sessionStorage.getItem('livness-tab-from'); sessionStorage.removeItem('livness-tab-from'); } catch {}
   const own = $(`.tab[data-tab="${document.body.dataset.tab}"]`); const src = from && $(`.tab[data-tab="${from}"]`);
-  if (!own) return; liquid($('#tab-ind'), own, false); if (!src || src === own) return;
-  // lo scivolamento l'ha già fatto la pagina di prima (al tocco): qui l'indicatore è già al suo posto, fermo
+  const ind = $('#tab-ind'); const root = document.documentElement;
+  if (!own) return; if (!src || src === own || reduce) { delete root.dataset.from; liquid(ind, own, false); return; }
+  // la pagina nasce con l'indicatore sulla voce da cui arrivi (anche il CSS lo sa, da html[data-from]); appena
+  // si vede, l'indicatore scivola col suo effetto elastico fino a questa voce e le scritte cambiano colore insieme.
   // via-tab resta: toglierlo farebbe ripartire le entrate «rise» della pagina
-  tabSliding = true; setTimeout(() => { tabSliding = false; }, 700);
+  liquid(ind, src, false); tabSliding = true;
+  let done = false; const go = () => { if (done) return; done = true; delete root.dataset.from; liquid(ind, own, true); setTimeout(() => { tabSliding = false; }, 800); };
+  // parte appena la pagina è disegnata; se il browser non disegna (scheda in sottofondo) parte comunque
+  requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 90);
 }
 // tornando indietro col gesto del telefono la pagina può riapparire com'era: la barra torna sulla sua voce
 addEventListener('pageshow', (e) => {
@@ -615,25 +622,13 @@ function closeOverlays() {
   try { if ($('#pp')?.classList.contains('on')) closePerson(); if ($('#calv')?.classList.contains('on')) closeCalV(); } catch {}
 }
 const toTop = () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-// l'indicatore della barra in basso: scivola dalla voce di prima alla nuova in un colpo solo (niente rimbalzi né
-// schiacciamenti), allargandosi appena a metà strada. Dice quanto dura, così si cambia pagina quando ha finito.
-function tabSlide(t) {
-  const ind = $('#tab-ind'); if (!ind) return 0; const { x, w } = exactBox(t);
-  const cs = getComputedStyle(ind); const L0 = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform).m41; const W0 = parseFloat(cs.width) || 0;
-  ind.getAnimations().forEach((a) => a.cancel()); ind.style.width = `${w}px`; ind.style.transform = `translateX(${x}px)`;
-  if (reduce || !W0 || Math.abs(L0 - x) < 1) return 0;
-  const ms = Math.round(Math.min(340, 220 + Math.abs(x - L0) * 0.4));
-  ind.animate([{ transform: `translateX(${L0}px)`, width: `${W0}px` }, { transform: `translateX(${(L0 + x) / 2 - w * 0.06}px)`, width: `${w * 1.12}px`, offset: 0.5 }, { transform: `translateX(${x}px)`, width: `${w}px` }],
-    { duration: ms, easing: 'cubic-bezier(.32,.72,.24,1)' });
-  return ms;
-}
 function tabTap(tab) {
   const here = document.body.dataset.tab; const to = tab.dataset.tab;
   if (to === here) { if (typeof goMain === 'function') goMain(); else if (typeof goPage === 'function') goPage(1); return; }
-  const setOn = (t) => { $$('.tab').forEach((x) => { x.classList.toggle('on', x === t); x.toggleAttribute('aria-current', x === t); }); return tabSlide(t); };
-  // l'indicatore scivola qui, al tocco, con un solo movimento morbido; la pagina cambia appena è arrivato
-  // (la pagina nuova lo trova già al suo posto: nessun salto a metà strada)
-  if (TAB_PAGES[to]) { if (tabGoing) return; tabGoing = true; const ms = setOn(tab); try { sessionStorage.setItem('livness-tab-from', here); } catch {} setTimeout(() => { location.href = TAB_PAGES[to] + location.search; }, ms); return; }
+  const setOn = (t) => { $$('.tab').forEach((x) => { x.classList.toggle('on', x === t); x.toggleAttribute('aria-current', x === t); }); liquid($('#tab-ind'), t); };
+  // si cambia pagina subito: è la pagina nuova a far scivolare l'indicatore (con l'effetto elastico, per intero)
+  // dalla voce di qui alla sua. Così l'animazione non viene mai tagliata a metà dal cambio pagina.
+  if (TAB_PAGES[to]) { if (tabGoing) return; tabGoing = true; try { sessionStorage.setItem('livness-tab-from', here); } catch {} location.href = TAB_PAGES[to] + location.search; return; }
   setOn(tab);
   // il Profilo non c'è ancora: per ora apre solo l'Aspetto (il tema)
   if (to === 'profilo') sheetTheme(); else toast(`${tab.textContent.trim()}: arriva più avanti`);
