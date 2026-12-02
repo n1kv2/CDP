@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021432">
+<link rel="stylesheet" href="ds.css?v=2612021459">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -67,7 +67,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021432"></script>
+<script src="ds.js?v=2612021459"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -491,24 +491,47 @@ function openQuest() {
 }
 function qCtrl(qq, v) {
   const on = (x) => (Array.isArray(v) ? v.includes(x) : v === x);
-  if (qq.type === 'single') return `<div class="opts">${qq.options.map((o) => `<button type="button" class="opt tap tap-soft ${on(o) ? 'on' : ''}" data-r="20" data-act="qa" data-q="${qq.id}" data-v="${esc(o)}" aria-pressed="${on(o)}"><span class="grow"><b>${esc(o)}</b></span><span class="radio"></span></button>`).join('')}</div>`;
-  if (qq.type === 'multi') return `<div class="chips">${qq.options.map((o) => `<button type="button" class="chip tap ${on(o) ? 'on' : ''}" data-act="qa" data-q="${qq.id}" data-v="${esc(o)}" aria-pressed="${on(o)}">${esc(o)}</button>`).join('')}</div>`;
+  const extra = (a) => { const sel = Array.isArray(v) ? v : [v];
+    if (qq.other && sel.includes('Altro')) return `<input class="input q-more" data-qo="${qq.id}_altro" maxlength="80" value="${esc(a[`${qq.id}_altro`] || '')}" placeholder="Scrivi cosa (obbligatorio)" autocomplete="off">`;
+    if (qq.detail && v === qq.detail.when) return `<input class="input q-more" data-qo="${qq.id}_det" maxlength="120" value="${esc(a[`${qq.id}_det`] || '')}" placeholder="${esc(qq.detail.placeholder || 'Scrivi qui')}" aria-label="${esc(qq.detail.label)}" autocomplete="off">`;
+    return ''; };
+  const A = qLoad().a;
+  if (qq.type === 'single') return `<div class="opts">${qq.options.map((o) => `<button type="button" class="opt tap tap-soft ${on(o) ? 'on' : ''}" data-r="20" data-act="qa" data-q="${qq.id}" data-v="${esc(o)}" aria-pressed="${on(o)}"><span class="grow"><b>${esc(o)}</b></span><span class="radio"></span></button>`).join('')}</div>${extra(A)}`;
+  if (qq.type === 'multi') return `<div class="chips">${qq.options.map((o) => `<button type="button" class="chip tap ${on(o) ? 'on' : ''}" data-act="qa" data-q="${qq.id}" data-v="${esc(o)}" aria-pressed="${on(o)}">${esc(o)}</button>`).join('')}</div>${extra(A)}`;
   if (qq.type === 'scale') return `<div class="seg-w full">${segHTML(`q-${qq.id}`, [1, 2, 3, 4, 5], v ?? null)}${qq.labels ? `<div class="seg-ends"><span>${esc(qq.labels[0])}</span><span>${esc(qq.labels[1])}</span></div>` : ''}</div>`;
   if (qq.type === 'freq') return `<div class="qf">${qq.items.map((it) => `<div class="qf-r"><b>${esc(it)}</b><div class="seg-w full">${segHTML(`qf-${qq.id}-${it}`, [1, 2, 3, 4, 5], v?.[it] ?? null)}</div></div>`).join('')}</div>`;
   if (qq.type === 'week') { const W = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']; const T = [['m', 'Mattina'], ['p', 'Pomeriggio'], ['s', 'Sera']];
-    return `<div class="qwk"><span></span>${T.map(([, l]) => `<small>${l}</small>`).join('')}${W.map((d) => `<b>${d}</b>${T.map(([k]) => { const id = `${d}-${k}`; const o = Boolean(v?.[id]); return `<button type="button" class="qwk-c tap ${o ? 'on' : ''}" data-act="qwk" data-q="${qq.id}" data-v="${id}" aria-pressed="${o}" aria-label="${d} ${k}"></button>`; }).join('')}`).join('')}</div>`; }
+    return `<div class="qwk"><span></span>${T.map(([, l]) => `<small>${l}</small>`).join('')}${W.map((d) => `<b>${d}</b>${T.map(([k]) => { const id = `${d}-${k}`; const o = Boolean(v?.[id]); return `<button type="button" class="qwk-c tap ${o ? 'on' : ''}" data-act="qwk" data-q="${qq.id}" data-v="${id}" aria-pressed="${o}" aria-label="${d} ${k}"></button>`; }).join('')}`).join('')}</div>
+      <div class="chips"><button type="button" class="chip tap ${A[`${qq.id}_none`] ? 'on' : ''}" data-act="qwkNone" data-q="${qq.id}" aria-pressed="${Boolean(A[`${qq.id}_none`])}">${esc(qq.noneLabel || 'Nessuno')}</button></div>`; }
   if (qq.type === 'number' || qq.type === 'time' || qq.type === 'date') return `<div class="fields one"><label class="fld" data-r="16"><span>${esc(qq.unit || (qq.type === 'time' ? 'Ora' : qq.type === 'date' ? 'Giorno' : 'Numero'))}</span><input data-qi="${qq.id}" type="${qq.type === 'number' ? 'text' : qq.type}" ${qq.type === 'number' ? 'inputmode="numeric"' : ''} value="${esc(v ?? '')}" autocomplete="off"></label></div>`;
-  return `<textarea class="input" data-qi="${qq.id}" rows="2" maxlength="300" placeholder="${esc(qq.placeholder || 'Scrivi qui')}">${esc(v ?? '')}</textarea>`;
+  return `<textarea class="input" data-qi="${qq.id}" rows="3" maxlength="400" placeholder="${esc(qq.placeholder || 'Scrivi qui, se vuoi')}">${esc(v ?? '')}</textarea>`;
+}
+const qSec = (qq, q) => `<section class="mr-sec qq" data-r="28" data-stroke data-qq="${qq.id}"><h3 class="title">${esc(qq.label)}${qq.optional ? ' <small class="qq-opt">facoltativo</small>' : ''}</h3>${qq.sub ? `<p class="sub">${esc(qq.sub)}</p>` : ''}${qCtrl(qq, q.a[qq.id])}${qq.why ? `<p class="qq-why">${ic('bulb', 14, 2)}${esc(qq.why)}</p>` : ''}<p class="qq-need">${ic('bolt', 13, 2.4)}Manca la risposta</p></section>`;
+const qList = (P, q) => P.questions.filter((qq) => qShow(qq, q.a)).map((qq) => qSec(qq, q)).join('');
+// dopo un tocco: si ridisegna solo quella domanda (niente pagina che lampeggia); se una domanda dipende da lei
+// (compare o sparisce) si ridisegna l'elenco, restando fermi nello stesso punto
+// le domande che compaiono o spariscono secondo un'altra risposta: se cambia qualcosa, si ridisegna l'elenco (fermi)
+function qDeps() {
+  const P = QPARTS.find((x) => x.id === QP); const q = qLoad(); const list = $('#qq-list'); if (!P || !list) return false;
+  const shown = [...list.children].map((x) => x.dataset.qq).join(); const want = P.questions.filter((qq) => qShow(qq, q.a)).map((qq) => qq.id).join();
+  if (shown === want) return false; const y = $('#mreel').scrollTop; list.innerHTML = qList(P, q); sqScan(list); segsIn(list); $('#mreel').scrollTop = y; return true;
+}
+function qUpdate(id) {
+  const P = QPARTS.find((x) => x.id === QP); const q = qLoad(); if (!P) return;
+  if (qDeps()) return;
+  const sec = $(`#qq-list [data-qq="${id}"]`); if (!sec) return; const qq = P.questions.find((x) => x.id === id);
+  const miss = sec.classList.contains('miss'); const tmp = document.createElement('div'); tmp.innerHTML = qSec(qq, q); const ns = tmp.firstElementChild;
+  if (miss && !qAnswered(qq, q.a)) ns.classList.add('miss'); ns.style.animation = 'none'; sec.replaceWith(ns); sqScan(ns); segsIn(ns);
+  const mo = $('.q-more', ns); if (mo && !mo.value) mo.focus({ preventScroll: true });
 }
 function openQPart(id) {
   const q = qLoad(); const k = QPARTS.findIndex((x) => x.id === id); const P = QPARTS[k]; QP = id; const y = QP === id && $('#mreel').classList.contains('on') ? $('#mreel').scrollTop : 0;
   $('#mreel').innerHTML = `<div class="mr"><header class="lst-h"><span class="eyebrow">Parte ${k + 1} di ${QPARTS.length} · ${P.minutes} min</span><h1 class="display" style="margin-top:8px">${esc(P.title)}</h1><p class="sub">${esc(P.sub)}</p></header>
-    ${P.questions.filter((qq) => qShow(qq, q.a)).map((qq) => `<section class="mr-sec qq" data-r="28" data-qq="${qq.id}"><h3 class="title">${esc(qq.label)}</h3>${qq.sub ? `<p class="sub">${esc(qq.sub)}</p>` : ''}${qCtrl(qq, q.a[qq.id])}${qq.why ? `<p class="qq-why">${ic('bulb', 14, 2)}${esc(qq.why)}</p>` : ''}</section>`).join('')}
+    <div class="qq-list" id="qq-list">${qList(P, q)}</div>
     <button type="button" class="btn green block tap" data-r="20" data-act="qNext" data-p="${P.id}">${k < QPARTS.length - 1 ? 'Salva e vai avanti' : 'Fatto'}</button></div>`;
   const was = $('#mreel').classList.contains('on'); showMreel([{ ic: 'list', label: 'Le parti', act: 'qOpen' }, { ic: 'gear', label: 'Impostazioni', act: 'settings' }]); segsIn($('#mreel')); if (was) $('#mreel').scrollTop = y;
 }
-const qReopen = () => { if (QP) { const y = $('#mreel').scrollTop; openQPart(QP); $('#mreel').scrollTop = y; } };
-document.addEventListener('change', (e) => { const i = e.target.closest?.('[data-qi]'); if (!i) return; const q = qLoad(); q.a[i.dataset.qi] = i.value.trim(); qSave(q); });
+document.addEventListener('input', (e) => { const i = e.target.closest?.('[data-qi], [data-qo]'); if (!i) return; const q = qLoad(); q.a[i.dataset.qi || i.dataset.qo] = i.value.trim(); qSave(q); if (i.value.trim()) i.closest('.qq')?.classList.remove('miss'); });
 function openSettings() {
   const el = $('#mreel');
   el.innerHTML = `<div class="mr"><header class="lst-h"><h1 class="display">Impostazioni</h1></header>
@@ -1008,9 +1031,14 @@ document.addEventListener('click', (e) => {
     case 'qa': { const q = qLoad(); const P = QPARTS.find((x) => x.questions.some((qq) => qq.id === d.q)); const qq = P.questions.find((x) => x.id === d.q);
       if (qq.type === 'multi') { let v = Array.isArray(q.a[d.q]) ? q.a[d.q] : []; if (v.includes(d.v)) v = v.filter((x) => x !== d.v); else v = d.v === qq.none ? [d.v] : [...v.filter((x) => x !== qq.none), d.v]; q.a[d.q] = v; }
       else q.a[d.q] = q.a[d.q] === d.v ? null : d.v;
-      qSave(q); qReopen(); break; }
-    case 'qwk': { const q = qLoad(); const v = { ...(q.a[d.q] || {}) }; if (v[d.v]) delete v[d.v]; else v[d.v] = 1; q.a[d.q] = v; qSave(q); el.classList.toggle('on', Boolean(v[d.v])); el.setAttribute('aria-pressed', String(Boolean(v[d.v]))); break; }
-    case 'qNext': { $$('#mreel [data-qi]').forEach((i) => { const q0 = qLoad(); q0.a[i.dataset.qi] = i.value.trim(); qSave(q0); }); const q = qLoad(); q.done[d.p] = true; qSave(q); const k = QPARTS.findIndex((x) => x.id === d.p);
+      qSave(q); qUpdate(d.q); break; }
+    case 'qwkNone': { const q = qLoad(); const on = !q.a[`${d.q}_none`]; q.a[`${d.q}_none`] = on; if (on) q.a[d.q] = {}; qSave(q); qUpdate(d.q); break; }
+    case 'qwk': { const q = qLoad(); const v = { ...(q.a[d.q] || {}) }; if (v[d.v]) delete v[d.v]; else v[d.v] = 1; q.a[d.q] = v; const had = q.a[`${d.q}_none`]; q.a[`${d.q}_none`] = false; qSave(q); if (had) { qUpdate(d.q); break; } el.classList.toggle('on', Boolean(v[d.v])); el.setAttribute('aria-pressed', String(Boolean(v[d.v]))); el.closest('.qq')?.classList.remove('miss'); break; }
+    case 'qNext': { const q = qLoad(); const P = QPARTS.find((x) => x.id === d.p);
+      const miss = P.questions.filter((qq) => qShow(qq, q.a) && !qAnswered(qq, q.a));
+      $$('#qq-list .qq').forEach((sec) => sec.classList.toggle('miss', miss.some((qq) => qq.id === sec.dataset.qq)));
+      if (miss.length) { const f = $(`#qq-list [data-qq="${miss[0].id}"]`); const r = $('#mreel'); r.scrollTo({ top: r.scrollTop + f.getBoundingClientRect().top - 90, behavior: reduce ? 'auto' : 'smooth' }); toast(miss.length === 1 ? 'Manca una risposta' : `Mancano ${miss.length} risposte`); navigator.vibrate?.([8, 40, 8]); break; }
+      q.done[d.p] = true; qSave(q); const k = QPARTS.findIndex((x) => x.id === d.p);
       if (k < QPARTS.length - 1) { openQPart(QPARTS[k + 1].id); $('#mreel').scrollTop = 0; toast(`Parte ${k + 1} salvata`); } else { openQuest(); toast('Questionario completo: grazie'); } if (part === 'profilo') renderProfilo(); break; }
     case 'toStudio': location.href = 'studio.html'; break;
     case 'demoData': { const on = Boolean(ACC?.nuovo); accSave({ nuovo: !on }); appReset(); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); toast(on ? 'Dati di prova accesi' : 'Dati di prova spenti: l\'app torna vuota'); setTimeout(() => location.reload(), 900); break; }
@@ -1084,7 +1112,8 @@ document.addEventListener('click', (e) => {
         onOpen: () => setTimeout(() => $(`.sheet [data-m="${d.k}"]`)?.focus(), 360) }); break; }
     case 'seg': { const segEl = el.closest('.seg'); $$('button', segEl).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); liquid($('.seg-ind', segEl), el);
       if (d.name === 'per') { PER = { Settimana: 'sett', Mese: 'mese', '3 mesi': 'tre' }[d.v]; setTimeout(() => { $('#per-b').outerHTML = perBlock(); sqScan($('#per-b')); perHover(); }, 160); }
-      if (d.name.startsWith('q-') || d.name.startsWith('qf-')) { const q = qLoad(); const v = Number(d.v); if (d.name.startsWith('q-')) q.a[d.name.slice(2)] = v; else { const [, qid, ...it] = d.name.split('-'); q.a[qid] = { ...(q.a[qid] || {}), [it.join('-')]: v }; } qSave(q); }
+      if (d.name.startsWith('q-') || d.name.startsWith('qf-')) { const q = qLoad(); const v = Number(d.v); if (d.name.startsWith('q-')) q.a[d.name.slice(2)] = v; else { const [, qid, ...it] = d.name.split('-'); q.a[qid] = { ...(q.a[qid] || {}), [it.join('-')]: v }; } qSave(q);
+        const sec = el.closest('.qq'); const qq0 = sec && QPARTS.flatMap((x) => x.questions).find((x) => x.id === sec.dataset.qq); if (qq0 && qAnswered(qq0, q.a)) sec.classList.remove('miss'); setTimeout(qDeps, 380); }
       if (d.name === 'pdk') { PDK = d.v; setTimeout(pdSync, 150); }
       if (d.name === 'fpk') { FPK = d.v; const l = $('#fp-l'); if (l) { l.innerHTML = fpListHTML(); sqScan(l); } fpMapSync(); }
       if (d.name === 'wbr') { WBR = d.v === '2 settimane' ? 14 : 30; setTimeout(() => { const y = scrollY; renderProfilo(); scrollTo(0, y); }, 200); }

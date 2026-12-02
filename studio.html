@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021432">
+<link rel="stylesheet" href="ds.css?v=2612021459">
 <!-- senza un account dello Studio si passa dall'ingresso dei professionisti (con ?demo si entra nello studio d'esempio) -->
 <script>(function () { try { var s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); if ((!s || !s.acc || s.acc.out) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -56,7 +56,7 @@
    il filo pieno per quello che è passato e tratteggiato per quello che viene, il punto di adesso, la spunta).
    Dentro ci sono le visite, i tuoi impegni e gli orari LIBERI dentro il tuo orario di lavoro: toccandone uno
    la card sotto propone di fissarci una visita. In alto una riga dice com'è la giornata. */
-.dday { margin: 0 0 16px; }
+.dday { margin: 0; }
 .dday .day-h { padding: 0 4px 10px; }
 .dday .day-h b { font-size: 15px; font-weight: 600; }
 .dday .day-h .sub { font-size: 14px; color: var(--tx2); }
@@ -423,7 +423,7 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021432"></script>
+<script src="ds.js?v=2612021459"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -1217,7 +1217,7 @@ function clBody(x) {
       <button type="button" class="btn tonal block tap" data-r="16" data-act="obiCl" data-id="${x.id}">${ic('pencil', 18, 2)}Cambia l'obiettivo</button>`
       : `<p class="vempty">Fissalo con ${esc(first(x))}: lo vede in cima al suo Percorso, con la strada e il ritmo.</p><button type="button" class="btn green block tap" data-r="16" data-act="obiCl" data-id="${x.id}">Imposta l'obiettivo</button>`);
   const qq = x.tag === userTag() ? qLoad() : null; const qn = qq ? qDoneN(qq) : 0;
-  const qBlk = qn ? blk('cb-quest', 'list', 'Il suo questionario', `${qn} di ${QPARTS.length} parti compilate`, QPARTS.filter((pp) => qq.done[pp.id]).map((pp) => `<div class="qa-p" data-r="16"><b>${esc(pp.title)}</b>${pp.questions.map((q0) => { const v = qVal(q0, qq.a[q0.id]); return v ? `<p><small>${esc(q0.label)}</small>${esc(v)}</p>` : ''; }).join('')}</div>`).join('')) : '';
+  const qBlk = qn ? blk('cb-quest', 'list', 'Il suo questionario', `${qn} di ${QPARTS.length} parti compilate`, QPARTS.filter((pp) => qq.done[pp.id]).map((pp) => `<div class="qa-p" data-r="16"><b>${esc(pp.title)}</b>${pp.questions.map((q0) => { const v = qVal(q0, qq.a[q0.id], qq.a); return v ? `<p><small>${esc(q0.label)}</small>${esc(v)}</p>` : ''; }).join('')}</div>`).join('')) : '';
   const nS = clSessions(x).filter((q) => q.k.startsWith(calToday().slice(0, 7))).length;
   return `${blk('cb-brev', 'pulse', 'In breve', `Programma ${avg(x.adh)}% · allenamenti ${x.wk[0]} di ${x.wk[1]}`, brevHTML(x))}${obBlk}${qBlk}
     ${blk('cb-dieta', 'leaf', 'Dieta', `Programma seguito al ${avg(x.adh)}% · dal ${dMon(clStart(x))}`, `<div id="dm-${x.id}">${dietHTML(x)}</div>`)}

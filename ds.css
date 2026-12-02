@@ -1148,7 +1148,7 @@ html.sheet-on, html.sheet-on body { overflow: hidden; }
 .deck { position: relative; isolation: isolate; height: 452px; margin-top: 14px; touch-action: pan-y; }
 .deck > .sk { position: absolute; left: 0; right: 0; top: 0; height: 420px; transform-origin: 50% 100%; transition: transform .85s var(--spring), opacity .45s var(--ease-out); will-change: transform; }
 .deck > .sk:not(.front) .sk-open, .deck > .sk:not(.front) .sk-acts { opacity: .5; transition: opacity .4s; }
-.deck-ctl { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 10px; }
+.deck-ctl { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; } /* 16 dall'ultima scheda visibile del mazzo */
 .deck-ctl .ib { width: 44px; height: 44px; background: var(--s1); color: var(--tx); }
 .deck-ctl span { min-width: 56px; text-align: center; font-size: 14px; font-weight: 600; color: var(--tx2); }
 .sk { --sc: var(--sc-1); --mc: var(--sc); position: relative; display: flex; flex-direction: column; background: var(--sc); color: var(--ink); text-align: left; overflow: hidden; user-select: none; -webkit-user-select: none; }
@@ -1453,7 +1453,7 @@ svg.body .mu.s { fill: color-mix(in srgb, var(--g) 38%, var(--s1)); }
 .mr-sec .opt.on { background: var(--g-soft); }
 .mr-card .sk-ic.big { width: 64px; height: 64px; margin: 14px auto 0; }
 /* le migliori della settimana: tre card a ventaglio, la prima davanti al centro */
-.fan-sec { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 14px; padding: 16px 16px 14px 18px; background: var(--s1); text-align: left; color: var(--tx); }
+.fan-sec { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 16px 16px 14px 18px; background: var(--s1); text-align: left; color: var(--tx); }
 .fan-sec .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .fan-sec small { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--g); }
 .fan-sec b { font: 400 19px/1.18 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.01em; }
@@ -2596,6 +2596,14 @@ body[data-tab="home"] .page > .top .brand { visibility: hidden; }
 .qq-why { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--tx2); }
 .qq-why svg { flex: none; color: var(--g); margin-top: 1px; }
 .qq .opt { background: var(--s2); }
+.qq-list > .mr-sec { margin: 0 !important; } /* tra una domanda e l'altra 16, come tra tutti i riquadri */
+.qq .q-more { background: var(--s2); }
+.qq-opt { font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--tx3); margin-left: 6px; vertical-align: 3px; }
+.qq-need { display: none; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--red); }
+.qq { --sq-stroke: transparent; --sq-sw: 2px; } .qq.miss { --sq-stroke: var(--red); } .qq.miss .qq-need { display: flex; } /* il contorno segue la forma smussata */
+.qq-list { display: flex; flex-direction: column; gap: var(--gap, 16px); }
+/* l'elenco delle parti: ogni parte nel suo riquadro, visibile anche sul fondo chiaro */
+.qp-row { background: var(--s1); }
 .qq .opt.on { background: var(--g-soft); }
 .qq .chip { background: var(--s2); color: var(--tx); }
 .qq .chip.on { background: var(--g); color: var(--g-ink); }
