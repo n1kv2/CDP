@@ -209,6 +209,8 @@ function sqScan(root = document) { $$('[data-r]', root).forEach((el) => { if (!e
 // la posizione esatta (anche i mezzi pixel) di una voce dentro il suo contenitore: così il CSS e lo script coincidono
 const exactBox = (t) => { const par = t.offsetParent; if (!par) return { x: t.offsetLeft, w: t.offsetWidth }; const r = t.getBoundingClientRect(); const pr = par.getBoundingClientRect(); return { x: r.left - pr.left - par.clientLeft, w: r.width }; };
 function liquid(ind, target, animate = true) {
+  // un selettore senza scelta ha l'indicatore spento: alla prima scelta compare già sul tasto toccato
+  if (ind.classList.contains('seg-ind') && !ind.classList.contains('on')) { ind.classList.add('on'); animate = false; }
   const { x, w } = exactBox(target);
   // già diretto lì (per esempio Safari che si ridimensiona mentre scorre la barra degli indirizzi): non lo fermo
   if (!animate && ind.getAnimations().length && Math.abs(parseFloat(ind.style.width) - w) < 0.5 && Math.abs(new DOMMatrixReadOnly(ind.style.transform || undefined).m41 - x) < 0.5) return;
