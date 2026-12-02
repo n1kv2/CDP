@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021425">
+<link rel="stylesheet" href="ds.css?v=2612021432">
 <style>
 /* chi ha appena iniziato: nessuna scheda, un invito a crearne una */
 .av0 { margin-top: 24px; padding: 24px 20px 20px; background: var(--s1); }
@@ -73,7 +73,7 @@ html.live-on #b-ntf { display: none; }
 .tpl { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--s2); color: var(--tx); text-align: left; }
 .tpl-i { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--sc); color: var(--ink); }
 .tpl small, .tpl b, .tpl em { display: block; } .tpl small { font-size: 11.5px; color: var(--tx3); } .tpl b { font-size: 15px; font-weight: 600; line-height: 1.25; } .tpl em { font-style: normal; font-size: 12.5px; color: var(--tx2); }
-.tpl-go { flex: none; height: 32px; padding: 0 14px; border-radius: 16px; display: inline-grid; place-items: center; background: var(--g-soft); color: var(--g); font-size: 13.5px; font-weight: 700; }
+
 .ax-w, .xwarm { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; text-align: left; background: color-mix(in srgb, var(--sc-5) 22%, transparent); color: var(--tx); }
 .ax-w b, .xwarm b { display: block; font-size: 15.5px; font-weight: 600; } .ax-w small, .xwarm small { display: block; font-size: 12.5px; color: var(--tx2); line-height: 1.3; }
 .ax-wi { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--sc-5); color: var(--ink); }
@@ -139,7 +139,7 @@ html.live-on #b-ntf { display: none; }
 .set .cell.odd { box-shadow: inset 0 0 0 2px var(--m-colazione); }
 .lv-note { display: block; width: 100%; min-height: 50px; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--s1); color: var(--tx); font: 400 15px/1.4 var(--f-body); resize: none; }
 .lv-note:focus { outline: none; background: var(--field-on); }
-.lv-xnote { margin: -6px 0 2px; font-size: 13px; line-height: 1.35; text-align: center; opacity: .75; }
+
 .restf, .tmr, .focus { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: calc(env(safe-area-inset-top) + 40px) 28px calc(env(safe-area-inset-bottom) + 40px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease-out), background .4s; }
 .restf.on, .tmr.on, .focus.on { opacity: 1; pointer-events: auto; }
 .restf .ring, .tmr .ring { position: relative; width: min(64vw, 260px); aspect-ratio: 1; }
@@ -263,13 +263,7 @@ html.live-on #b-ntf { display: none; }
 .pb-col { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--ink); box-shadow: inset 0 0 0 0 var(--tx); transition: box-shadow .3s, transform .5s var(--spring); }
 .pb-col.on { box-shadow: 0 0 0 3px var(--s1), 0 0 0 5px var(--tx); transform: scale(1.04); }
 /* le foto e i video degli allenamenti, nelle Schede: un gruppo per esercizio, si toccano per mandarli o pubblicarli */
-.md-g { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; background: var(--s2); }
-.md-g + .md-g { margin-top: 8px; }
-.md-l { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 3px; }
-.md-l b { font-size: 15.5px; font-weight: 600; line-height: 1.25; }
-.md-l small { font-size: 12.5px; color: var(--tx2); line-height: 1.3; }
-.md-row { flex: none; display: flex; gap: 6px; max-width: 58%; overflow-x: auto; scrollbar-width: none; }
-.md-row::-webkit-scrollbar { display: none; }
+
 .md-fs { display: flex; flex-direction: column; gap: 8px; }
 .md-f { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; background: var(--s2); color: var(--tx); text-align: left; }
 .md-f b { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.25; } .md-f small { display: block; font-size: 12.5px; color: var(--tx2); line-height: 1.3; margin-top: 2px; }
@@ -287,10 +281,7 @@ html.live-on #b-ntf { display: none; }
 .md-gm i { position: absolute; left: 6px; bottom: 6px; height: 20px; padding: 0 7px; border-radius: 10px; display: inline-flex; align-items: center; background: rgba(18, 19, 15, .55); color: #fff; }
 .md-gm .sent { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: var(--g-ink); }
 .md-nb { position: absolute; left: 6px; top: 6px; height: 20px; padding: 0 7px; border-radius: 10px; display: inline-flex; align-items: center; background: var(--g); color: var(--g-ink); font-style: normal; font-weight: 700; font-size: 11px; }
-.md-it { position: relative; flex: none; width: 64px; height: 84px; overflow: hidden; background: #000; }
-.md-it img, .md-it video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.md-it i { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(18, 19, 15, .55); color: #fff; font-style: normal; font-size: 11px; font-weight: 600; }
-.md-it .sent { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: var(--g-ink); }
+
 .md-big { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 16px; background: #000; }
 
 /* l'icona della scheda: il pacchetto tra cui scegliere */
@@ -479,7 +470,7 @@ html.loc-on #allena > .top .brand, html.top-back #allena > .top .brand { opacity
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021425"></script>
+<script src="ds.js?v=2612021432"></script>
 <script src="muscoli.js"></script>
 <script>
 'use strict';
@@ -1559,7 +1550,6 @@ function nextPrevHTML() {
   const q = n.sets.length ? `${n.sets.length} × ${n.target}${n.kind === 'gym' && n.sets[0].kg !== '' && n.sets[0].kg != null ? ` · ${fmtN(n.sets[0].kg)} kg` : ''}` : n.target;
   return `<div class="nextp" data-r="20"><i>Dopo</i><b>${esc(n.name)}</b><span>${esc(q)}</span></div>`;
 }
-const ringSVG = (id) => `<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="t" cx="26" cy="26" r="24"/><circle class="p" id="${id}" cx="26" cy="26" r="24" pathLength="100"/></svg>`;
 // la pausa: come sempre, piccola in basso mentre scorre. Quando scade lo schermo si colora tutto
 // («Pausa finita», e cosa viene dopo); sparisce da sola dopo 6 secondi, o toccando dove vuoi
 const restEnded = () => LIVE?.rest && LIVE.rest.until - (LIVE.paused || now()) <= 0;
@@ -2119,11 +2109,9 @@ document.addEventListener('click', (e) => {
   const d = el.dataset; const s = DET?.kind === 'sk' ? sk(DET.id) : DET?.kind === 'tpl' ? tplSk(DET.id) : null;
   switch (d.act) {
     case 'part': if (DET) closeDetail(); showPart(d.v); break;
-    case 'soon': closeSheet(); toast('Questa parte arriva più avanti'); break;
     case 'back': if (!DET && !LIVE_OPEN && part === 'community' && ui.ccat === 'top') { navBack(() => { ui.ccat = ''; renderCommunity(); }); break; } navBack(() => (LIVE_OPEN ? closeLiveV() : closeDetailV())); break;
     case 'saFold': ui.saOpen ||= {}; ui.saOpen[d.k] = !ui.saOpen[d.k]; toggleBlock(el); break;
-    case 'openList': case 'toSchede': if (DET) closeDetail(); showPart('schede'); break;
-    case 'openWeek': if (DET) closeDetail(); showPart('schede'); break;
+    case 'toSchede': if (DET) closeDetail(); showPart('schede'); break;
     case 'weekDay': sheetWeekDay(Number(d.i)); break;
     case 'wkPick': WKD.tr = d.v; weekRedraw(); break;
     case 'wkAt': WKD.at = d.v; $$('[data-act="wkAt"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); { const inp = $('#wkd-at'); if (inp) inp.value = d.v.padStart(5, '0'); $('.wk-own')?.classList.remove('on'); } break;
@@ -2136,7 +2124,6 @@ document.addEventListener('click', (e) => {
     case 'close': closeSheet(); break;
     case 'search': toggleSearch(); break;
     // la fila delle schede
-    case 'skGo': deckGo(orderedSK().findIndex((x) => x.id === d.v)); break;
     case 'skStep': deckGo(ui.skI + Number(d.d)); break;
     case 'openSk': openDetail('sk', d.id); break;
     case 'newSk': ui.nsk = null; sheetNew(); break;
@@ -2165,12 +2152,9 @@ document.addEventListener('click', (e) => {
     case 'mdEx': sheetMdEx(MD.sk, d.n); break;
     case 'mdBack': if (MD.one) { MD.one = null; sheetMdEx(MD.sk, MD.ex); } else sheetMdSk(MD.sk); mediaFill(); break;
     case 'mdSend': { const v = MEDIA.find((x) => x.id === d.id); if (!v || v.sent) break; v.sent = Date.now(); VDB.add(v).then(() => { proChatSay(d.n, `Ti ho mandato ${v.video ? 'un video' : 'una foto'}: ${v.name}, ${vDate(v.at)}. Mi dici se l'esecuzione va bene?`); closeSheet(); mediaFill(); toast(`Mandato a ${d.n}: lo vede nella vostra chat`); }); break; }
-    case 'mdPub': { const v = MEDIA.find((x) => x.id === d.id); if (!v) break; const go = (photo) => { ui.pub = { type: 'esecuzione', title: v.name, text: '', sk: orderedSK()[0]?.id, steps: [], place: '', km: '', dplus: '', photo }; closeSheet(); setTimeout(sheetPublish, 250); };
-      if (v.video) go(null); else { const rd = new FileReader(); rd.onload = () => go(String(rd.result)); rd.readAsDataURL(v.blob); } break; }
     case 'mdDel': VDB.del(d.id).then(() => { MD.one = null; MEDIA = MEDIA.filter((v) => v.id !== d.id); sheetMdEx(MD.sk, MD.ex); mediaFill(); toast('Eliminato'); }); break;
     case 'axNew': { const t = sk(ui.add.sk) || { id: ui.add.sk, sport: LIVE?.sport || 'palestra', items: [] }; closeSheet(); setTimeout(() => sheetEdit(t, null, true), 260); break; }
     case 'hist': sheetHist(d.id); break;
-    case 'histSk': closeSheet(); setTimeout(() => openDetail('sk', d.id), 240); break;
     case 'histDel': { const h = ST.find((x) => x.id === d.id); ST = ST.filter((x) => x !== h); saveST(); closeSheet(); toast(`${h.name} del ${h.d.toLowerCase()}: eliminato`); if (DET?.kind === 'sk') renderDetail(); break; }
     case 'archived': sheetArchive(); break;
     case 'free': ui.free = null; sheetFree(); break;
@@ -2224,7 +2208,6 @@ document.addEventListener('click', (e) => {
     case 'stAll': ui.start.all = !ui.start.all; refreshStart(); break;
     case 'stGot': ui.start.got.has(d.id) ? ui.start.got.delete(d.id) : ui.start.got.add(d.id); refreshStart(); break;
     case 'stSave': saveDone(); break;
-    case 'startMin': ui.start = null; closeSheet(); setTimeout(() => sheetStart('min'), 260); break;
     case 'go': startLive(ui.start.id, ui.start.mood); break;
     case 'seg': {
       const segEl = el.closest('.seg'); $$('button', segEl).forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
@@ -2250,7 +2233,6 @@ document.addEventListener('click', (e) => {
     case 'setAdd': { readSetInputs(); const x = curIt(); const l = x.sets.at(-1) || { kg: '', reps: '' }; x.sets.push({ kg: l.kg, reps: l.reps, done: false, lap: null, add: true }); x.t1 = null; saveLive(); syncCur(); break; }
     case 'setDel': { readSetInputs(); const x = curIt(); x.sets.splice(Number(d.j), 1); x.t1 = x.sets.length && x.sets.every(handled) ? now() : null; saveLive(); syncCur(); break; }
     case 'stepTg': { const x = curIt(); const st = x.steps[Number(d.j)]; st.done = !st.done; if (x.steps.every((y) => y.done)) x.t1 = now(); else x.t1 = null; saveLive(); syncCur(); if (st.done) popCheck($$('#lv-cur .wsteps .check')[Number(d.j)]); break; }
-    case 'lvGo': readSetInputs(); goItem(LIVE.i + Number(d.d), Number(d.d)); break;
     case 'lvJump': readSetInputs(); goItem(Number(d.k), Number(d.k) > LIVE.i ? 1 : -1); break;
     case 'lvHow': { const t = sk(LIVE.sk); const x = t?.items.find((y) => y.id === curIt().id) || { name: curIt().name, reps: curIt().target, sets: curIt().sets.length, steps: curIt().steps.map((y) => y.t), warm: curIt().warm }; sheetInfo(t || { sport: LIVE.sport }, x); break; }
     case 'restAdd': { const r = LIVE.rest; if (!r) break; r.until += Number(d.d) * 1000; r.dur = Math.max(1000, r.dur + Number(d.d) * 1000); curIt().mark = r.until; $('#rest').classList.remove('over'); $('#restf').classList.remove('over'); saveLive(); renderRest(); break; }
@@ -2301,7 +2283,6 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'ccatTop': ui.ccat = 'top'; navPush(() => { if (ui.ccat === 'top') { ui.ccat = ''; renderCommunity(); } }); renderCommunity(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); break;
-    case 'cTopBack': navBack(() => { ui.ccat = ''; renderCommunity(); }); break;
     case 'post': openDetail('post', d.id); break;
     case 'star': {
       const id = d.id || DET?.id; const on = !PLA.fav.includes(id);
@@ -2309,10 +2290,9 @@ document.addEventListener('click', (e) => {
       if (DET) { renderDetail(); } if (el.closest('.tc-top')) { el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); if (on && !reduce) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35) rotate(-12deg)', offset: 0.4 }, { transform: 'none' }], { duration: 600, easing: SPRING }); }
       toast(on ? 'Nei preferiti: chi l\'ha pubblicato sale in classifica' : 'Tolto dai preferiti'); break;
     }
-    case 'pcMore': case 'menuPost': { const id = d.id || DET.id; openTopMenu(el.closest('.tc-top') ? el : el, [{ i: 'share', t: 'Condividi', act: 'pShare', id }, { i: 'skip', t: 'Non mi interessa', s: 'Non lo vedi più', act: 'pHide' }, { i: 'flag', t: 'Segnala', s: 'Non è uno spunto o è inadatto', act: 'pFlag' }]); ui.menuPost = id; if (el.closest('.tc-top')) { const pk = $('#peek'); const r = el.getBoundingClientRect(); pk.style.top = `${r.bottom + 8}px`; pk.style.right = `${innerWidth - r.right}px`; } break; }
+    case 'pcMore': { const id = d.id || DET.id; openTopMenu(el.closest('.tc-top') ? el : el, [{ i: 'share', t: 'Condividi', act: 'pShare', id }, { i: 'skip', t: 'Non mi interessa', s: 'Non lo vedi più', act: 'pHide' }, { i: 'flag', t: 'Segnala', s: 'Non è uno spunto o è inadatto', act: 'pFlag' }]); ui.menuPost = id; if (el.closest('.tc-top')) { const pk = $('#peek'); const r = el.getBoundingClientRect(); pk.style.top = `${r.bottom + 8}px`; pk.style.right = `${innerWidth - r.right}px`; } break; }
     case 'pShare': { const p = allPosts().find((x) => x.id === ui.menuPost); const text = `${p.title} — uno spunto su LIVnESS`; (navigator.share ? navigator.share({ title: p.title, text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
     case 'postArch': { const i = PLA.hide.indexOf(DET.id); if (i >= 0) PLA.hide.splice(i, 1); else PLA.hide.push(DET.id); savePLA(); detActions(); toast(i < 0 ? 'Archiviato: lo ritrovi negli archiviati' : 'Tornato nella community'); break; }
-    case 'commArch': ui.carch = !ui.carch; renderCommunity(); setTopActions(TOP[part](), false); scrollTo({ top: 0 }); break;
     case 'pHide': PLA.hide.push(ui.menuPost); savePLA(); if (DET) closeDetail(); else renderCommunity(); toast('Non lo vedrai più'); break;
     case 'pFlag': toast('Segnalato: grazie, lo controlliamo'); break;
     case 'take': takePost(allPosts().find((x) => x.id === d.id)); break;

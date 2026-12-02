@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021425">
+<link rel="stylesheet" href="ds.css?v=2612021432">
 <style>
 /* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
 html.mia #pasti-seg { display: none; }
@@ -179,7 +179,7 @@ html.mia #pasti-seg { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021425"></script>
+<script src="ds.js?v=2612021432"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -507,9 +507,6 @@ let DET = null; // { kind: 'meal'|'dish'|'post', id, src }
 const mrState = (m) => { const nx = nextMeal(); return `${m.status === 'eaten' ? 'Mangiato' : m.status === 'skipped' ? 'Saltato' : nx && nx.slot === m.slot ? 'Prossimo' : 'Più tardi'} · ${m.label} · ${m.time}`; };
 const chipsHTML = (r) => `<div class="mr-chips"><span class="chip-time num">${fmtK(r.kcal)} kcal</span><span class="chip-time num">${r.prot} g proteine</span>${r.min ? `<span class="chip-time num">${ic('clock', 14, 2)}${r.min} min</span>` : ''}</div>`;
 const plateImg = (src, photo) => (photo ? `<span class="mr-photo mr-plate" style="background-image:url(${photo})"></span>` : `<img class="mr-plate" src="${src}" alt="" width="196" height="196" draggable="false">`);
-const ingSec = (list, key) => `<section class="mr-sec" data-r="28"><h3 class="title">Ingredienti</h3><p class="sub">${key ? 'Spunta quello che hai già pronto · «Manca?» lo mette nella spesa' : '«Manca?» lo mette nella spesa'}</p>
-  ${list.map((t, k) => { const on = key && S.ing.has(`${key}:${k}`); return `<div class="sub-i ${on ? 'done' : ''}">${key ? `<button type="button" class="sub-tg" data-act="ing" data-k="${key}:${k}" aria-pressed="${on}"><span class="check sm ${on ? 'on' : ''}" aria-hidden="true">${checkSvg(13)}</span><span class="tx"><b>${esc(t)}</b></span></button>` : `<span class="sub-tg"><span class="tx"><b>${esc(t)}</b></span></span>`}${missBtn(t)}</div>`; }).join('')}</section>`;
-const howSec = (how) => (how ? `<section class="mr-sec" data-r="28"><h3 class="title">Come si fa</h3><p class="how">${esc(how)}</p></section>` : '');
 function mealDetail(m) {
   const r = dish(m); const i = S.meals.indexOf(m); const next = S.meals[i + 1];
   const pct = Math.round((r.kcal / S.goal.kcal) * 100);
@@ -854,7 +851,6 @@ function menuSpesa() {
 }
 // «Manca?»: dagli ingredienti di un piatto alla spesa
 function toggleMiss(name) { const i = SP.miss.indexOf(name); if (i >= 0) SP.miss.splice(i, 1); else SP.miss.push(name); saveSP(); return i < 0; }
-const missBtn = (name) => { const on = SP.miss.includes(name); return `<button type="button" class="miss-b tap ${on ? 'on' : ''}" data-act="miss" data-n="${esc(name)}" aria-pressed="${on}">${on ? 'Manca' : 'Manca?'}</button>`; };
 
 // tenendo premuto un alimento (come il 3D touch di «Mangiato»): modifica, sposta, togli
 let hold = null; let swallowClick = false; let peekId = null;
@@ -924,8 +920,6 @@ function voglia(d, v, pool) {
   return true;
 }
 const simple = (a, b) => ((a.min || 5) + (a.ing?.length || 3) * 2) - ((b.min || 5) + (b.ing?.length || 3) * 2);
-const PCATS = [['', 'Tutti', () => true], ['creati', 'Creati da me', (r) => r.mine], ['colazione', 'Colazione', (r) => r.slot === 'colazione'], ['pranzo', 'Pranzo', (r) => r.slot === 'pranzo'], ['spuntino', 'Spuntini', (r) => r.slot === 'spuntino'], ['cena', 'Cena', (r) => r.slot === 'cena']];
-const filterChips = (cats, list, cur, act) => `<div class="chips scroll">${cats.map(([k, l, f]) => `<button type="button" class="chip tap ${cur === k ? 'on' : ''}" data-act="${act}" data-v="${k}" aria-pressed="${cur === k}">${l}<span class="n">${list.filter(f).length}</span></button>`).join('')}</div>`;
 const dishRow = (r, i = 0) => `<button type="button" class="dmeal tap tap-soft" data-r="24" data-act="dish" data-id="${r.id}" style="--mc:var(--m-${r.slot})">
     <span class="pl"${(MEDIA[`dish:${r.id}`] || [])[0] ? ` style="background:url(${MEDIA[`dish:${r.id}`][0].src}) center/cover;border-radius:50%"` : ''}>${(MEDIA[`dish:${r.id}`] || [])[0] ? '' : `<img src="${plateFor(r.slot, i)}" alt="" width="56" height="56" draggable="false">`}</span>
     <span class="tx"><small>${SLOT_L[r.slot]}${r.min ? ` · ${r.min} min` : ''}</small><b>${esc(r.name)}</b>${r.mine ? `<span class="tags">${PL.posts.some((p) => p.from === r.id) ? '<span class="tag g">Pubblicato</span>' : '<span class="tag">Non pubblicato</span>'}</span>` : ''}</span>
@@ -1024,7 +1018,6 @@ const withNumbers = (p) => { if (p.kcal != null && p.foods) return p; const rows
 const allPosts = () => [...PL.posts.map((p) => ({ ...p, mine: true, author: 'Tu' })), ...(NUOVO ? [] : SEED)].map(withNumbers);
 const matchOf = (p) => { const f = p.foods || []; return f.length ? f.filter((x) => PLAN_FOODS.has(x)).length / f.length : 0; };
 const savesOf = (p) => (p.saves || 0) + (PL.saved.includes(p.id) ? 1 : 0);
-const CCATS = [['', 'Per te', () => true], ['salvati', 'Preferiti', (p) => PL.saved.includes(p.id)], ['colazione', 'Colazione', (p) => p.slot === 'colazione'], ['pranzo', 'Pranzo', (p) => p.slot === 'pranzo'], ['spuntino', 'Spuntini', (p) => p.slot === 'spuntino'], ['cena', 'Cena', (p) => p.slot === 'cena']];
 function renderCommunity() {
   const keep = catsKeep('#v-community');
   // prima chi segui, poi i simili alla tua dieta, poi i più salvati
@@ -1069,11 +1062,6 @@ function cambiBody(q = '') {
       ${g.foods.map((f) => `<div class="cg-r"><span class="c">${f.c}</span><span class="grow">${esc(f.n)}</span><span class="v">${f.g} g${f.k ? ` · ${fmtK(f.k)} kcal` : ''}</span></div>`).join('')}</div>`).join('') || '<p class="sub">Nessun alimento trovato.</p>'}
     ${s ? '' : `<p class="f-lab" style="margin-top:12px">I tuoi cambi</p>${S.changes.length ? S.changes.map((c) => `<div class="opt" data-r="20"><span class="grow"><b>${esc(named(c.to))}</b><small>al posto di ${esc(named(c.from))} · ogni ${WD[c.wd].toLowerCase()}</small></span><button type="button" class="sub-x rm-x tap" data-act="undoChange" data-wd="${c.wd}" data-slot="${c.slot}" aria-label="Annulla questo cambio">${ic('x', 15, 2)}</button></div>`).join('') : '<p class="sub" style="margin:0 2px">Si attivano dalla pagina di un pasto, con «Ogni …»: anche dagli altri giorni della settimana.</p>'}`}`;
 }
-function sheetCambi() {
-  openSheet({ title: 'Tabella dei cambi', sub: 'Si scambia con gli altri dello stesso gruppo',
-    body: `<label class="search" style="position:relative">${ic('search', 18, 2)}<input class="input" id="cb-q" type="search" placeholder="Cerca un alimento o un codice (es. CE-02)" autocomplete="off" style="padding-left:46px;background:var(--s2)"></label><div id="cb-b" style="display:flex;flex-direction:column;gap:8px">${cambiBody()}</div>` });
-  sqScan($('#sheet'));
-}
 // gusti: mi piace (più spesso), con misura (al massimo a settimana), esclusi (mai)
 const LEVELS = { like: ['Mi piace', 'Più spesso nelle proposte'], limit: ['Con misura', 'Con un limite a settimana'], exclude: ['Esclusi', 'Mai nelle proposte'] };
 const GUSTI = load('livness-gusti', null) || [{"food": "maiale", "level": "exclude", "note": "Allergia"}, {"food": "carne", "level": "exclude", "note": "Verso il vegetariano (pollo solo occasionale)"}, {"food": "formaggi stagionati", "level": "exclude", "note": "Parmigiano escluso: 1 cucchiaio al giorno va bene"}, {"food": "bevande vegetali", "level": "exclude", "note": "Non ti piacciono, spesso hanno olio di girasole"}, {"food": "yogurt vegetali", "level": "exclude"}, {"food": "stracchino", "level": "limit", "max": 2}, {"food": "crescenza", "level": "limit", "max": 2}, {"food": "fiocchi di latte", "level": "limit", "max": 2}, {"food": "petto di pollo", "level": "limit", "note": "Occasionale"}, {"food": "seitan", "level": "limit", "note": "Solo quando è in offerta"}, {"food": "ceci", "level": "like"}, {"food": "uova", "level": "like"}, {"food": "yogurt greco", "level": "like"}, {"food": "tofu", "level": "like"}];
@@ -1109,15 +1097,6 @@ function sheetOrari() {
 function notifRows() {
   const nx = nextMeal(); const left = SP.items.filter((x) => !x.done).length;
   return [nx && { i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${dish(nx).name} · alle ${nx.time}`, go: '' }, left && { i: 'cart', t: `${left} ${left === 1 ? 'cosa' : 'cose'} da comprare`, s: 'Lista della spesa', go: 'dieta.html#spesa' }];
-}
-// «Modifica widget»: mostra o nascondi, e riordina trascinando la maniglia
-function sheetWidgets() {
-  openSheet({ title: 'Modifica widget', sub: 'Scegli cosa vedere e in che ordine',
-    body: `<div class="rlist" id="wlist">${S.widgets.map((w) => `<div class="rrow ${w.on ? '' : 'off'}" data-r="20" data-row="${w.key}">
-        <span class="handle" role="button" aria-label="Trascina per spostare ${WIDGETS[w.key].label}">${ic('grip', 20, 2)}</span>
-        <span class="grow"><b>${WIDGETS[w.key].label}</b><small>${WIDGETS[w.key].sub}</small></span>
-        ${switchHTML(w.on, `data-act="wToggle" data-k="${w.key}" aria-label="Mostra ${WIDGETS[w.key].label}"`)}</div>`).join('')}</div>`,
-    onOpen: () => dragList($('#wlist'), (rows) => { S.widgets = rows.map((r) => S.widgets.find((w) => w.key === r.dataset.row)); applyWidgets(); }) });
 }
 // LE FOTO DEI PIATTI — un calendario come quello dello slancio: ogni giorno in cui hai fotografato un pasto mostra la
 // foto (e quante sono); i mesi sono card che scorrono di lato. Toccando un giorno vedi tutte le foto di quel giorno.
@@ -1261,11 +1240,6 @@ function pantrySet(n, to) {
 }
 const PT_IC = { ok: ['check', 'C\'è'], q: ['', 'Nella lista, da prendere'], no: ['x', 'Manca'], '': ['', 'Non lo sappiamo: tocca per segnare'] };
 const ptagHTML = (n) => { const st = pantryOf(n); return `<button type="button" class="ptag ${st || 'none'} tap" data-act="panT" data-n="${esc(n)}" aria-label="${esc(n)}: ${PT_IC[st][1]}">${st === 'ok' ? ic('check', 15, 2.8) : st === 'no' ? ic('x', 14, 2.8) : st === 'q' ? '<b>?</b>' : ''}</button>`; };
-function pantrySum(r) {
-  const p = ingOf(r).map((x) => pantryOf(x.n)); const ok = p.filter((s2) => s2 === 'ok').length; const q = p.filter((s2) => s2 === 'q').length; const no = p.filter((s2) => s2 === 'no').length;
-  const bits = [ok && `${ok} ${ok === 1 ? 'c\'è' : 'ci sono'}`, q && `${q} nella lista`, no && `${no} ${no === 1 ? 'manca' : 'mancano'}`].filter(Boolean);
-  return `<p class="pantry-t">${bits.length ? bits.join(' · ') : 'Tocca il cerchio: c\'è o manca?'}</p>`;
-}
 function ingTiles(r) {
   return `<div class="ingts">${ingOf(r).map((x) => `<div class="ingt" data-r="20" data-ing="${esc(x.n)}"><span class="ingt-main">${kdot(x.g)}
       <span class="ingt-t"><b>${esc(x.n)}</b>${x.q || x.note ? `<small>${esc([x.q, x.note].filter(Boolean).join(' · '))}</small>` : ''}${isLow(x.n) ? `<em class="low">${ic('clock', 11, 2.4)}Sta per finire</em>` : ''}</span></span>
@@ -1462,15 +1436,10 @@ function onP5(el, d) {
       if (on && !reduce) $('.kdot', el).animate([{ transform: 'scale(.6)' }, { transform: 'none' }], { duration: 500, easing: SPRING });
       return true;
     }
-    case 'miss': { const on = toggleMiss(d.n); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); el.innerHTML = on ? `${ic('check', 12, 3)} Manca` : 'Manca?'; const sum = el.closest('.recipe-b')?.querySelector('.pantry'); if (sum && DET) { const tmp = document.createElement('div'); tmp.innerHTML = pantrySum(dsh(detDishId()) || {}); if (tmp.firstElementChild) { sum.replaceWith(tmp.firstElementChild); sqScan(el.closest('.recipe-b')); } } toast(on ? `${d.n}: in «Cosa manca» nella spesa` : `${d.n}: tolto da «Cosa manca»`); return true; }
     case 'panT': { const cur = pantryOf(d.n); const to = cur === 'no' ? 'ok' : 'no'; pantrySet(d.n, to); const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; const t2 = $(`#mreel .ptag[data-n="${CSS.escape(d.n)}"]`); if (t2 && !reduce) t2.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.15)', offset: 0.5 }, { transform: 'none' }], { duration: 500, easing: SPRING }); navigator.vibrate?.(8); toast(to === 'no' ? `${d.n}: in «Cosa manca» nella spesa` : `${d.n}: c'è, barrato nella lista`); return true; }
-    case 'panGot': { const it = SP.items.find((x) => x.id === d.id); if (!it) return true; it.done = true; saveSP(); const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; toast(`${it.name}: preso, ora è in casa`); return true; }
-    case 'mEdit': ui.medit = !ui.medit; renderDetail(); if (ui.medit && !reduce) $('#mreel .medit, #mreel .phbox')?.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: SPRING_SOFT }); return true;
     case 'mRecipe': { const id = detDishId(); if (dishById(id)?.mine) sheetCreate(id); else sheetEditPlan(id); return true; }
-    case 'mGo': goMedia(Number(d.i)); if (el.classList.contains('mth')) { const y = $('#mreel').scrollTop; renderDetail(); $('#mreel').scrollTop = y; } return true;
     case 'mOpen': openViewer(); return true;
     case 'vClose': $('#viewer').classList.remove('on'); $$('#viewer video').forEach((v) => v.pause()); return true;
-    case 'mDel': delMedia(detKey(), Number(d.i)); return true;
     case 'detShare': sharePlate(); return true;
     case 'detArch': { PL.hidden ||= []; const i = PL.hidden.indexOf(DET.id); if (i >= 0) PL.hidden.splice(i, 1); else PL.hidden.push(DET.id); savePL(); detActions(); toast(i < 0 ? 'Archiviato: lo ritrovi nelle archiviate' : 'Tornato nella community'); renderCommunity(); return true; }
     case 'detFav': {
@@ -1509,7 +1478,6 @@ function onP5(el, d) {
     case 'pCat': ui.pcat = d.v; renderPiatti(); return true;
     case 'cCat': ui.ccat = d.v; renderCommunity(); return true;
     case 'cTop': ui.ccat = 'top'; navPush(() => { if (ui.ccat === 'top') { ui.ccat = ''; renderCommunity(); } }); renderCommunity(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return true;
-    case 'cTopBack': navBack(() => { ui.ccat = ''; renderCommunity(); }); return true;
     case 'crG': ui.cr.name = $('#cr-n')?.value ?? ui.cr.name; ui.cr.how = $('#cr-h')?.value ?? ui.cr.how; ui.cr.open = ui.cr.open === d.g ? null : d.g; refreshCreate(Boolean(ui.cr.open)); return true;
     case 'crPick': { const i = ui.cr.rows.findIndex((r) => r.name === d.n); if (i >= 0) ui.cr.rows.splice(i, 1); else ui.cr.rows.push({ name: d.n, g: Number(d.g) }); refreshCreate(); return true; }
     default: return false;
@@ -1636,7 +1604,7 @@ function onP7(el, d) {
     case 'mCover': if (Number(d.i) === 0) return true; mediaCover(detKey(), Number(d.i)); refreshMediaSheet(); crOrDetail(); toast('Nuova copertina'); return true;
     case 'mDel2': delMedia(detKey(), Number(d.i), true); refreshMediaSheet(); crOrDetail(); toast(mediaOf(detKey()).length ? 'Eliminata' : 'Eliminata: torna il piatto disegnato'); return true;
     case 'create': closeSheet(); openCreate(); return true;
-    case 'editDish': case 'mRecipe': closeTopMenu(); openCreate(d.id || detDishId()); return true;
+    case 'mRecipe': closeTopMenu(); openCreate(d.id || detDishId()); return true;
     case 'crAdd': {
       const name = $('#cr-f').value.trim(); const g = Number(($('#cr-g').value || '').replace(',', '.'));
       if (!name) { $('#cr-f').focus(); return true; }
@@ -1909,7 +1877,6 @@ document.addEventListener('click', (e) => {
   if (onP5(el, d)) return;
   switch (d.act) {
     case 'part': showPart(d.v); break;
-    case 'commArch': ui.carch = !ui.carch; renderCommunity(); setTopActions(TOP[part](), false); toast(ui.carch ? 'I piatti che hai archiviato' : 'La community'); scrollTo({ top: 0 }); break;
     case 'fcDay': sheetFcDay(d.k); break;
     case 'fcDel': fcDel(d.mk, Number(d.mi), d.k); break;
     case 'fcCal': sheetFcCal(); break;
@@ -1926,11 +1893,8 @@ document.addEventListener('click', (e) => {
     }
     // dieta
     case 'meal': openDetail('meal', d.slot, $('img', el)); break;
-    case 'detMeal': switchMeal(d.slot); break;
     case 'wd': { const wd = Number(d.wd); if (wd === S.wd) break; const dir = wd > S.wd ? 1 : -1; S.wd = wd; renderDay(dir); break; }
     case 'dayMeal': openDetail('day', d.wslot, $('img', el), Number(d.wd)); break;
-    case 'detDay': { const el2 = $('#mreel'); DET = { kind: 'day', id: d.slot, wd: Number(d.wd), src: $(`.dmeal[data-wslot="${d.slot}"] img`) }; el2.scrollTo({ top: 0 }); renderDetail();
-      if (!reduce) [...$('.mr', el2).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: k * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' })); break; }
     case 'swapDay': sheetSwapDay(Number(d.wd), d.slot, d.id); break;
     case 'doSwapDay': { const how = $('[data-act="swapOpt"].on')?.dataset.v || 'una'; const wd = Number(d.wd); closeSheet();
       setTimeout(() => { applySwapDay(wd, d.slot, d.id, how); toast(how === 'sempre' ? `Ogni ${WD[wd].toLowerCase()}: ${R[d.id].name}` : `${WD[wd]} di questa settimana: ${R[d.id].name}`); }, 260); break; }
@@ -1970,21 +1934,14 @@ document.addEventListener('click', (e) => {
     case 'wAdd': sheetWAdd(); break;
     case 'wHide': { const w = S.widgets.find((x) => x.key === d.w); w.on = false; saveWidgets(); wRemove(el.parentElement.closest('[data-w]')); toast(`${WIDGETS[d.w].label}: tolto · lo rimetti col +`); break; }
     case 'wShow': { const w = S.widgets.find((x) => x.key === d.w); w.on = true; saveWidgets(); closeSheet(); const sec = $(WIDGETS[d.w].el); if (sec) setTimeout(() => wReveal(sec), 280); wEditOn($('#dw'), wEdit); toast(`${WIDGETS[d.w].label}: aggiunto`); break; }
-    case 'wToggle': {
-      const w = S.widgets.find((x) => x.key === d.k); w.on = !w.on;
-      el.classList.toggle('on', w.on); el.setAttribute('aria-checked', String(w.on)); el.closest('.rrow').classList.toggle('off', !w.on);
-      applyWidgets(); break;
-    }
     // spesa
     case 'sTog': sToggle(d.id, el); break;
     case 'sBought': { toggleMiss(d.n); toast(`${d.n}: preso`); renderSpesa(); break; }
     case 'sLowBought': { SP.low = SP.low.filter((m) => m !== d.n); saveSP(); toast(`${d.n}: ricomprato`); renderSpesa(); break; }
-    case 'sAdd': sheetItem({ area: 'altro' }); break;
     case 'sAddM': reopen(() => sheetItem({ area: 'altro' })); break;
     case 'menuSpesa': menuSpesa(); break;
     case 'places': reopen(sheetPlaces); break;
     case 'sReset': SP.items.forEach((i) => { i.done = false; }); saveSP(); closeSheet(); Object.keys(openGroups).forEach((k) => delete openGroups[k]); renderSpesa(); toast('Spunte tolte: si ricomincia'); break;
-    case 'sClear': { const n = SP.items.filter((i) => i.done).length; SP.items = SP.items.filter((i) => !i.done); saveSP(); closeSheet(); renderSpesa(); toast(`${n} ${n === 1 ? 'cosa tolta' : 'cose tolte'} dalla lista`); break; }
     case 'sAddFood': {
       const nm = d.n.charAt(0).toUpperCase() + d.n.slice(1);
       if (SP.items.some((i) => i.name.toLowerCase() === nm.toLowerCase())) { toast(`${nm}: è già nella lista`); break; }
@@ -2014,14 +1971,12 @@ document.addEventListener('click', (e) => {
       if (!SP.areas.some((a) => a.k === 'altro')) SP.areas.push({ k: 'altro', l: 'Altro', i: 'list' });
       saveSP(); renderSpesa(); el.closest('.rrow').remove(); break;
     }
-    case 'miss': { const on = toggleMiss(d.n); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); el.textContent = on ? 'Manca' : 'Manca?'; toast(on ? `${d.n}: in «Cosa manca» nella spesa` : `${d.n}: tolto da «Cosa manca»`); break; }
     // piatti
     case 'pCat': ui.pcat = d.v; renderPiatti(); break;
     case 'voglia': ui.voglia = ui.voglia === d.v ? null : d.v; refreshCrave(false); break;
     case 'dish': closeSheet(); openDetail('dish', d.id, $('img', el)); break;
     case 'eatToday': { const r = dishById(d.id); const m = meal(r.slot); closeDetail(); setTimeout(() => { applySwap(m, d.id, 'oggi'); showPart('dieta'); toast(`${m.label} di oggi: ${r.name}`); }, 250); break; }
     case 'create': reopen(() => sheetCreate()); break;
-    case 'editDish': sheetCreate(d.id); break;
     case 'crAdd': {
       const name = $('#cr-f').value.trim(); const g = Number($('#cr-g').value.replace(',', '.'));
       if (!name) { $('#cr-f').focus(); break; } if (!g) { $('#cr-g').focus(); toast('Quanti grammi?'); break; }
@@ -2080,7 +2035,6 @@ document.addEventListener('click', (e) => {
     }
     case 'tmet': if (TM === el.dataset.v) break; TM = el.dataset.v; renderTrend(); break;
     case 'water': { const b = water; water = Math.max(0, Math.min(WATER_GOAL + 4, water + Number(d.d))); if (water !== b) { W8.slosh = Math.min(1.6, W8.slosh + 1); if (water > b) bubbles(); save('livness-acqua', water); } syncWater(); break; }
-    case 'soon': closeSheet(); toast('Questa parte arriva più avanti'); break;
     default:
   }
 });

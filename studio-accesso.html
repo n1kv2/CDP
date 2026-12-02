@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021425">
+<link rel="stylesheet" href="ds.css?v=2612021432">
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -61,16 +61,7 @@ html, body { height: 100%; overflow: hidden; }
 .cta .link { align-self: center; margin-top: 0; }
 .foot { margin-top: 18px; text-align: center; font-size: 15px; color: var(--tx2); }
 .foot .link { margin: 0 0 0 6px; vertical-align: middle; }
-/* il benvenuto: il marchio, poche parole, tre cose che fa lo Studio */
-.sp-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--g); font: 600 17px/1 var(--f-body); letter-spacing: .01em; }
-.sp-brand svg { width: 30px; height: 33px; }
-.sp-h { margin-top: auto; padding-top: 40px; }
-.sp-h .h1 { font-size: 46px; }
-.feats { display: flex; flex-direction: column; gap: 8px; margin-top: 26px; }
-.feat { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: color-mix(in srgb, var(--s1) 82%, transparent); }
-.feat .pi { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
-.feat b { display: block; font-size: 16px; font-weight: 600; }
-.feat small { font-size: 13.5px; color: var(--tx2); }
+
 /* campi */
 .form { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
 .f { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 11px 16px 12px; background: var(--s1); transition: background .3s; }
@@ -145,8 +136,8 @@ html, body { height: 100%; overflow: hidden; }
 .seg-w.full { width: 100%; margin-top: 22px; }
 /* gli spazi, sempre gli stessi: 8 tra cose uguali (campi, scelte, tasti), 16 per le note, 24 tra i gruppi */
 .form, .cta, .picks { gap: 8px; }
-.form, .cta, .picks, .feats, .grp, .done-c { margin-top: 24px; }
-.feats, .done-c { gap: 8px; }
+.form, .cta, .picks, .grp, .done-c { margin-top: 24px; }
+.done-c { gap: 8px; }
 .hint { margin: 16px 0 0; }
 .foot { margin: 16px 0 0; }
 .twins { margin-top: 12px; }
@@ -154,7 +145,7 @@ html, body { height: 100%; overflow: hidden; }
 .grp-t { margin-bottom: 8px; }
 .tag-in { margin-top: 0; }
 .tag-st { margin: 8px 4px 0; }
-.sp-h { padding-top: 32px; }
+
 /* i «link» sono tasti come gli altri: sotto il testo, larghi quanto la pagina; due affiancati si dividono la riga */
 .foot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .foot .link { margin: 0; }
@@ -273,7 +264,7 @@ html, body { height: 100%; overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021425"></script>
+<script src="ds.js?v=2612021432"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -281,7 +272,6 @@ html, body { height: 100%; overflow: hidden; }
 // Studio). Con Supabase: Auth (email + codice) e le tabelle pro_accounts e pro_profiles.
 // =============================================================================
 const KEY = STUDIO_KEY;
-const DEMO_MAIL = 'giulia@studiorossi.it';
 const A = { email: '', ruolo: null, nome: '', cognome: '', tag: '', titolo: null, num: '', spec: [], extra: [], altro: false, dove: ['Studio'], citta: '', piano: 'pro', ciclo: 'mese' };
 const STEP_OF = { ruolo: 1, nome: 2, titolo: 3, lavoro: 4, piano: 5 };
 const RUOLI = [
@@ -414,12 +404,10 @@ function makeStudio() {
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
   switch (d.act) {
-    case 'to': go(d.to); break;
     case 'back': back(); break;
     case 'quick': { const s0 = load(); if (s0?.acc) { s0.acc.out = false; localStorage.setItem(KEY, JSON.stringify(s0)); location.href = 'studio.html'; } else location.href = 'studio.html?demo'; break; }
     case 'next': if (!el.disabled) go(d.to); break;
     case 'login': location.href = 'accesso.html?passo=entra'; break;
-    case 'demo': try { if (!load()?.acc) localStorage.removeItem(KEY); } catch {} location.href = 'studio.html?demo'; break;
     case 'eye': { const i = el.parentElement.querySelector('input'); const on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.innerHTML = ic(on ? 'eye' : 'lock', 20, 2); el.setAttribute('aria-label', on ? 'Nascondi la password' : 'Mostra la password'); break; }
     case 'consent': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
     case 'resend': toast(`Codice rimandato a ${A.email}`); break;

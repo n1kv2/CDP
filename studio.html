@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021425">
+<link rel="stylesheet" href="ds.css?v=2612021432">
 <!-- senza un account dello Studio si passa dall'ingresso dei professionisti (con ?demo si entra nello studio d'esempio) -->
 <script>(function () { try { var s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); if ((!s || !s.acc || s.acc.out) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -69,7 +69,7 @@
 .dm.free.on .dm-plate { border-color: var(--g); color: var(--g); }
 .dm.free .dm-l { color: var(--tx2); }
 .dm.free.on .dm-t, .dm.free.on .dm-l { color: var(--g); }
-.vnone { margin: 0 4px 16px; font-size: 15px; color: var(--tx2); }
+
 /* la card della visita: il nome grande come il piatto */
 .nv .meal-name { margin: 16px 0 4px; }
 .nv .nv-s { display: block; margin: 0 0 24px; font-size: 15px; font-weight: 500; opacity: .7; }
@@ -231,13 +231,12 @@
 .mrow .st { font-size: 12.5px; font-weight: 600; color: var(--tx2); }
 .mrow .st.ok { color: var(--g); } .mrow .st.no { color: var(--c-pomeriggio); }
 .mrow .ib { margin: -4px -4px -4px 0; background: var(--s2); }
-.mval { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
-.mval b { font-size: 16px; font-weight: 600; } .mval small { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--tx2); }
+
 .note { padding: 12px 12px 12px 16px; background: var(--s2); font-size: 15px; line-height: 1.45; display: flex; gap: 10px; align-items: flex-start; }
 .note span { flex: 1; padding-top: 2px; } .note small { display: block; margin-top: 4px; color: var(--tx3); font-size: 12px; }
 .notes { display: flex; flex-direction: column; gap: 8px; }
 .nt-f { display: flex; flex-direction: column; gap: 12px; }
-.blk-sp { height: 12px; }
+
 textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none; font: 400 16px/1.4 var(--f-body); }
 .block .input, .mr-sec .input { background: var(--s2); }
 .block .input:focus, .mr-sec .input:focus { background: var(--field-on); }
@@ -248,7 +247,7 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 .tab .tdot { position: absolute; top: 9px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 2px var(--glass); }
 .tab .tdot[hidden] { display: none; }
 .qlist { display: flex; flex-direction: column; gap: 8px; }
-.bub-sys { align-self: center; max-width: 86%; margin: 6px 0; padding: 8px 14px; border-radius: 16px; background: var(--s1); font-size: 13px; color: var(--tx2); text-align: center; }
+
 .set-out { margin-top: 4px; }
 .qa-p { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--s2); }
 .qa-p > b { font: 400 18px/1.2 var(--f-title); font-variation-settings: var(--f-title-var); }
@@ -349,16 +348,11 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 .mn-rg { position: relative; width: 64px; height: 64px; display: grid; place-items: center; }
 .mn-rg svg { position: absolute; inset: 0; transform: rotate(-90deg); } .mn-rg .t { fill: none; stroke: var(--s3); stroke-width: 6; } .mn-rg .p { fill: none; stroke-width: 6; stroke-linecap: round; }
 .mn-rg b { position: relative; font: 400 21px/1 var(--f-title); font-variation-settings: var(--f-title-var); } .mn-rg b em { font: 600 10px var(--f-body); font-style: normal; color: var(--tx2); }
-.mn-w { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: 110px; padding: 0 4px; }
-.mn-w span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.mn-w i { width: 100%; max-width: 38px; border-radius: 10px; background: var(--s3); transition: height .8s var(--spring); }
-.mn-w span.cur i { background: var(--g); } .mn-w b { font-size: 13px; font-weight: 700; color: var(--tx2); min-height: 16px; } .mn-w span.cur b { color: var(--g); }
-.mn-w small { font-size: 11.5px; font-weight: 600; color: var(--tx3); } .mn-w span.cur small { color: var(--tx); }
+
 .mn-best { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 12px 14px; background: color-mix(in srgb, var(--sc-2) 20%, var(--s2)); color: var(--tx); text-align: left; }
 .mn-cup { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--sc-2); color: #12130f; }
 .mn-best .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .mn-best small { font-size: 12px; color: var(--tx2); } .mn-best b { font-size: 15.5px; font-weight: 600; }
 .mn-best > svg { color: var(--tx3); }
-.mn-req { display: inline-flex; align-items: center; gap: 6px; height: 34px; margin-top: 10px; padding: 0 14px; background: var(--g-soft); color: var(--g); font-size: 13.5px; font-weight: 600; }
 
 .bd-top .bd-0 { background: none; box-shadow: inset 0 0 0 1px var(--hair); } .bd-top .bd-0 b, .bd-top .bd-0 small, .bd-top .bd-0 b em { color: var(--tx3); }
 .nt-go[hidden], .ph-go[hidden] { display: none !important; }
@@ -429,7 +423,7 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021425"></script>
+<script src="ds.js?v=2612021432"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -593,7 +587,6 @@ const STEPS = () => [
   ['ore', 'Scegli giorni e orari', 'Le visite si fissano lì dentro', Boolean(S.pro.orariOk || S.acc.demo), 'eOrari'],
   ['code', 'Manda il codice ai clienti', 'Lo scrivono nella loro app: siete collegati', Boolean(S.pro.codeSent || S.clients.length), 'code'],
 ];
-const stepsLeft = () => STEPS().filter((s) => !s[3]).length;
 function visitRow(v) {
   const x = v.cl && cl(v.cl);
   return `<button type="button" class="vis tap tap-soft ${v.done ? 'done' : ''}" data-r="16" data-act="visOpen" data-id="${v.id}" style="--c:${x ? C(x.c) : 'var(--tx3)'}"><span class="t"><b>${ht(v.h)}</b><small>${v.ty === 'Prima visita' ? `${S.pro.prima} min` : v.ty === 'Impegno' ? '' : `${S.pro.durata} min`}</small></span><span class="ln"></span><span class="grow"><b>${esc(x ? x.n : v.own)}</b><small>${v.ty}${v.wh ? ` · ${v.wh}` : ''}</small></span>${v.done ? `<span class="ok">${ic('check', 13, 2.6)}</span>` : ic('chevR', 16, 2.2)}</button>`;
@@ -1393,7 +1386,6 @@ document.addEventListener('click', (e) => {
           ${seg[0] ? `<div class="mn-best" data-r="20"><span class="mn-cup">${ic('trophy', 20, 2)}</span><span class="grow"><small>Il più costante del mese</small><b>${esc(seg[0].n)} · ${avg(seg[0].adh)}%</b></span></div>` : ''}
           ${hi.length ? pbox('Lo seguono bene', `<div class="mn-pl">${hi.map(row).join('')}</div>`, `${hi.length}`) : ''}
           ${lo.length ? pbox('Da sentire', `<div class="mn-pl">${lo.map((y) => row(y, 1)).join('')}</div>`, `${lo.length}`) : ''}` }); break; }
-    case 'cfGo': ui.cf = d.v; showPart('clienti'); break;
     case 'ad': ui.adk = d.k; { const blkEl = $('#hw-agenda'); const tmp = document.createElement('div'); tmp.innerHTML = hwBody('agenda'); const nb = tmp.firstElementChild; blkEl.replaceWith(nb); sqScan(nb); } break;
     case 'toP2': $('#p-w').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); break;
     case 'vSel': selVisit(d.id); break;
@@ -1478,7 +1470,6 @@ document.addEventListener('click', (e) => {
     // la dieta, le schede, le misure, le note
     case 'mealEdit': { const i = Number(d.i); const [s] = x.meals[i]; openSheet({ title: `Cambia ${SLOT[s][0].toLowerCase()}`, sub: `Per ${esc(first(x))}: lo vede subito nella sua dieta`, body: `<div class="opts">${DISHES[s].map((n) => `<button type="button" class="opt tap tap-soft ${x.meals[i][1] === n ? 'on' : ''}" data-r="20" data-act="mealPick" data-i="${i}" data-id="${x.id}" data-n="${esc(n)}"><span class="grow"><b>${esc(n)}</b></span><span class="radio"></span></button>`).join('')}</div>` }); break; }
     case 'mealPick': { const i = Number(d.i); x.meals[i][1] = d.n; say(x.id, `Ti ho cambiato ${SLOT[x.meals[i][0]][0].toLowerCase()}: ${d.n}.`); saveS(); closeSheet(); reCl(); toast('Piatto cambiato: gli è arrivato in chat'); break; }
-    case 'dietSend': say(x.id, 'Ti ho mandato la dieta aggiornata: la trovi nella tua app.'); saveS(); toast(`Dieta mandata a ${first(x)}`); break;
     case 'schedaSend': openSheet({ title: 'Manda una scheda', sub: `A ${esc(x.n)}`, body: `<div class="opts">${SCHEDE.map((n) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="schedaPick" data-id="${x.id}" data-n="${esc(n)}"><span class="ico">${ic('dumbbell', 20)}</span><span class="grow"><b>${esc(n)}</b></span>${ic('send', 18, 2)}</button>`).join('')}</div>` }); break;
     case 'schedaPick': say(x.id, `Ti ho mandato una scheda nuova: ${d.n}.`); saveS(); closeSheet(); toast(`${d.n}: mandata a ${first(x)}`); break;
     case 'misura': openSheet({ title: 'Le misure di oggi', sub: `${esc(x.n)} · scrivi solo quelle che hai preso`,

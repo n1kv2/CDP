@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021425">
+<link rel="stylesheet" href="ds.css?v=2612021432">
 <style>
 /* la giornata di chi ha appena iniziato: i posti vuoti, e la card che invita a costruirla */
 .day-empty { position: relative; flex: 0 0 calc(100% - 76px); height: 92px; margin: 0 38px; }
@@ -167,7 +167,7 @@ html.rpop-on { overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021425"></script>
+<script src="ds.js?v=2612021432"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -1000,7 +1000,6 @@ document.addEventListener('click', (e) => {
     case 'skip': { closePeek(); const m = peekMeal || shownMeal(); setStatus(m, 'skipped', `${isWk(m) ? 'Allenamento' : m.label} segnato come saltato`); break; }
     case 'unskip': { closePeek(); const m = peekMeal || shownMeal(); if (m.status === 'done') { try { const L = JSON.parse(localStorage.getItem('livness-fatti-home') || '[]').filter((h) => h.slot !== m.slot); localStorage.setItem('livness-fatti-home', JSON.stringify(L)); } catch {} } setStatus(m, null, ''); break; }
     case 'delMeal': { closePeek(); const m = peekMeal; setTimeout(() => (isWk(m) ? removeWorkout(m) : removeMeal(m)), 180); break; }
-    case 'which': sheetWhich(); break;
     case 'topAdd': sheetAdd(); break;
     case 'goDieta': location.href = `dieta.html${location.search}`; break;
     case 'goAllena': location.href = `allenamento.html${location.search}#nuova`; break;
@@ -1024,7 +1023,6 @@ document.addEventListener('click', (e) => {
     case 'chg': { closePeek(); const it = peekMeal; setTimeout(() => sheetChange(it), 200); break; }
     case 'chgDish': { const it = curWk() ? null : shownMeal(); const m2 = peekMeal && !isWk(peekMeal) ? peekMeal : it; m2.dish = d.n; closeSheet(); S.sel = m2.slot; renderMeal(0); syncDay(); toast(`${m2.label}: ${d.n}`); break; }
     case 'chgWk': { const w = peekMeal && isWk(peekMeal) ? peekMeal : curWk(); const sc = SCHEDE.find((y) => y.id === d.id); const slot = w.slot; changeWorkout(w, sc.id); closeSheet(); S.sel = slot; renderDay(); renderMeal(0); syncDay(false); toast(`Allenamento: ${sc.name}`); break; }
-    case 'openMeal': toast(`Qui si apre ${shownMeal().label.toLowerCase()}: arriva dopo la Home`); break;
     case 'water': {
       const before = S.water;
       S.water = Math.max(0, Math.min(S.waterGoal + 4, S.water + Number(d.d)));
@@ -1067,7 +1065,6 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'whichOpt': $$('[data-act="whichOpt"]').forEach((o) => { const on = o === el; o.classList.toggle('on', on); o.setAttribute('aria-pressed', String(on)); }); break;
-    case 'soon': closeSheet(); toast('Questa parte arriva dopo la Home'); break;
     case 'editW': if (page !== 2) goPage(2); setWEdit(true); break;
     case 'wDone': setWEdit(false); break;
     case 'wAdd': sheetWAdd(); break;

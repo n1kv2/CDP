@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021425">
+<link rel="stylesheet" href="ds.css?v=2612021432">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -67,7 +67,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021425"></script>
+<script src="ds.js?v=2612021432"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -544,7 +544,6 @@ function showMreel(acts) {
   setTopActions(acts, false);
   if (!reduce) [...$('.mr', el).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 50, easing: SPRING_SOFT, fill: 'backwards' }));
 }
-function closeSettings() { if (!$('#mreel').classList.contains('on')) return false; navDrop((f) => f === closeSettingsV); return closeSettingsV(); }
 function closeSettingsV() { const el = $('#mreel'); if (!el.classList.contains('on')) return false; el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); setTopActions(TOP[part](), false); renderProfilo(); return true; }
 // il tuo profilo come lo vedono gli altri (senza codice)
 function openPublic() {
@@ -642,14 +641,6 @@ function lineChart(id, pts, unit, goal = null, c = null) {
     <table class="sr"><caption>Misura per misura</caption>${pts.map((x) => `<tr><td>${dLabel(x.d)}</td><td>${fmtN(x.v)} ${unit}</td></tr>`).join('')}</table></div>`;
 }
 const series = (k) => MIS.filter((x) => x[k] != null).map((x) => ({ d: x.d, v: x[k] }));
-// il figurino: una sagoma di fronte con le fasce dove si misura; a lato i valori; tocchi una fascia e sotto c'è il suo grafico
-const SIL = {
-  torso: 'M70,70 C82,64 118,64 130,70 C140,74 142,86 140,100 C138,120 133,140 131,158 C133,172 137,186 137,200 C137,212 133,222 127,230 L73,230 C67,222 63,212 63,200 C63,186 67,172 69,158 C67,140 62,120 60,100 C58,86 60,74 70,70 Z',
-  arm: 'M66,72 C54,76 48,90 46,106 C44,126 42,148 40,170 C38,188 37,204 39,216 C41,224 50,224 52,216 C54,202 56,186 58,168 C60,150 62,132 64,116 Z',
-  leg: 'M73,226 L101,226 L101,236 C100,262 98,300 96,338 C95,358 94,376 94,386 C94,394 80,394 79,386 C77,368 75,348 73,328 C70,296 66,264 66,240 C66,232 69,226 73,226 Z',
-};
-// fascia: [zona del corpo, y inizio, y fine, lato dell'etichetta, x del bordo del corpo]
-const BANDS = { petto: ['torso', 90, 112, 'l', 60], braccio: ['arms', 100, 122, 'r', 154], vita: ['torso', 146, 166, 'l', 66], fianchi: ['torso', 188, 208, 'r', 137], coscia: ['legs', 244, 266, 'l', 67] };
 // le zone sulla sagoma: [parte del corpo, y inizio, y fine]
 const BZ = { petto: ['torso', 62, 80], braccio: ['arms', 70, 92], vita: ['torso', 100, 116], fianchi: ['torso', 126, 144], coscia: ['legs', 160, 184] };
 const BZ_SH = {
@@ -1002,7 +993,6 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
   switch (d.act) {
     case 'part': showPart(d.v); break;
-    case 'soon': closeSheet(); toast('Questa parte arriva più avanti'); break;
     case 'back': navBack(() => { if (!closeChatV()) closeSettingsV(); }); break;
     case 'points': openPoints(); break;
     case 'rules': openRules(); break;
@@ -1048,12 +1038,9 @@ document.addEventListener('click', (e) => {
     case 'chRead': { const c = CH[d.n]; if (!c) break; c.unread = c.unread ? 0 : 1; saveCH(); renderChat(); break; }
     case 'close': closeSheet(); break;
     case 'copyCode': navigator.clipboard?.writeText(ME.code).then(() => toast('Codice copiato: dallo a chi ti segue'), () => toast(ME.code)); break;
-    case 'shareCode': { const text = `Il mio codice LIVnESS: ${ME.code}`; (navigator.share ? navigator.share({ text }) : navigator.clipboard.writeText(text).then(() => toast('Copiato'))).catch(() => {}); break; }
     case 'theme0': sheetTheme(); break;
     case 'logout': closeSheet(); setTimeout(() => openSheet({ title: 'Vuoi uscire?', sub: 'I tuoi dati restano salvati: rientri quando vuoi.', body: `<button type="button" class="btn danger block tap" data-r="20" data-act="logoutGo">Esci</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Resto</button>` }), 220); break;
     case 'logoutGo': try { localStorage.setItem('livness-account', JSON.stringify({ ...ACC, fuori: true })); sessionStorage.clear(); } catch {} location.href = `accesso.html${location.search.replace(/[?&]demo\b/, '')}`; break;
-    case 'editName': openSheet({ title: 'Il tuo nome', body: `${pbox('Come ti chiamiamo', `<input class="input" id="me-name" maxlength="30" value="${esc(ME.name)}" autocomplete="off" aria-label="Il tuo nome">`)}<button type="button" class="btn green block tap" data-r="20" data-act="nameSave">${ic('check', 18, 2.4)}Salva</button>` }); setTimeout(() => $('#me-name')?.focus(), 350); break;
-    case 'nameSave': { const v = $('#me-name').value.trim(); if (!v) { toast('Scrivi un nome'); break; } ME.name = v; saveMe(); closeSheet(); renderProfilo(); toast('Salvato'); break; }
     case 'pbar': $$('.pb', el.parentElement).forEach((b) => b.classList.toggle('sel', b === el)); break;
     case 'bodySel': { BSEL = d.k; const sec = $('#mis-sec'); if (sec) { keepSegs(sec, () => { sec.innerHTML = misInner(); }); sqScan(sec); { const ms2 = series(BSEL); if (ms2.length > 1) chartHover('ch-mis', ms2); } if (el.closest('.dbars')) sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } const m = $('.msel'); if (m && !reduce) m.animate([{ opacity: 0.4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }); break; }
     case 'invite': openSheet({ title: 'Collega un professionista', sub: 'Dagli il tuo codice: ti trova con questo', body: `<button type="button" class="opt tap tap-soft" data-r="20" data-act="copyCode"><span class="ico">${ic('copy', 20)}</span><span class="grow"><b class="num">${ME.code}</b><small>Tocca per copiarlo</small></span></button>` }); break;
@@ -1124,13 +1111,11 @@ document.addEventListener('click', (e) => {
       if (k === 'peso' || k === 'massa') { ME.goal = OW.target; if (!series('peso').length || Math.abs(series('peso').at(-1).v - OW.now) > 0.05) { MIS.push({ d: calToday(), peso: OW.now }); saveMis(); } }
       if (k === 'vita' && (!series('vita').length || series('vita').at(-1).v !== OW.now)) { MIS.push({ d: calToday(), vita: OW.now }); saveMis(); }
       if (OW.alt && ACC) accSave({ alt: OW.alt }); saveMe(); OW = null; closeSheet(); renderPercorso(); toast('Obiettivo impostato: buon viaggio'); break; }
-    case 'obiEditOld': sheetObi(); break;
     case 'obiK': sheetObi(d.k); break;
     case 'obiSave': { const t = Number(String($('#ob-t').value).replace(',', '.')); if (!(t > 0)) { toast('Scrivi il traguardo'); break; } const k = ui_obiK || 'peso';
       const start = k === 'costanza' ? 0 : obiNow({ k, start: t }); if (k !== 'costanza' && Math.abs(start - t) < 0.1) { toast('Il traguardo è dove sei già: scegline un altro'); break; }
       ME.obi = { k, target: t, start, d0: calToday(), by: $('#ob-by').value || '' }; if (k === 'peso' || k === 'massa') ME.goal = t; saveMe(); closeSheet(); renderPercorso(); toast('Obiettivo salvato'); break; }
     case 'obiDel': ME.obi = null; ME.goal = null; saveMe(); closeSheet(); renderPercorso(); toast('Obiettivo tolto'); break;
-    case 'obiOk': { const sg = obiSuggest(); const start = sg.k === 'costanza' ? 0 : obiNow({ k: sg.k, start: sg.target }); ME.obi = { k: sg.k, target: sg.target, start, d0: calToday(), by: '', auto: true }; if (sg.k !== 'costanza') ME.goal = sg.target; saveMe(); renderPercorso(); toast('Obiettivo fissato: buon viaggio'); break; }
     case 'misSave': {
       const v = Object.fromEntries($$('[data-m]').map((i) => [i.dataset.m, Number(i.value.replace(',', '.')) || null]).filter(([, x]) => x));
       if (!Object.keys(v).length) { toast('Scrivi almeno una misura'); break; }
