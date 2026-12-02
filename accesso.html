@@ -203,7 +203,8 @@ body { background: var(--bg); }
 .pick b { font-size: 16.5px; font-weight: 600; }
 .pick small { font-size: 13.5px; color: var(--tx2); }
 .pick .radio { width: 24px; height: 24px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--s3); transition: box-shadow .45s var(--spring); }
-.pick.on { background: var(--s2); }
+.pick { --sq-stroke: transparent; --sq-sw: 2px; }
+.pick.on { background: var(--g-soft); --sq-stroke: var(--g); } /* il contorno segue la forma smussata (data-stroke), anche negli angoli */
 .pick.on .pi { transform: scale(1.08); }
 .pick.on .radio { box-shadow: inset 0 0 0 7px var(--g); }
 .pick .ord { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--s3); font-size: 14px; font-weight: 700; color: transparent; transition: background .3s, box-shadow .3s, color .3s; }
@@ -254,6 +255,8 @@ body { background: var(--bg); }
 .t-top { height: 50px; display: flex; align-items: center; justify-content: space-between; }
 .t-brand { display: inline-flex; align-items: center; gap: 10px; font: 600 17px/1 var(--f-body); letter-spacing: .01em; }
 .t-logo { width: 24px; height: 27px; color: var(--g); } .t-logo svg { width: 100%; height: 100%; display: block; }
+/* «Entra subito» sta in alto a destra: nella prima schermata «Salta» si sposta un po' a sinistra */
+.t-top .t-skip { margin-right: 118px; }
 .t-skip { padding: 10px 4px; font-size: 15px; font-weight: 600; color: var(--tx2); transition: opacity .3s; }
 .tour.last .t-skip { opacity: 0; pointer-events: none; }
 .t-bars { display: flex; gap: 6px; margin: 6px 0 4px; }
@@ -417,6 +420,10 @@ body { background: var(--bg); }
 .aur { display: none; }
 .foot-l { align-self: center; margin-top: 20px; }
 .t-end .link, .t-go .link { align-self: center; }
+
+/* SOLO NEL PROTOTIPO: «Entra subito» in alto a destra, per non rifare la registrazione ogni volta (nel progetto React va tolto) */
+.quick { margin-left: auto; height: 40px; padding: 0 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; background: var(--g-soft); color: var(--g); font-size: 13.5px; font-weight: 700; pointer-events: auto; }
+.acc-top .asteps { margin-right: 0; }
 </style>
 </head>
 <body>
@@ -427,6 +434,7 @@ body { background: var(--bg); }
   <div class="acc-top">
     <button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button>
     <div class="asteps" id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button type="button" class="quick tap" data-act="quick">Entra subito</button>
   </div>
 
   <!-- 1 · Benvenuto: cosa ti dà LIVnESS, in quattro schermate animate (Avanti per andare oltre) -->
@@ -935,7 +943,7 @@ const RUL = {
 };
 
 // le scelte grandi: obiettivo e ritmo
-$('#p-obi').innerHTML = OBI.map((o) => `<button type="button" class="pick tap" data-r="22" data-act="obi" data-v="${o.k}" style="--c:${o.c}" aria-pressed="false"><span class="pi">${ic(o.i, 22, 2)}</span><span class="grow"><b>${o.l}</b><small>${o.s}</small></span><span class="ord" aria-hidden="true"></span></button>`).join('');
+$('#p-obi').innerHTML = OBI.map((o) => `<button type="button" data-stroke class="pick tap" data-r="22" data-act="obi" data-v="${o.k}" style="--c:${o.c}" aria-pressed="false"><span class="pi">${ic(o.i, 22, 2)}</span><span class="grow"><b>${o.l}</b><small>${o.s}</small></span><span class="ord" aria-hidden="true"></span></button>`).join('');
 // fino a tre obiettivi: il numero dice l'ordine (1 = il primo). Toccandone uno scelto lo togli
 A.obis = [];
 function obiSync(el) {
@@ -944,7 +952,7 @@ function obiSync(el) {
   if (el && !reduce) $('.pi', el).animate([{ transform: 'scale(.82)' }, { transform: 'scale(1.08)' }], { duration: 650, easing: SPRING });
   navigator.vibrate?.(6);
 }
-$('#p-rit').innerHTML = RIT.map((o) => `<button type="button" class="pick tap" data-r="22" data-act="rit" data-v="${o.k}" style="--c:var(--g)" aria-pressed="false"><span class="pi"><span class="ritb">${[1, 2, 3, 4].map((k) => `<i class="${k <= o.n ? 'on' : ''}"></i>`).join('')}</span></span><span class="grow"><b>${o.l}</b><small>${o.s}</small></span><span class="radio"></span></button>`).join('');
+$('#p-rit').innerHTML = RIT.map((o) => `<button type="button" data-stroke class="pick tap" data-r="22" data-act="rit" data-v="${o.k}" style="--c:var(--g)" aria-pressed="false"><span class="pi"><span class="ritb">${[1, 2, 3, 4].map((k) => `<i class="${k <= o.n ? 'on' : ''}"></i>`).join('')}</span></span><span class="grow"><b>${o.l}</b><small>${o.s}</small></span><span class="radio"></span></button>`).join('');
 function pick(list, el) { $$('.pick', list).forEach((p) => { const on = p === el; p.classList.toggle('on', on); p.setAttribute('aria-pressed', String(on)); }); if (!reduce) $('.pi', el).animate([{ transform: 'scale(.82)' }, { transform: 'scale(1.08)' }], { duration: 650, easing: SPRING }); navigator.vibrate?.(6); }
 
 // =============================================================================
@@ -1008,6 +1016,7 @@ document.addEventListener('click', (e) => {
     case 'tNext': tourGo(tourK + 1); break;
     case 'tSkip': tourGo(99); break;
     case 'back': back(); break;
+    case 'quick': { const old = account(); enterApp(old ? { ...old, fuori: false } : demoAccount(), el); break; }
     case 'next': go(d.to); break;
     case 'tagPick': $('#in-tag').value = d.v; tagCheck(); break;
     case 'eye': { const inp = $('input', el.closest('.f')); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.innerHTML = ic(show ? 'eye' : 'eye', 20, 1.9); el.style.color = show ? 'var(--g)' : ''; el.setAttribute('aria-label', show ? 'Nascondi la password' : 'Mostra la password'); break; }

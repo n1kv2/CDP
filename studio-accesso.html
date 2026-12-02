@@ -111,7 +111,8 @@ html, body { height: 100%; overflow: hidden; }
 .pick b { font-size: 16.5px; font-weight: 600; }
 .pick small { font-size: 13.5px; color: var(--tx2); line-height: 1.35; }
 .pick .radio { box-shadow: inset 0 0 0 2px var(--s3); }
-.pick.on { background: var(--s2); }
+.pick { --sq-stroke: transparent; --sq-sw: 2px; }
+.pick.on { background: var(--g-soft); --sq-stroke: var(--g); } /* il contorno segue la forma smussata (data-stroke), anche negli angoli */
 .pick.on .radio { box-shadow: inset 0 0 0 1.5px var(--g); }
 .pick.on .radio::after { transform: scale(1); }
 .pick .pr { flex: none; text-align: right; }
@@ -161,13 +162,17 @@ html, body { height: 100%; overflow: hidden; }
 .cta .link { align-self: stretch; }
 .aur { display: none; }
 .foot-l { align-self: center; margin-top: 20px; }
+
+/* SOLO NEL PROTOTIPO: «Entra subito» in alto a destra, per non rifare la registrazione ogni volta (nel progetto React va tolto) */
+.quick { margin-left: auto; height: 40px; padding: 0 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; background: var(--g-soft); color: var(--g); font-size: 13.5px; font-weight: 700; pointer-events: auto; }
+.acc-top .asteps { margin-right: 0; }
 </style>
 </head>
 <body>
 
 <div class="acc" id="acc" data-s="crea">
   <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="acc-top"><button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button><span class="asteps" id="steps"><i></i><i></i><i></i><i></i><i></i></span></div>
+  <div class="acc-top"><button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button><span class="asteps" id="steps"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="quick tap" data-act="quick">Entra subito</button></div>
 
   <!-- 1 · L'account -->
   <section class="scr on" data-s="crea" aria-label="Crea l'account">
@@ -337,7 +342,7 @@ $('#otp-in').addEventListener('input', () => { const v = otpDraw(); if (v.length
 
 // ---- che lavoro fai ------------------------------------------------------------------------
 function drawRuolo() {
-  $('#p-ruolo').innerHTML = RUOLI.map((r) => `<button type="button" class="pick tap ${A.ruolo === r.k ? 'on' : ''}" data-r="20" data-act="ruolo" data-v="${r.k}" style="--c:${r.c}" aria-pressed="${A.ruolo === r.k}"><span class="pi">${ic(r.i, 22, 2)}</span><span class="grow"><b>${r.k}</b><small>${r.s}</small></span><span class="radio"></span></button>`).join('');
+  $('#p-ruolo').innerHTML = RUOLI.map((r) => `<button type="button" data-stroke class="pick tap ${A.ruolo === r.k ? 'on' : ''}" data-r="20" data-act="ruolo" data-v="${r.k}" style="--c:${r.c}" aria-pressed="${A.ruolo === r.k}"><span class="pi">${ic(r.i, 22, 2)}</span><span class="grow"><b>${r.k}</b><small>${r.s}</small></span><span class="radio"></span></button>`).join('');
   $('#go-ruolo').disabled = !A.ruolo; sqScan($('#p-ruolo'));
 }
 // ---- nome e Livtag -----------------------------------------------------------------------------
@@ -381,7 +386,7 @@ function drawPiano() {
   const y = A.ciclo === 'anno';
   if (!$('#ciclo-w .seg')) { $('#ciclo-w').innerHTML = segHTML('ciclo', ['Al mese', "All'anno · 2 mesi gratis"], y ? "All'anno · 2 mesi gratis" : 'Al mese'); requestAnimationFrame(() => segsIn($('#ciclo-w'))); }
   $('#p-piano').innerHTML = PIANI.map((p) => { const pr = y ? p.y : p.m;
-    return `<button type="button" class="pick tap ${A.piano === p.k ? 'on' : ''}" data-r="20" data-act="piano" data-v="${p.k}" aria-pressed="${A.piano === p.k}"><span class="radio"></span><span class="grow"><span class="pk-t"><b>${p.t}</b>${p.top ? '<span class="top-b">IL PIÙ SCELTO</span>' : ''}</span><small>${p.s}</small></span><span class="pr"><b class="num">${pr ? `${pr} €` : 'Gratis'}</b><small>${pr ? (y ? "all'anno" : 'al mese') : ''}</small></span></button>`; }).join('');
+    return `<button type="button" data-stroke class="pick tap ${A.piano === p.k ? 'on' : ''}" data-r="20" data-act="piano" data-v="${p.k}" aria-pressed="${A.piano === p.k}"><span class="radio"></span><span class="grow"><span class="pk-t"><b>${p.t}</b>${p.top ? '<span class="top-b">IL PIÙ SCELTO</span>' : ''}</span><small>${p.s}</small></span><span class="pr"><b class="num">${pr ? `${pr} €` : 'Gratis'}</b><small>${pr ? (y ? "all'anno" : 'al mese') : ''}</small></span></button>`; }).join('');
   sqScan($('#p-piano'));
   const P = PIANI.find((p) => p.k === A.piano); $('#go-piano').textContent = P.m ? `Prova ${P.t} gratis 14 giorni` : 'Inizia con Base';
 }
@@ -411,6 +416,7 @@ document.addEventListener('click', (e) => {
   switch (d.act) {
     case 'to': go(d.to); break;
     case 'back': back(); break;
+    case 'quick': { const s0 = load(); if (s0?.acc) { s0.acc.out = false; localStorage.setItem(KEY, JSON.stringify(s0)); location.href = 'studio.html'; } else location.href = 'studio.html?demo'; break; }
     case 'next': if (!el.disabled) go(d.to); break;
     case 'login': location.href = 'accesso.html?passo=entra'; break;
     case 'demo': try { if (!load()?.acc) localStorage.removeItem(KEY); } catch {} location.href = 'studio.html?demo'; break;
