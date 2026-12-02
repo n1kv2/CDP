@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612020916">
+<link rel="stylesheet" href="ds.css?v=2612020929">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -56,10 +56,10 @@
 
 <nav class="tabbar" data-r="26" id="tabbar" aria-label="Sezioni">
   <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
-  <button type="button" class="tab tap" data-tab="home"><span data-ic="home"></span>Home</button>
-  <button type="button" class="tab tap" data-tab="dieta"><span data-ic="leaf"></span>Dieta</button>
-  <button type="button" class="tab tap" data-tab="allenamento"><span data-ic="pulse"></span>Allenamento</button>
-  <button type="button" class="tab on tap" data-tab="profilo" aria-current="page"><span data-ic="user"></span>Profilo</button>
+  <button type="button" class="tab tap" data-tab="home"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</button>
+  <button type="button" class="tab tap" data-tab="dieta"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</button>
+  <button type="button" class="tab tap" data-tab="allenamento"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</button>
+  <button type="button" class="tab on tap" data-tab="profilo" aria-current="page"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</button>
 </nav>
 
 <div class="peek-scrim" id="peek-scrim"></div>
@@ -68,7 +68,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612020916"></script>
+<script src="ds.js?v=2612020929"></script>
 <script>
 'use strict';
 // =============================================================================

@@ -206,8 +206,10 @@ function sqScan(root = document) { $$('[data-r]', root).forEach((el) => { if (!e
 // Movimento
 // =============================================================================
 // indicatore «liquido»: si allunga verso la meta, si stringe, si assesta con una molla
+// la posizione esatta (anche i mezzi pixel) di una voce dentro il suo contenitore: così il CSS e lo script coincidono
+const exactBox = (t) => { const par = t.offsetParent; if (!par) return { x: t.offsetLeft, w: t.offsetWidth }; const r = t.getBoundingClientRect(); const pr = par.getBoundingClientRect(); return { x: r.left - pr.left - par.clientLeft, w: r.width }; };
 function liquid(ind, target, animate = true) {
-  const x = target.offsetLeft; const w = target.offsetWidth;
+  const { x, w } = exactBox(target);
   const cs = getComputedStyle(ind);
   const cur = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform);
   const L0 = cur.m41; const W0 = parseFloat(cs.width) || 0;
@@ -616,7 +618,7 @@ const toTop = () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 // l'indicatore della barra in basso: scivola dalla voce di prima alla nuova in un colpo solo (niente rimbalzi né
 // schiacciamenti), allargandosi appena a metà strada. Dice quanto dura, così si cambia pagina quando ha finito.
 function tabSlide(t) {
-  const ind = $('#tab-ind'); if (!ind) return 0; const x = t.offsetLeft; const w = t.offsetWidth;
+  const ind = $('#tab-ind'); if (!ind) return 0; const { x, w } = exactBox(t);
   const cs = getComputedStyle(ind); const L0 = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform).m41; const W0 = parseFloat(cs.width) || 0;
   ind.getAnimations().forEach((a) => a.cancel()); ind.style.width = `${w}px`; ind.style.transform = `translateX(${x}px)`;
   if (reduce || !W0 || Math.abs(L0 - x) < 1) return 0;

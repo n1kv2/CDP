@@ -1036,23 +1036,26 @@ html.det-on .bar-pos { z-index: 37; }
    e l'indicatore verde scivola dalla voce di prima a quella nuova. Arrivando dalla barra
    le entrate «rise» non si ripetono: la pagina è già lì. */
 @view-transition { navigation: auto; }
-.tabbar { view-transition-name: tabbar; }
-/* il nome va sul box dei tasti, non sul suo contenitore: un contenitore con un nome di transizione
-   impedirebbe al vetro di sfocare quello che c'è dietro (resterebbe solo trasparente) */
-.bar-pos .acts { view-transition-name: topbar; }
-::view-transition-group(tabbar), ::view-transition-group(topbar) { animation: none; }
-::view-transition-old(tabbar), ::view-transition-old(topbar) { display: none; }
-::view-transition-new(tabbar), ::view-transition-new(topbar) { animation: none; }
-::view-transition-old(root) { animation: vt-out .2s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(root) { animation: vt-in .38s cubic-bezier(.2, .8, .2, 1) both; }
-html.vt-back::view-transition-old(root) { animation-name: vt-out-back; }
-html.vt-back::view-transition-new(root) { animation-name: vt-in-back; }
+/* La barra in basso e i tasti in alto NON sono fotografati a parte: in una foto a parte il vetro perde la sfocatura
+   e il suo bordo, e alla fine tornava di colpo («salta», «perde il bordo»). Restano nella pagina intera, che fa
+   solo una dissolvenza rapida: essendo identici prima e dopo, si vedono fermi. A scivolare è solo il contenuto
+   (il <main>), che prende il nome soltanto durante il passaggio (sempre acceso toglierebbe la sfocatura al vetro dentro). */
+html:active-view-transition main.app { view-transition-name: page; }
+::view-transition-old(root) { animation: vt-fade-out .18s linear both; }
+::view-transition-new(root) { animation: vt-fade-in .22s linear both; }
+::view-transition-group(page) { animation: none; }
+::view-transition-old(page) { animation: vt-out .2s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(page) { animation: vt-in .38s cubic-bezier(.2, .8, .2, 1) both; }
+html.vt-back::view-transition-old(page) { animation-name: vt-out-back; }
+html.vt-back::view-transition-new(page) { animation-name: vt-in-back; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
 @keyframes vt-out { to { opacity: 0; transform: translateX(-14px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateX(18px); } }
 @keyframes vt-out-back { to { opacity: 0; transform: translateX(14px); } }
 @keyframes vt-in-back { from { opacity: 0; transform: translateX(-18px); } }
 html.via-tab .rise { animation: none; }
-@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(page), ::view-transition-new(page) { animation: none; } }
 
 /* ---- barra in basso, traslucida -------------------------------------------------- */
 .tabbar {
@@ -1061,7 +1064,9 @@ html.via-tab .rise { animation: none; }
   background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
   --sq-stroke: var(--hair); --sq-sw: 1px; padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr);
 }
-.tab-ind { position: absolute; top: 6px; bottom: 6px; left: 0; width: 0; border-radius: 21px; background: var(--g); }
+.tab-ind { position: absolute; top: 6px; bottom: 6px; left: 0; width: calc((100% - 12px) / 4); transform: translateX(calc(6px + 100% * var(--ti, 0))); border-radius: 21px; background: var(--g); }
+body[data-tab="dieta"] .tab-ind { --ti: 1; } body[data-tab="allenamento"] .tab-ind { --ti: 2; } body[data-tab="profilo"] .tab-ind { --ti: 3; }
+.tab .tic { display: grid; place-items: center; width: 22px; height: 22px; }
 .tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--tx2); transition: color .22s ease; -webkit-tap-highlight-color: transparent; }
 .tab.on { color: var(--g-ink); }
 
