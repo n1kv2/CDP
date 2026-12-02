@@ -287,7 +287,8 @@ function glassTo(level, up = false) { W8.target = Math.max(0, Math.min(1, level)
 // =============================================================================
 let lastFocus = null;
 const behind = () => $$('body > *').filter((el) => !el.matches('.sheet, .scrim, .toast, script, .peek, .peek-scrim'));
-function openSheet({ title, sub = '', body, onOpen }) {
+// back: l'azione (data-act) del tasto «indietro» in alto a sinistra, per i fogli aperti da un altro foglio
+function openSheet({ title, sub = '', body, onOpen, back = '' }) {
   const sh = $('#sheet');
   // lo stesso foglio ridisegnato (una scelta cambiata): niente entrata di nuovo, stesso punto, e i
   // selettori a segmenti restano quelli di prima, così l'indicatore finisce il suo molleggio
@@ -309,16 +310,16 @@ function openSheet({ title, sub = '', body, onOpen }) {
   lastFocus = document.activeElement;
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
     <button type="button" class="ib tap sheet-x" data-act="close" aria-label="Chiudi">${ic('x', 18, 2)}</button>
-    <header class="sheet-h"><span class="grow"><h2 class="title" id="sheet-t">${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</span></header>
+    <header class="sheet-h">${back ? `<button type="button" class="ib tap sheet-bk" data-act="${back}" aria-label="Indietro">${ic('back', 18, 2.2)}</button>` : ''}<span class="grow"><h2 class="title" id="sheet-t">${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</span></header>
     <div class="sheet-b">${body}</div>`;
   $$('.sheet-b > *', sh).forEach((el, i) => el.style.setProperty('--d', i));
-  sh.style.transform = ''; sh.classList.add('on'); $('#scrim').classList.add('on'); segsIn(sh);
+  sh.style.transform = ''; sh.classList.add('on'); $('#scrim').classList.add('on'); document.documentElement.classList.add('sheet-on'); segsIn(sh);
   behind().forEach((el) => { el.inert = true; });
   requestAnimationFrame(() => sqScan(sh)); onOpen?.(sh);
 }
 function closeSheet() {
   const sh = $('#sheet'); if (!sh || !sh.classList.contains('on')) return;
-  sh.classList.remove('on'); sh.style.transform = ''; $('#scrim').classList.remove('on');
+  sh.classList.remove('on'); sh.style.transform = ''; $('#scrim').classList.remove('on'); document.documentElement.classList.remove('sheet-on');
   behind().forEach((el) => { el.inert = false; });
   lastFocus?.focus?.({ preventScroll: true });
 }
@@ -346,6 +347,17 @@ function closeSheet() {
   sh.addEventListener('touchstart', (e) => begin(e.touches[0].clientY, e.target), { passive: true });
   sh.addEventListener('touchmove', (e) => move(e.touches[0].clientY, e), { passive: false });
   sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+  // con la tendina aperta, il dito che si muove dentro (o sullo sfondo scuro) non fa scorrere la pagina sotto:
+  // se la tendina non ha niente da scorrere il gesto si ferma lì (restano liberi i fili che scorrono di lato)
+  let tx0 = 0; let ty0 = 0;
+  sh.addEventListener('touchstart', (e) => { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
+  sh.addEventListener('touchmove', (e) => {
+    if (!e.cancelable) return; const dx = Math.abs(e.touches[0].clientX - tx0); const dy = Math.abs(e.touches[0].clientY - ty0);
+    if (dx > dy && e.target.closest('.chips.scroll, .bk-days, .days, [data-nodrag], .sw3, .pq-slots')) return;
+    const box = e.target.closest('textarea, .scroll-y'); if (box && box.scrollHeight > box.clientHeight) return;
+    if (sh.scrollHeight <= sh.clientHeight + 1) e.preventDefault();
+  }, { passive: false });
+  $('#scrim')?.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   // col mouse (computer)
   sh.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') begin(e.clientY, e.target); });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && st) move(e.clientY, e); });
@@ -601,13 +613,25 @@ function closeOverlays() {
   try { if ($('#pp')?.classList.contains('on')) closePerson(); if ($('#calv')?.classList.contains('on')) closeCalV(); } catch {}
 }
 const toTop = () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+// l'indicatore della barra in basso: scivola dalla voce di prima alla nuova in un colpo solo (niente rimbalzi né
+// schiacciamenti), allargandosi appena a metà strada. Dice quanto dura, così si cambia pagina quando ha finito.
+function tabSlide(t) {
+  const ind = $('#tab-ind'); if (!ind) return 0; const x = t.offsetLeft; const w = t.offsetWidth;
+  const cs = getComputedStyle(ind); const L0 = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform).m41; const W0 = parseFloat(cs.width) || 0;
+  ind.getAnimations().forEach((a) => a.cancel()); ind.style.width = `${w}px`; ind.style.transform = `translateX(${x}px)`;
+  if (reduce || !W0 || Math.abs(L0 - x) < 1) return 0;
+  const ms = Math.round(Math.min(340, 220 + Math.abs(x - L0) * 0.4));
+  ind.animate([{ transform: `translateX(${L0}px)`, width: `${W0}px` }, { transform: `translateX(${(L0 + x) / 2 - w * 0.06}px)`, width: `${w * 1.12}px`, offset: 0.5 }, { transform: `translateX(${x}px)`, width: `${w}px` }],
+    { duration: ms, easing: 'cubic-bezier(.32,.72,.24,1)' });
+  return ms;
+}
 function tabTap(tab) {
   const here = document.body.dataset.tab; const to = tab.dataset.tab;
   if (to === here) { if (typeof goMain === 'function') goMain(); else if (typeof goPage === 'function') goPage(1); return; }
-  const setOn = (t) => { $$('.tab').forEach((x) => { x.classList.toggle('on', x === t); x.toggleAttribute('aria-current', x === t); }); liquid($('#tab-ind'), t); };
-  // pagina che esiste: si va subito; è la pagina nuova a far scivolare l'indicatore da qui
-  // l'indicatore scivola subito qui, al tocco; finito lo scivolamento si cambia pagina (dove resta fermo)
-  if (TAB_PAGES[to]) { if (tabGoing) return; tabGoing = true; setOn(tab); try { sessionStorage.setItem('livness-tab-from', here); } catch {} setTimeout(() => { location.href = TAB_PAGES[to] + location.search; }, reduce ? 0 : 300); return; }
+  const setOn = (t) => { $$('.tab').forEach((x) => { x.classList.toggle('on', x === t); x.toggleAttribute('aria-current', x === t); }); return tabSlide(t); };
+  // l'indicatore scivola qui, al tocco, con un solo movimento morbido; la pagina cambia appena è arrivato
+  // (la pagina nuova lo trova già al suo posto: nessun salto a metà strada)
+  if (TAB_PAGES[to]) { if (tabGoing) return; tabGoing = true; const ms = setOn(tab); try { sessionStorage.setItem('livness-tab-from', here); } catch {} setTimeout(() => { location.href = TAB_PAGES[to] + location.search; }, ms); return; }
   setOn(tab);
   // il Profilo non c'è ancora: per ora apre solo l'Aspetto (il tema)
   if (to === 'profilo') sheetTheme(); else toast(`${tab.textContent.trim()}: arriva più avanti`);
@@ -847,27 +871,53 @@ function openPerson(n, me = null, data = null) {
   if (self) ppSelfOn();
 }
 function closePersonV() { $('#pp')?.classList.remove('on'); document.documentElement.classList.remove('pp-on'); if (PPSELF) { const r = PPSELF.restore; PPSELF = null; r?.(); } }
-// LE CHAT (app e Studio): ogni riga sta in un .chsw. Scorrendola da destra a sinistra compare «Elimina» (fino in
-// fondo: elimina subito); tenendola premuta il menu (lo dà la pagina con holdMenu). onDel(chiave) lo dà la pagina.
-function chatSwipe(onDel) {
+// un messaggio con allegato (la foto o il video di un pasto o di un allenamento, commentati dal professionista)
+const bubAtt = (m) => (m.att ? `<span class="b-att" style="background-image:url('${esc(m.att.src)}')">${m.att.video ? `<i>${ic('play', 12, 2.6)}Video</i>` : ''}${m.att.cap ? `<small>${esc(m.att.cap)}</small>` : ''}</span>` : '');
+// LO SCORRIMENTO DELLE RIGHE (piatti, chat dell'app e dello Studio) — trascinando una riga da destra a sinistra
+// escono tre tasti: Preferito, Archivia, Elimina. Dietro la riga non c'è nessun colore: i tasti compaiono solo
+// mentre la sposti (niente rosso che spunta dagli angoli). Un tocco fuori la richiude; il tocco su un tasto
+// funziona sempre (il click finto che segue il trascinamento viene scartato solo subito dopo).
+// sw3HTML(chiave, riga, [{ act, i, t, cls, on }]) — act lo gestisce la pagina, che riceve data-k.
+const SW3_W = 64; let SW3_T = 0;
+const sw3HTML = (k, row, acts) => `<div class="sw3" data-k="${esc(k)}" style="--n:${acts.length}"><div class="sw3-acts">${acts.map((a) => `<button type="button" class="sw3-a ${a.cls || ''} ${a.on ? 'on' : ''}" data-act="${a.act}" data-k="${esc(k)}" tabindex="-1" aria-label="${esc(a.t)}"><span class="sw3-i">${ic(a.i, 19, 2.1)}</span><small>${esc(a.t)}</small></button>`).join('')}</div><div class="sw3-row">${row}</div></div>`;
+(function sw3() {
   let st = null;
-  const close = (except) => $$('.chsw.open').forEach((o) => { if (o !== except) { o.classList.remove('open'); $('.chrow', o).style.transform = ''; } });
-  document.addEventListener('pointerdown', (e) => { const sw = e.target.closest('.chsw'); if (!sw || e.button || e.target.closest('.chsw-del')) { if (!e.target.closest('.chsw')) close(); return; } st = { sw, row: $('.chrow', sw), x: e.clientX, y: e.clientY, base: sw.classList.contains('open') ? -88 : 0, moved: false }; });
+  const W = (sw) => SW3_W * (Number(sw.style.getPropertyValue('--n')) || 3) + 8;
+  const set = (sw, x, anim) => { const r = $('.sw3-row', sw); r.style.transition = anim ? '' : 'none'; r.style.transform = x ? `translateX(${x}px)` : ''; sw.style.setProperty('--p', Math.min(1, -x / W(sw)).toFixed(3)); sw.classList.toggle('on', x < 0); };
+  const closeAll = (except) => $$('.sw3.open').forEach((o) => { if (o !== except) { o.classList.remove('open'); set(o, 0, true); } });
+  document.addEventListener('pointerdown', (e) => {
+    const sw = e.target.closest('.sw3'); if (!sw || e.button || e.target.closest('.sw3-a')) { if (!e.target.closest('.sw3')) closeAll(); return; }
+    closeAll(sw); st = { sw, x: e.clientX, y: e.clientY, base: sw.classList.contains('open') ? -W(sw) : 0, moved: false };
+  });
   document.addEventListener('pointermove', (e) => {
     if (!st) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
-    if (!st.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) { st.moved = true; st.row.style.transition = 'none'; }
-    if (!st.moved) return; const x = Math.min(0, st.base + dx); st.row.style.transform = `translateX(${x}px)`; st.sw.classList.toggle('far', x < -st.sw.offsetWidth * 0.55);
+    if (!st.moved) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { st = null; return; } if (Math.abs(dx) > 8) st.moved = true; else return; }
+    let x = Math.min(0, st.base + dx); const w = W(st.sw); if (x < -w) x = -w - (-x - w) * 0.25; // oltre i tasti: si allunga poco, come una molla
+    set(st.sw, x, false);
   });
   const end = (e) => {
-    if (!st) return; const s2 = st; st = null; if (!s2.moved) return;
-    const x = Math.min(0, s2.base + (e.clientX - s2.x)); s2.row.style.transition = '';
-    document.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
-    if (x < -s2.sw.offsetWidth * 0.55) { s2.row.style.transform = `translateX(${-s2.sw.offsetWidth}px)`; setTimeout(() => onDel(s2.sw.dataset.k), 200); return; }
-    const open = x < -44; s2.sw.classList.toggle('open', open); s2.sw.classList.remove('far'); s2.row.style.transform = open ? 'translateX(-88px)' : ''; close(s2.sw);
+    if (!st) return; const s2 = st; st = null; if (!s2.moved) return; SW3_T = performance.now();
+    const x = Math.min(0, s2.base + (e.clientX - s2.x)); const open = x < -W(s2.sw) * 0.35;
+    s2.sw.classList.toggle('open', open); set(s2.sw, open ? -W(s2.sw) : 0, true);
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  // il click che il browser manda alla fine del trascinamento non deve aprire la riga
+  document.addEventListener('click', (e) => { if (performance.now() - SW3_T < 350 && e.target.closest('.sw3-row')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  // una riga aperta: toccarla la richiude (invece di aprirla)
+  document.addEventListener('click', (e) => { const sw = e.target.closest('.sw3.open'); if (sw && e.target.closest('.sw3-row')) { e.stopPropagation(); e.preventDefault(); sw.classList.remove('open'); set(sw, 0, true); } }, true);
+})();
+// dopo un tasto: la riga si chiude (o esce del tutto, se è stata eliminata) e poi la pagina ridisegna
+function sw3Done(k, gone, then) {
+  const sw = $$('.sw3').find((x) => x.dataset.k === String(k)); if (!sw || reduce) { then(); return; }
+  const r = $('.sw3-row', sw);
+  if (!gone) { sw.classList.remove('open', 'on'); r.style.transition = ''; r.style.transform = ''; sw.style.setProperty('--p', 0); setTimeout(then, 280); return; }
+  sw.classList.remove('on'); let ok = false; const go = () => { if (!ok) { ok = true; then(); } };
+  r.animate([{ transform: getComputedStyle(r).transform }, { transform: `translateX(${-sw.offsetWidth - 20}px)` }], { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => {
+    sw.style.overflow = 'hidden'; sw.animate([{ height: `${sw.offsetHeight}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).onfinish = go; };
+  setTimeout(go, 620); // anche se l'animazione non parte (telefono lento, scheda in sottofondo) la riga se ne va
 }
-const chswHTML = (k, row) => `<div class="chsw" data-k="${esc(k)}"><button type="button" class="chsw-del" data-act="chDel" data-k="${esc(k)}" tabindex="-1">${ic('trash', 20, 2)}<span>Elimina</span></button>${row}</div>`;
+// le chat: Preferito (va in cima), Archivia, Elimina
+const chswHTML = (k, row, c = {}) => sw3HTML(k, row, [{ act: 'chFav', i: 'star', t: c.fav ? 'Togli' : 'Preferito', cls: 'fav', on: c.fav }, { act: 'chArchSw', i: 'archive', t: c.arch ? 'Riporta' : 'Archivia', cls: 'arc' }, { act: 'chDel', i: 'trash', t: 'Elimina', cls: 'del' }]);
 // la nuova chat: in alto la ricerca, sotto al massimo 5 suggerimenti (la pagina dice quali e come cercare)
 function sheetChatNew(res) {
   openSheet({ title: 'Nuova chat', body: `<label class="fp-q" data-r="16">${ic('search', 18, 2)}<input id="nc-q" type="search" placeholder="Cerca per nome o @livtag" autocomplete="off" aria-label="Cerca a chi scrivere"></label><div class="nc-res" id="nc-res">${res('')}</div>`,
@@ -1100,11 +1150,11 @@ const PPO = {}; // le sezioni del profilo che hai chiuso
 // quante stelle: la divisione 5…1 (dalla media, finché non arrivano le opinioni vere)
 function proDist(R) { if (!R.n) return [0, 0, 0, 0, 0]; const w = [5, 4, 3, 2, 1].map((k) => Math.exp(-((k - R.v) ** 2) * 1.5)); const t = w.reduce((a, x) => a + x, 0); const d = w.map((x) => Math.round((x / t) * R.n)); d[0] += R.n - d.reduce((a, x) => a + x, 0); return d; }
 // i prossimi orari liberi: nei suoi giorni, dalla sua prima ora, uno ogni visita (alcuni già presi)
-function proSlots(p, max = 6) {
+function proSlots(p, max = 6, per = 2) {
   const out = []; const now = new Date(); const [h0, m0] = String(p.dal || '09:00').split(':').map(Number); const [h1, m1] = String(p.al || '18:00').split(':').map(Number); const step = Number(p.durata) || 30;
   for (let d = 0; d < 21 && out.length < max; d += 1) {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d); if (!(p.giorni || []).includes(day.getDay())) continue; let n = 0;
-    for (let t = h0 * 60 + m0; t + step <= h1 * 60 + m1 && n < 2 && out.length < max; t += step) {
+    for (let t = h0 * 60 + m0; t + step <= h1 * 60 + m1 && n < per && out.length < max; t += step) {
       if (d === 0 && t < now.getHours() * 60 + now.getMinutes() + 90) continue;
       if ((day.getDate() * 7 + t / step + String(p.tag).length) % 3 < 1.2) continue;
       out.push({ d: day, t: `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` }); n += 1; }
@@ -1120,7 +1170,7 @@ function proPageHTML(p, self = false) {
   const req = !self && proReqOf(p.tag); const mine = !self && myPros().includes(p.n);
   const chatHref = `profilo.html${location.search}#chat=${encodeURIComponent(p.n)}`;
   const acts = self ? `<p class="pp-note">Così ti vedono i clienti${PPSELF ? ` · tocca il nome per cambiarlo${(p.gallery || []).length > 1 ? ', tieni premuta una foto per spostarla' : ''}` : ''}</p>`
-    : mine ? `<div class="pp-b"><a class="btn green tap" data-r="20" href="${chatHref}">${ic('chat', 18, 2)}Scrivi</a><button type="button" class="btn tonal tap" data-r="20" data-act="proMine" data-tag="${esc(p.tag)}">${ic('check', 18, 2.4)}Ti segue</button></div>`
+    : mine ? `<div class="pp-b"><button type="button" class="btn green tap" data-r="20" data-act="proBook" data-tag="${esc(p.tag)}">${ic('calendar', 18, 2)}Prenota</button><a class="btn tonal tap" data-r="20" href="${chatHref}">${ic('chat', 18, 2)}Scrivi</a></div>`
     : `<div class="pp-b"><button type="button" class="btn ${req ? 'tonal' : 'green'} tap" data-r="20" data-act="proAsk" data-tag="${esc(p.tag)}">${req ? `${ic('check', 18, 2.4)}Inviata` : 'Fatti seguire'}</button><a class="btn tonal tap" data-r="20" href="${chatHref}">${ic('chat', 18, 2)}Scrivi</a></div>`;
   const gal = (p.gallery || []).slice(0, 9);
   const info = (i, t, s2) => `<div class="prow"><span class="pico">${ic(i, 19, 2)}</span><span class="grow"><b>${t}</b><small>${esc(s2)}</small></span></div>`;
@@ -1136,8 +1186,8 @@ function proPageHTML(p, self = false) {
         `<p class="pq-t">Dove ricevo</p><div class="pq-where">${inSt ? `<div class="pq-w" data-r="20"><span class="pico">${ic('pin', 20, 2)}</span><span class="grow"><b>In studio</b><small>${esc(ind || p.citta || 'Indirizzo in arrivo')}</small></span>${ind && !self ? `<a class="btn tonal sm tap" data-r="13" href="https://maps.apple.com/?q=${encodeURIComponent(ind)}" target="_blank" rel="noopener">Mappa</a>` : ''}</div>` : ''}${onl ? `<div class="pq-w" data-r="20"><span class="pico">${ic('video', 20, 2)}</span><span class="grow"><b>Online</b><small>In videochiamata, il link arriva in chat</small></span></div>` : ''}</div>
         <p class="pq-t">Gli orari</p><div class="pq-week" data-r="20">${[1, 2, 3, 4, 5, 6, 0].map((d) => { const on = (p.giorni || []).includes(d); return `<div class="pq-d ${on ? '' : 'off'} ${d === tod ? 'today' : ''}"><b>${PRO_WDL[d]}${d === tod ? '<i>Oggi</i>' : ''}</b><span class="num">${on ? `${String(p.dal).replace(/^0/, '')} – ${String(p.al).replace(/^0/, '')}` : 'Chiuso'}</span></div>`; }).join('')}</div>
         <p class="pq-t">Le visite</p><div class="pq-vis"><div class="pq-v" data-r="20"><b class="num">${p.prima || 60}'</b><span><b>Prima visita</b><small>${durTxt(p.prima || 60)}: storia, abitudini, obiettivi</small></span></div><div class="pq-v" data-r="20"><b class="num">${p.durata || 30}'</b><span><b>Controllo</b><small>${durTxt(p.durata || 30)}: misure e aggiustamenti</small></span></div></div>
-        ${slots.length ? `<p class="pq-t">I prossimi posti liberi</p><div class="pq-slots">${slots.map((x) => `<${self ? 'span' : 'button type="button"'} class="pq-s ${self ? '' : 'tap'}" data-r="16" ${self ? '' : `data-act="proAsk" data-tag="${esc(p.tag)}" data-slot="${esc(slotLab(x))}"`}><small>${slotDay(x.d)}</small><b class="num">${x.t}</b></${self ? 'span' : 'button'}>`).join('')}</div>` : ''}
-        ${self ? '' : `<ol class="pq-how"><li><span><b>Scegli un orario</b> o un pacchetto</span></li><li><span><b>Manda la richiesta</b> con due righe su di te</span></li><li><span><b>${esc(fr)} conferma</b> in chat: l'appuntamento finisce nel tuo calendario</span></li></ol>`}`);
+        ${slots.length ? `<p class="pq-t">I prossimi posti liberi</p><div class="pq-slots">${slots.map((x) => `<${self ? 'span' : 'button type="button"'} class="pq-s ${self ? '' : 'tap'}" data-r="16" ${self ? '' : `data-act="proBook" data-tag="${esc(p.tag)}" data-day="${ymdOf(x.d)}" data-t="${x.t}"`}><small>${slotDay(x.d)}</small><b class="num">${x.t}</b></${self ? 'span' : 'button'}>`).join('')}</div>` : ''}
+        ${self ? '' : `<ol class="pq-how"><li><span><b>Scegli il giorno e l'orario</b> o un pacchetto</span></li><li><span><b>Manda la richiesta</b> con due righe su di te</span></li><li><span><b>${esc(fr)} conferma</b> in chat: l'appuntamento finisce nel tuo calendario</span></li></ol>`}`);
       const pk = p.pk?.length ? ppBlk('pk', 'receipt', 'Pacchetti', `${p.pk.length} ${p.pk.length === 1 ? 'pacchetto' : 'pacchetti'} · da ${fmtEur(proFrom(p))}`, `<div class="pkl">${p.pk.map((k, i) => `<${self ? 'div' : 'button type="button"'} class="pk ${self ? '' : 'tap tap-soft'}" data-r="16" ${self ? '' : `data-act="proAsk" data-tag="${esc(p.tag)}" data-k="${i}"`}><span class="grow"><b>${esc(k.t)}</b><small>${esc(k.s)}</small></span><span class="pk-p num">${fmtEur(k.p)}</span></${self ? 'div' : 'button'}>`).join('')}</div><p class="pp-small">Il pagamento si concorda con ${self ? 'te' : esc(fr)} quando la richiesta è accettata.</p>`) : '';
       const op = `${ppBlk('op', 'star', 'Le opinioni', R.n ? `${String(R.v).replace('.', ',')} su 5 · ${R.n} opinioni` : 'Ancora nessuna',
         `${R.n ? `<div class="rv-sum" data-r="20"><div class="rv-big"><b class="num">${String(R.v).replace('.', ',')}</b>${starsHTML(R.v, 22)}<small>${R.n} opinioni</small></div><div class="rv-bars">${dist.map((c, k) => `<div class="rv-b"><span class="num">${5 - k}</span>${ic('star', 11, 2.4)}<i><em style="transform:scaleX(${c / mx})"></em></i><small class="num">${c}</small></div>`).join('')}</div></div>` : ''}
@@ -1162,6 +1212,43 @@ function sheetProAsk(p, k = 0, slot = '') {
       ${pbox('Due righe su di te', `<textarea class="input" id="pr-msg" rows="3" maxlength="300" placeholder="Cosa vuoi ottenere, quando sei libero…"></textarea>`, 'facoltativo')}
       <button type="button" class="btn green block tap" data-r="20" data-act="proSend" data-tag="${esc(p.tag)}">Manda la richiesta</button>` });
 }
+// PRENOTARE UNA VISITA — prima si sceglie il giorno, poi l'orario di quel giorno, poi che visita è.
+// Toccare un giorno non prenota niente: mostra solo i suoi orari. Si prenota col tasto in fondo.
+// Chi ti segue già riceve la richiesta di un controllo in chat; per gli altri è la richiesta di essere
+// seguiti, con l'orario della prima visita.
+const ymdOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+let BK = null;
+function sheetBook(p, day = '', t = '') {
+  const all = proSlots(p, 60, 8); const days = [...new Set(all.map((x) => ymdOf(x.d)))].slice(0, 10);
+  if (!days.length) { toast(`${proFirst(p)} non ha posti liberi nei prossimi giorni: scrivigli in chat`); return; }
+  const mine = myPros().includes(p.n);
+  if (!BK || BK.tag !== p.tag || day) BK = { tag: p.tag, day: days.includes(day) ? day : days[0], t: day ? t : '', k: mine ? 'ctrl' : 'prima' };
+  const ofDay = all.filter((x) => ymdOf(x.d) === BK.day); if (BK.t && !ofDay.some((x) => x.t === BK.t)) BK.t = '';
+  const dd = (k) => all.find((x) => ymdOf(x.d) === k).d;
+  const sel = BK.t ? `${slotDay(dd(BK.day))} alle ${BK.t}` : '';
+  openSheet({ title: `Prenota con ${esc(proFirst(p))}`, sub: `${esc(p.tipo)} · ${esc(proWhere(p))}`,
+    body: `${pbox('Il giorno', `<div class="bk-days" data-nodrag>${days.map((k) => { const d = dd(k); const n = all.filter((x) => ymdOf(x.d) === k).length; return `<button type="button" class="bk-d tap ${k === BK.day ? 'on' : ''}" data-r="18" data-act="proBkDay" data-tag="${esc(p.tag)}" data-day="${k}" aria-pressed="${k === BK.day}"><small>${slotDay(d).split(' ')[0]}</small><b class="num">${d.getDate()}</b><em>${n} ${n === 1 ? 'orario' : 'orari'}</em></button>`; }).join('')}</div>`)}
+      ${pbox('L\'orario', `<div class="pq-slots">${ofDay.map((x) => `<button type="button" class="pq-s bk-t tap ${x.t === BK.t ? 'on' : ''}" data-r="16" data-act="proBkT" data-tag="${esc(p.tag)}" data-t="${x.t}" aria-pressed="${x.t === BK.t}"><b class="num">${x.t}</b></button>`).join('')}</div>`, slotDay(dd(BK.day)).toLowerCase())}
+      ${pbox('Che visita', `<div class="opts">${[['prima', 'Prima visita', `${p.prima || 60} minuti: storia, abitudini, obiettivi`], ['ctrl', 'Controllo', `${p.durata || 30} minuti: misure e aggiustamenti`]].map(([k, l, s2]) => `<button type="button" class="opt tap tap-soft ${BK.k === k ? 'on' : ''}" data-r="20" data-act="proBkK" data-tag="${esc(p.tag)}" data-k="${k}" aria-pressed="${BK.k === k}"><span class="grow"><b>${l}</b><small>${s2}</small></span><span class="radio"></span></button>`).join('')}</div>`)}
+      ${pbox('Due righe', `<textarea class="input" id="bk-msg" rows="2" maxlength="300" placeholder="${mine ? 'Qualcosa da dire prima della visita…' : 'Cosa vuoi ottenere…'}">${esc(BK.msg || '')}</textarea>`, 'facoltativo')}
+      <button type="button" class="btn green block tap" data-r="20" data-act="proBkOk" data-tag="${esc(p.tag)}" ${sel ? '' : 'aria-disabled="true"'}>${sel ? `${ic('calendar', 18, 2)}Prenota ${esc(sel.toLowerCase())}` : 'Scegli un orario'}</button>
+      <p class="pp-small">${esc(proFirst(p))} conferma in chat: l'appuntamento finisce nel tuo calendario.</p>` });
+}
+function bookSend(p) {
+  const all = proSlots(p, 60, 8); const x = all.find((y) => ymdOf(y.d) === BK.day && y.t === BK.t); if (!x) { toast('Scegli un orario'); return; }
+  const kind = BK.k === 'prima' ? 'una prima visita' : 'un controllo'; const lab = `${slotDay(x.d).toLowerCase()} alle ${x.t}`; const note = ($('#bk-msg')?.value || '').trim();
+  let vis = []; try { vis = JSON.parse(localStorage.getItem('livness-visite') || '[]'); } catch {}
+  vis.push({ id: `v${Date.now()}`, tag: p.tag, n: p.n, day: BK.day, t: BK.t, k: BK.k, stato: 'richiesta' }); try { localStorage.setItem('livness-visite', JSON.stringify(vis)); } catch {}
+  if (myPros().includes(p.n)) proChatSay(p.n, `Ciao ${proFirst(p)}! Vorrei prenotare ${kind}: ${lab}.${note ? ` ${note}` : ''}`);
+  else {
+    const list = proReqs().filter((r) => r.tag !== p.tag); const msg = `Vorrei ${kind}: ${lab}.${note ? ` ${note}` : ''}`;
+    list.push({ id: `r${Date.now()}`, tag: p.tag, n: p.n, k: 0, pkg: p.pk?.[0]?.t || '', msg, d: new Date().toISOString().slice(0, 10), from: { n: ACCOUNT?.nome || 'Nik', tag: ACCOUNT?.tag || 'nik' } });
+    try { localStorage.setItem(PRO_REQ_KEY, JSON.stringify(list)); } catch {}
+    proChatSay(p.n, `Ciao ${proFirst(p)}! ${msg}`); document.dispatchEvent(new CustomEvent('proreq'));
+  }
+  BK = null; closeSheet(); if ($('#pp')?.classList.contains('on')) openPro(proFind(p.tag));
+  toast(`Prenotazione mandata a ${p.n}: ti conferma in chat`);
+}
 // un tuo messaggio a un professionista che ha lo Studio in questo telefono: gli arriva nei suoi Messaggi
 function studioInbox(n, t) {
   const p = studioPro(); if (!p || p.n !== n) return;
@@ -1172,10 +1259,14 @@ function proChatSay(n, t) { let ch = {}; try { ch = JSON.parse(localStorage.getI
   ch[n] ||= { role: p?.tipo || '', c: p?.c || 'var(--g-soft)', msgs: [], unread: 0 }; ch[n].msgs.push({ me: true, t, at: new Date().toTimeString().slice(0, 5) }); try { localStorage.setItem('livness-chat', JSON.stringify(ch)); } catch {} }
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act="ppClose"], [data-act="ppFollow"], [data-act="person"], [data-act^="pro"]'); if (!el) return;
-  const a = el.dataset.act; if (a.startsWith('pro') && !['proAsk', 'proPk', 'proSend', 'proUndo', 'proMine', 'proRev', 'proVote', 'proStar', 'proVoteOk'].includes(a)) return;
+  const a = el.dataset.act; if (a.startsWith('pro') && !['proAsk', 'proPk', 'proSend', 'proUndo', 'proMine', 'proRev', 'proVote', 'proStar', 'proVoteOk', 'proBook', 'proBkDay', 'proBkT', 'proBkK', 'proBkOk'].includes(a)) return;
   e.stopPropagation();
   if (a === 'ppClose') { navBack(closePerson); return; }
   if (a === 'person') { openPerson(el.dataset.n); return; }
+  if (a === 'proBook') { const p = proFind(el.dataset.tag); if (p) { BK = null; sheetBook(p, el.dataset.day || '', el.dataset.t || ''); } return; }
+  if (a === 'proBkDay' || a === 'proBkT' || a === 'proBkK') { const p = proFind(el.dataset.tag); if (!p || !BK) return; BK.msg = $('#bk-msg')?.value || BK.msg;
+    if (a === 'proBkDay') { BK.day = el.dataset.day; BK.t = ''; } else if (a === 'proBkT') BK.t = el.dataset.t; else BK.k = el.dataset.k; navigator.vibrate?.(6); sheetBook(p); return; }
+  if (a === 'proBkOk') { const p = proFind(el.dataset.tag); if (!p || !BK) return; if (!BK.t) { toast('Scegli prima un orario'); return; } bookSend(p); return; }
   if (a === 'proAsk') { const p = proFind(el.dataset.tag); if (p) sheetProAsk(p, Number(el.dataset.k || 0), el.dataset.slot || ''); return; }
   if (a === 'proRev') { if (PPO.op) { PPO.op = false; const f = $('[data-ppfold="ppb-op"]'); if (f) toggleBlock({ dataset: { fold: 'ppb-op' }, setAttribute: (x, y) => f.setAttribute(x, y) }); } $('#ppb-op')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; }
   if (a === 'proVote') { const p = proFind(el.dataset.tag); if (!p) return; const mv = myVote(p.tag); PVOTE = mv?.v || 0;

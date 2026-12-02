@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021800">
+<link rel="stylesheet" href="ds.css?v=2612020916">
 <style>
 /* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
 html.mia #pasti-seg { display: none; }
@@ -180,7 +180,7 @@ html.mia #pasti-seg { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021800"></script>
+<script src="ds.js?v=2612020916"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -293,12 +293,14 @@ const TOP = {
 };
 const PH = { spesa: 'Cerca un alimento da aggiungere', piatti: 'Cerca un piatto o un ingrediente', community: 'Cerca nella community' };
 const RENDER = { dieta: () => (VUOTA ? renderVuota() : syncAll()), spesa: () => renderSpesa(), piatti: () => renderPiatti(), community: () => renderCommunity() };
+// «indietro» in alto a sinistra (al posto del logo): con una pagina aperta sopra, o dentro la classifica della community
+function topBackSync() { const top = part === 'community' && ui.ccat === 'top'; $('#b-back')?.classList.toggle('on', Boolean(DET) || top); document.documentElement.classList.toggle('top-back', top); }
 function showPart(v, animate = true) {
   if (!PARTS.includes(v)) v = 'dieta';
   const from = part; part = v;
   if (from !== v) { ui.search = false; $('#dsearch').classList.remove('on'); }
   PARTS.forEach((k) => { $(`#v-${k}`).hidden = k !== v; });
-  RENDER[v]();
+  RENDER[v](); topBackSync();
   setTopActions(TOP[v](), animate && from !== v); tabPub(false);
   // il selettore: l'indicatore scivola dalla parte di prima alla nuova
   const btns = $$('#dnav button'); const on = btns.find((b) => b.dataset.v === v); const was = btns.find((b) => b.dataset.v === from);
@@ -594,7 +596,7 @@ function closeDetailV() {
   const el = $('#mreel'); if (!el.classList.contains('on')) return;
   const from = $('.mr-plate', el); const to = DET.src && document.contains(DET.src) ? DET.src : null;
   RENDER[part](); el.classList.remove('on'); document.documentElement.style.overflow = ''; ui.pubAfter = false; ui.pubDish = null; tabPub(false);
-  ui.medit = false; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); setTopActions(TOP[part](), false);
+  ui.medit = false; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); queueMicrotask(topBackSync); setTopActions(TOP[part](), false);
   const tb = to?.getBoundingClientRect();
   if (to && tb.bottom > 0 && tb.top < innerHeight) { from.style.transform = ''; fly(from, to); }
   DET = null;
@@ -927,7 +929,7 @@ const PCATS = [['', 'Tutti', () => true], ['creati', 'Creati da me', (r) => r.mi
 const filterChips = (cats, list, cur, act) => `<div class="chips scroll">${cats.map(([k, l, f]) => `<button type="button" class="chip tap ${cur === k ? 'on' : ''}" data-act="${act}" data-v="${k}" aria-pressed="${cur === k}">${l}<span class="n">${list.filter(f).length}</span></button>`).join('')}</div>`;
 const dishRow = (r, i = 0) => `<button type="button" class="dmeal tap tap-soft" data-r="24" data-act="dish" data-id="${r.id}" style="--mc:var(--m-${r.slot})">
     <span class="pl"${(MEDIA[`dish:${r.id}`] || [])[0] ? ` style="background:url(${MEDIA[`dish:${r.id}`][0].src}) center/cover;border-radius:50%"` : ''}>${(MEDIA[`dish:${r.id}`] || [])[0] ? '' : `<img src="${plateFor(r.slot, i)}" alt="" width="56" height="56" draggable="false">`}</span>
-    <span class="tx"><small>${SLOT_L[r.slot]}${r.min ? ` · ${r.min} min` : ''}</small><b>${esc(r.name)}</b>${r.mine ? `<span class="tags">${PL.posts.some((p) => p.from === r.id) ? '<span class="tag g">Pubblicato</span>' : '<span class="tag">Archiviato</span>'}</span>` : ''}</span>
+    <span class="tx"><small>${SLOT_L[r.slot]}${r.min ? ` · ${r.min} min` : ''}</small><b>${esc(r.name)}</b>${r.mine ? `<span class="tags">${PL.posts.some((p) => p.from === r.id) ? '<span class="tag g">Pubblicato</span>' : '<span class="tag">Non pubblicato</span>'}</span>` : ''}</span>
     <span class="kc"><span class="num">${fmtK(r.kcal)}</span><small>kcal</small></span></button>`;
 function craveHTML() {
   const slot = baseSlot(ui.crave || nextMeal()?.slot || slotNow()); const v = ui.voglia;
@@ -966,7 +968,7 @@ function renderPiatti() {
   $('#v-piatti').innerHTML = `${catCards(PCATS2, all, ui.pcat, 'pCat')}
     ${q ? '' : `<article class="meal crave ${ui.craveOpen ? 'open' : ''}" data-r="32" id="crave" style="--mc:var(--m-${slot})">${ui.craveOpen ? craveHTML() : craveClosed()}</article>`}
     <div class="dsec-h"><h2 class="title">${ui.pcat ? cat[1] : q ? 'Risultati' : 'I tuoi piatti'}</h2><span class="n">${list.length}</span></div>
-    <div class="dmeals">${list.length ? list.map((r, i) => `<div class="swipe dsw" data-r="24" data-did="${r.id}"><button type="button" class="sw-del" data-act="dishDel" data-id="${r.id}" tabindex="-1">${ic('trash', 20, 2)}Elimina</button>${dishRow(r, i)}</div>`).join('') : empty}</div>`;
+    <div class="dmeals">${list.length ? list.map((r, i) => sw3HTML(r.id, dishRow(r, i), [{ act: 'dishFav', i: 'star', t: (PL.fav || []).includes(r.id) ? 'Togli' : 'Preferito', cls: 'fav', on: (PL.fav || []).includes(r.id) }, { act: 'dishArch', i: 'archive', t: notArch(r) ? 'Archivia' : 'Riporta', cls: 'arc' }, { act: 'dishDel', i: 'trash', t: 'Elimina', cls: 'del' }])).join('') : empty}</div>`;
   sqScan($('#v-piatti')); refreshSegs($('#v-piatti')); catsRestore('#v-piatti', keep);
 }
 function refreshCrave(slotChanged) {
@@ -1038,9 +1040,10 @@ function renderCommunity() {
     ${!ui.ccat && !q && best.length ? fanHTML(best.map((p) => { const m = mediaOf(`post:${p.id}`)[0]; return { c: `var(--m-${p.slot})`, inner: m && m.t !== 'video' ? `<img src="${m.src}" alt="" style="object-fit:cover">` : `<img src="${plateFor(p.slot)}" alt="">` }; }), 'cTop') : ''}
     ${q ? peopleResHTML(ui.q.community) : ''}
     ${ui.ccat === 'pubblicati' && !q ? (() => { const free = PL.mine.filter((r) => !PL.posts.some((p) => p.from === r.id)); return free.length ? `<div class="dsec-h"><h2 class="title">Archiviati</h2><span class="n">${free.length}</span></div><div class="opts drafts">${free.map((r) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="pubPickOpen" data-id="${r.id}"><span class="ico" style="background:var(--m-${baseSlot(r.slot)});color:var(--ink)">${ic('leaf', 18, 2)}</span><span class="grow"><b>${esc(r.name)}</b><small>${SLOT_L[r.slot]} · non pubblicato</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>` : ''; })() : ''}
-    <div class="dsec-h"><h2 class="title">${top ? 'Le migliori della settimana' : ui.ccat === 'pubblicati' ? 'Pubblicati' : ui.ccat ? cat[1] : q ? 'Risultati' : 'Consigliati per te'}</h2><span class="n">${others.length}</span></div>
+    ${top ? '<div class="top-h"><h2 class="title">Le migliori della settimana</h2></div>' : ''}
+    <div class="dsec-h" ${top ? 'style="display:none"' : ''}><h2 class="title">${top ? 'Le migliori della settimana' : ui.ccat === 'pubblicati' ? 'Pubblicati' : ui.ccat ? cat[1] : q ? 'Risultati' : 'Consigliati per te'}</h2><span class="n">${others.length}</span></div>
     <div class="feed">${others.map((p, i) => postCard(p, i, top ? i + 1 : 0)).join('') || `<div class="pempty" data-r="26"><p>${ui.ccat === 'salvati' && !q ? 'Ancora nessun preferito: tocca la stellina sui piatti che ti piacciono.' : 'Niente trovato.'}</p></div>`}</div>`;
-  sqScan($('#v-community')); watchCards(); catsRestore('#v-community', keep);
+  sqScan($('#v-community')); watchCards(); catsRestore('#v-community', keep); topBackSync();
 }
 function sheetPublish(fromId = null) {
   const mine = PL.mine;
@@ -1120,7 +1123,7 @@ function sheetWidgets() {
 // LE FOTO DEI PIATTI — un calendario come quello dello slancio: ogni giorno in cui hai fotografato un pasto mostra la
 // foto (e quante sono); i mesi sono card che scorrono di lato. Toccando un giorno vedi tutte le foto di quel giorno.
 const FC_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-function fotoByDay() { const by = {}; Object.entries(MEDIA).forEach(([k, arr]) => { if (!k.startsWith('meal:')) return; (arr || []).forEach((m) => { if (m?.t === 'img' && m.d) (by[m.d] ||= []).push({ ...m, slot: m.slot || k.slice(5) }); }); }); return by; }
+function fotoByDay() { const by = {}; Object.entries(MEDIA).forEach(([k, arr]) => { if (!k.startsWith('meal:')) return; (arr || []).forEach((m, mi) => { if (m?.t === 'img' && m.d) (by[m.d] ||= []).push({ ...m, slot: m.slot || k.slice(5), mk: k, mi }); }); }); return by; }
 // il widget: le foto di OGGI (i pasti fotografati in giornata) e il tasto per aprire il calendario
 function renderFotoCal() {
   const box = $('#fc-list'); if (!box) return; const by = fotoByDay(); const tk = ymd(new Date()); const oggi = by[tk] || [];
@@ -1180,8 +1183,16 @@ function fcDrag(deck) {
 function sheetFcDay(k) {
   const ph = fotoByDay()[k] || []; const d = new Date(`${k}T12:00:00`);
   openSheet({ title: `${['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'][d.getDay()]} ${d.getDate()} ${FC_MESI[d.getMonth()]}`, sub: `${ph.length} ${ph.length === 1 ? 'foto' : 'foto'} dei tuoi pasti`,
-    body: `<div class="fc-ph">${ph.map((m) => `<figure><img src="${m.src}" alt=""><figcaption>${esc(SLOT_N[baseSlot(m.slot)] || 'Pasto')}</figcaption></figure>`).join('')}</div>` });
+    body: ph.length ? `<div class="fc-ph">${ph.map((m) => `<figure><img src="${m.src}" alt=""><figcaption>${esc(SLOT_N[baseSlot(m.slot)] || 'Pasto')}</figcaption>
+      <span class="fc-acts"><label class="ib sm tap" data-r="12" aria-label="Rifai la foto">${ic('camera', 15, 2.2)}<input type="file" accept="image/*" capture="environment" data-fcredo="${m.mk}|${m.mi}|${k}" hidden></label><button type="button" class="ib sm tap" data-r="12" data-act="fcDel" data-mk="${m.mk}" data-mi="${m.mi}" data-k="${k}" aria-label="Elimina la foto">${ic('trash', 15, 2.2)}</button></span></figure>`).join('')}</div>` : '<p class="sub" style="margin:0 2px">Nessuna foto rimasta in questo giorno.</p>' });
 }
+// una foto del calendario: eliminata o rifatta (la nuova resta nello stesso giorno e nello stesso pasto)
+function fcDel(mk, mi, k) { const arr = MEDIA[mk] || []; arr.splice(mi, 1); if (!arr.length) delete MEDIA[mk]; delete FOTO[mk]; save('livness-foto', FOTO); saveMedia(); toast('Foto eliminata'); sheetFcDay(k); renderFotoCal(); RENDER[part]?.(); }
+document.addEventListener('change', async (e) => {
+  const t = e.target; if (!t.matches?.('[data-fcredo]') || !t.files?.[0]) return; const [mk, mi, k] = t.dataset.fcredo.split('|');
+  const src = await readImage(t.files[0]); if (!src) { toast('Questa foto non si apre'); return; } const old = MEDIA[mk]?.[Number(mi)]; if (!old) return;
+  MEDIA[mk][Number(mi)] = { ...old, src }; try { saveMedia(); } catch { toast('Il telefono è pieno: foto non salvata'); return; } toast('Foto rifatta'); sheetFcDay(k); renderFotoCal(); RENDER[part]?.();
+});
 function applyWidgets() {
   const box = $('#dw');
   if (!S.widgets.some((w) => w.key === 'foto')) S.widgets.push({ key: 'foto', on: true });
@@ -1405,8 +1416,11 @@ function renderPasti(dir = 0) {
 // =============================================================================
 // Piatti: le categorie grandi in alto (con la foto), «Hai fame?» richiudibile
 // =============================================================================
-const PCATS2 = [['', 'Tutti', 'tutti', () => true], ['creati', 'Creati da me', 'creati', (r) => r.mine], ['preferiti', 'Preferiti', 'salvati', (r) => (PL.fav || []).includes(r.id)],
-  ['colazione', 'Colazione', 'colazione', (r) => r.slot === 'colazione'], ['pranzo', 'Pranzo', 'pranzo', (r) => r.slot === 'pranzo'], ['spuntino', 'Spuntini', 'spuntini', (r) => r.slot === 'spuntino'], ['cena', 'Cena', 'cena', (r) => r.slot === 'cena']];
+// gli archiviati (scorrendo il piatto: Archivia) stanno solo nella loro categoria, in fondo
+const notArch = (r) => !(PL.arch || []).includes(r.id);
+const PCATS2 = [['', 'Tutti', 'tutti', notArch], ['creati', 'Creati da me', 'creati', (r) => notArch(r) && r.mine], ['preferiti', 'Preferiti', 'salvati', (r) => notArch(r) && (PL.fav || []).includes(r.id)],
+  ['colazione', 'Colazione', 'colazione', (r) => notArch(r) && r.slot === 'colazione'], ['pranzo', 'Pranzo', 'pranzo', (r) => notArch(r) && r.slot === 'pranzo'], ['spuntino', 'Spuntini', 'spuntini', (r) => notArch(r) && r.slot === 'spuntino'], ['cena', 'Cena', 'cena', (r) => notArch(r) && r.slot === 'cena'],
+  ['archiviati', 'Archiviati', 'creati', (r) => !notArch(r)]];
 const CCATS2 = [['', 'Per te', 'community', () => true], ['pubblicati', 'Creati da me', 'creati', (p) => p.mine], ['salvati', 'Preferiti', 'salvati', (p) => PL.saved.includes(p.id)], ['colazione', 'Colazione', 'colazione', (p) => p.slot === 'colazione'],
   ['pranzo', 'Pranzo', 'pranzo', (p) => p.slot === 'pranzo'], ['spuntino', 'Spuntini', 'spuntini', (p) => p.slot === 'spuntino'], ['cena', 'Cena', 'cena', (p) => p.slot === 'cena']];
 const catCards = (cats, list, cur, act) => `<div class="cats">${cats.map(([k, l, img, f]) => `<button type="button" class="cat tap tap-soft ${cur === k ? 'on' : ''}" data-act="${act}" data-v="${k}" aria-pressed="${cur === k}"><span class="ph" data-r="26"><span class="im" data-r="23" style="background-image:url('immagini/categorie/${img}.jpg')"></span></span><span class="cat-t"><b>${l}</b><small class="num">${list.filter(f).length}</small></span></button>`).join('')}</div>`;
@@ -1474,7 +1488,7 @@ function onP5(el, d) {
     case 'sTog': sToggle(d.id); return true;
     case 'sDel': sDelete(d.id); return true;
     case 'sEditItem': sheetItem({ id: d.id }); return true;
-    case 'sAssign': sheetItem({ id: d.id }); return true;
+    case 'sAssign': sheetAssign(d.id); return true; // il carrello: solo i supermercati, per spostarlo in un tocco
     case 'ptab': sheetPlaces(d.v); return true;
     case 'sEdit': ui.sedit = ui.sedit === d.g ? null : d.g; renderSpesa(); return true;
     case 'sAddIn': sheetItem({ area: d.area || 'altro', shop: d.shop || '' }); return true;
@@ -1495,7 +1509,8 @@ function onP5(el, d) {
     case 'craveClose': toggleCrave(false); return true;
     case 'pCat': ui.pcat = d.v; renderPiatti(); return true;
     case 'cCat': ui.ccat = d.v; renderCommunity(); return true;
-    case 'cTop': ui.ccat = 'top'; renderCommunity(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return true;
+    case 'cTop': ui.ccat = 'top'; navPush(() => { if (ui.ccat === 'top') { ui.ccat = ''; renderCommunity(); } }); renderCommunity(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return true;
+    case 'cTopBack': navBack(() => { ui.ccat = ''; renderCommunity(); }); return true;
     case 'crG': ui.cr.name = $('#cr-n')?.value ?? ui.cr.name; ui.cr.how = $('#cr-h')?.value ?? ui.cr.how; ui.cr.open = ui.cr.open === d.g ? null : d.g; refreshCreate(Boolean(ui.cr.open)); return true;
     case 'crPick': { const i = ui.cr.rows.findIndex((r) => r.name === d.n); if (i >= 0) ui.cr.rows.splice(i, 1); else ui.cr.rows.push({ name: d.n, g: Number(d.g) }); refreshCreate(); return true; }
     default: return false;
@@ -1897,6 +1912,7 @@ document.addEventListener('click', (e) => {
     case 'part': showPart(d.v); break;
     case 'commArch': ui.carch = !ui.carch; renderCommunity(); setTopActions(TOP[part](), false); toast(ui.carch ? 'I piatti che hai archiviato' : 'La community'); scrollTo({ top: 0 }); break;
     case 'fcDay': sheetFcDay(d.k); break;
+    case 'fcDel': fcDel(d.mk, Number(d.mi), d.k); break;
     case 'fcCal': sheetFcCal(); break;
     case 'fcStep': fcGo(FCI + Number(d.d)); break;
     case 'search': toggleSearch(); break;
@@ -1920,7 +1936,7 @@ document.addEventListener('click', (e) => {
     case 'doSwapDay': { const how = $('[data-act="swapOpt"].on')?.dataset.v || 'una'; const wd = Number(d.wd); closeSheet();
       setTimeout(() => { applySwapDay(wd, d.slot, d.id, how); toast(how === 'sempre' ? `Ogni ${WD[wd].toLowerCase()}: ${R[d.id].name}` : `${WD[wd]} di questa settimana: ${R[d.id].name}`); }, 260); break; }
     case 'unswapDay': { const wd = Number(d.wd); applySwapDay(wd, d.slot, WEEK[wd][d.slot] || 'sp-herboxa', 'una'); toast('Di nuovo il piatto del piano'); break; }
-    case 'back': navBack(closeDetailV); break;
+    case 'back': if (!DET && part === 'community' && ui.ccat === 'top') { navBack(() => { ui.ccat = ''; renderCommunity(); }); break; } navBack(closeDetailV); break;
     case 'eat': toggleEat(d.slot); break;
     case 'ing': {
       if (S.ing.has(d.k)) S.ing.delete(d.k); else S.ing.add(d.k);
@@ -2107,7 +2123,13 @@ document.addEventListener('click', (e) => {
 });
 // tenendo premuto un piatto creato da te (Piatti): modificalo o eliminalo
 holdMenu('#v-piatti .dmeal[data-act="dish"]', (el) => { const id = el.dataset.id; const r = PL.mine.find((x) => x.id === id); const any = r || R[id]; return any ? [...(r ? [{ i: 'pencil', t: 'Modifica', act: 'hDishEdit', data: { id } }] : []), { i: 'trash', t: 'Elimina il piatto', s: any.name, act: 'hDishDel', danger: true, data: { id } }] : null; });
-document.addEventListener('click', (e) => { const el = e.target.closest('#v-piatti [data-act="dishDel"]'); if (!el) return; e.stopPropagation(); dishDelete(el.dataset.id); }, true);
+// i tre tasti che escono scorrendo un piatto: Preferito, Archivia, Elimina
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('#v-piatti .sw3-a'); if (!el) return; e.stopPropagation(); const id = el.dataset.k; const r = dishById(id) || R[id];
+  if (el.dataset.act === 'dishDel') { sw3Done(id, true, () => dishDelete(id)); return; }
+  if (el.dataset.act === 'dishFav') { PL.fav ||= []; const on = PL.fav.includes(id); PL.fav = on ? PL.fav.filter((x) => x !== id) : [...PL.fav, id]; savePL(); sw3Done(id, ui.pcat === 'preferiti' && on, renderPiatti); toast(on ? 'Tolto dai preferiti' : `${r?.name || 'Piatto'}: nei preferiti`); return; }
+  if (el.dataset.act === 'dishArch') { PL.arch ||= []; const on = PL.arch.includes(id); PL.arch = on ? PL.arch.filter((x) => x !== id) : [...PL.arch, id]; savePL(); sw3Done(id, true, renderPiatti); toast(on ? 'Riportato tra i tuoi piatti' : 'Archiviato: lo ritrovi in «Archiviati»'); }
+}, true);
 document.addEventListener('click', (e) => {
   const el = e.target.closest('#peek [data-act="hDishEdit"], #peek [data-act="hDishDel"]'); if (!el) return; const id = el.dataset.id;
   if (el.dataset.act === 'hDishEdit') { openCreate(id); return; }

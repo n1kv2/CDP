@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021800">
+<link rel="stylesheet" href="ds.css?v=2612020916">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
@@ -68,7 +68,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021800"></script>
+<script src="ds.js?v=2612020916"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -566,17 +566,16 @@ const pubRefresh = () => { if (PPSELF && $('#pp')?.classList.contains('on')) { c
 // sinistra per eliminarla, la tieni premuta per archiviarla o segnarla come letta. Niente altri tasti in fondo.
 let CHA = false; // stai guardando le archiviate
 function renderChat() {
-  const all = Object.entries(CH); const list = all.filter(([, c]) => Boolean(c.arch) === CHA).sort((x, y) => (y[1].unread || 0) - (x[1].unread || 0));
+  const all = Object.entries(CH); const list = all.filter(([, c]) => Boolean(c.arch) === CHA).sort((x, y) => (Boolean(y[1].fav) - Boolean(x[1].fav)) || (y[1].unread || 0) - (x[1].unread || 0));
   const nArch = all.filter(([, c]) => c.arch).length;
   const head = CHA ? '<p class="ch-t rise" style="--d:2;margin-top:16px">Chat archiviate</p>' : '';
   if (!list.length) { $('#v-chat').innerHTML = `${head}<div class="pempty rise" style="--d:2;margin-top:16px;padding:30px 22px" data-r="30"><span class="pi" style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--g-soft);color:var(--g);margin-bottom:6px">${ic(CHA ? 'archive' : 'chat', 24, 2)}</span><b>${CHA ? 'Nessuna chat archiviata' : 'Ancora nessuna chat'}</b><p>${CHA ? 'Tieni premuta una chat per archiviarla: la ritrovi qui.' : 'Tocca + in alto per scrivere al tuo nutrizionista, al tuo trainer o a chi segui.'}</p></div>`; sqScan($('#v-chat')); return; }
   $('#v-chat').innerHTML = `${head}<section class="mr-sec rise" style="--d:2;margin-top:16px" data-r="28"><div class="plist">${list.map(([n, c]) => { const m = c.msgs.at(-1);
-      return chswHTML(n, `<button type="button" class="prow chrow tap tap-soft" data-act="openChat" data-n="${esc(n)}">${avHTML(n, c.c, 44)}<span class="grow"><b>${esc(n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : esc(c.role || '')}</small></span><span class="ch-r"><small>${m?.at || ''}</small>${c.unread ? '<i class="udot"></i>' : ''}</span></button>`); }).join('')}</div></section>
+      return chswHTML(n, `<button type="button" class="prow chrow tap tap-soft" data-act="openChat" data-n="${esc(n)}">${avHTML(n, c.c, 44)}<span class="grow"><b>${esc(n)}</b><small>${m ? `${m.me ? 'Tu: ' : ''}${esc(m.t)}` : esc(c.role || '')}</small></span><span class="ch-r"><small>${m?.at || ''}</small>${c.fav ? `<span class="fav-s">${ic('star', 13, 2.4)}</span>` : ''}${c.unread ? '<i class="udot"></i>' : ''}</span></button>`, c); }).join('')}</div></section>
     ${!CHA && nArch ? `<button type="button" class="btn ghost edit-w tap" data-act="chArch"><span class="ic">${ic('archive', 18, 1.9)}</span>Archiviate · ${nArch}</button>` : ''}`;
   sqScan($('#v-chat'));
 }
-function chatDel(n) { if (!CH[n]) return; delete CH[n]; saveCH(); renderChat(); toast('Chat eliminata'); }
-chatSwipe((n) => chatDel(n));
+function chatDel(n) { if (!CH[n]) return; sw3Done(n, true, () => { delete CH[n]; saveCH(); renderChat(); toast('Chat eliminata'); }); }
 holdMenu('#v-chat .chrow', (el) => { const n = el.dataset.n; const c = CH[n]; if (!c) return null;
   return [{ i: 'archive', t: c.arch ? 'Riporta tra le chat' : 'Archivia', s: c.arch ? '' : 'La ritrovi nelle archiviate', act: 'chArchOne', data: { n } }, { i: 'check', t: c.unread ? 'Segna come letta' : 'Segna come da leggere', act: 'chRead', data: { n } }, { i: 'trash', t: 'Elimina la chat', act: 'chDel', data: { k: n }, danger: true }]; });
 let CHAT = null;
@@ -597,7 +596,7 @@ function openChat(n, push = true) {
 function msgsHTML(list) {
   let day = null;
   return list.map((m) => { const d = m.at === 'Ieri' ? 'Ieri' : 'Oggi'; const sep = d !== day ? `<p class="cv-day"><span>${d}</span></p>` : ''; day = d;
-    return `${sep}<div class="bub ${m.me ? 'me' : ''}"><span class="bt">${esc(m.t)}</span>${m.at !== 'Ieri' ? `<small class="bat num">${m.at}</small>` : ''}</div>`; }).join('');
+    return `${sep}<div class="bub ${m.me ? 'me' : ''} ${m.att ? 'has-att' : ''}">${bubAtt(m)}<span class="bt">${esc(m.t)}</span>${m.at !== 'Ieri' ? `<small class="bat num">${m.at}</small>` : ''}</div>`; }).join('');
 }
 function closeChat() { if (!$('#chatv').classList.contains('on')) return false; navDrop((f) => f === closeChatV); return closeChatV(); }
 function closeChatV() { const v = $('#chatv'); if (!v.classList.contains('on')) return false; v.classList.remove('on'); document.documentElement.classList.remove('chat-on'); $('#b-back').classList.remove('on'); CHAT = null; setTopActions(TOP[part](), false); renderChat(); return true; }
@@ -734,7 +733,10 @@ const OBK = {
   costanza: { t: 'Costanza', i: 'flame', u: 'settimane', s: 'Settimane di fila col piano' },
 };
 if (ME.obi === undefined || (ME.obi && ME.obi.seen != null && ME.obi.seen !== 'fatto')) { ME.obi = NUOVO ? null : { k: 'peso', target: 75, start: 81, d0: '2026-10-12', by: '2027-03-01' }; }
-const obiNow = (o) => (o.k === 'costanza' ? Math.floor(STREAK / 7) : (series(o.k === 'vita' ? 'vita' : 'peso').at(-1)?.v ?? o.start));
+// un obiettivo libero (lo scrive il professionista: «10 trazioni di fila»): il suo nome e la sua unità
+const obiK = (o) => OBK[o.k] || { t: o.what || 'Obiettivo', i: 'target', u: o.u || '' };
+const obiTitle = (o) => (o.k === 'altro' ? o.what || 'Obiettivo' : obiK(o).t);
+const obiNow = (o) => (o.k === 'altro' ? o.cur ?? 0 : o.k === 'costanza' ? Math.floor(STREAK / 7) : (series(o.k === 'vita' ? 'vita' : 'peso').at(-1)?.v ?? o.start));
 const obiProg = (o) => { const now = obiNow(o); if (o.k === 'costanza') return Math.max(0, Math.min(1, now / Math.max(1, o.target))); const span = o.target - o.start; return span ? Math.max(0, Math.min(1, (now - o.start) / span)) : 1; };
 // IL SUGGERIMENTO: chi non sa che obiettivo darsi lo riceve dall'app, dai dati che ha già dato all'inizio (altezza,
 // peso, cosa vuole). Il peso forma è quello con un indice di massa corporea tra 20 e 25; il primo traguardo è realistico
@@ -749,7 +751,7 @@ function obiSuggest() {
 }
 // a che ritmo vai: i chili a settimana dall'inizio dell'obiettivo, e quando ci arrivi così
 function obiPace(o) {
-  if (o.k === 'costanza') return null; const s0 = series(o.k === 'vita' ? 'vita' : 'peso').filter((x) => x.d >= (o.d0 || '0')); if (s0.length < 2) return null;
+  if (o.k === 'costanza' || o.k === 'altro') return null; const s0 = series(o.k === 'vita' ? 'vita' : 'peso').filter((x) => x.d >= (o.d0 || '0')); if (s0.length < 2) return null;
   const wk = Math.max(1, (new Date(s0.at(-1).d) - new Date(s0[0].d)) / 6048e5); const per = (s0.at(-1).v - s0[0].v) / wk; const left = o.target - s0.at(-1).v;
   if (!per || Math.sign(per) !== Math.sign(left)) return { per, eta: null };
   const eta = new Date(s0.at(-1).d); eta.setDate(eta.getDate() + Math.round((left / per) * 7)); return { per, eta: ymd(eta) };
@@ -766,7 +768,7 @@ function obiHTML() {
       <p class="obi2-why">${pro ? `Lo può impostare ${esc(pro.n)} con te, oppure lo costruisci tu: ti guidiamo passo per passo, con i numeri giusti per te.` : 'Lo costruiamo insieme in cinque passi: cosa vuoi, da dove parti, dove arrivare e con che ritmo. Con numeri sani, pensati per te.'}</p>
       <div class="meal-acts"><button type="button" class="btn ink tap" data-r="20" data-act="obiGuide">Imposta il tuo obiettivo</button>${pro ? `<button type="button" class="ib on-c tap" data-r="20" data-act="obiAsk" data-n="${esc(pro.n)}" aria-label="Chiedilo a ${esc(pro.n)}">${ic('chat', 20, 2)}</button>` : ''}</div></div></section>`;
   }
-  const f = obiProg(o); const now = obiNow(o); const K = OBK[o.k]; const left = Math.abs(o.target - now); const done = f >= 1; const pace = obiPace(o);
+  const f = obiProg(o); const now = obiNow(o); const K = obiK(o); const left = Math.abs(o.target - now); const done = f >= 1; const pace = obiPace(o);
   const big = done ? 'Ce l\'hai fatta' : o.k === 'costanza' ? `${o.target - now} ${o.target - now === 1 ? 'settimana' : 'settimane'}` : `${fmtN(left)} ${K.u}`;
   const sub = done ? `${obiTitle(o)}: traguardo raggiunto` : o.k === 'costanza' ? `e arrivi a ${o.target} di fila` : `al traguardo: ${fmtN(o.target)} ${K.u}`;
   const chip = (i, t) => `<span class="chip-time">${ic(i, 14, 2)}${t}</span>`;
@@ -1040,6 +1042,8 @@ document.addEventListener('click', (e) => {
     case 'chatMore': openTopMenu(el, [{ i: 'archive', t: CH[CHAT]?.arch ? 'Riporta tra le chat' : 'Archivia', act: 'chArchOne', data: { n: CHAT } }, { i: 'trash', t: 'Elimina la conversazione', danger: true, act: 'chatDel' }]); break;
     case 'chatDel': { const n = CHAT; closeChat(); delete CH[n]; saveCH(); renderChat(); toast('Conversazione eliminata'); break; }
     case 'chDel': chatDel(d.k); break;
+    case 'chFav': { const c = CH[d.k]; if (!c) break; c.fav = !c.fav; saveCH(); sw3Done(d.k, false, renderChat); toast(c.fav ? 'Tra le preferite: sta in cima' : 'Tolta dalle preferite'); break; }
+    case 'chArchSw': { const c = CH[d.k]; if (!c) break; c.arch = !c.arch; saveCH(); sw3Done(d.k, true, () => { renderChat(); setTopActions(TOP.chat(), false); }); toast(c.arch ? 'Chat archiviata' : 'Chat riportata tra le altre'); break; }
     case 'chArch': CHA = !CHA; renderChat(); setTopActions(TOP.chat(), false); scrollTo({ top: 0 }); break;
     case 'chArchOne': { const n = d.n || CHAT; const c = CH[n]; if (!c) break; if (CHAT === n && $('#chatv').classList.contains('on')) closeChat(); c.arch = !c.arch; saveCH(); renderChat(); setTopActions(TOP.chat(), false); toast(c.arch ? 'Chat archiviata' : 'Chat riportata tra le altre'); break; }
     case 'chRead': { const c = CH[d.n]; if (!c) break; c.unread = c.unread ? 0 : 1; saveCH(); renderChat(); break; }

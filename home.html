@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021800">
+<link rel="stylesheet" href="ds.css?v=2612020916">
 <style>
 /* la giornata di chi ha appena iniziato: i posti vuoti, e la card che invita a costruirla */
 .day-empty { position: relative; flex: 0 0 calc(100% - 76px); height: 92px; margin: 0 38px; }
@@ -45,6 +45,7 @@
 html.day-off #meal.skipped { filter: saturate(.15); }
 html.day-off .dm.skipped .dm-bg { filter: saturate(.15); }
 .ib[data-stroke] { --sq-stroke: transparent; --sq-sw: 2px; }
+.mph-big { display: block; width: 100%; max-height: 52vh; object-fit: cover; background: #000; }
 .ib.has-ph { background-size: cover; background-position: center; --sq-stroke: rgba(255, 255, 255, .6); }
 .meal.empty .ib.on-c { background: var(--s2); color: var(--tx); }
 
@@ -167,7 +168,7 @@ html.rpop-on { overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021800"></script>
+<script src="ds.js?v=2612020916"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -225,7 +226,7 @@ function loadSchede() {
   let mine = null; try { mine = JSON.parse(localStorage.getItem('livness-schede') || 'null'); } catch {}
   const list = mine?.length ? mine : NUOVO ? [] : calSchede();
   return list.filter((x) => !x.archived).map((x) => { const n = (x.items || []).filter((y) => !y.warm).length; const gym = ['palestra', 'casa'].includes(x.sport);
-    return { id: x.id, name: x.name, ic: x.ic || SPORT_IC_H[x.sport] || 'pulse', c: `var(--sc-${((x.c || 1) - 1) % 6 + 1})`, meta: [n ? `${n} ${gym ? (n === 1 ? 'esercizio' : 'esercizi') : (n === 1 ? 'blocco' : 'blocchi')}` : x.note || '', `circa ${gym ? Math.max(30, n * 7) : 60} min`].filter(Boolean).join(' · ') }; });
+    return { id: x.id, name: x.name, ic: x.ic || SPORT_IC_H[x.sport] || 'pulse', c: `var(--sc-${((x.c || 1) - 1) % 12 + 1})`, meta: [n ? `${n} ${gym ? (n === 1 ? 'esercizio' : 'esercizi') : (n === 1 ? 'blocco' : 'blocchi')}` : x.note || '', `circa ${gym ? Math.max(30, n * 7) : 60} min`].filter(Boolean).join(' · ') }; });
 }
 let SCHEDE = loadSchede();
 // gli allenamenti di oggi: quello del calendario (slot «wk», con l'ora sua) e quelli aggiunti dal + (DAYO.wx),
@@ -420,7 +421,8 @@ function mealInner() {
     <h3 class="meal-name ${m.extra && !m.dishSet ? 'empty' : ''}">${esc(m.dish)}</h3>${dayNote(m)}
     <div class="meal-acts">
       <button type="button" class="btn ink tap ${eaten ? 'done' : ''}" data-r="20" data-act="eat" aria-pressed="${eaten}" aria-description="Tieni premuto per segnarlo come saltato">${eaten ? ic('check', 20, 2.2) : ''}Mangiato</button>
-      <label class="ib on-c tap ${mealPhoto(m) ? 'has-ph' : ''}" data-r="20" data-stroke aria-label="Foto del piatto, più ${PHOTO_POINTS} LP" ${mealPhoto(m) ? `style="background-image:url(${mealPhoto(m)})"` : ''}>${mealPhoto(m) ? '' : ic('camera', 22)}<input type="file" accept="image/*" capture="environment" data-photo></label>
+      ${mealPhoto(m) ? `<button type="button" class="ib on-c tap has-ph" data-r="20" data-stroke data-act="mealPh" aria-label="La foto del piatto: guardala, rifalla o eliminala" style="background-image:url(${mealPhoto(m)})"></button>`
+        : `<label class="ib on-c tap" data-r="20" data-stroke aria-label="Foto del piatto, più ${PHOTO_POINTS} LP">${ic('camera', 22)}<input type="file" accept="image/*" capture="environment" data-photo></label>`}
       <button type="button" class="ib on-c tap" data-r="20" data-act="more" aria-label="Altre azioni: saltato, cambia, quantità, salta tutto il giorno">${ic('more', 22)}</button>
     </div>
   </div>`;
@@ -909,7 +911,7 @@ function setDayMode(kind) {
 const dayNote = (m) => (m.byDay ? `<div class="dnote">${ic('calendar', 16, 2.2)}<span class="grow"><b>Giorno saltato</b> · oggi non conta</span><button type="button" class="tap" data-act="dayOff">Annulla</button></div>` : '');
 // MODIFICA QUANTITÀ: la porzione di quel pasto, solo oggi (resta salvata)
 const POR_KEY = 'livness-porzioni';
-const POR = [[0.5, 'Metà porzione'], [0.75, 'Tre quarti'], [1, 'Porzione normale'], [1.25, 'Un po\' di più'], [1.5, 'Una volta e mezza'], [2, 'Doppia']];
+const POR = [[0.5, 'Metà porzione'], [1, 'Porzione normale'], [1.25, 'Un po\' di più'], [2, 'Doppia']];
 const porAll = () => { try { const x = JSON.parse(localStorage.getItem(POR_KEY) || '{}'); return x.day === calToday() ? x : { day: calToday() }; } catch { return { day: calToday() }; } };
 const POR_S = { 0.5: '½', 0.75: '¾', 1.25: '+¼', 1.5: '×1,5', 2: '×2' };
 const porOf = (m) => (m && !isWk(m) ? porAll()[m.slot] || 1 : 1);
@@ -1016,6 +1018,8 @@ document.addEventListener('click', (e) => {
     case 'wtAt': WT.at = d.v; $$('[data-act="wtAt"]').forEach((b) => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); { const inp = $('#wt-at'); if (inp) inp.value = d.v.padStart(5, '0'); $('.wt-own')?.classList.remove('on'); } break;
     case 'wtSave': wkTimeSave(); break;
     case 'qty': { closePeek(); const it = peekMeal; setTimeout(() => sheetQty(it), 200); break; }
+    case 'mealPh': sheetMealPhoto(); break;
+    case 'mealPhDel': delMealPhoto(); break;
     case 'qtyPick': { const m = peekMeal || shownMeal(); const v = Number(d.v); const all = porAll(); if (v === 1) delete all[m.slot]; else all[m.slot] = v; try { localStorage.setItem(POR_KEY, JSON.stringify(all)); } catch {} closeSheet(); S.sel = m.slot; renderMeal(0); syncDay(false); toast(`${m.label}: ${porLabel(v).toLowerCase()}`); break; }
     case 'dayOff': { closePeek(); const on = DAYX.mode !== 'saltata'; setDayMode(on ? 'saltata' : null); toast(on ? 'Giorno saltato: oggi non conta' : 'Giorno ripristinato'); break; }
     case 'chg': { closePeek(); const it = peekMeal; setTimeout(() => sheetChange(it), 200); break; }
@@ -1115,10 +1119,28 @@ document.addEventListener('follow', () => { const q = $('#hc-q')?.value || ''; r
 document.addEventListener('change', async (e) => {
   if (!e.target.matches('[data-photo]') || !e.target.files?.[0]) return;
   const m = shownMeal(); const src = await shrinkPhoto(e.target.files[0]); if (!src) { toast('Questa foto non si apre'); return; }
-  const all = mediaAll(); (all[`meal:${m.slot}`] ||= []).push({ t: 'img', src, d: calToday(), slot: m.slot }); try { localStorage.setItem('livness-media', JSON.stringify(all)); } catch { toast('Il telefono è pieno: foto non salvata'); return; }
+  const redo = e.target.hasAttribute('data-redo');
+  const all = mediaAll(); const arr = (all[`meal:${m.slot}`] ||= []);
+  // rifatta: prende il posto dell'ultima foto (quella che si vede sulla card)
+  if (redo) { const li = arr.map((x) => x.t).lastIndexOf('img'); if (li >= 0) arr.splice(li, 1); }
+  arr.push({ t: 'img', src, d: calToday(), slot: m.slot }); try { localStorage.setItem('livness-media', JSON.stringify(all)); } catch { toast('Il telefono è pieno: foto non salvata'); return; }
+  if (redo) { closeSheet(); renderMeal(0); renderDay(); toast('Foto rifatta'); return; }
   if (m.status !== 'eaten') toggleEat(); else { renderMeal(0); renderDay(); }
   toast(`Foto salvata · la ritrovi nella Dieta, nel pasto · +${PHOTO_POINTS} LP`);
 });
+// la foto del pasto già fatta: la guardi grande, la rifai o la elimini
+function sheetMealPhoto() {
+  const m = shownMeal(); const src = mealPhoto(m); if (!src) return;
+  openSheet({ title: 'La foto del piatto', sub: `${esc(m.label)} · ${esc(m.dish)}`,
+    body: `<img class="mph-big" data-r="24" src="${src}" alt="">
+      <label class="btn green block tap" data-r="20">${ic('camera', 18, 2)}Rifai la foto<input type="file" accept="image/*" capture="environment" data-photo data-redo hidden></label>
+      <button type="button" class="btn danger block tap" data-r="20" data-act="mealPhDel">Elimina la foto</button>` });
+}
+function delMealPhoto() {
+  const m = shownMeal(); const all = mediaAll(); const arr = all[`meal:${m.slot}`] || []; const li = arr.map((x) => x.t).lastIndexOf('img'); if (li < 0) return;
+  arr.splice(li, 1); if (!arr.length) delete all[`meal:${m.slot}`]; try { localStorage.setItem('livness-media', JSON.stringify(all)); } catch {}
+  closeSheet(); renderMeal(0); renderDay(); toast(mealPhoto(m) ? 'Eliminata: torna la foto di prima' : 'Foto eliminata');
+}
 
 function goMain() { closeOverlays(); if (typeof closePeek === 'function') closePeek(); goPage(1); }
 
