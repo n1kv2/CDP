@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021505">
+<link rel="stylesheet" href="ds.css?v=2612051438">
 <!-- senza un account dello Studio si passa dall'ingresso dei professionisti (con ?demo si entra nello studio d'esempio) -->
 <script>(function () { try { var s = JSON.parse(localStorage.getItem('livness-studio-4') || 'null'); if ((!s || !s.acc || s.acc.out) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
@@ -244,8 +244,8 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 #studio .block-in, #mreel .block-in { gap: 12px; }
 .block-in > .rq + .rq, .block-in > .fs + .fs { margin-top: -4px; }
 .block-in > .mrow + .mrow, .block-in > .spark + .mrow { margin-top: -12px; }
-.tab .tdot { position: absolute; top: 9px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 2px var(--glass); }
-.tab .tdot[hidden] { display: none; }
+.nb-t .tdot { position: absolute; top: 9px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 2px var(--glass); }
+.nb-t .tdot[hidden] { display: none; }
 .qlist { display: flex; flex-direction: column; gap: 8px; }
 
 .set-out { margin-top: 4px; }
@@ -409,12 +409,12 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 <div class="mreel" id="mreel" role="dialog" aria-modal="true" aria-label="Pagina"></div>
 <div class="chatv" id="chatv" role="dialog" aria-modal="true" aria-label="Conversazione"></div>
 
-<nav class="tabbar" id="tabbar" aria-label="Sezioni">
-  <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
-  <button type="button" class="tab on tap" data-st="home" aria-current="page"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</button>
-  <button type="button" class="tab tap" data-st="clienti"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></span>Clienti</button>
-  <button type="button" class="tab tap" data-st="messaggi"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg></span>Messaggi<i class="tdot" id="msg-dot" hidden></i></button>
-  <button type="button" class="tab tap" data-st="profilo"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</button>
+<nav class="nb" id="nb" aria-label="Sezioni" style="--i:0">
+  <span class="nb-pill" aria-hidden="true"></span>
+  <button type="button" class="nb-t on" data-st="home" aria-current="page"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</button>
+  <button type="button" class="nb-t" data-st="clienti"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></span>Clienti</button>
+  <button type="button" class="nb-t" data-st="messaggi"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg></span>Messaggi<i class="tdot" id="msg-dot" hidden></i></button>
+  <button type="button" class="nb-t" data-st="profilo"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</button>
 </nav>
 
 <div class="peek-scrim" id="peek-scrim"></div>
@@ -423,7 +423,7 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021505"></script>
+<script src="ds.js?v=2612051438"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -1315,8 +1315,7 @@ function showPart(v, anim = true) {
   if (!PARTS.includes(v)) v = 'home'; const from = ui.part; ui.part = v; if (from !== v) ui.wEdit = null;
   PARTS.forEach((k) => { $(`#v-${k}`).hidden = k !== v; }); RENDER[v](); segsIn($(`#v-${v}`)); topFor(); syncDot();
   document.documentElement.classList.toggle('reel-on', v === 'home'); if (v !== 'home') document.documentElement.classList.remove('reel-free'); else requestAnimationFrame(syncPage);
-  $$('.tab').forEach((t) => { const on = t.dataset.st === v; t.classList.toggle('on', on); t.toggleAttribute('aria-current', on); });
-  liquid($('#tab-ind'), $('.tab.on'), anim && from !== v);
+  nbSet(PARTS.indexOf(v), anim && from !== v);
   if (anim && from !== v) { scrollTo({ top: 0 }); if (!reduce) [...$(`#v-${v}`).children].slice(0, 6).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: i * 40, easing: SPRING_SOFT, fill: 'backwards' })); }
   history.replaceState(null, '', v === 'home' ? location.pathname + location.search : `${location.search}#${v}`);
 }
@@ -1370,7 +1369,7 @@ function linkApp(x, on) {
   try { localStorage.setItem(PRO_REQ_KEY, JSON.stringify(proReqs().filter((r) => r.tag !== S.pro.tag))); } catch {}
 }
 document.addEventListener('click', (e) => {
-  const tab = e.target.closest('.tab[data-st]'); if (tab) { leaveOverlays(); showPart(tab.dataset.st); return; }
+  const tab = e.target.closest('.nb-t[data-st]'); if (tab) { leaveOverlays(); showPart(tab.dataset.st); return; }
   const fold = e.target.closest('[data-fold]'); if (fold) { toggleBlock(fold); ui.open[fold.dataset.fold] = !$(`#${fold.dataset.fold}`).classList.contains('closed'); return; }
   const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
   const x = (d.id && cl(d.id)) || (ui.cur ? cl(ui.cur) : ui.chat ? cl(ui.chat) : null);
@@ -1576,9 +1575,7 @@ const fresh = importReqs();
 initTopBar();
 showPart(location.hash.slice(1), false);
 sqScan();
-const placeTab = () => liquid($('#tab-ind'), $('.tab.on'), false);
-placeTab(); addEventListener('resize', placeTab);
-document.fonts?.ready.then(() => { placeTab(); sqScan(); });
+document.fonts?.ready.then(() => sqScan());
 if (fresh) setTimeout(() => toast(fresh === 1 ? 'Hai una richiesta nuova' : `Hai ${fresh} richieste nuove`), 700);
 if (/[?&]benvenuto/.test(location.search)) setTimeout(() => toast(`Il tuo studio è pronto, ${S.pro.nome}`), 600);
 </script>

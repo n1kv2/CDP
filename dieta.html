@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021505">
+<link rel="stylesheet" href="ds.css?v=2612051438">
 <style>
 /* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
 html.mia #pasti-seg { display: none; }
@@ -73,9 +73,9 @@ html.mia #pasti-seg { display: none; }
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();
-/* arrivo dalla barra in basso: niente entrate ripetute, e il verso dello scivolamento */
-(function () { try { var f = sessionStorage.getItem('livness-tab-from'); if (!f) return; var o = ['home', 'dieta', 'allenamento', 'profilo'];
-  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (o.indexOf(f) >= 0 && f !== me) r.dataset.from = f; } catch (e) {} })();</script>
+/* arrivo dalla barra in basso: niente entrate ripetute, e da quale voce parte la pillola */
+(function () { try { var o = ['home', 'dieta', 'allenamento', 'profilo']; var f = sessionStorage.getItem('livness-nb'); sessionStorage.removeItem('livness-nb'); if (o.indexOf(f) < 0) return;
+  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (f !== me) { r.dataset.nbFrom = f; r.style.setProperty('--nb-from', o.indexOf(f)); } } catch (e) {} })();</script>
 </head>
 <body data-tab="dieta">
 
@@ -165,12 +165,12 @@ html.mia #pasti-seg { display: none; }
 <div class="mreel" id="mreel" role="dialog" aria-modal="true" aria-label="Dettaglio"></div>
 <button type="button" class="back on glassbox tap mreel-back" data-r="17" data-act="back" id="mr-back" aria-label="Indietro"></button>
 
-<nav class="tabbar" id="tabbar" aria-label="Sezioni">
-  <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
-  <button type="button" class="tab tap" data-tab="home"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</button>
-  <button type="button" class="tab on tap" data-tab="dieta" aria-current="page"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</button>
-  <button type="button" class="tab tap" data-tab="allenamento"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</button>
-  <button type="button" class="tab tap" data-tab="profilo"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</button>
+<nav class="nb" id="nb" aria-label="Sezioni" style="--i:1">
+  <span class="nb-pill" aria-hidden="true"></span>
+  <a class="nb-t" href="home.html" data-tab="home"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</a>
+  <a class="nb-t on" href="dieta.html" data-tab="dieta" aria-current="page"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</a>
+  <a class="nb-t" href="allenamento.html" data-tab="allenamento"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</a>
+  <a class="nb-t" href="profilo.html" data-tab="profilo"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</a>
 </nav>
 
 <div class="peek-scrim" id="peek-scrim"></div>
@@ -179,7 +179,7 @@ html.mia #pasti-seg { display: none; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021505"></script>
+<script src="ds.js?v=2612051438"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -300,7 +300,7 @@ function showPart(v, animate = true) {
   if (from !== v) { ui.search = false; $('#dsearch').classList.remove('on'); }
   PARTS.forEach((k) => { $(`#v-${k}`).hidden = k !== v; });
   RENDER[v](); topBackSync();
-  setTopActions(TOP[v](), animate && from !== v); tabPub(false);
+  setTopActions(TOP[v](), animate && from !== v); nbPub(false);
   // il selettore: l'indicatore scivola dalla parte di prima alla nuova
   const btns = $$('#dnav button'); const on = btns.find((b) => b.dataset.v === v); const was = btns.find((b) => b.dataset.v === from);
   btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-selected', String(b === on)); });
@@ -591,7 +591,7 @@ function closeDetail() { if (!$('#mreel').classList.contains('on')) return; navD
 function closeDetailV() {
   const el = $('#mreel'); if (!el.classList.contains('on')) return;
   const from = $('.mr-plate', el); const to = DET.src && document.contains(DET.src) ? DET.src : null;
-  RENDER[part](); el.classList.remove('on'); document.documentElement.style.overflow = ''; ui.pubAfter = false; ui.pubDish = null; tabPub(false);
+  RENDER[part](); el.classList.remove('on'); document.documentElement.style.overflow = ''; ui.pubAfter = false; ui.pubDish = null; nbPub(false);
   ui.medit = false; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); queueMicrotask(topBackSync); setTopActions(TOP[part](), false);
   const tb = to?.getBoundingClientRect();
   if (to && tb.bottom > 0 && tb.top < innerHeight) { from.style.transform = ''; fly(from, to); }
@@ -1355,11 +1355,11 @@ function detActions() {
   // creando un piatto: in alto al centro «Salva e archivia» (resta tra i tuoi piatti, senza pubblicarlo), in basso nella
   // barra «Pubblica» (lo salva e lo mette nella community). Modificando un piatto del piano resta solo «Salva».
   // «Pubblica» nel piatto solo se ci sei arrivato dalla community (piatto già esistente da pubblicare)
-  if (DET.kind === 'dish') { const r = PL.mine.find((x) => x.id === DET.id); tabPub(Boolean(r) && ui.pubDish === r.id && !PL.posts.some((p) => p.from === r.id), 'dishPub', 'Pubblica'); }
+  if (DET.kind === 'dish') { const r = PL.mine.find((x) => x.id === DET.id); nbPub(Boolean(r) && ui.pubDish === r.id && !PL.posts.some((p) => p.from === r.id), 'dishPub', 'Pubblica'); }
   // creando un piatto DALLA COMMUNITY: in basso «Pubblica», in alto «Salva e archivia». Creandolo nei PIATTI non si
   // pubblica niente: in basso «Salva» (resta nei tuoi piatti), in alto le foto e gli altri comandi.
   const fromComm = DET.kind === 'create' && Boolean(ui.pubAfter) && !ui.cr?.plan;
-  if (DET.kind === 'create') tabPub(true, fromComm ? 'crPub' : 'crSave', fromComm ? 'Pubblica' : 'Salva');
+  if (DET.kind === 'create') nbPub(true, fromComm ? 'crPub' : 'crSave', fromComm ? 'Pubblica' : 'Salva');
   if (DET.kind === 'create') { setTopActions([fromComm ? { ic: 'archive', label: 'Salva e archivia: resta tra i tuoi piatti, senza pubblicarlo', act: 'crArch' } : { ic: 'camera', label: 'Foto e video', act: 'mManage' }, { ic: 'more', label: 'Altro: elimina', act: 'crMore' }], false); return; }
   if (DET.kind === 'post') { setTopActions([{ ic: 'star', label: favOf() ? 'Togli dai salvati' : 'Salva', act: 'detFav', on: favOf() }, { ic: 'archive', label: (PL.hidden || []).includes(DET.id) ? 'Togli dalle archiviate' : 'Archivia', act: 'detArch', on: (PL.hidden || []).includes(DET.id) }], false); return; }
   setTopActions([{ ic: 'camera', label: 'Foto e video', act: 'mManage' }, { ic: 'more', label: 'Altro: preferiti, modifica, condividi', act: 'detMore' }], false);
@@ -1583,7 +1583,7 @@ function crSave() {
   else { id = `my${++SUID}`; PL.mine.unshift({ id, ...data }); if (MEDIA['new:draft']) { MEDIA[`dish:${id}`] = MEDIA['new:draft']; delete MEDIA['new:draft']; saveMedia(); } if (VIDEO['new:draft']) { VIDEO[`dish:${id}`] = VIDEO['new:draft']; delete VIDEO['new:draft']; } }
   savePL(); toast(cr.id ? 'Piatto salvato' : `«${name}» nei tuoi piatti`); ui.cr = null;
   if (ui.pubNow && !cr.id) { ui.pubNow = false; ui.pub = id; setTimeout(() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.act = 'doPublish'; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }, 120); }
-  ui.pubAfter = false; tabPub(false);
+  ui.pubAfter = false; nbPub(false);
   DET = { kind: 'dish', id, src: null }; crRender(); ui.pcat = 'creati'; if (part === 'piatti') renderPiatti();
 }
 function onP7(el, d) {
@@ -1865,8 +1865,6 @@ function onPick(el, d) {
 const reopen = (fn) => { const was = $('#sheet').classList.contains('on'); closeSheet(); setTimeout(fn, was ? 280 : 0); };
 const pick = (el, sel) => $$(sel).forEach((c) => { const on = c === el; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
 document.addEventListener('click', (e) => {
-  const tab = e.target.closest('.tab');
-  if (tab) { tabTap(tab); return; }
   const fold = e.target.closest('[data-fold]');
   if (fold) { const k = fold.dataset.fold; toggleBlock(fold); if (k.startsWith('sg-')) openGroups[k.slice(3)] = !$(`#${k}`).classList.contains('closed'); return; }
   const el = e.target.closest('[data-act]');
@@ -2250,11 +2248,10 @@ showPart(fromMeal ? 'dieta' : location.hash.slice(1), false);
 renderWater();
 // arrivati dalla Home: «indietro» dal pasto riporta alla Home
 if (fromMeal && meal(fromMeal)) { const el = $('#mreel'); el.style.transition = 'none'; openDetail('meal', fromMeal, null, undefined, true); requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = ''; })); }
-const placeTab = () => { liquid($('#tab-ind'), $('.tab.on'), false); liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); syncWeek(); };
-placeTab();
-slideTabFrom();
-addEventListener('resize', placeTab);
-document.fonts?.ready.then(() => { if (!tabSliding) placeTab(); else liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); sqScan(); });
+const placeSegs = () => { liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); syncWeek(); };
+placeSegs();
+addEventListener('resize', placeSegs);
+document.fonts?.ready.then(() => { placeSegs(); sqScan(); });
 </script>
 </body>
 </html>

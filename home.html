@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021505">
+<link rel="stylesheet" href="ds.css?v=2612051438">
 <style>
 /* la giornata di chi ha appena iniziato: i posti vuoti, e la card che invita a costruirla */
 .day-empty { position: relative; flex: 0 0 calc(100% - 76px); height: 92px; margin: 0 38px; }
@@ -72,9 +72,9 @@ html.rpop-on { overflow: hidden; }
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();
-/* arrivo dalla barra in basso: niente entrate ripetute, e il verso dello scivolamento */
-(function () { try { var f = sessionStorage.getItem('livness-tab-from'); if (!f) return; var o = ['home', 'dieta', 'allenamento', 'profilo'];
-  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (o.indexOf(f) >= 0 && f !== me) r.dataset.from = f; } catch (e) {} })();</script>
+/* arrivo dalla barra in basso: niente entrate ripetute, e da quale voce parte la pillola */
+(function () { try { var o = ['home', 'dieta', 'allenamento', 'profilo']; var f = sessionStorage.getItem('livness-nb'); sessionStorage.removeItem('livness-nb'); if (o.indexOf(f) < 0) return;
+  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (f !== me) { r.dataset.nbFrom = f; r.style.setProperty('--nb-from', o.indexOf(f)); } } catch (e) {} })();</script>
 </head>
 <body data-tab="home">
 
@@ -153,12 +153,12 @@ html.rpop-on { overflow: hidden; }
   <button type="button" data-act="page" data-p="2" aria-label="Da fare"></button>
 </div>
 
-<nav class="tabbar" id="tabbar" aria-label="Sezioni">
-  <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
-  <button type="button" class="tab on tap" data-tab="home" aria-current="page"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</button>
-  <button type="button" class="tab tap" data-tab="dieta"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</button>
-  <button type="button" class="tab tap" data-tab="allenamento"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</button>
-  <button type="button" class="tab tap" data-tab="profilo"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</button>
+<nav class="nb" id="nb" aria-label="Sezioni" style="--i:0">
+  <span class="nb-pill" aria-hidden="true"></span>
+  <a class="nb-t on" href="home.html" data-tab="home" aria-current="page"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</a>
+  <a class="nb-t" href="dieta.html" data-tab="dieta"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</a>
+  <a class="nb-t" href="allenamento.html" data-tab="allenamento"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</a>
+  <a class="nb-t" href="profilo.html" data-tab="profilo"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</a>
 </nav>
 
 <div class="peek-scrim" id="peek-scrim"></div>
@@ -167,7 +167,7 @@ html.rpop-on { overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021505"></script>
+<script src="ds.js?v=2612051438"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -547,7 +547,7 @@ function closePeek() { $('#peek').classList.remove('on'); $('#peek-scrim').class
 
 // la pagina del pasto è nella Dieta: ci si va come dalla barra in basso (l'indicatore scivola)
 function openMealPage(m) {
-  try { sessionStorage.setItem('livness-tab-from', 'home'); } catch {}
+  try { sessionStorage.setItem('livness-nb', 'home'); } catch {}
   location.href = `dieta.html${location.search}${m.extra ? '' : `#pasto=${m.slot}`}`;
 }
 
@@ -986,8 +986,6 @@ document.addEventListener('click', (e) => {
     if (!isWkSel() && mb.dataset.meal === shownMeal().slot) openMealPage(shownMeal()); else selectMeal(mb.dataset.meal); return;
   }
   if (e.target.closest('#meal') && dayItems().length && !e.target.closest('button, label, input')) { if (isWkSel()) { location.href = `allenamento.html${location.search}#scheda=${curWk().id}`; } else openMealPage(shownMeal()); return; }
-  const tab = e.target.closest('.tab');
-  if (tab) { tabTap(tab); return; }
   const fold = e.target.closest('[data-fold]');
   if (fold) { toggleBlock(fold); return; }
   const el = e.target.closest('[data-act]');
@@ -1169,12 +1167,10 @@ wDrag($('#hw'), (order) => { S.widgets = order.map((k) => S.widgets.find((w) => 
 sqScan();
 initReel();
 initHint();
-const placeTab = () => { liquid($('#tab-ind'), $('.tab.on'), false); syncDay(false); };
-placeTab();
-slideTabFrom();
+syncDay(false);
 let rw = 0;
-addEventListener('resize', () => { cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { placeTab(); syncReg(false); }); });
-document.fonts?.ready.then(() => { if (!tabSliding) placeTab(); syncReg(false); sqScan(); });
+addEventListener('resize', () => { cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { syncDay(false); syncReg(false); }); });
+document.fonts?.ready.then(() => { syncDay(false); syncReg(false); sqScan(); });
 if (!REG.amS && !NUOVO) setTimeout(() => openRegPop('am'), 700);
 </script>
 </body>

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
 <!-- lo STESSO foglio di stile della Home: quello che vedi qui è quello che c'è nell'app -->
-<link rel="stylesheet" href="ds.css?v=2612021505">
+<link rel="stylesheet" href="ds.css?v=2612051438">
 <script>/* tema: ?tema=chiaro|scuro, altrimenti quello scelto nella Home, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -52,8 +52,8 @@
 .rad i { display: block; width: 96px; height: 96px; background: var(--s3); }
 .rad i.cmp { background: none; box-shadow: inset 0 0 0 1.5px var(--g); }
 /* esempi fermi di elementi che nell'app sono fissati allo schermo */
-.tabbar.ds-static, .toast.ds-static, .peek.ds-static { position: relative; left: auto; right: auto; bottom: auto; top: auto; transform: none; }
-.tabbar.ds-static { width: 100%; max-width: 404px; }
+.nb.ds-static, .toast.ds-static, .peek.ds-static { position: relative; left: auto; right: auto; bottom: auto; top: auto; transform: none; }
+.nb.ds-static { width: 100%; max-width: 404px; }
 .toast.ds-static { opacity: 1; display: inline-block; }
 .peek.ds-static { opacity: 1; pointer-events: auto; }
 .ds-bar { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 18px 14px; background: linear-gradient(120deg, #3a2a20, #1d2a22 50%, #22203a); }
@@ -459,14 +459,14 @@
       </div>
       <div class="ds-card" data-r="28">
         <span class="eyebrow">Barra in basso (tocca)</span>
-        <nav class="tabbar ds-static" data-r="26" id="demo-tabs" aria-label="Esempio">
-          <span class="tab-ind" aria-hidden="true"></span>
-          <button type="button" class="tab on tap">${home}Home</button>
-          <button type="button" class="tab tap">${leaf}Dieta</button>
-          <button type="button" class="tab tap">${pulse}Allenamento</button>
-          <button type="button" class="tab tap">${user}Profilo</button>
+        <nav class="nb ds-static" id="demo-nb" aria-label="Esempio" style="--i:0">
+          <span class="nb-pill" aria-hidden="true"></span>
+          <button type="button" class="nb-t on"><span class="nb-ic">${home}</span>Home</button>
+          <button type="button" class="nb-t"><span class="nb-ic">${leaf}</span>Dieta</button>
+          <button type="button" class="nb-t"><span class="nb-ic">${pulse}</span>Allenamento</button>
+          <button type="button" class="nb-t"><span class="nb-ic">${user}</span>Profilo</button>
         </nav>
-        <div class="ds-spec"><b>.tabbar</b> alta 70 raggio 26 · quattro voci fisse · scelta = pillola verde che si allunga e si assesta</div>
+        <div class="ds-spec"><b>.nb</b> alta 70 raggio 26 · quattro voci fisse · scelta = pillola verde che si allunga e si assesta</div>
       </div>
     </div>
   </section>
@@ -542,7 +542,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021505"></script>
+<script src="ds.js?v=2612051438"></script>
 <script>
 'use strict';
 // ---- le icone dentro i ${...} dell'HTML qui sopra ---------------------------------
@@ -648,8 +648,8 @@ document.addEventListener('click', (e) => {
   }
   const opt = e.target.closest('[data-opts] .opt');
   if (opt) { $$('.opt', opt.parentElement).forEach((o) => o.classList.toggle('on', o === opt)); return; }
-  const tab = e.target.closest('#demo-tabs .tab');
-  if (tab) { $$('#demo-tabs .tab').forEach((t) => t.classList.toggle('on', t === tab)); liquid($('#demo-tabs .tab-ind'), tab); return; }
+  const tab = e.target.closest('#demo-nb .nb-t');
+  if (tab) { const nb = $('#demo-nb'); const i = [...nb.querySelectorAll('.nb-t')].indexOf(tab); const from = Number(nb.style.getPropertyValue('--i')) || 0; nb.style.setProperty('--i', i); nb.querySelectorAll('.nb-t').forEach((t) => t.classList.toggle('on', t === tab)); const p = $('.nb-pill', nb); p.classList.remove('go'); if (from !== i) { p.style.setProperty('--nb-from', from); void p.offsetWidth; p.classList.add('go'); } return; }
   const fold = e.target.closest('[data-fold]');
   if (fold) {
     const blk = $(`#${fold.dataset.fold}`); const body = $('.block-b', blk);
@@ -687,9 +687,8 @@ document.addEventListener('click', (e) => {
 // ---- avvio ---------------------------------------------------------------------------------------
 sqScan();
 syncSegs(false);
-liquid($('#demo-tabs .tab-ind'), $('#demo-tabs .tab.on'), false);
-document.fonts?.ready.then(() => { sqScan(); syncSegs(false); liquid($('#demo-tabs .tab-ind'), $('#demo-tabs .tab.on'), false); });
-addEventListener('resize', () => { syncSegs(false); liquid($('#demo-tabs .tab-ind'), $('#demo-tabs .tab.on'), false); });
+document.fonts?.ready.then(() => { sqScan(); syncSegs(false); });
+addEventListener('resize', () => syncSegs(false));
 </script>
 </body>
 </html>

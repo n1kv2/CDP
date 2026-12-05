@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021505">
+<link rel="stylesheet" href="ds.css?v=2612051438">
 <style>
 /* chi ha appena iniziato: nessuna scheda, un invito a crearne una */
 .av0 { margin-top: 24px; padding: 24px 20px 20px; background: var(--s1); }
@@ -401,10 +401,10 @@ html.live-on #b-ntf { display: none; }
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (/^#(go|scheda)=/.test(location.hash)) document.documentElement.classList.add('da-home');
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();
-/* arrivo dalla barra in basso: niente entrate ripetute, e il verso dello scivolamento */
-(function () { try { var f = sessionStorage.getItem('livness-tab-from'); if (!f) return; var o = ['home', 'dieta', 'allenamento', 'profilo'];
-  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (o.indexOf(f) >= 0 && f !== me) r.dataset.from = f; } catch (e) {} })();</script>
-<style>html.da-home #allena, html.da-home #tabbar { visibility: hidden; }
+/* arrivo dalla barra in basso: niente entrate ripetute, e da quale voce parte la pillola */
+(function () { try { var o = ['home', 'dieta', 'allenamento', 'profilo']; var f = sessionStorage.getItem('livness-nb'); sessionStorage.removeItem('livness-nb'); if (o.indexOf(f) < 0) return;
+  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (f !== me) { r.dataset.nbFrom = f; r.style.setProperty('--nb-from', o.indexOf(f)); } } catch (e) {} })();</script>
+<style>html.da-home #allena, html.da-home #nb { visibility: hidden; }
 /* in alto il logo, come nelle altre pagine. Il luogo prende il suo posto solo nella community, in «Per te» e in
    «Percorsi» (i percorsi sono vicini a te; allenamenti ed esecuzioni valgono in tutta Italia). Con «indietro» niente dei due */
 #allena > .top { position: relative; }
@@ -456,12 +456,12 @@ html.loc-on #allena > .top .brand, html.top-back #allena > .top .brand { opacity
 <div class="focus" id="focus" role="dialog" aria-label="Modalità focus"></div>
 <div class="cdown" id="cdown" aria-live="assertive"></div>
 
-<nav class="tabbar" id="tabbar" aria-label="Sezioni">
-  <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
-  <button type="button" class="tab tap" data-tab="home"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</button>
-  <button type="button" class="tab tap" data-tab="dieta"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</button>
-  <button type="button" class="tab on tap" data-tab="allenamento" aria-current="page"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</button>
-  <button type="button" class="tab tap" data-tab="profilo"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</button>
+<nav class="nb" id="nb" aria-label="Sezioni" style="--i:2">
+  <span class="nb-pill" aria-hidden="true"></span>
+  <a class="nb-t" href="home.html" data-tab="home"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</a>
+  <a class="nb-t" href="dieta.html" data-tab="dieta"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</a>
+  <a class="nb-t on" href="allenamento.html" data-tab="allenamento" aria-current="page"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</a>
+  <a class="nb-t" href="profilo.html" data-tab="profilo"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</a>
 </nav>
 
 <div class="peek-scrim" id="peek-scrim"></div>
@@ -470,7 +470,7 @@ html.loc-on #allena > .top .brand, html.top-back #allena > .top .brand { opacity
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021505"></script>
+<script src="ds.js?v=2612051438"></script>
 <script src="muscoli.js"></script>
 <script>
 'use strict';
@@ -746,7 +746,7 @@ function showPart(v, animate = true) {
   if (from !== v) { ui.search = false; $('#dsearch').classList.remove('on'); }
   PARTS.forEach((k) => { $(`#v-${k}`).hidden = k !== v; });
   RENDER[v](); topBackSync();
-  if (!DET && !LIVE_OPEN) setTopActions(TOP[v](), animate && from !== v); if (!DET) tabPub(false);
+  if (!DET && !LIVE_OPEN) setTopActions(TOP[v](), animate && from !== v); if (!DET) nbPub(false);
   const btns = $$('#dnav button'); const on = btns.find((b) => b.dataset.v === v);
   btns.forEach((b) => { b.classList.toggle('on', b === on); b.setAttribute('aria-selected', String(b === on)); });
   liquid($('#dnav .seg-ind'), on, animate && from !== v && !reduce);
@@ -1124,7 +1124,7 @@ function renderDetail() {
   detActions();
 }
 function detActions() {
-  tabPub(DET?.kind === 'pub', 'pbGo', 'Pubblica');
+  nbPub(DET?.kind === 'pub', 'pbGo', 'Pubblica');
   if (!DET) return;
   if (DET.kind === 'week') { setTopActions([{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'calendar', label: 'Calendario', act: 'topCal' }], false); refreshSegs($('#mreel')); return; }
   if (DET.kind === 'list') { setTopActions([{ ic: 'plus', label: 'Nuova scheda', act: 'newSk' }, { ic: 'more', label: 'Storico e archiviate', act: 'menuMio' }], false); return; }
@@ -1145,7 +1145,7 @@ function openDetail(kind, id, edit = false, push = true) {
   if (!reduce) [...$('.mr', el).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 60 + k * 70, easing: SPRING_SOFT, fill: 'backwards' }));
   if (edit) setTimeout(() => $('#sk-name')?.focus({ preventScroll: true }), 500);
 }
-function closeDetailQuiet() { navDrop((f) => f === detBack); DSTACK = []; const el = $('#mreel'); el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); queueMicrotask(topBackSync); DET = null; tabPub(false); setTopActions(TOP[part](), false); }
+function closeDetailQuiet() { navDrop((f) => f === detBack); DSTACK = []; const el = $('#mreel'); el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); queueMicrotask(topBackSync); DET = null; nbPub(false); setTopActions(TOP[part](), false); }
 // indietro di un passo: la pagina di prima, oppure si chiude
 function detBack() {
   if (LIVE_OPEN) { closeLiveV(); return; }
@@ -1158,7 +1158,7 @@ function closeDetail() { if (!$('#mreel').classList.contains('on')) return; navD
 function closeDetailV() {
   const el = $('#mreel'); if (!el.classList.contains('on')) return;
   saveName(); DSTACK = [];
-  el.classList.remove('on'); document.documentElement.style.overflow = ''; tabPub(false);
+  el.classList.remove('on'); document.documentElement.style.overflow = ''; nbPub(false);
   document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); queueMicrotask(topBackSync);
   DET = null; ui.edit = false;
   if (typeof FROM_HOME !== 'undefined' && FROM_HOME && !LIVE_OPEN) { goHome(); return; }
@@ -2022,7 +2022,7 @@ function doPublish() {
   else if (P.type === 'esecuzione') { p = { ...base, exercise: title, tips: P.steps.length ? [...P.steps] : kpOf({ name: title }) }; }
   else { const km = Number(String(P.km).replace(',', '.')); if (!P.place.trim() || !km) { toast('Scrivi dove e quanti km'); return; } p = { ...base, place: P.place.trim(), km, dplus: Number(P.dplus) || 0, route: P.route || null, dur: `${Math.round(km / 4 * 2) / 2} h`.replace('.', ','), sport: 'escursione', seed: Math.floor(Math.random() * 40) + 1, tips: [] }; }
   if (P.did) PLA.drafts = (PLA.drafts || []).filter((x) => x.did !== P.did);
-  PLA.mine.unshift(p); savePLA(); ui.pub = null; DET = null; closeDetailQuiet(); tabPub(false);
+  PLA.mine.unshift(p); savePLA(); ui.pub = null; DET = null; closeDetailQuiet(); nbPub(false);
   ui.ccat = ''; showPart('community'); renderCommunity(); setTimeout(() => toast('Pubblicato: ora gli altri possono prendere spunto'), 260);
 }
 
@@ -2104,7 +2104,6 @@ const refreshSegs = (root) => $$('.seg', root).forEach((seg) => { if (seg.id ===
 // Tocchi
 // =============================================================================
 document.addEventListener('click', (e) => {
-  const tab = e.target.closest('.tab'); if (tab) { tabTap(tab); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const d = el.dataset; const s = DET?.kind === 'sk' ? sk(DET.id) : DET?.kind === 'tpl' ? tplSk(DET.id) : null;
   switch (d.act) {
@@ -2629,10 +2628,9 @@ showPart(location.hash.slice(1), false);
 if (LIVE?.stage === 'live') tickOn();
 if (LIVE?.stage === 'end') openLive();
 sqScan();
-const placeTab = () => { liquid($('#tab-ind'), $('.tab.on'), false); liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); };
-placeTab();
-slideTabFrom();
-addEventListener('resize', placeTab);
+const placeSegs = () => liquid($('#dnav .seg-ind'), $('#dnav button.on'), false);
+placeSegs();
+addEventListener('resize', placeSegs);
 document.addEventListener('follow', () => { if (part === 'community') renderCommunity(); });
 let FROM_HOME = false; const goHome = () => { location.href = `home.html${location.search}`; };
 // arrivando da un altro punto dell'app: un post (#post=t1) o l'avvio di una scheda (#start=corsa)
@@ -2643,7 +2641,7 @@ let FROM_HOME = false; const goHome = () => { location.href = `home.html${locati
   else { history.replaceState(null, '', location.pathname + location.search); if (sk(m[2])) setTimeout(() => { ui.start = null; sheetStart(m[2]); }, 350); } })();
 if (ARRIVAL === '#settimana') showPart('schede', false);
 if (ARRIVAL === '#nuova') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { ui.nsk = null; sheetNew(); }, 400); }
-document.fonts?.ready.then(() => { if (!tabSliding) placeTab(); else liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); sqScan(); });
+document.fonts?.ready.then(() => { placeSegs(); sqScan(); });
 </script>
 </body>
 </html>

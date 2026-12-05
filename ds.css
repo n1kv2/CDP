@@ -988,41 +988,56 @@ html.det-on .bar-pos { z-index: 37; }
 #pk-foot:empty { display: none; }
 .pg-b .chip:disabled { opacity: .35; }
 
-/* ---- passaggio tra le pagine principali (Home, Dieta…) --------------------------------
-   La barra in basso e i tasti in alto restano fermi; il contenuto cambia con una dissolvenza e
-   l'indicatore verde, nella pagina nuova, scivola dalla voce di prima alla sua. Arrivando dalla
-   barra le entrate «rise» non si ripetono: la pagina è già lì. */
-@view-transition { navigation: auto; }
-/* La barra in basso e i tasti in alto NON sono fotografati a parte: in una foto a parte il vetro perde la sfocatura
-   e il suo bordo, e alla fine tornava di colpo («salta», «perde il bordo»). Restano nella pagina intera, che fa
-   solo una dissolvenza rapida: essendo identici prima e dopo, si vedono fermi. A scivolare è solo il contenuto
-   (il <main>), che prende il nome soltanto durante il passaggio (sempre acceso toglierebbe la sfocatura al vetro dentro). */
-/* Un solo livello: la pagina intera. La vecchia sparisce e la nuova compare con la STESSA durata e lo stesso ritmo:
-   dove sono uguali (la barra in basso, i tasti in alto) la somma resta piena, quindi la barra non si muove, non
-   diventa trasparente e non finisce mai sotto il contenuto. Il contenuto cambia con una dissolvenza rapida. */
-::view-transition-old(root) { animation: vt-fade-out .26s linear both; }
-::view-transition-new(root) { animation: vt-fade-in .26s linear both; }
-@keyframes vt-fade-out { to { opacity: 0; } }
-@keyframes vt-fade-in { from { opacity: 0; } }
+/* ---- LA BARRA IN BASSO (riscritta da zero il 5 dicembre 2026) ----------------------------
+   È già tutta nell'HTML: le icone, la voce accesa e la pillola verde, che sta al suo posto grazie a --i
+   (0–3, scritto sulla barra). Niente script per disegnarla, niente misure, niente transizioni tra pagine
+   (la barra c'è al primo disegno, identica in ogni pagina, quindi non salta e non perde il vetro).
+   Arrivando da un'altra voce la testa della pagina scrive --nb-from e html[data-nb-from]: la pillola fa il
+   suo scivolamento elastico (si allunga, si schiaccia e si assesta) solo col CSS, per intero; le scritte
+   cambiano colore insieme. Arrivando dalla barra le entrate «rise» non si ripetono: la pagina è già lì. */
 html.via-tab .rise { animation: none; }
-@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
-
-/* ---- barra in basso, traslucida -------------------------------------------------- */
-.tabbar {
-  position: fixed; z-index: 20; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
-  width: min(404px, calc(100% - 2 * var(--gut))); height: 70px; transform: translateX(-50%);
+.nb {
+  --c: calc((100% - 12px) / 4);
+  position: fixed; z-index: 36; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
+  width: min(404px, calc(100% - 2 * var(--gut))); height: 70px; padding: 6px; transform: translateX(-50%);
+  display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 26px;
   background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
-  --sq-stroke: var(--hair); --sq-sw: 1px; padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr);
+  transition: transform .6s var(--spring-soft);
 }
-.tab-ind { position: absolute; top: 6px; bottom: 6px; left: 0; width: calc((100% - 12px) / 4); transform: translateX(calc(6px + 100% * var(--ti, 0))); border-radius: 21px; background: var(--g); }
-body[data-tab="dieta"] .tab-ind { --ti: 1; } body[data-tab="allenamento"] .tab-ind { --ti: 2; } body[data-tab="profilo"] .tab-ind { --ti: 3; }
-/* arrivando da un'altra voce: al primo disegno l'indicatore (e la scritta accesa) sono ancora su quella voce */
-html[data-from="home"] .tab-ind { --ti: 0; } html[data-from="dieta"] .tab-ind { --ti: 1; } html[data-from="allenamento"] .tab-ind { --ti: 2; } html[data-from="profilo"] .tab-ind { --ti: 3; }
-html[data-from] .tab.on { color: var(--tx2); }
-html[data-from="home"] .tab[data-tab="home"], html[data-from="dieta"] .tab[data-tab="dieta"], html[data-from="allenamento"] .tab[data-tab="allenamento"], html[data-from="profilo"] .tab[data-tab="profilo"] { color: var(--g-ink); }
-.tab .tic { display: grid; place-items: center; width: 22px; height: 22px; }
-.tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--tx2); transition: color .35s ease; -webkit-tap-highlight-color: transparent; }
-.tab.on { color: var(--g-ink); }
+.nb-pill { position: absolute; top: 6px; bottom: 6px; left: calc(6px + var(--c) * var(--i, 0)); width: var(--c); border-radius: 21px; background: var(--g); }
+.nb-t { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--tx2); text-decoration: none; transition: color .3s ease; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.nb-t.on { color: var(--g-ink); }
+.nb-ic { display: grid; place-items: center; width: 22px; height: 22px; }
+.nb-ic svg { display: block; }
+/* lo scivolamento: la pillola parte dalla voce di prima (--nb-from), il bordo davanti corre e quello dietro
+   segue (si allunga), a metà si schiaccia un poco, poi arriva sulla molla e si assesta */
+html[data-nb-from] .nb-pill, .nb-pill.go { animation: nb-go .76s both; }
+@keyframes nb-go {
+  0% { left: calc(6px + var(--c) * var(--nb-from)); width: var(--c); transform: none; animation-timing-function: cubic-bezier(.3, 0, .25, 1); }
+  34% { left: calc(6px + var(--c) * min(var(--nb-from) + (var(--i) - var(--nb-from)) * .22, var(--nb-from) + (var(--i) - var(--nb-from)) * .86));
+    width: calc(var(--c) * (max(1 + (var(--i) - var(--nb-from)) * .22, 1 + (var(--i) - var(--nb-from)) * .86) - min((var(--i) - var(--nb-from)) * .22, (var(--i) - var(--nb-from)) * .86)));
+    transform: scaleY(.84); animation-timing-function: var(--spring); }
+  100% { left: calc(6px + var(--c) * var(--i)); width: var(--c); transform: none; }
+}
+/* le scritte: quella di prima si spegne mentre la pillola parte, la nuova si accende quando arriva */
+html[data-nb-from] .nb-t.on { animation: nb-on .76s both; }
+html[data-nb-from="home"] .nb-t[data-tab="home"], html[data-nb-from="dieta"] .nb-t[data-tab="dieta"], html[data-nb-from="allenamento"] .nb-t[data-tab="allenamento"], html[data-nb-from="profilo"] .nb-t[data-tab="profilo"] { animation: nb-off .76s both; }
+@keyframes nb-on { 0%, 30% { color: var(--tx2); } 70%, 100% { color: var(--g-ink); } }
+@keyframes nb-off { 0%, 8% { color: var(--g-ink); } 40%, 100% { color: var(--tx2); } }
+@media (prefers-reduced-motion: reduce) { html[data-nb-from] .nb-pill, .nb-pill.go, html[data-nb-from] .nb-t { animation: none; } }
+/* sparisce (scende) durante l'allenamento in corso, in chat e nel vettore a schermo intero */
+html.live-on .nb, html.chat-on .nb, html.sv-on .nb { transform: translate(-50%, 160%); }
+html.live-on .nb { transition: transform .5s var(--ease-out); }
+/* durante un allenamento l'icona «Allenamento» batte */
+.nb-t.live svg path { stroke-dasharray: 26 8; animation: beat 1.4s linear infinite; }
+.nb-t.live svg { animation: beatpop 1.4s var(--ease-io) infinite; }
+.nb-t.live::after { content: ""; position: absolute; top: 9px; right: calc(50% - 18px); width: 7px; height: 7px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 2px var(--glass); animation: livebeat 1.4s var(--ease-io) infinite; }
+.nb-t.live.on::after { background: var(--g-ink); box-shadow: none; }
+/* creando un post: restano la Home e, al posto delle altre voci, «Pubblica» */
+.nb.pubm { grid-template-columns: 1fr 2fr; }
+.nb.pubm .nb-t:not([data-tab="home"]):not([data-st="home"]), .nb.pubm .nb-pill { display: none; }
+.nb.pubm .nb-t { color: var(--tx2); }
+.nb-pub { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; border-radius: 20px; background: var(--g); color: var(--g-ink); font-size: 16px; font-weight: 600; }
 
 /* ---- finestre dal basso ------------------------------------------------------------- */
 .scrim { position: fixed; inset: 0; z-index: 40; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .4s var(--ease-out); }
@@ -1235,8 +1250,6 @@ html.sheet-on, html.sheet-on body { overflow: hidden; }
 .live::-webkit-scrollbar { display: none; }
 .live.on { opacity: 1; pointer-events: auto; }
 html.live-on .bar-pos { z-index: 37; }
-html.live-on .tabbar { transform: translate(-50%, 160%); transition: transform .5s var(--ease-out); }
-.tabbar { transition: transform .6s var(--spring-soft); }
 .lv { max-width: 440px; margin: 0 auto; min-height: 100svh; padding: calc(env(safe-area-inset-top) + 14px + 50px + 20px) var(--gut) calc(150px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .lv-h { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px 6px; text-align: center; }
 .lv-clock { font: 400 64px/1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
@@ -1468,13 +1481,8 @@ svg.body .mu.s { fill: color-mix(in srgb, var(--g) 38%, var(--s1)); }
 .fan-sec:hover .f0, .fan-sec:active .f0 { transform: translateX(-30px) rotate(-17deg); }
 .fan-sec:hover .f2, .fan-sec:active .f2 { transform: translateX(30px) rotate(17deg); }
 .fan-sec:hover .f1, .fan-sec:active .f1 { transform: translateY(-8px) scale(1.04); }
-/* l'icona «Allenamento» della barra: durante un allenamento il battito scorre sulla linea */
-.tab.tab-live svg path { stroke-dasharray: 26 8; animation: beat 1.4s linear infinite; }
-.tab.tab-live svg { animation: beatpop 1.4s var(--ease-io) infinite; }
 @keyframes beat { to { stroke-dashoffset: -34; } }
 @keyframes beatpop { 0%, 60%, 100% { transform: none; } 30% { transform: scale(1.14); } }
-.tab.tab-live::after { content: ""; position: absolute; top: 9px; right: calc(50% - 18px); width: 7px; height: 7px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 2px var(--glass); animation: livebeat 1.4s var(--ease-io) infinite; }
-.tab.tab-live.on::after { background: var(--g-ink); box-shadow: none; }
 .pcard4 .pc-rank { align-self: flex-start; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; }
 
 /* «Nuova scheda» nel mazzo e nell'elenco: tratteggiata (angoli tondi veri, così il tratteggio non si taglia) */
@@ -1675,7 +1683,6 @@ svg.body .mu.s { fill: color-mix(in srgb, var(--g) 38%, var(--s1)); }
 .pp { position: fixed; inset: 0; z-index: 44; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease-out); scrollbar-width: none; }
 .pp::-webkit-scrollbar { display: none; }
 .pp.on { opacity: 1; pointer-events: auto; }
-html.pp-on .tabbar { transform: translate(-50%, 160%); }
 .pp-in { max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) var(--gut) calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .pp-x { position: sticky; top: calc(env(safe-area-inset-top) + 14px); z-index: 2; align-self: flex-start; }
 .pp-h { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 10px; text-align: center; }
@@ -1719,7 +1726,6 @@ button.tc-author { cursor: pointer; }
 .udot { width: 10px; height: 10px; border-radius: 50%; background: var(--g); }
 .chatv { position: fixed; inset: 0; z-index: 35; background: var(--bg); display: flex; flex-direction: column; max-width: 440px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px + 50px + 12px) var(--gut) calc(14px + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; transition: opacity .3s var(--ease-out); }
 .chatv.on { opacity: 1; pointer-events: auto; }
-html.chat-on .tabbar { transform: translate(-50%, 160%); }
 html.chat-on .bar-pos { z-index: 37; }
 /* la chat: l'intestazione in una sezione, i giorni, i fumetti con l'ora leggibile, il campo in vetro */
 .cv-h { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; background: var(--s1); }
@@ -1765,15 +1771,12 @@ html.chat-on .bar-pos { z-index: 37; }
 
 /* ---- vetro con angoli tondi veri: la barra in basso e i tasti in alto (il filo sottile segue
    lo stondo; lo smussamento a ritaglio lo tagliava sugli angoli) ---------------------------- */
-.tabbar, .glassbox { clip-path: none !important; }
-.tabbar { border-radius: 26px; }
+.glassbox { clip-path: none !important; }
 .glassbox { border-radius: 17px; }
 /* la barra in basso resta visibile anche nella pagina di un piatto, di un post, di un percorso
    e nel profilo di una persona (sparisce solo durante l'allenamento e in chat) */
-.tabbar { z-index: 36; }
 .mr { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
 .pp { z-index: 34; }
-html.pp-on .tabbar { transform: translateX(-50%); }
 .pp-in { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
 /* l'icona di una sezione senza anello: grande come quelle con l'anello */
 .sec-ic.solo .in { width: 48px; height: 48px; }
@@ -1834,7 +1837,6 @@ html.pp-on .tabbar { transform: translateX(-50%); }
 /* le storie a tutto schermo */
 .sv { position: fixed; inset: 0; z-index: 48; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s; }
 .sv.on { opacity: 1; pointer-events: auto; }
-html.sv-on .tabbar { transform: translate(-50%, 160%); }
 .sv-in { position: relative; max-width: 440px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 10px) 14px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, var(--svc) 0%, color-mix(in srgb, var(--svc) 55%, #000) 100%); color: var(--ink); }
 .sv-bars { display: flex; gap: 4px; }
 .sv-bars span { flex: 1; height: 3px; border-radius: 2px; background: rgba(18, 19, 15, .2); overflow: hidden; }
@@ -2532,10 +2534,6 @@ body[data-tab="home"] .page > .top .brand { visibility: hidden; }
 .prc.mini .prc-f em { display: none; }
 
 /* la barra in basso mentre crei un post da pubblicare: Home e, accanto, «Pubblica» */
-.tabbar.pubm { grid-template-columns: 1fr 2fr; }
-.tabbar.pubm .tab:not([data-tab="home"]):not([data-st="home"]), .tabbar.pubm .tab-ind { display: none; }
-.tabbar.pubm .tab { color: var(--tx2); }
-.tab-pub { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; background: var(--g); color: var(--g-ink); font-size: 16px; font-weight: 600; }
 
 /* ---- LE FOTO DEI PIATTI: nel widget le ultime foto; nella tendina i mesi come card che scorrono (come le schede) ---- */
 .fc-last { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
@@ -2652,8 +2650,8 @@ body[data-tab="home"] .page > .top .brand { visibility: hidden; }
 .ib { border-radius: 15px; }
 
 /* la barra in basso e i tasti in alto: solo vetro, nessun filo intorno */
-.tabbar, .glassbox { --sq-stroke: transparent; --sq-sw: 0; box-shadow: none; }
-.tabbar > .sq-st, .glassbox > .sq-st { display: none; }
+.glassbox { --sq-stroke: transparent; --sq-sw: 0; box-shadow: none; }
+.glassbox > .sq-st { display: none; }
 
 /* =====================================================================================
    I TASTI: TRE MISURE, TUTTO SMUSSATO (decisione del 1 dicembre 2026)
@@ -2753,7 +2751,7 @@ span.pq-s { background: var(--s2); color: var(--tx); }
    · Selettori «cambia» e interruttori: pillola. Il tasto del calendario (n. 11) resta com'era.
    ===================================================================================== */
 .btn { border-radius: 20px; }
-.mc-add2, .tab-pub { border-radius: 20px; }
+.mc-add2 { border-radius: 20px; }
 .cal-2 .btn { border-radius: 20px; }
 .chip, .chips.sm .chip, .btn.sm, .link, .btn.ghost.edit-w, .crave-chips button, .stile .s-as, .a-live .go, .mc-add, .lv-pill, .miss-b, .chip-time, .pt, .tag, .mt-badge, .pcard4 .pc-like, .like-tag, .sk .tag-n, .tc-info .rank, .pcard4 .pc-rank, .mdelta, .tc-info .fol, .cv-day span, .tr-badge, .dtile .dt-chg, .tagc, .pubc-im i, .pubc-fav, .fp-map-n, .prc-t i, .fc-th i, .ow-sum-r span, .top-b, .pq-d b i { border-radius: 999px; }
 .btn.sm[data-r].btn.sm, .btn.ghost.edit-w[data-r].btn.ghost { --r: 20; }
@@ -2784,7 +2782,6 @@ span.pq-s { background: var(--s2); color: var(--tx); }
 .pp-h.pro .pp-note { margin-top: 14px; text-align: left; }
 
 /* la barra in basso: le voci non si schiacciano al tocco (la barra sembrava saltellare); scivola solo l'indicatore */
-.tabbar .tab.tap:active, .tabbar .tab:active { transform: none; transition: none; }
 
 /* ---- LA PAGINA «PUBBLICATI» (Vedi tutti): stesse misure delle altre pagine ------------------------- */
 #pa .pp-in { gap: 16px; }

@@ -15,14 +15,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612021505">
+<link rel="stylesheet" href="ds.css?v=2612051438">
 <script>(function () { try { var a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if ((!a || a.fuori) && !/[?&]demo/.test(location.search)) location.replace('accesso.html' + location.search); } catch (e) {} })();</script>
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();
-/* arrivo dalla barra in basso: niente entrate ripetute, e il verso dello scivolamento */
-(function () { try { var f = sessionStorage.getItem('livness-tab-from'); if (!f) return; var o = ['home', 'dieta', 'allenamento', 'profilo'];
-  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (o.indexOf(f) >= 0 && f !== me) r.dataset.from = f; } catch (e) {} })();</script>
+/* arrivo dalla barra in basso: niente entrate ripetute, e da quale voce parte la pillola */
+(function () { try { var o = ['home', 'dieta', 'allenamento', 'profilo']; var f = sessionStorage.getItem('livness-nb'); sessionStorage.removeItem('livness-nb'); if (o.indexOf(f) < 0) return;
+  var me = (location.pathname.match(/(\w+)\.html$/) || [])[1]; var r = document.documentElement; r.classList.add('via-tab'); if (f !== me) { r.dataset.nbFrom = f; r.style.setProperty('--nb-from', o.indexOf(f)); } } catch (e) {} })();</script>
 </head>
 <body data-tab="profilo">
 
@@ -53,12 +53,12 @@
 <div class="mreel" id="mreel" role="dialog" aria-modal="true" aria-label="Impostazioni"></div>
 <div class="chatv" id="chatv" role="dialog" aria-modal="true" aria-label="Conversazione"></div>
 
-<nav class="tabbar" id="tabbar" aria-label="Sezioni">
-  <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
-  <button type="button" class="tab tap" data-tab="home"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</button>
-  <button type="button" class="tab tap" data-tab="dieta"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</button>
-  <button type="button" class="tab tap" data-tab="allenamento"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</button>
-  <button type="button" class="tab on tap" data-tab="profilo" aria-current="page"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</button>
+<nav class="nb" id="nb" aria-label="Sezioni" style="--i:3">
+  <span class="nb-pill" aria-hidden="true"></span>
+  <a class="nb-t" href="home.html" data-tab="home"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg></span>Home</a>
+  <a class="nb-t" href="dieta.html" data-tab="dieta"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg></span>Dieta</a>
+  <a class="nb-t" href="allenamento.html" data-tab="allenamento"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span>Allenamento</a>
+  <a class="nb-t on" href="profilo.html" data-tab="profilo" aria-current="page"><span class="nb-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Profilo</a>
 </nav>
 
 <div class="peek-scrim" id="peek-scrim"></div>
@@ -67,7 +67,7 @@
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612021505"></script>
+<script src="ds.js?v=2612051438"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -1010,7 +1010,6 @@ document.addEventListener('proreq', () => { const l = $('#fp-l'); if (l) { l.inn
 // Tocchi
 // =============================================================================
 document.addEventListener('click', (e) => {
-  const tab = e.target.closest('.tab'); if (tab) { tabTap(tab); return; }
   const fold = e.target.closest('[data-fold]');
   if (fold) { if (fold.closest('#ptw') && ptEdit) return; toggleBlock(fold); const w = PW.find((x) => `pw-${x.k}` === fold.dataset.fold); if (w) PWO[w.k] = !$(`#pw-${w.k}`).classList.contains('closed'); const pw2 = PTW.find((x) => `pt-${x.k}` === fold.dataset.fold); if (pw2) PTO[pw2.k] = !$(`#pt-${pw2.k}`).classList.contains('closed'); return; }
   const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
@@ -1198,11 +1197,10 @@ const toChat = (/^#chat=(.+)/.exec(location.hash) || [])[1];
 showPart(toChat ? 'chat' : location.hash.slice(1), false);
 if (toChat) openChat(decodeURIComponent(toChat), false);
 sqScan();
-const placeTab = () => { liquid($('#tab-ind'), $('.tab.on'), false); liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); };
-placeTab();
-slideTabFrom();
-addEventListener('resize', () => obiPlace()); addEventListener('resize', placeTab);
-document.fonts?.ready.then(() => { if (!tabSliding) placeTab(); else liquid($('#dnav .seg-ind'), $('#dnav button.on'), false); sqScan(); });
+const placeSegs = () => liquid($('#dnav .seg-ind'), $('#dnav button.on'), false);
+placeSegs();
+addEventListener('resize', () => obiPlace()); addEventListener('resize', placeSegs);
+document.fonts?.ready.then(() => { placeSegs(); sqScan(); });
 </script>
 </body>
 </html>

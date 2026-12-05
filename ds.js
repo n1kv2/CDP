@@ -467,7 +467,7 @@ const fanHTML = (cards, act, title = 'Scopri le migliori della settimana') => `<
 // durante un allenamento in corso l'icona «Allenamento» della barra in basso si anima (in ogni pagina)
 function syncLiveTab() {
   let on = false; try { on = JSON.parse(localStorage.getItem('livness-seduta-all') || 'null')?.stage === 'live'; } catch {}
-  $('.tab[data-tab="allenamento"]')?.classList.toggle('tab-live', on);
+  $('.nb-t[data-tab="allenamento"]')?.classList.toggle('live', on);
 }
 addEventListener('storage', (e) => { if (e.key === 'livness-seduta-all') syncLiveTab(); });
 addEventListener('pageshow', syncLiveTab);
@@ -588,34 +588,15 @@ function initReel() {
 }
 
 // =============================================================================
-// Barra in basso: ogni pagina dice la sua voce con <body data-tab="…">.
-// Toccare la voce della pagina in cui sei riporta in cima; le altre portano alla loro pagina
-// (quelle che non esistono ancora lo dicono, e la barra torna dov'era).
+// LA BARRA IN BASSO (riscritta da zero il 5 dicembre 2026). È tutta nell'HTML di ogni pagina: icone, voce
+// accesa e la pillola verde, che il CSS mette al suo posto con --i. Qui ci sono solo i tocchi:
+// · una voce di un'altra pagina: ci si va subito; è la pagina nuova (dalla sua testa, prima di disegnare)
+//   a far scivolare la pillola dalla voce di prima, con un'animazione solo CSS;
+// · la voce della pagina in cui sei: chiude quello che sta sopra e torna all'inizio.
 // =============================================================================
 const TAB_PAGES = { home: 'home.html', dieta: 'dieta.html', allenamento: 'allenamento.html', profilo: 'profilo.html' };
-// arrivando da un'altra voce della barra: l'indicatore parte da quella voce e scivola sulla propria
-let tabSliding = false; let tabGoing = false;
-addEventListener('pageshow', () => { tabGoing = false; });
-function slideTabFrom() {
-  let from = null; try { from = sessionStorage.getItem('livness-tab-from'); sessionStorage.removeItem('livness-tab-from'); } catch {}
-  const own = $(`.tab[data-tab="${document.body.dataset.tab}"]`); const src = from && $(`.tab[data-tab="${from}"]`);
-  const ind = $('#tab-ind'); const root = document.documentElement;
-  if (!own) return; if (!src || src === own || reduce) { delete root.dataset.from; liquid(ind, own, false); return; }
-  // la pagina nasce con l'indicatore sulla voce da cui arrivi (anche il CSS lo sa, da html[data-from]); appena
-  // si vede, l'indicatore scivola col suo effetto elastico fino a questa voce e le scritte cambiano colore insieme.
-  // via-tab resta: toglierlo farebbe ripartire le entrate «rise» della pagina
-  liquid(ind, src, false); tabSliding = true;
-  let done = false; const go = () => { if (done) return; done = true; delete root.dataset.from; liquid(ind, own, true); setTimeout(() => { tabSliding = false; }, 800); };
-  // parte appena la pagina è disegnata; se il browser non disegna (scheda in sottofondo) parte comunque
-  requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 90);
-}
-// tornando indietro col gesto del telefono la pagina può riapparire com'era: la barra torna sulla sua voce
-addEventListener('pageshow', (e) => {
-  if (!e.persisted) return;
-  const own = $(`.tab[data-tab="${document.body.dataset.tab}"]`); if (!own) return;
-  $$('.tab').forEach((x) => { x.classList.toggle('on', x === own); x.toggleAttribute('aria-current', x === own); });
-  liquid($('#tab-ind'), own, false);
-});
+let nbGoing = false;
+addEventListener('pageshow', () => { nbGoing = false; });
 // la voce della barra della pagina in cui sei: si chiude tutto quello che sta sopra (finestre, menu,
 // profili, calendario) e si torna alla parte principale, in cima
 function closeOverlays() {
@@ -624,17 +605,21 @@ function closeOverlays() {
   try { if ($('#pp')?.classList.contains('on')) closePerson(); if ($('#calv')?.classList.contains('on')) closeCalV(); } catch {}
 }
 const toTop = () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-function tabTap(tab) {
-  const here = document.body.dataset.tab; const to = tab.dataset.tab;
-  if (to === here) { if (typeof goMain === 'function') goMain(); else if (typeof goPage === 'function') goPage(1); return; }
-  const setOn = (t) => { $$('.tab').forEach((x) => { x.classList.toggle('on', x === t); x.toggleAttribute('aria-current', x === t); }); liquid($('#tab-ind'), t); };
-  // si cambia pagina subito: è la pagina nuova a far scivolare l'indicatore (con l'effetto elastico, per intero)
-  // dalla voce di qui alla sua. Così l'animazione non viene mai tagliata a metà dal cambio pagina.
-  if (TAB_PAGES[to]) { if (tabGoing) return; tabGoing = true; try { sessionStorage.setItem('livness-tab-from', here); } catch {} location.href = TAB_PAGES[to] + location.search; return; }
-  setOn(tab);
-  // il Profilo non c'è ancora: per ora apre solo l'Aspetto (il tema)
-  if (to === 'profilo') sheetTheme(); else toast(`${tab.textContent.trim()}: arriva più avanti`);
-  setTimeout(() => setOn($(`.tab[data-tab="${here}"]`)), 1100);
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('#nb a.nb-t'); if (!t) return; e.preventDefault();
+  const here = document.body.dataset.tab; const to = t.dataset.tab;
+  if (to === here) { if (typeof goMain === 'function') goMain(); else toTop(); return; }
+  if (nbGoing || !TAB_PAGES[to]) return; nbGoing = true;
+  try { sessionStorage.setItem('livness-nb', here); } catch {}
+  location.href = TAB_PAGES[to] + location.search;
+});
+// lo Studio è una pagina sola: cambia voce senza cambiare pagina, e la pillola scivola dalla voce di prima
+function nbSet(i, animate = true) {
+  const nb = $('#nb'); if (!nb || i < 0) return; const from = Number(nb.style.getPropertyValue('--i')) || 0;
+  nb.style.setProperty('--i', i);
+  $$('.nb-t', nb).forEach((t, k) => { t.classList.toggle('on', k === i); if (k === i) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  const p = $('.nb-pill', nb); p.classList.remove('go'); if (!animate || from === i || reduce) return;
+  p.style.setProperty('--nb-from', from); void p.offsetWidth; p.classList.add('go');
 }
 
 // Aspetto: automatico (come il telefono), chiaro o scuro
@@ -924,10 +909,10 @@ function sheetChatNew(res) {
 }
 
 // LA BARRA IN BASSO MENTRE CREI UN POST (un piatto o uno spunto da pubblicare): restano la Home e, al posto delle
-// altre voci, il tasto «Pubblica» (act lo gestisce la pagina). tabPub(false) la rimette com'era.
-function tabPub(on, act = 'publish', label = 'Pubblica') {
-  const tb = $('#tabbar'); if (!tb) return; let b = $('.tab-pub', tb);
-  if (on && !b) { tb.insertAdjacentHTML('beforeend', `<button type="button" class="tab-pub tap" data-r="20" data-act="${act}">${ic('plus', 20, 2.4)}<span>${esc(label)}</span></button>`); b = $('.tab-pub', tb); sqScan(tb); if (!reduce) b.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: SPRING }); }
+// altre voci, il tasto «Pubblica» (act lo gestisce la pagina). nbPub(false) la rimette com'era.
+function nbPub(on, act = 'publish', label = 'Pubblica') {
+  const tb = $('#nb'); if (!tb) return; let b = $('.nb-pub', tb);
+  if (on && !b) { tb.insertAdjacentHTML('beforeend', `<button type="button" class="nb-pub tap" data-r="20" data-act="${act}">${ic('plus', 20, 2.4)}<span>${esc(label)}</span></button>`); b = $('.nb-pub', tb); sqScan(tb); if (!reduce) b.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: SPRING }); }
   if (b) { b.dataset.act = act; $('span', b).textContent = label; }
   if (!on && b) b.remove();
   tb.classList.toggle('pubm', on);
