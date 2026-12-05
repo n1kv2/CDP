@@ -1,0 +1,51 @@
+/* la Dieta di chi ha appena iniziato: i posti della giornata, vuoti, e la creazione in tre passi */
+html.mia #pasti-seg { display: none; }
+.dvw { margin-top: 28px; padding: 26px 20px 20px; background: var(--s1); }
+.dv-day { position: relative; height: 56px; margin: 4px 26px 26px; }
+.dv-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--s3); }
+.dv-slot { position: absolute; top: 50%; left: var(--x); width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; color: var(--c); }
+.dv-slot > svg { position: absolute; inset: 0; overflow: visible; }
+.dv-slot circle { transform-box: fill-box; }
+.dv-row.extra .dv-tg { display: flex; align-items: center; gap: 10px; }
+.dv-del { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--tx2); margin-right: 4px; }
+.dv-add { margin: 10px auto 0; display: flex; }
+.dvb-list { display: flex; flex-direction: column; gap: 8px; }
+.dvb { background: var(--s2); }
+.dvb-h { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; color: var(--tx); }
+.dvb-h img { flex: none; }
+.dvb-h .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dvb-h small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.dvb-h b { font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dvb-h .chev { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--tx2); transition: transform .4s var(--spring); }
+.dvb.open .dvb-h .chev { transform: rotate(180deg); }
+.dvb-b { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 12px; }
+.dvb-b .opt { background: var(--s1); }
+.dvb-new { align-self: center; margin-top: 4px; }
+.dv-more { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.dv-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 150px; padding: 18px; background: var(--s1); text-align: left; color: var(--tx); }
+.dv-tile .pi { width: 44px; height: 44px; margin-bottom: auto; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+.dv-tile b { margin-top: 14px; font: 400 21px/1.15 var(--f-title); font-variation-settings: var(--f-title-var); }
+.dv-tile small { font-size: 13px; line-height: 1.35; color: var(--tx2); }
+.dv-slot circle { fill: color-mix(in srgb, var(--c) 10%, var(--s1)); stroke: color-mix(in srgb, var(--c) 70%, transparent); stroke-width: 1.5; stroke-dasharray: 4 5; transform-origin: center; animation: dvTurn 24s linear infinite; }
+.dv-slot > span { position: relative; display: grid; place-items: center; }
+@keyframes dvTurn { to { transform: rotate(360deg); } }
+.dv-t { margin: 0; font: 400 30px/1.12 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.015em; }
+.dv-s { margin: 10px 0 20px; font-size: 15px; line-height: 1.45; }
+.dv-dir { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px 16px; background: var(--s1); }
+.dv-dir .pi { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--g-soft); color: var(--g); }
+.dv-dir .grow { display: flex; flex-direction: column; gap: 2px; }
+.dv-dir b { font-size: 15px; font-weight: 600; }
+.dv-dir small { font-size: 13px; color: var(--tx2); }
+.dv-row { gap: 8px; padding: 8px 10px 8px 6px; margin-bottom: 8px; }
+.dv-row .dv-tg { flex: 1; display: flex; align-items: center; gap: 12px; padding: 6px; text-align: left; }
+.dv-row .dv-tg b { font-size: 16px; font-weight: 500; }
+.dv-row:not(.on) .dv-tg b, .dv-row:not(.on) .ico { opacity: .45; }
+.dv-row:not(.on) .time-in { opacity: .35; pointer-events: none; }
+.dv-goal { margin-bottom: 10px; padding: 16px 16px 14px; background: var(--s2); text-align: center; }
+.dv-num { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
+.dv-num b { font: 400 44px/1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.02em; }
+.dv-num .ib { background: var(--s3); }
+.dv-goal small { font-size: 13px; color: var(--tx2); }
+.dv-why { margin: 6px 4px 16px; font-size: 13.5px; line-height: 1.5; }
+.dv-tot { margin: 16px 4px 12px; font-size: 14px; color: var(--tx2); }
+.dv-tot b { color: var(--tx); }

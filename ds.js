@@ -91,6 +91,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = getComputedStyle(document.documentElement);
 const SPRING = css.getPropertyValue('--spring').trim() || 'ease-out';
+// il tempo delle pillole che scorrono: lo stesso della barra in basso (--sel-t in ds.css)
+const SEL_T = (parseFloat(css.getPropertyValue('--sel-t')) || 0.64) * 1000;
 const SPRING_SOFT = css.getPropertyValue('--spring-soft').trim() || 'ease-out';
 // L'account. Chi ha appena iniziato (nuovo) trova l'app vuota: la dieta e gli allenamenti li
 // costruisce da sé, con i suggerimenti dell'app (oppure glieli prepara un professionista).
@@ -227,7 +229,7 @@ function liquid(ind, target, animate = true) {
     { transform: `translateX(${L0}px) scaleY(1)`, width: `${W0}px`, easing: 'cubic-bezier(.3,0,.25,1)' },
     { transform: `translateX(${l}px) scaleY(.84)`, width: `${r - l}px`, offset: 0.34, easing: SPRING },
     { transform: `translateX(${x}px) scaleY(1)`, width: `${w}px` },
-  ], { duration: 760 });
+  ], { duration: SEL_T });
 }
 // altezza che cambia con una molla morbida (aprire, chiudere, cambiare contenuto)
 function morphHeight(el, from, to, done) {
@@ -596,6 +598,13 @@ function initReel() {
 // =============================================================================
 const TAB_PAGES = { home: 'home.html', dieta: 'dieta.html', allenamento: 'allenamento.html', profilo: 'profilo.html' };
 let nbGoing = false;
+// arrivando da un'altra voce: la pillola parte appena la pagina ha finito di prepararsi, così il movimento è
+// sempre libero e uguale; con «riduci movimento» va subito al suo posto
+document.addEventListener('DOMContentLoaded', () => {
+  const r = document.documentElement; if (!r.dataset.nbFrom) return;
+  if (reduce) { delete r.dataset.nbFrom; return; }
+  r.classList.add('nb-go'); // parte subito: la pagina è pronta, nessuna attesa in più
+});
 addEventListener('pageshow', () => { nbGoing = false; });
 // la voce della barra della pagina in cui sei: si chiude tutto quello che sta sopra (finestre, menu,
 // profili, calendario) e si torna alla parte principale, in cima

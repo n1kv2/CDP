@@ -66,6 +66,8 @@
   --gap: 16px;
 
   /* movimento */
+  /* le pillole che scorrono (la barra in basso e i tasti a segmenti): un solo tempo, una sola molla */
+  --sel-t: .64s;
   --spring: linear(0, 0.053, 0.18, 0.343, 0.514, 0.672, 0.807, 0.913, 0.99, 1.042, 1.071, 1.082, 1.082, 1.074, 1.061, 1.047, 1.033, 1.021, 1.011, 1.003, 0.998, 0.995, 0.993, 0.993, 0.993, 0.994, 0.996, 0.997, 0.998, 0.999, 0.999, 1, 1, 1.001, 1);
   --spring-soft: linear(0, 0.045, 0.15, 0.283, 0.422, 0.553, 0.669, 0.766, 0.844, 0.903, 0.947, 0.978, 0.998, 1.011, 1.017, 1.02, 1.02, 1.018, 1.016, 1.013, 1.01, 1.008, 1.005, 1.004, 1.002, 1.001, 1.001, 1, 1, 1, 1, 1, 1);
   --ease-out: cubic-bezier(.2, .8, .2, 1);
@@ -1011,7 +1013,12 @@ html.via-tab .rise { animation: none; }
 .nb-ic svg { display: block; }
 /* lo scivolamento: la pillola parte dalla voce di prima (--nb-from), il bordo davanti corre e quello dietro
    segue (si allunga), a metà si schiaccia un poco, poi arriva sulla molla e si assesta */
-html[data-nb-from] .nb-pill, .nb-pill.go { animation: nb-go .76s both; }
+/* arrivando: la pillola aspetta sulla voce di prima finché la pagina non è pronta (html.nb-go, dallo script),
+   così parte con il processore libero e si muove sempre allo stesso modo, anche nella pagina più pesante */
+html[data-nb-from] .nb-pill { left: calc(6px + var(--c) * var(--nb-from)); }
+html[data-nb-from]:not(.nb-go) .nb-t.on { color: var(--tx2); }
+html[data-nb-from="home"]:not(.nb-go) .nb-t[data-tab="home"], html[data-nb-from="dieta"]:not(.nb-go) .nb-t[data-tab="dieta"], html[data-nb-from="allenamento"]:not(.nb-go) .nb-t[data-tab="allenamento"], html[data-nb-from="profilo"]:not(.nb-go) .nb-t[data-tab="profilo"] { color: var(--g-ink); }
+html.nb-go .nb-pill, .nb-pill.go { animation: nb-go var(--sel-t) both; }
 @keyframes nb-go {
   0% { left: calc(6px + var(--c) * var(--nb-from)); width: var(--c); transform: none; animation-timing-function: cubic-bezier(.3, 0, .25, 1); }
   34% { left: calc(6px + var(--c) * min(var(--nb-from) + (var(--i) - var(--nb-from)) * .22, var(--nb-from) + (var(--i) - var(--nb-from)) * .86));
@@ -1020,11 +1027,11 @@ html[data-nb-from] .nb-pill, .nb-pill.go { animation: nb-go .76s both; }
   100% { left: calc(6px + var(--c) * var(--i)); width: var(--c); transform: none; }
 }
 /* le scritte: quella di prima si spegne mentre la pillola parte, la nuova si accende quando arriva */
-html[data-nb-from] .nb-t.on { animation: nb-on .76s both; }
-html[data-nb-from="home"] .nb-t[data-tab="home"], html[data-nb-from="dieta"] .nb-t[data-tab="dieta"], html[data-nb-from="allenamento"] .nb-t[data-tab="allenamento"], html[data-nb-from="profilo"] .nb-t[data-tab="profilo"] { animation: nb-off .76s both; }
+html.nb-go .nb-t.on { animation: nb-on var(--sel-t) both; }
+html.nb-go[data-nb-from="home"] .nb-t[data-tab="home"], html.nb-go[data-nb-from="dieta"] .nb-t[data-tab="dieta"], html.nb-go[data-nb-from="allenamento"] .nb-t[data-tab="allenamento"], html.nb-go[data-nb-from="profilo"] .nb-t[data-tab="profilo"] { animation: nb-off var(--sel-t) both; }
 @keyframes nb-on { 0%, 30% { color: var(--tx2); } 70%, 100% { color: var(--g-ink); } }
 @keyframes nb-off { 0%, 8% { color: var(--g-ink); } 40%, 100% { color: var(--tx2); } }
-@media (prefers-reduced-motion: reduce) { html[data-nb-from] .nb-pill, .nb-pill.go, html[data-nb-from] .nb-t { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html.nb-go .nb-pill, .nb-pill.go, html.nb-go .nb-t { animation: none; } }
 /* sparisce (scende) durante l'allenamento in corso, in chat e nel vettore a schermo intero */
 html.live-on .nb, html.chat-on .nb, html.sv-on .nb { transform: translate(-50%, 160%); }
 html.live-on .nb { transition: transform .5s var(--ease-out); }
@@ -1161,7 +1168,7 @@ html.sheet-on, html.sheet-on body { overflow: hidden; }
 
 /* il mazzo: le schede una sopra l'altra; quella davanti si scorre, le due dopo sbucano sotto */
 .deck { position: relative; isolation: isolate; height: 452px; margin-top: 14px; touch-action: pan-y; }
-.deck > .sk { position: absolute; left: 0; right: 0; top: 0; height: 420px; transform-origin: 50% 100%; transition: transform .85s var(--spring), opacity .45s var(--ease-out); will-change: transform; }
+.deck > .sk { position: absolute; left: 0; right: 0; top: 0; height: 420px; transform-origin: 50% 100%; transition: transform .85s var(--spring), opacity .45s var(--ease-out); }
 .deck > .sk:not(.front) .sk-open, .deck > .sk:not(.front) .sk-acts { opacity: .5; transition: opacity .4s; }
 .deck-ctl { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; } /* 16 dall'ultima scheda visibile del mazzo */
 .deck-ctl .ib { width: 44px; height: 44px; background: var(--s1); color: var(--tx); }
