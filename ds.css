@@ -9,7 +9,7 @@
    Angoli: arrotondamento continuo (corner smoothing 100%) sugli elementi con data-r.
    ============================================================================= */
 :root {
-  --build: 2612071251; /* la versione della pubblicazione (vedi BUILD in ds.js) */
+  --build: 2612071302; /* la versione della pubblicazione (vedi BUILD in ds.js) */
   color-scheme: dark;
 
   /* superfici */
@@ -258,11 +258,12 @@ html.on-p2 .to-p2 { opacity: 0; }
 .dm-seg.done { border-top: 2.5px solid var(--tx2); top: 38.75px; }
 /* adesso: un punto sul filo, tra il pasto prima e quello dopo */
 /* --p = quanto del tempo tra i due pasti è passato, lungo il tratto di filo */
-.dm-now { position: absolute; left: calc(var(--p) * 100%); top: -6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--tx); box-shadow: 0 0 0 3px var(--bg); }
+.dm-now { position: absolute; left: calc(var(--p) * 100%); top: -6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--tx); box-shadow: 0 0 0 3px var(--ring); }
 .dm-plate { position: relative; z-index: 2; width: 58px; height: 58px; border-radius: 50%; transition: box-shadow .35s var(--ease-out), filter .4s, opacity .4s; }
 .dm-plate img { display: block; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; -webkit-user-drag: none; }
 .dm.next .dm-plate { box-shadow: 0 0 0 3px var(--ring), 0 0 0 5.5px var(--mc); }
-.dm.on.next .dm-plate { box-shadow: 0 0 0 3px var(--ring), 0 0 0 5.5px var(--ink); }
+/* quello scelto (pasto, allenamento, visita): un anello del colore del riquadro, un tono più scuro — uguale nell'app e nello Studio */
+.dm.on .dm-plate { box-shadow: 0 0 0 3px rgba(18, 19, 15, .16); }
 .dm.skipped .dm-plate { filter: grayscale(1); opacity: .45; }
 .dm-st { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2.5px var(--ring); opacity: 0; transform: scale(.4); transition: opacity .25s, transform .5s var(--spring), background .3s, box-shadow .35s; }
 .dm.eaten .dm-st { opacity: 1; transform: none; background: var(--g); color: var(--g-ink); }
@@ -2215,9 +2216,6 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 .pp-sec > .btn.block:first-child, .pp-sec > .title + .btn.block { margin-top: 0; }
 /* la Home: l'allenamento scelto nella fila tiene il riquadro del suo colore, e il cerchio dentro diventa
    nero (bianco col tema chiaro): col suo colore sarebbe tutto uguale */
-.dm.wk.on .wk-ic { background: #000; color: #fff; } /* nero col tema scuro… */
-:root[data-theme="light"] .dm.wk.on .wk-ic { background: #fff; color: #12130f; } /* …bianco col tema chiaro */
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .dm.wk.on .wk-ic { background: #fff; color: #12130f; } }
 /* lo slancio: il fuoco accanto ai giorni di fila (si tocca) e il calendario */
 
 .pts-n .lp { font-family: var(--f-body); font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--tx2); margin-left: 2px; }
@@ -2896,8 +2894,7 @@ span.pq-s { background: var(--s2); color: var(--tx); }
 .totop:active { transform: scale(.92); }
 .totop.glassbox { border-radius: 50%; }
 
-/* AVVISI — come il centro notifiche: il selettore Nuove/Viste e una pila per categoria */
-#sheet .seg-w.full:has([data-act="ntfTab"]) { margin-bottom: 14px; }
+/* AVVISI — come il centro notifiche: una pila per categoria */
 .ntf-l { display: flex; flex-direction: column; gap: 18px; }
 .ntf-g { display: flex; flex-direction: column; gap: 8px; }
 .ntf-gh { display: flex; align-items: center; gap: 8px; padding: 0 4px; min-height: 30px; }
@@ -2914,4 +2911,3 @@ span.pq-s { background: var(--s2); color: var(--tx); }
 .ntf-lay { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; background: none; }
 .ntf-lay i { display: block; height: 8px; margin: 0 10px; border-radius: 0 0 14px 14px; background: var(--s2); filter: brightness(.82); }
 .ntf-lay i + i { margin: 0 22px; filter: brightness(.66); }
-.ntf-clr { margin-top: 4px; align-self: center; }

@@ -226,15 +226,6 @@ function renderGreet() {
   try { localStorage.setItem('livness-saluto', g); } catch {}
   $('#greet').textContent = g;
 }
-// l'invito in fondo alla pagina 1 dice quante cose restano da fare
-function syncHint() {
-  const todo = counted().filter((x) => !x.done).length;
-
-}
-function initHint() {
-  document.addEventListener('click', () => setTimeout(syncHint, 50));
-  syncHint();
-}
 
 
 // =============================================================================
@@ -995,7 +986,6 @@ renderComm();
 wDrag($('#hw'), (order) => { S.widgets = order.map((k) => S.widgets.find((w) => w.key === k)).concat(S.widgets.filter((w) => !order.includes(w.key))); saveW(); });
 sqScan();
 initReel();
-initHint();
 syncDay(false);
 let rw = 0;
 addEventListener('resize', () => { cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { syncDay(false); syncReg(false); }); });

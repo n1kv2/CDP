@@ -19,12 +19,13 @@ const SCHEDE = ['Total body A', 'Total body B', 'Gambe complete', 'Push', 'Pull'
 const MEAS = [['petto', 'Petto'], ['braccio', 'Braccio'], ['vita', 'Vita'], ['fianchi', 'Fianchi'], ['coscia', 'Coscia']];
 const TIPI = ['Nutrizionista', 'Personal trainer', 'Nutrizionista e trainer'];
 const SPEC = ['Dimagrimento', 'Massa muscolare', 'Sport', 'Intolleranze', 'Benessere', 'Corsa', 'Forza', 'Gravidanza'];
-// GLI ABBONAMENTI dello Studio: Base gratis per iniziare, Pro e Studio a mese o ad anno (l'anno costa 10 mesi).
-// Pro e Studio partono con 14 giorni gratis. Nel prototipo non si paga davvero: al lancio Stripe (carta, Apple Pay, Google Pay).
+// GLI ABBONAMENTI dello Studio. Esplora è gratis: entri, vedi e provi tutto lo Studio, ma senza clienti veri (la chiave
+// interna resta 'base'). Per seguire qualcuno serve Pro (29,99 €) o Studio (49,99 €), a mese o ad anno (l'anno costa
+// 10 mesi), con 14 giorni gratis. Nel prototipo non si paga davvero: al lancio Stripe (carta, Apple Pay, Google Pay).
 const PIANI = [
-  { k: 'base', t: 'Base', m: 0, y: 0, max: 3, s: 'Per iniziare', f: ['Fino a 3 clienti', 'Agenda, chat e scheda di ogni cliente', 'Il tuo codice per collegarli'] },
-  { k: 'pro', t: 'Pro', m: 19, y: 190, max: 30, s: 'Per chi lavora da solo', f: ['Fino a 30 clienti', "Il tuo profilo nella ricerca dell'app", 'Questionari, diete e schede da mandare', 'Promemoria delle visite ai clienti'] },
-  { k: 'studio', t: 'Studio', m: 39, y: 390, max: Infinity, s: 'Per gli studi con più persone', f: ['Clienti senza limiti', 'Tutto quello che c\'è in Pro', 'Diete e schede strutturate dal computer', 'Fino a 3 colleghi nello stesso studio'] },
+  { k: 'base', t: 'Esplora', m: 0, y: 0, max: 0, i: 'eye', ey: 'Per provare', s: 'Provi tutto, senza impegno', f: ['Tutto lo Studio da provare', 'Agenda, chat, diete e schede', 'Il tuo profilo, pronto per partire'], no: 'Nessun cliente vero' },
+  { k: 'pro', t: 'Pro', m: 29.99, y: 299.9, max: 30, i: 'bolt', ey: 'Per lavorare', s: 'Per chi lavora da solo', f: ['Fino a 30 clienti', "Il tuo profilo nella ricerca dell'app", 'Questionari, diete e schede da mandare', 'Promemoria delle visite ai clienti'] },
+  { k: 'studio', t: 'Studio', m: 49.99, y: 499.9, max: Infinity, i: 'trophy', ey: 'Premium', s: 'Per gli studi e per chi vuole tutto', f: ['Clienti senza limiti', 'Tutto quello che c\'è in Pro', 'Diete e schede strutturate dal computer', 'Fino a 3 colleghi nello stesso studio'] },
 ];
 // le risposte d'esempio di Paolo (nel prototipo): tre parti su cinque già compilate
 const QA_DEMO = () => ({ a: { peso_stabile: 'In salita', obiettivo: ['Stare meglio in generale', 'Definirmi'], disturbi: ['Reflusso'], dolori: ['Schiena'], allergie: ['Nessuna'], farmaci: 'No', giorni_no: 3, regime: 'Onnivoro', amati: ['Pasta', 'Riso', 'Uova'], mai: ['Funghi'], pesare: 2 }, done: { chi: true, salute: true, cibo: true } });
@@ -34,7 +35,7 @@ const dk = (n) => ymd(addD(new Date(), n));
 // lo studio d'esempio: Giulia Rossi, nutrizionista (la stessa che segue Nik nell'app)
 const DEMO = () => ({
   acc: { email: 'giulia@studiorossi.it', since: dk(-64), piano: 'pro', ciclo: 'mese', rinnovo: dk(12), prova: null, demo: true },
-  pro: { nome: 'Giulia', cognome: 'Rossi', tipo: 'Nutrizionista', tag: 'giulia.rossi', code: 'LV-4821-GR', photo: '', gallery: [],
+  pro: { nome: 'Giulia', piva: '05821350484', cognome: 'Rossi', tipo: 'Nutrizionista', tag: 'giulia.rossi', code: 'LV-4821-GR', photo: '', gallery: [],
     albo: 'Biologa nutrizionista · Ordine dei Biologi', alboOk: true,
     bio: 'Mi occupo di alimentazione per chi vuole stare meglio senza rinunce: piani semplici, spesa compresa, e un controllo ogni mese.', spec: ['Dimagrimento', 'Sport', 'Intolleranze'],
     dove: ['Studio', 'Online'], citta: 'Firenze', giorni: [1, 2, 3, 4, 5], dal: '09:00', al: '18:00', durata: 30, prima: 60, ntf: { req: true, msg: true, vis: true },
@@ -315,7 +316,7 @@ function agPage() {
     <section class="mr-sec" data-r="32" id="ag-day">${agDay()}</section></div>`;
 }
 const AGACTS = [{ ic: 'plus', label: 'Nuova visita', act: 'newVisit' }, { ic: 'today', label: 'Vai a oggi', act: 'agToday' }];
-function openAgenda(k) { AG.sel = k || calToday(); AG.month = AG.sel.slice(0, 7); showPage(agPage(), AGACTS, 'ag'); segsIn($('#mreel')); }
+function openAgenda(k) { ntfSeen('vis:'); AG.sel = k || calToday(); AG.month = AG.sel.slice(0, 7); showPage(agPage(), AGACTS, 'ag'); segsIn($('#mreel')); }
 function agRe() { if (ui.page !== 'ag') return; const el = $('#mreel'); const y = el.scrollTop; keepSegs(el, () => { el.innerHTML = agPage(); }); sqScan(el); segsIn(el); el.scrollTop = y; }
 function agSel(k) {
   AG.sel = k; AG.month = k.slice(0, 7);
@@ -469,11 +470,11 @@ const ORARI = (p) => proWhen(p);
 const DOVE = (p) => proWhere(p);
 const subDays = (k) => Math.max(0, Math.round((dOf(k) - dOf(calToday())) / 864e5));
 function planBox() {
-  const P = piano(); const a = S.acc; const n = seguiti().length; const f = P.max === Infinity ? 0.12 : Math.min(1, n / P.max);
-  const price = P.m ? `${a.ciclo === 'anno' ? P.y : P.m} € / ${a.ciclo === 'anno' ? 'anno' : 'mese'}` : 'Gratis';
-  const when = a.prova ? `Prova gratuita: ancora ${plural(subDays(a.prova), 'giorno', 'giorni')}, poi ${a.ciclo === 'anno' ? P.y : P.m} €` : a.stop ? `Finisce il ${dMon(a.rinnovo)}: poi torni a Base` : P.m ? `Si rinnova il ${dMon(a.rinnovo)}` : 'Per sempre, senza carta';
+  const P = piano(); const a = S.acc; const n = seguiti().length; const f = P.max === Infinity ? 0.12 : P.max ? Math.min(1, n / P.max) : 0;
+  const price = P.m ? `${fmtEur(a.ciclo === 'anno' ? P.y : P.m)} / ${a.ciclo === 'anno' ? 'anno' : 'mese'}` : 'Gratis';
+  const when = a.prova ? `Prova gratuita: ancora ${plural(subDays(a.prova), 'giorno', 'giorni')}, poi ${fmtEur(a.ciclo === 'anno' ? P.y : P.m)}` : a.stop ? `Finisce il ${dMon(a.rinnovo)}: poi torni a Esplora` : P.m ? `Si rinnova il ${dMon(a.rinnovo)}` : 'Gratis, senza carta: per avere clienti scegli Pro o Studio';
   return `<div class="plan" data-r="16"><div class="plan-h"><b>${P.t}</b><span>${price}</span></div><small>${when}</small>
-    <div class="meter"><i class="${P.max !== Infinity && n >= P.max ? 'full' : ''}" style="transform:scaleX(${f})"></i></div><div class="ml"><span>${plural(n, 'cliente seguito', 'clienti seguiti')}</span><span>${P.max === Infinity ? 'senza limiti' : `massimo ${P.max}`}</span></div></div>`;
+    <div class="meter"><i class="${P.max !== Infinity && n >= P.max ? 'full' : ''}" style="transform:scaleX(${f})"></i></div><div class="ml"><span>${plural(n, 'cliente seguito', 'clienti seguiti')}</span><span>${P.max === Infinity ? 'senza limiti' : P.max ? `massimo ${P.max}` : 'nessun cliente con Esplora'}</span></div></div>`;
 }
 function pwBody(k) {
   const p = S.pro;
@@ -489,8 +490,8 @@ function pwBody(k) {
   if (k === 'pacchetti') return blk('pw-pacchetti', 'receipt', PWD.pacchetti.t, p.pk.length ? `${plural(p.pk.length, 'pacchetto', 'pacchetti')} · da ${fmtEur(Math.min(...p.pk.map((x) => x.p)))}` : 'Ancora nessun pacchetto',
     `${p.pk.length ? `<div class="pkl">${p.pk.map((x, i) => `<button type="button" class="pk tap tap-soft" data-r="16" data-act="pkEdit" data-i="${i}"><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="pk-p num">${fmtEur(x.p)}</span></button>`).join('')}</div>` : '<p class="vempty">I clienti li vedono nel tuo profilo e scelgono da lì cosa chiederti.</p>'}
       <button type="button" class="btn tonal block tap" data-r="16" data-act="pkNew">${ic('plus', 18, 2.4)}Aggiungi un pacchetto</button>`, false, 'pacchetti');
-  if (k === 'abbonamento') { const P = piano(); return blk('pw-abbonamento', 'card', PWD.abbonamento.t, `${P.t}${S.acc.prova ? ' · in prova' : P.m ? ` · ${S.acc.ciclo === 'anno' ? P.y : P.m} € al${S.acc.ciclo === 'anno' ? "l'anno" : ' mese'}` : ' · gratis'}`,
-    `${planBox()}<button type="button" class="btn ${P.k === 'base' ? 'green' : 'tonal'} block tap" data-r="16" data-act="piani">${P.k === 'base' ? 'Passa a Pro: 14 giorni gratis' : 'Cambia piano'}</button>
+  if (k === 'abbonamento') { const P = piano(); return blk('pw-abbonamento', 'card', PWD.abbonamento.t, `${P.t}${S.acc.prova ? ' · in prova' : P.m ? ` · ${fmtEur(S.acc.ciclo === 'anno' ? P.y : P.m)} al${S.acc.ciclo === 'anno' ? "l'anno" : ' mese'}` : ' · gratis'}`,
+    `${planBox()}<button type="button" class="btn ${P.k === 'base' ? 'green' : 'tonal'} block tap" data-r="16" data-act="piani">${P.k === 'base' ? 'Scegli un piano: 14 giorni gratis' : 'Cambia piano'}</button>
       <div class="plist">${row('card', 'Metodo di pagamento', S.acc.carta ? esc(S.acc.carta) : 'Da aggiungere', 'payM')}${row('receipt', 'Ricevute', S.bills.length ? plural(S.bills.length, 'pagamento', 'pagamenti') : 'Ancora nessuna', 'bills')}</div>`, false, 'abbonamento'); }
   return null;
 }
@@ -578,11 +579,16 @@ function pianiPage() {
   const cur = piano(); const y = (ui.ciclo || S.acc.ciclo) === 'anno';
   return `<div class="mr"><header class="lst-h"><h1 class="display">Abbonamento</h1></header>
     <div class="seg-w full">${segHTML('ciclo', ['Al mese', "All'anno · 2 mesi gratis"], y ? "All'anno · 2 mesi gratis" : 'Al mese')}</div>
-    ${PIANI.map((P) => { const isCur = P.k === cur.k && (P.k === 'base' || (S.acc.ciclo === 'anno') === y); const pr = y ? P.y : P.m;
-      return `<section class="mr-sec pl ${P.k === cur.k ? 'cur' : ''}" data-r="32"><div class="pl-h"><span><span class="pl-t"><h2 class="title">${P.t}</h2>${P.k === 'pro' && cur.k !== 'pro' ? '<span class="top-b">IL PIÙ SCELTO</span>' : ''}</span><small>${P.s}</small></span><span class="pl-p"><b>${pr ? `${pr} €` : 'Gratis'}</b>${pr ? `<small>${y ? "all'anno" : 'al mese'}</small>` : ''}</span></div>
-        <ul>${P.f.map((f) => `<li>${ic('check', 16, 2.6)}<span>${f}</span></li>`).join('')}</ul>
-        ${isCur ? `<button type="button" class="btn tonal block tap" data-r="16" disabled>${ic('check', 18, 2.4)}Il tuo piano</button>`
-          : `<button type="button" class="btn ${P.k === 'base' ? 'tonal' : 'green'} block tap" data-r="16" data-act="pianoGo" data-k="${P.k}">${P.k === 'base' ? 'Torna a Base' : P.k === cur.k ? `Passa all'${y ? 'anno' : 'mese'}` : cur.k === 'base' ? `Prova ${P.t} gratis 14 giorni` : `Passa a ${P.t}`}</button>`}</section>`; }).join('')}
+    ${PIANI.map((P, i) => { const isCur = P.k === cur.k && (P.k === 'base' || (S.acc.ciclo === 'anno') === y); const pr = y ? P.y : P.m;
+      const up = i > PIANI.indexOf(cur); const [eu, ce] = pr ? pr.toFixed(2).split('.') : [];
+      const cta = isCur ? `<button type="button" class="btn tonal block tap" data-r="16" disabled>${ic('check', 18, 2.4)}Il tuo piano</button>`
+        : `<button type="button" class="btn ${P.k === 'base' ? 'tonal' : P.k === 'studio' ? 'gold' : 'green'} block tap" data-r="16" data-act="pianoGo" data-k="${P.k}">${up ? ic('up', 18, 2.4) : ''}${P.k === 'base' ? 'Torna a Esplora' : P.k === cur.k ? `Passa all'${y ? 'anno' : 'mese'}` : cur.k === 'base' ? `Prova ${P.t} gratis 14 giorni` : `Passa a ${P.t}`}</button>`;
+      return `<section class="mr-sec pl pl-${P.k} ${P.k === cur.k ? 'cur' : ''}" data-r="32" data-stroke>
+        <div class="pl-h"><span class="pl-ic">${ic(P.i, 20, 2)}</span><span class="grow"><span class="pl-ey">${P.ey}${P.k === 'pro' && cur.k === 'base' ? ' · il più scelto' : ''}</span><h2 class="title">${P.t}</h2></span>
+          <span class="pl-p">${pr ? `<b>${eu}<i>,${ce} €</i></b><small>${y ? "all'anno" : 'al mese'}</small>` : '<b>Gratis</b><small>per sempre</small>'}</span></div>
+        <p class="pl-s">${P.s}</p>
+        <ul>${P.f.map((f) => `<li>${ic('check', 16, 2.6)}<span>${f}</span></li>`).join('')}${P.no ? `<li class="no">${ic('x', 16, 2.6)}<span>${P.no}: per seguire qualcuno serve Pro o Studio</span></li>` : ''}</ul>
+        ${cta}</section>`; }).join('')}
     <p class="pl-note">Disdici quando vuoi dalle impostazioni: resti sul piano fino alla fine del periodo pagato. Prezzi IVA inclusa.</p>
     ${cur.m && !S.acc.stop ? '<button type="button" class="btn danger block tap" data-r="20" data-act="pianoStop">Disdici l\'abbonamento</button>' : ''}</div>`;
 }
@@ -591,25 +597,27 @@ function openPiani() { ui.ciclo = null; showPage(pianiPage(), PIACTS, 'piani'); 
 function piRe() { if (ui.page !== 'piani') return; const el = $('#mreel'); const y = el.scrollTop; keepSegs(el, () => { el.innerHTML = pianiPage(); }); sqScan(el); segsIn(el); el.scrollTop = y; }
 function sheetPiano(k) {
   const P = PIANI.find((x) => x.k === k); const y = (ui.ciclo || S.acc.ciclo) === 'anno'; const pr = y ? P.y : P.m; const cur = piano();
-  const n = seguiti().length; const over = P.max !== Infinity && n > P.max;
+  const n = seguiti().length;
   const trial = cur.k === 'base' && P.m && !S.acc.provata;
-  openSheet({ title: P.k === 'base' ? 'Torni a Base?' : trial ? `${P.t}: 14 giorni gratis` : `Passi a ${P.t}`, sub: P.k === 'base' ? 'Gratis, fino a 3 clienti' : `${pr} € ${y ? "all'anno" : 'al mese'}, IVA inclusa`,
-    body: `<p class="ptxt">${P.k === 'base' ? (over ? `Segui ${n} clienti: con Base ne restano attivi 3, gli altri li archivi tu.` : 'Alla fine del periodo pagato torni a Base. I tuoi clienti e la tua agenda restano.')
+  openSheet({ title: P.k === 'base' ? 'Torni a Esplora?' : trial ? `${P.t}: 14 giorni gratis` : `Passi a ${P.t}`, sub: P.k === 'base' ? 'Gratis, ma senza clienti' : `${fmtEur(pr)} ${y ? "all'anno" : 'al mese'}, IVA inclusa`,
+    body: `<p class="ptxt">${P.k === 'base' ? (n ? `Segui ${n === 1 ? 'un cliente' : `${n} clienti`}: con Esplora non puoi seguirne. Alla fine del periodo pagato vanno in pausa, e li ritrovi quando riprendi un piano.` : 'Alla fine del periodo pagato torni a Esplora: vedi tutto lo Studio, ma non puoi seguire clienti.')
       : trial ? `Per 14 giorni hai tutto ${P.t} gratis. Il ${dMon(dk(14))} parte il primo pagamento: te lo ricordiamo tre giorni prima, e puoi disdire quando vuoi.` : `Da oggi hai ${P.t}. Paghi solo la differenza per i giorni che restano.`}</p>
       ${P.k !== 'base' && !S.acc.carta ? `<p class="ptxt">Nel prototipo non si paga: al lancio paghi con carta, Apple Pay o Google Pay.</p>` : ''}
-      <button type="button" class="btn ${P.k === 'base' ? 'danger' : 'green'} block tap" data-r="20" data-act="pianoOk" data-k="${k}">${P.k === 'base' ? 'Torna a Base' : trial ? 'Inizia la prova' : 'Conferma'}</button>
+      <button type="button" class="btn ${P.k === 'base' ? 'danger' : 'green'} block tap" data-r="20" data-act="pianoOk" data-k="${k}">${P.k === 'base' ? 'Torna a Esplora' : trial ? 'Inizia la prova' : 'Conferma'}</button>
       <button type="button" data-r="20" class="btn ghost center tap" data-act="close">Annulla</button>` });
 }
 function setPiano(k) {
   const P = PIANI.find((x) => x.k === k); const y = (ui.ciclo || S.acc.ciclo) === 'anno'; const a = S.acc;
-  if (k === 'base') { a.stop = true; saveS(); return `Torni a Base il ${dMon(a.rinnovo || dk(0))}`; }
+  if (k === 'base') { a.stop = true; saveS(); return `Torni a Esplora il ${dMon(a.rinnovo || dk(0))}`; }
   const trial = piano().k === 'base' && !a.provata;
   a.piano = k; a.ciclo = y ? 'anno' : 'mese'; a.stop = false;
   if (trial) { a.prova = dk(14); a.provata = true; a.rinnovo = dk(14); } else { a.prova = null; a.rinnovo = ymd(addD(new Date(), y ? 365 : 30)); S.bills.unshift({ d: calToday(), t: `${P.t} · ${y ? 'un anno' : 'un mese'}`, p: y ? P.y : P.m }); }
   saveS(); return trial ? `${P.t} attivo: 14 giorni gratis` : `Ora hai ${P.t}`;
 }
-// il limite del piano: con Base al massimo 3 clienti seguiti
+// il limite del piano: con Esplora nessun cliente, con Pro al massimo 30
 function roomFor() { const P = piano(); if (P.max === Infinity || seguiti().length < P.max) return true;
+  if (!P.max) { openSheet({ title: 'Per seguire clienti serve un piano', sub: 'Con Esplora provi tutto lo Studio', body: `<p class="ptxt">Per prendere clienti veri scegli Pro (${fmtEur(PIANI[1].m)} al mese) o Studio (${fmtEur(PIANI[2].m)} al mese). I primi 14 giorni sono gratis.</p>
+    <button type="button" class="btn green block tap" data-r="20" data-act="piani">Vedi i piani</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Non ora</button>` }); return false; }
   openSheet({ title: `Il piano ${P.t} è pieno`, sub: `Segui già ${P.max} clienti`, body: `<p class="ptxt">Per prenderne altri passa a un piano più grande, oppure archivia chi ha finito il percorso.</p>
     <button type="button" class="btn green block tap" data-r="20" data-act="piani">Vedi i piani</button><button type="button" data-r="20" class="btn ghost center tap" data-act="close">Non ora</button>` }); return false; }
 
@@ -634,10 +642,14 @@ function sheetNotif() {
   const n = S.pro.ntf; const r = (k, t, s) => `<div class="opt row" data-r="20"><span class="grow"><b>${t}</b><small>${s}</small></span>${switchHTML(n[k], `data-act="pnSw" data-k="${k}" aria-label="${t}"`)}</div>`;
   openSheet({ title: 'Notifiche', body: `<div class="opts">${r('req', 'Richieste nuove', 'Quando qualcuno chiede di essere seguito')}${r('msg', 'Messaggi dei clienti', 'Anche quando non hai lo Studio aperto')}${r('vis', 'Promemoria delle visite', "Un'ora prima di ogni visita")}</div>` });
 }
+function sheetPiva() {
+  openSheet({ title: 'Partita IVA', sub: 'Per lavorare con i clienti e per le fatture', body: pbox('', `<input class="input" id="ep-piva" inputmode="numeric" maxlength="16" placeholder="11 cifre" value="${esc(S.pro.piva || '')}" aria-label="Partita IVA"><input class="input" id="ep-sdi" maxlength="60" autocapitalize="off" placeholder="Codice destinatario o PEC · facoltativo" value="${esc(S.pro.sdi || '')}" aria-label="Codice destinatario o PEC">`, '<span id="ep-piva-st"></span>')
+    + '<button type="button" class="btn green block tap" data-r="20" data-act="pivaOk">Salva</button>' });
+}
 function sheetAccount() {
   const r = (i, t, v, act) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="${act}"><span class="ico">${ic(i, 20)}</span><span class="grow"><b>${t}</b><small>${esc(v)}</small></span>${ic('chevR', 16, 2.2)}</button>`;
   openSheet({ title: 'Account', sub: `Dal ${dMon(S.acc.since)} · entri con email e password`,
-    body: `<div class="opts">${r('user', 'Nome', proName(), 'ePro')}${r('mail', 'Email', S.acc.email, 'accMail')}${r('lock', 'Password', 'Cambiala quando vuoi', 'accPw')}</div>
+    body: `<div class="opts">${r('user', 'Nome', proName(), 'ePro')}${r('mail', 'Email', S.acc.email, 'accMail')}${r('lock', 'Password', 'Cambiala quando vuoi', 'accPw')}${r('receipt', 'Partita IVA', S.pro.piva ? `IT${S.pro.piva}` : 'Da aggiungere: senza, non puoi avere clienti', 'accPiva')}</div>
       <button type="button" class="btn danger block tap" data-r="20" data-act="accDel">Elimina l'account</button>` });
 }
 
@@ -888,7 +900,7 @@ function closePage() {
   el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); if (!$('#chatv').classList.contains('on')) $('#b-back').classList.remove('on');
   ui.cur = null; ui.page = null; topFor(); RENDER[ui.part](); syncDot(); return true;
 }
-function openCl(id) { const x = cl(id); if (!x) return; ui.cur = id; Object.keys(ui.open).forEach((k) => { if (k.startsWith('cb-')) delete ui.open[k]; }); if (ui.am[id]) ui.am[id].all = false; showPage(clPage(x), [{ ic: 'chat', label: 'Scrivi', act: 'chatX' }, { ic: 'more', label: 'Altro', act: 'clMore' }], 'cl'); }
+function openCl(id) { const x = cl(id); if (!x) return; ntfSeen(`req:${id}`); ui.cur = id; Object.keys(ui.open).forEach((k) => { if (k.startsWith('cb-')) delete ui.open[k]; }); if (ui.am[id]) ui.am[id].all = false; showPage(clPage(x), [{ ic: 'chat', label: 'Scrivi', act: 'chatX' }, { ic: 'more', label: 'Altro', act: 'clMore' }], 'cl'); }
 function reCl() { if (ui.page !== 'cl') return; const el = $('#mreel'); const y = el.scrollTop; const x = cl(ui.cur); if (!x) return; el.innerHTML = clPage(x); sqScan(el); el.scrollTop = y; }
 function dropPage() { if (!$('#mreel').classList.contains('on')) return; closePage(); navDrop((f) => f === closePage); }
 function leaveOverlays() { closePerson(); if (ui.chat) { closeChatV(); navDrop((f) => f === closeChatV); } dropPage(); }
@@ -1142,6 +1154,10 @@ document.addEventListener('click', (e) => {
     case 'code': later(sheetCode); break;
     case 'pnSw': { const k = d.k; S.pro.ntf[k] = !S.pro.ntf[k]; el.classList.toggle('on', S.pro.ntf[k]); el.setAttribute('aria-checked', String(S.pro.ntf[k])); saveS(); break; }
     case 'account': sheetAccount(); break;
+    case 'accPiva': sheetPiva(); break;
+    case 'pivaOk': { const v = pivaClean($('#ep-piva').value); const why = pivaWhy(v); const st = $('#ep-piva-st');
+      if (why) { st.textContent = `${why}.`; st.style.color = 'var(--red)'; $('#ep-piva').classList.add('bad'); break; }
+      S.pro.piva = v; S.pro.sdi = $('#ep-sdi').value.trim(); saveS(); closeSheet(); toast('Partita IVA salvata'); break; }
     case 'accMail': later(() => openSheet({ title: "Cambia l'email", sub: 'Ti mandiamo un codice alla nuova', body: `${pbox('Nuova email', `<input class="input" id="am-e" type="email" inputmode="email" autocapitalize="off" value="${esc(S.acc.email)}" autocomplete="email" aria-label="Nuova email">`)}<button type="button" class="btn green block tap" data-r="20" data-act="accMailOk">Salva</button>` })); break;
     case 'accMailOk': { const v = $('#am-e').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast("Scrivi un'email valida"); break; } S.acc.email = v; saveS(); closeSheet(); redrawAll(); toast('Email cambiata'); break; }
     case 'accPw': later(() => openSheet({ title: 'Cambia la password', body: `${pbox('Password attuale', '<input class="input" id="ap-o" type="password" autocomplete="current-password" aria-label="Password attuale">')}${pbox('Nuova password', '<input class="input" id="ap-n" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri" aria-label="Nuova password">')}<button type="button" class="btn green block tap" data-r="20" data-act="accPwOk">Cambia</button>` })); break;

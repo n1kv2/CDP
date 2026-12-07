@@ -103,7 +103,7 @@ const css = getComputedStyle(document.documentElement);
 // LA VERSIONE: la pagina, ds.js e ds.css devono venire dalla stessa pubblicazione. Se il browser ha tenuto in
 // memoria una pagina vecchia (o le arriva un file nuovo con una pagina vecchia), la pagina si ricarica da sola,
 // una volta sola, chiedendo la versione nuova. Il numero lo cambia chi pubblica, insieme ai ?v= dei file.
-const BUILD = '2612071251';
+const BUILD = '2612071302';
 (() => {
   const pg = document.documentElement.dataset.build; const cs = css.getPropertyValue('--build').trim();
   if (!pg || (pg === BUILD && cs === BUILD)) return;
@@ -461,7 +461,7 @@ function peekAt(el, rows) {
 function closePeekAt() { const pk = $('#peek'); if (!pk || pk.classList.contains('drop')) return; pk.classList.remove('on'); $('#peek-scrim')?.classList.remove('on'); }
 document.addEventListener('click', (e) => { if (e.target.closest('#peek:not(.drop) [data-act]') || e.target.closest('#peek-scrim')) setTimeout(closePeekAt, 0); });
 setTimeout(() => {
-  holdMenu('#sheet .ntf-row', (el) => [{ i: 'trash', t: 'Elimina', s: 'Solo questo avviso', act: 'hNtfDel', data: { k: el.dataset.nk } }, { i: 'trash', t: 'Elimina tutti', s: NTF_TAB === 'seen' ? 'Tutte le viste' : 'Tutte le nuove', act: 'hNtfAll', danger: true }]);
+  holdMenu('#sheet .ntf-row', (el) => [{ i: 'trash', t: 'Elimina', s: 'Solo questo avviso', act: 'hNtfDel', data: { k: el.dataset.nk } }, { i: 'trash', t: 'Elimina tutti', s: 'Tutti quelli nell\'elenco', act: 'hNtfAll', danger: true }]);
 }, 0);
 document.addEventListener('click', (e) => {
   const el = e.target.closest('#peek [data-act="hNtfDel"], #peek [data-act="hNtfAll"]'); if (!el) return;
@@ -609,6 +609,7 @@ function syncPage() {
   if (n === page) return; page = n;
   $$('#pager button').forEach((b) => { const on = Number(b.dataset.p) === n; b.classList.toggle('on', on); b.toggleAttribute('aria-current', on); });
   document.documentElement.classList.toggle('on-p2', n > 1);
+  if (n > 1) ntfSeen('task:'); // hai aperto «Da fare»: l'avviso delle cose da fare sparisce
   if (typeof onPageChange === 'function') onPageChange(n);
 }
 function initReel() {
@@ -709,7 +710,7 @@ function promo(x) {
   const l = leagueOf(x); const box = document.createElement('div'); box.className = 'promo';
   box.innerHTML = `<div class="promo-in"><span class="eyebrow">Nuova lega</span><div class="promo-c" id="promo-c">${coinHTML(x, 170, Math.max(0, l - 1))}</div>
     <h2 class="display">${LEAGUES[l][1]}!</h2><p class="sub">${esc(x.t)}: ${medK(x.v)} ${x.u}. ${x.at[l + 1] ? `Prossima lega a ${medK(x.at[l + 1])}.` : 'Più in alto di così non si va.'}</p>
-    <button type="button" class="btn green block tap" data-r="20" data-act="promoOk">Grazie</button></div>`;
+    <button type="button" class="btn green block tap" data-r="20" data-act="promoOk">Colleziona</button></div>`;
   document.body.appendChild(box); sqScan(box); requestAnimationFrame(() => box.classList.add('on'));
   const c = $('#promo-c'); const inn = $('.coin-in', c);
   if (reduce) { c.innerHTML = coinHTML(x, 170); return; }
@@ -734,10 +735,10 @@ function checkMedals() {
 addEventListener('load', () => setTimeout(function wait() { if ($('#rpop')) { setTimeout(wait, 800); return; } checkMedals(); }, 1600));
 // GLI AVVISI — un registro, come il centro notifiche dell'iPhone. Ogni pagina dice cosa c'è adesso (notifRows() della
 // pagina + ntfBase() comuni); ogni avviso ha un id stabile (la chat, la richiesta, la visita…) e una categoria.
-// · NUOVE: quello che non hai ancora guardato. · VISTE: quello che hai aperto toccandolo, oppure che si è risolto da
-//   solo (hai letto la chat, hai risposto alla richiesta, la visita è passata). Se un avviso visto cambia (arriva un
-//   altro messaggio nella stessa chat) torna tra le nuove. Le viste restano 7 giorni.
-// Il numerino sulla campanella conta solo le nuove. Tenendo premuto un avviso lo elimini.
+// Una sezione sola, divisa per categoria. Un avviso sparisce appena guardi la cosa che lo riguarda: lo tocchi, apri la
+// pagina o la scheda dove sta (where, se no go: es. la lista della spesa), oppure si risolve da solo (hai letto la chat,
+// hai risposto alla richiesta, la visita è passata). Se cambia (arriva un altro messaggio nella stessa chat) torna.
+// Quelli già guardati il registro li ricorda 7 giorni, così non ricompaiono. Tenendo premuto un avviso lo elimini.
 const NTF_DEL = 'livness-avvisi-tolti';
 const NTF_LOG = `livness-avvisi-${document.body.dataset.tab === 'studio' ? 'studio' : 'app'}`;
 const NTF_CATS = { Messaggi: 'chat', Richieste: 'users', Agenda: 'calendar', Allenamento: 'dumbbell', Pasti: 'plate', Spesa: 'cart', Task: 'list', Questionario: 'list' };
@@ -753,13 +754,22 @@ const ntfLive = () => [...(typeof notifRows === 'function' ? notifRows() : []), 
 function ntfSync() {
   const log = ntfLoad(); const now = Date.now(); const gone = ntfGone(); const ids = new Set();
   ntfLive().forEach((r) => { if (gone.has(ntfKey(r))) return; ids.add(r.id); const o = log[r.id]; const same = o && (r.v !== undefined ? o.v === r.v : o.t === r.t && o.s === r.s);
-    log[r.id] = { id: r.id, cat: r.cat, i: r.i, t: r.t, s: r.s, v: r.v, go: r.go || '', at: same ? o.at : now, seen: same ? o.seen || 0 : 0 }; });
+    log[r.id] = { id: r.id, cat: r.cat, i: r.i, t: r.t, s: r.s, v: r.v, go: r.go || '', where: r.where || '', at: same ? o.at : now, seen: same ? o.seen || 0 : 0 }; });
   Object.values(log).forEach((o) => { if (!ids.has(o.id) && !o.seen) o.seen = now; });
   Object.values(log).filter((o) => o.seen).sort((a, b) => b.seen - a.seen).forEach((o, i) => { if (i >= 40 || now - o.seen > 7 * 864e5) delete log[o.id]; });
   ntfSave(log); return log;
 }
 const ntfNew = (log = ntfSync()) => Object.values(log).filter((o) => !o.seen);
-// il numerino: solo le nuove (lo chiama anche la pagina quando qualcosa cambia, es. lo Studio dopo una chat letta)
+// «l'hai guardato»: segna come visti gli avvisi che rispondono a pre (un prefisso dell'id, o una funzione)
+function ntfSeen(pre) {
+  const log = ntfLoad(); let ch = 0;
+  Object.values(log).forEach((o) => { if (!o.seen && (typeof pre === 'function' ? pre(o) : o.id.startsWith(pre))) { o.seen = Date.now(); ch = 1; } });
+  if (ch) { ntfSave(log); ntfBadge(); }
+}
+// sei nella pagina (e nella scheda, se l'avviso ne indica una) che l'avviso riguarda?
+const ntfHere = (o) => { const w = o.where || o.go; if (!w || /^(fn|cal):/.test(w)) return false; const [f, h] = w.split('#'); return location.pathname.endsWith(f) && (!h || location.hash.startsWith(`#${h}`)); };
+let NTF_T = 0; const ntfAuto = () => { clearTimeout(NTF_T); NTF_T = setTimeout(() => { ntfSync(); ntfSeen(ntfHere); ntfBadge(); }, 400); };
+// il numerino: quelli ancora da guardare (lo chiama anche la pagina quando qualcosa cambia, es. lo Studio dopo una chat letta)
 function ntfBadge() {
   const c = $('#ntf-n'); if (!c) return; const n = ntfNew().length;
   c.textContent = n; c.classList.toggle('off', !n); $('#b-ntf')?.setAttribute('aria-label', n ? `Avvisi, ${n} ${n === 1 ? 'nuovo' : 'nuovi'}` : 'Avvisi');
@@ -777,8 +787,8 @@ function ntfBase() {
   const wks = [p.tr && { id: p.tr, at: p.at, slot: 'wk' }, ...(dayO(k).wx || []).map((w) => ({ id: w.id, at: w.at, slot: w.slot }))].filter(Boolean)
     .filter((w) => !sts[w.slot] && t2m(w.at) > nowM - 60).sort((a, b) => t2m(a.at) - t2m(b.at));
   const w0 = wks.find((w) => sch.some((x) => x.id === w.id));
-  if (w0) { const x = sch.find((o) => o.id === w0.id); out.push({ id: `wk:${k}:${x.id}`, cat: 'Allenamento', i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Oggi alle ${w0.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
-  else if (!p.tr) { const k1 = ymd(addD(now, 1)); const p1 = planDay(k1); const x = p1.tr && sch.find((o) => o.id === p1.tr); if (x) out.push({ id: `wk:${k1}:${x.id}`, cat: 'Allenamento', i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Domani alle ${p1.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
+  if (w0) { const x = sch.find((o) => o.id === w0.id); out.push({ id: `wk:${k}:${x.id}`, cat: 'Allenamento', where: 'allenamento.html', i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Oggi alle ${w0.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
+  else if (!p.tr) { const k1 = ymd(addD(now, 1)); const p1 = planDay(k1); const x = p1.tr && sch.find((o) => o.id === p1.tr); if (x) out.push({ id: `wk:${k1}:${x.id}`, cat: 'Allenamento', where: 'allenamento.html', i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Domani alle ${p1.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
   // gli impegni e le visite di oggi (ancora da venire) e di domani
   const k1 = ymd(addD(now, 1));
   CALE.filter((e) => !e.hide && ((e.d === k && t2m(e.t) >= nowM) || e.d === k1)).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t))
@@ -795,41 +805,31 @@ function ntfDrop(ids) {
   try { localStorage.setItem(NTF_DEL, JSON.stringify([...g].slice(-300))); } catch {} ntfSave(log); ntfBadge();
 }
 const ntfAgo = (t) => { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'adesso'; if (m < 60) return `${m} min`; const h = Math.round(m / 60); if (h < 24) return `${h} h`; const d = Math.round(h / 24); return d === 1 ? 'ieri' : `${d} g`; };
-let NTF_TAB = 'new'; const NTF_OPEN = new Set();
+const NTF_OPEN = new Set();
 function ntfListHTML() {
-  const all = Object.values(ntfSync()); const seen = NTF_TAB === 'seen'; const when = (o) => (seen ? o.seen : o.at);
-  const list = all.filter((o) => Boolean(o.seen) === seen).sort((a, b) => when(b) - when(a));
-  if (!list.length) return emptyHTML(seen ? { t: 'Ancora niente di visto', p: 'Gli avvisi che apri, o che si risolvono da soli, restano qui per una settimana.' } : { t: 'Sei in pari', p: 'Quando arriva qualcosa di nuovo (un messaggio, una richiesta, una visita) lo trovi qui.' });
+  const list = ntfNew().sort((a, b) => b.at - a.at);
+  if (!list.length) return emptyHTML({ t: 'Sei in pari', p: 'Quando arriva qualcosa (un messaggio, una richiesta, una visita) lo trovi qui. Sparisce appena lo guardi.' });
   const groups = []; list.forEach((o) => { let g = groups.find((x) => x.cat === o.cat); if (!g) groups.push(g = { cat: o.cat, rows: [] }); g.rows.push(o); });
-  const row = (o, k) => `<button type="button" class="opt tap tap-soft ntf-row" data-r="20" data-act="ntfGo" data-go="${esc(o.go)}" data-nk="${esc(o.id)}" style="--k:${k}"><span class="ico">${ic(o.i, 20)}</span><span class="grow"><b>${esc(o.t)}</b><small>${esc(o.s)}</small></span><span class="ntf-t">${ntfAgo(when(o))}</span></button>`;
+  const row = (o, k) => `<button type="button" class="opt tap tap-soft ntf-row" data-r="20" data-act="ntfGo" data-go="${esc(o.go)}" data-nk="${esc(o.id)}" style="--k:${k}"><span class="ico">${ic(o.i, 20)}</span><span class="grow"><b>${esc(o.t)}</b><small>${esc(o.s)}</small></span><span class="ntf-t">${ntfAgo(o.at)}</span></button>`;
   return groups.map((g) => { const open = NTF_OPEN.has(g.cat) || g.rows.length === 1; const more = g.rows.length - 1;
     return `<section class="ntf-g ${open ? 'open' : ''}" data-cat="${esc(g.cat)}"><header class="ntf-gh"><span class="ntf-gi">${ic(NTF_CATS[g.cat] || 'bell', 15, 2)}</span><b>${esc(g.cat)}</b>${g.rows.length > 1 ? `<button type="button" class="ntf-tg tap" data-act="ntfStack" aria-expanded="${open}">${open ? 'Riduci' : `Tutti · ${g.rows.length}`}</button>` : ''}</header>
-      <div class="ntf-st">${g.rows.map(row).join('')}${!open && more ? `<button type="button" class="ntf-lay tap" data-act="ntfStack" aria-label="Mostra tutti i ${g.rows.length} avvisi: ${esc(g.cat)}"><i></i>${more > 1 ? '<i></i>' : ''}</button>` : ''}</div></section>`; }).join('')
-    + (seen ? '<button type="button" class="btn ghost center tap ntf-clr" data-r="20" data-act="ntfClear">Svuota le viste</button>' : '');
+      <div class="ntf-st">${g.rows.map(row).join('')}${!open && more ? `<button type="button" class="ntf-lay tap" data-act="ntfStack" aria-label="Mostra tutti i ${g.rows.length} avvisi: ${esc(g.cat)}"><i></i>${more > 1 ? '<i></i>' : ''}</button>` : ''}</div></section>`; }).join('');
 }
-const ntfSegHTML = () => { const n = ntfNew().length; const o = [['new', `Nuove${n ? ` · ${n}` : ''}`], ['seen', 'Viste']];
-  return `<div class="seg-w full"><div class="seg" role="group" data-seg="ntf"><span class="seg-ind" aria-hidden="true"></span>${o.map(([k, l]) => `<button type="button" class="tap" data-act="ntfTab" data-v="${k}" aria-pressed="${NTF_TAB === k}">${l}</button>`).join('')}</div></div>`; };
 function sheetNotifiche() {
-  NTF_TAB = 'new'; NTF_OPEN.clear();
-  openSheet({ title: 'Avvisi', sub: 'Tieni premuto un avviso per eliminarlo', body: `${ntfSegHTML()}<div class="ntf-l" id="ntf-l">${ntfListHTML()}</div>`, onOpen: () => segsIn($('#sheet')) });
-  requestAnimationFrame(() => segsIn($('#sheet')));
+  NTF_OPEN.clear(); ntfSeen(ntfHere);
+  openSheet({ title: 'Avvisi', sub: 'Spariscono appena guardi ciò che riguardano', body: `<div class="ntf-l" id="ntf-l">${ntfListHTML()}</div>` });
 }
 // ridisegna solo l'elenco, con un'entrata morbida (il selettore resta dov'è e fa il suo molleggio)
-function ntfRedraw(dir = 0) {
+function ntfRedraw() {
   const l = $('#ntf-l'); if (!l) return; l.innerHTML = ntfListHTML(); sqScan(l);
-  const nb = $('#sheet [data-act="ntfTab"][data-v="new"]'); if (nb) { const n = ntfNew().length; nb.textContent = `Nuove${n ? ` · ${n}` : ''}`; }
-  if (!reduce) $$('.ntf-g', l).forEach((g, k) => g.animate([{ opacity: 0, transform: `translate(${dir * 24}px, 10px)` }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 45, easing: SPRING_SOFT, fill: 'backwards' }));
+  if (!reduce) $$('.ntf-g', l).forEach((g, k) => g.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 45, easing: SPRING_SOFT, fill: 'backwards' }));
 }
 document.addEventListener('click', (e) => {
-  const tb = e.target.closest('#sheet [data-act="ntfTab"]');
-  if (tb) { e.stopPropagation(); if (NTF_TAB === tb.dataset.v) return; const segEl = tb.closest('.seg'); $$('button', segEl).forEach((b) => { const on = b === tb; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); liquid($('.seg-ind', segEl), tb);
-    NTF_TAB = tb.dataset.v; NTF_OPEN.clear(); ntfRedraw(NTF_TAB === 'seen' ? 1 : -1); return; }
   const st = e.target.closest('#sheet [data-act="ntfStack"]');
   if (st) { e.stopPropagation(); const g = st.closest('.ntf-g'); const cat = g.dataset.cat; const open = !NTF_OPEN.has(cat); if (open) NTF_OPEN.add(cat); else NTF_OPEN.delete(cat);
     const tmp = document.createElement('div'); tmp.innerHTML = ntfListHTML(); const ng = $$('.ntf-g', tmp).find((x) => x.dataset.cat === cat); if (!ng) return; g.replaceWith(ng); sqScan(ng);
     if (!reduce && open) $$('.ntf-row', ng).forEach((r, k) => { if (k) r.animate([{ opacity: 0, transform: `translateY(${-28 * k}px) scale(${1 - 0.04 * Math.min(k, 3)})` }, { opacity: 1, transform: 'none' }], { duration: 560, delay: k * 35, easing: SPRING, fill: 'backwards' }); });
     return; }
-  if (e.target.closest('#sheet [data-act="ntfClear"]')) { e.stopPropagation(); ntfDrop(Object.values(ntfLoad()).filter((o) => o.seen).map((o) => o.id)); ntfRedraw(); toast('Viste svuotate'); }
 }, true);
 // Azioni rapide contestuali: la campanella resta sempre (prima); le altre cambiano con la
 // pagina o con la parte in cui sei. list = [{ ic, label, act, id?, dot?, text? }]; i tocchi li gestisce la pagina
@@ -865,7 +865,7 @@ function closeTopMenu() {
 }
 // una voce del menu, o il tocco fuori: il menu si chiude (la voce la esegue la pagina)
 document.addEventListener('click', (e) => { if (e.target.closest('#peek.drop [data-act]') || e.target.closest('#peek-scrim')) setTimeout(closeTopMenu, 0); });
-// toccando un avviso: diventa visto, e vai dove serve (una pagina, una chat, il giorno nel calendario, o una cosa
+// toccando un avviso: sparisce, e vai dove serve (una pagina, una chat, il giorno nel calendario, o una cosa
 // della pagina: «fn:…» lo apre la pagina stessa con ntfOpen, es. lo Studio apre la chat o la scheda del cliente)
 document.addEventListener('click', (e) => {
   const el = e.target.closest('#sheet [data-act="ntfGo"]'); if (!el) return; e.stopPropagation();
@@ -874,13 +874,16 @@ document.addEventListener('click', (e) => {
   if (go.startsWith('fn:')) { closeSheet(); setTimeout(() => { if (typeof ntfOpen === 'function') ntfOpen(go.slice(3)); ntfBadge(); }, 260); return; }
   if (go.startsWith('cal:')) { closeSheet(); setTimeout(() => openCal(go.slice(4)), 250); return; }
   const [f, h] = go.split('#'); const here = location.pathname.endsWith(f);
+  if (here && !h) { closeSheet(); return; }
   if (here && h) { history.replaceState(null, '', `${f}${location.search}#${h}`); location.reload(); return; }
   location.href = `${f}${location.search}${h ? `#${h}` : ''}`;
 }, true);
 // il numerino quando la pagina è pronta, e ogni volta che ci torni
 addEventListener('load', ntfBadge);
 addEventListener('pageshow', (e) => { if (e.persisted) ntfBadge(); });
-function initTopBar() { $('#b-ntf')?.addEventListener('click', sheetNotifiche); setTimeout(ntfBadge, 0); }
+function initTopBar() { $('#b-ntf')?.addEventListener('click', sheetNotifiche); ntfAuto(); }
+// guardare una pagina o una sua scheda: gli avvisi che la riguardano spariscono (anche dopo un tocco o un cambio di scheda)
+document.addEventListener('click', ntfAuto, true); addEventListener('hashchange', ntfAuto);
 // TORNA SU — in ogni schermata: scendendo molto (più di uno schermo e mezzo) compare a lato, sopra la barra, un tasto di
 // vetro che riporta in cima con la molla. Vale per la pagina e per quelle che le stanno sopra (la scheda, le
 // impostazioni, il profilo pubblico…). Non nelle chat (in cima ci sono i messaggi vecchi), nei fogli e nelle file
@@ -1269,7 +1272,17 @@ function proList() {
   return list.map((p) => ({ ...p, k: proKind(p.tipo) }));
 }
 const proFind = (n) => proList().find((p) => p.n === n || p.tag === n);
-const fmtEur = (n) => (Number(n) ? `${n} €` : 'Gratis');
+// LA PARTITA IVA italiana: 11 cifre, l'ufficio delle entrate (cifre 8–10) e la cifra di controllo (l'ultima).
+// Restituisce '' se va bene, altrimenti cosa non va. Al lancio il server la controlla anche nel VIES europeo.
+const pivaClean = (raw) => String(raw || '').toUpperCase().replace(/^IT/, '').replace(/[\s.-]/g, '');
+function pivaWhy(v) {
+  if (!/^\d{11}$/.test(v)) return v.length < 11 ? (11 - v.length === 1 ? 'Manca una cifra' : `Mancano ${11 - v.length} cifre`) : 'Sono 11 cifre, senza lettere';
+  if (/^0+$/.test(v)) return 'Non è una partita IVA';
+  const uff = Number(v.slice(7, 10)); if (!((uff >= 1 && uff <= 100) || [120, 121, 888, 999].includes(uff))) return 'Le cifre 8, 9 e 10 non corrispondono a un ufficio delle entrate';
+  let sum = 0; for (let i = 0; i < 10; i++) { let d = Number(v[i]); if (i % 2) { d *= 2; if (d > 9) d -= 9; } sum += d; }
+  return (10 - (sum % 10)) % 10 === Number(v[10]) ? '' : "L'ultima cifra non torna: controlla di averla scritta giusta";
+}
+const fmtEur = (n) => (Number(n) ? `${Number(n).toLocaleString('it-IT', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })} €` : 'Gratis');
 const proFrom = (p) => Math.min(...(p.pk?.length ? p.pk.map((k) => k.p) : [0]));
 const proWhere = (p) => `${p.dove?.length === 2 ? 'In studio e online' : p.dove?.[0] === 'Online' ? 'Online' : 'In studio'}${p.citta && p.dove?.includes('Studio') ? ` · ${p.citta}` : ''}`;
 function proWhen(p) {
@@ -1647,7 +1660,7 @@ let CAL = null; let CAL_T0 = 0;
 function openCal(day) {
   CAL_T0 = performance.now();
   let v = $('#calv'); if (!v) { document.body.insertAdjacentHTML('beforeend', '<div class="pp calv" id="calv" role="dialog" aria-modal="true" aria-label="Calendario"></div>'); v = $('#calv'); }
-  const k = day || calToday(); CAL = { view: 'giorni', sel: k, month: k.slice(0, 7), wk: wom(dOf(k)) };
+  const k = day || calToday(); ntfSeen((o) => o.go === `cal:${k}`); CAL = { view: 'giorni', sel: k, month: k.slice(0, 7), wk: wom(dOf(k)) };
   renderCal(true);
   if (!v.classList.contains('on')) navPush(closeCalV);
   v.classList.add('on'); document.documentElement.classList.add('pp-on'); v.scrollTop = 0;

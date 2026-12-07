@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-build="2612071251">
+<html lang="it" data-build="2612071302">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612071251">
+<link rel="stylesheet" href="ds.css?v=2612071302">
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -162,13 +162,21 @@ html, body { height: 100%; overflow: hidden; }
 .lg-l { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .lg-l li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--tx2); }
 .lg-l li svg { flex: none; margin-top: 3px; color: var(--g); }
+.r-note { display: flex; gap: 10px; align-items: flex-start; margin: 14px 4px 0; font-size: 14.5px; line-height: 1.45; color: var(--tx2); }
+.r-note svg { flex: none; margin-top: 2px; color: var(--g); }
+.pick .pi-pl { background: var(--c); color: var(--ink2); }
+.pk-studio { background: radial-gradient(130% 120% at 100% 0%, color-mix(in srgb, var(--sc-2) 24%, transparent), transparent 65%), var(--s1); }
+.pk-studio.on { --sq-stroke: var(--sc-2); background: radial-gradient(130% 120% at 100% 0%, color-mix(in srgb, var(--sc-2) 30%, transparent), transparent 65%), color-mix(in srgb, var(--sc-2) 10%, var(--s1)); }
+.pk-studio .top-b { background: var(--sc-2); color: var(--ink); }
+.pk-studio.on .radio { box-shadow: inset 0 0 0 1.5px var(--sc-2); }
+.pk-studio .radio::after { background: var(--sc-2); }
 </style>
 </head>
 <body>
 
 <div class="acc" id="acc" data-s="crea">
   <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="acc-top"><button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button><span class="asteps" id="steps"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="quick tap" data-act="quick">Entra subito</button></div>
+  <div class="acc-top"><button type="button" class="back glassbox tap" data-r="17" id="b-back" data-act="back" aria-label="Indietro"></button><span class="asteps" id="steps"><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="quick tap" data-act="quick">Entra subito</button></div>
 
   <!-- 1 · L'account -->
   <section class="scr on" data-s="crea" aria-label="Crea l'account">
@@ -197,17 +205,18 @@ html, body { height: 100%; overflow: hidden; }
 
   <!-- 3 · Che lavoro fai -->
   <section class="scr" data-s="ruolo" aria-label="Che lavoro fai">
-    <span class="eyebrow">1 di 5</span>
-    <h1 class="h1" style="margin-top:10px">Che lavoro <em>fai</em>?</h1>
-    <p class="lead">Lo Studio si prepara per quello che offri.</p>
+    <span class="eyebrow">1 di 6</span>
+    <h1 class="h1" style="margin-top:10px">Qual è il tuo <em>ruolo</em>?</h1>
+    <p class="lead">Decide cosa prepari per i clienti nello Studio, e quale titolo ti chiediamo.</p>
     <div class="picks" id="p-ruolo"></div>
+    <p class="r-note" id="r-note" hidden></p>
     <span class="grow" style="min-height:20px"></span>
     <div class="cta"><button type="button" class="btn green block tap" data-r="20" data-act="next" data-to="nome" id="go-ruolo" disabled>Continua</button></div>
   </section>
 
   <!-- 4 · Nome e Livtag -->
   <section class="scr" data-s="nome" aria-label="Il tuo nome">
-    <span class="eyebrow">2 di 5</span>
+    <span class="eyebrow">2 di 6</span>
     <h1 class="h1" style="margin-top:10px">Come ti <em>chiami</em>?</h1>
     <p class="lead">Come ti vedono i clienti, e il nome con cui ti cercano.</p>
     <div class="form">
@@ -221,18 +230,33 @@ html, body { height: 100%; overflow: hidden; }
 
   <!-- 5 · Il titolo -->
   <section class="scr" data-s="titolo" aria-label="Il tuo titolo">
-    <span class="eyebrow">3 di 5</span>
+    <span class="eyebrow">3 di 6</span>
     <h1 class="h1" style="margin-top:10px">Il tuo <em>titolo</em>.</h1>
     <p class="lead">Lo verifichiamo entro 48 ore. Intanto lo Studio funziona, e nel profilo c'è scritto «in verifica».</p>
     <div class="grp"><p class="grp-t">Sei</p><div class="chips" id="c-titolo"></div>
       <label class="f" data-r="20"><span id="num-l">Numero di iscrizione all'albo</span><input id="in-num" autocomplete="off" maxlength="30" placeholder="Es. AA_071234"></label></div>
     <span class="grow" style="min-height:20px"></span>
-    <div class="cta"><button type="button" class="btn green block tap" data-r="20" data-act="next" data-to="lavoro" id="go-titolo" disabled>Continua</button><button type="button" class="btn ghost center block tap" data-r="20" data-act="skipTitolo">Lo aggiungo dopo</button></div>
+    <div class="cta"><button type="button" class="btn green block tap" data-r="20" data-act="next" data-to="piva" id="go-titolo" disabled>Continua</button><button type="button" class="btn ghost center block tap" data-r="20" data-act="skipTitolo">Lo aggiungo dopo</button></div>
+  </section>
+
+  <!-- 5b · La partita IVA -->
+  <section class="scr" data-s="piva" aria-label="La tua partita IVA">
+    <span class="eyebrow">4 di 6</span>
+    <h1 class="h1" style="margin-top:10px">La tua <em>partita IVA</em>.</h1>
+    <p class="lead">Ti serve per lavorare con i clienti e per le fatture dell'abbonamento.</p>
+    <div class="form">
+      <label class="f" data-r="20" id="f-piva"><span>Partita IVA</span><input id="in-piva" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="11 cifre, es. 01234567890"></label>
+      <label class="f" data-r="20"><span>Codice destinatario o PEC · facoltativo</span><input id="in-sdi" autocomplete="off" autocapitalize="off" maxlength="60" placeholder="Per ricevere la fattura elettronica"></label>
+    </div>
+    <p class="tag-st" id="piva-st">Controlliamo subito che sia scritta bene.</p>
+    <span class="grow" style="min-height:20px"></span>
+    <div class="cta"><button type="button" class="btn green block tap" data-r="20" data-act="next" data-to="lavoro" id="go-piva" disabled>Continua</button></div>
+    <p class="foot" style="font-size:13px;color:var(--tx3);margin-top:12px">Al lancio la verifichiamo anche nel registro europeo delle partite IVA (VIES).</p>
   </section>
 
   <!-- 6 · Come lavori -->
   <section class="scr" data-s="lavoro" aria-label="Come lavori">
-    <span class="eyebrow">4 di 5</span>
+    <span class="eyebrow">5 di 6</span>
     <h1 class="h1" style="margin-top:10px">Come <em>lavori</em>?</h1>
     <p class="lead">I clienti ti trovano anche così.</p>
     <div class="grp"><p class="grp-t">Di cosa ti occupi · fino a 4</p><div class="chips" id="c-spec"></div>
@@ -245,9 +269,9 @@ html, body { height: 100%; overflow: hidden; }
 
   <!-- 7 · Il piano -->
   <section class="scr" data-s="piano" aria-label="Il tuo piano">
-    <span class="eyebrow">5 di 5</span>
+    <span class="eyebrow">6 di 6</span>
     <h1 class="h1" style="margin-top:10px">Scegli il tuo <em>piano</em>.</h1>
-    <p class="lead">Pro e Studio sono gratis per 14 giorni. Lo cambi quando vuoi.</p>
+    <p class="lead">Con Esplora vedi e provi tutto. Per seguire clienti scegli Pro o Studio: i primi 14 giorni sono gratis.</p>
     <div class="seg-w full" id="ciclo-w"></div>
     <div class="picks" id="p-piano" style="margin-top:14px"></div>
     <span class="grow" style="min-height:20px"></span>
@@ -270,7 +294,7 @@ html, body { height: 100%; overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612071251"></script>
+<script src="ds.js?v=2612071302"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -278,19 +302,19 @@ html, body { height: 100%; overflow: hidden; }
 // Studio). Con Supabase: Auth (email + codice) e le tabelle pro_accounts e pro_profiles.
 // =============================================================================
 const KEY = STUDIO_KEY;
-const A = { email: '', ruolo: null, nome: '', cognome: '', tag: '', titolo: null, num: '', spec: [], extra: [], altro: false, dove: ['Studio'], citta: '', piano: 'pro', ciclo: 'mese' };
-const STEP_OF = { ruolo: 1, nome: 2, titolo: 3, lavoro: 4, piano: 5 };
+const A = { email: '', piva: '', sdi: '', ruolo: null, nome: '', cognome: '', tag: '', titolo: null, num: '', spec: [], extra: [], altro: false, dove: ['Studio'], citta: '', piano: 'pro', ciclo: 'mese' };
+const STEP_OF = { ruolo: 1, nome: 2, titolo: 3, piva: 4, lavoro: 5, piano: 6 };
 const RUOLI = [
-  { k: 'Nutrizionista', s: 'Diete, piani alimentari, controlli', i: 'leaf', c: 'var(--m-pranzo)' },
-  { k: 'Personal trainer', s: 'Schede, lezioni, preparazione', i: 'dumbbell', c: 'var(--m-spuntino)' },
-  { k: 'Nutrizionista e trainer', s: 'Tutti e due, per gli stessi clienti', i: 'sparkle', c: 'var(--m-cena)' },
+  { k: 'Nutrizionista', l: 'Nutrizionista', s: 'Diete e piani alimentari, controlli del peso', i: 'leaf', c: 'var(--m-pranzo)', n: 'Biologo nutrizionista, dietista o medico: ti chiediamo il numero di iscrizione all\'albo.' },
+  { k: 'Personal trainer', l: 'Personal trainer', s: 'Schede di allenamento, lezioni, preparazione', i: 'dumbbell', c: 'var(--m-spuntino)', n: 'Prepari schede e allenamenti. Le diete no: per legge le prescrive solo un nutrizionista, un dietista o un medico.' },
+  { k: 'Nutrizionista e trainer', l: 'Nutrizionista e personal trainer', s: 'Diete e schede, per gli stessi clienti', i: 'sparkle', c: 'var(--m-cena)', n: 'Fai tutti e due: ti chiediamo il titolo da nutrizionista (l\'albo), e quello da trainer se ce l\'hai.' },
 ];
 const TITOLI = { Nutrizionista: ['Biologo nutrizionista', 'Dietista', 'Medico'], 'Personal trainer': ['Laurea in Scienze motorie', 'Istruttore certificato', 'Medico dello sport'], 'Nutrizionista e trainer': ['Biologo nutrizionista', 'Dietista', 'Medico', 'Medico dello sport', 'Laurea in Scienze motorie', 'Istruttore certificato'] };
 const SPEC = ['Dimagrimento', 'Massa muscolare', 'Sport', 'Intolleranze', 'Benessere', 'Corsa', 'Forza', 'Gravidanza'];
 const PIANI = [
-  { k: 'base', t: 'Base', m: 0, y: 0, s: 'Fino a 3 clienti, per iniziare' },
-  { k: 'pro', t: 'Pro', m: 19, y: 190, s: 'Fino a 30 clienti, il profilo nella ricerca, questionari, diete e schede', top: true },
-  { k: 'studio', t: 'Studio', m: 39, y: 390, s: 'Clienti senza limiti, il lavoro dal computer, fino a 3 colleghi' },
+  { k: 'base', t: 'Esplora', m: 0, y: 0, i: 'eye', c: 'var(--s3)', ink: 'var(--tx)', s: 'Provi tutto lo Studio, ma senza clienti veri' },
+  { k: 'pro', t: 'Pro', m: 29.99, y: 299.9, i: 'bolt', c: 'var(--g)', ink: 'var(--g-ink)', s: 'Fino a 30 clienti, il profilo nella ricerca, questionari, diete e schede', top: 'IL PIÙ SCELTO' },
+  { k: 'studio', t: 'Studio', m: 49.99, y: 499.9, i: 'trophy', c: 'var(--sc-2)', ink: 'var(--ink)', s: 'Clienti senza limiti, il lavoro dal computer, fino a 3 colleghi', top: 'PREMIUM' },
 ];
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
 const mailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -319,6 +343,7 @@ const ENTER = {
   ruolo: () => drawRuolo(),
   nome: () => { if (!A.tag && A.nome) { $('#in-tag').value = tagGuess(); } tagCheck(); setTimeout(() => $('#in-n').focus({ preventScroll: true }), 450); },
   titolo: () => drawTitolo(),
+  piva: () => { pivaCheck(); setTimeout(() => $('#in-piva').focus({ preventScroll: true }), 450); },
   lavoro: () => drawLavoro(),
   piano: () => drawPiano(),
 };
@@ -338,7 +363,8 @@ $('#otp-in').addEventListener('input', () => { const v = otpDraw(); if (v.length
 
 // ---- che lavoro fai ------------------------------------------------------------------------
 function drawRuolo() {
-  $('#p-ruolo').innerHTML = RUOLI.map((r) => `<button type="button" data-stroke class="pick tap ${A.ruolo === r.k ? 'on' : ''}" data-r="20" data-act="ruolo" data-v="${r.k}" style="--c:${r.c}" aria-pressed="${A.ruolo === r.k}"><span class="pi">${ic(r.i, 22, 2)}</span><span class="grow"><b>${r.k}</b><small>${r.s}</small></span><span class="radio"></span></button>`).join('');
+  $('#p-ruolo').innerHTML = RUOLI.map((r) => `<button type="button" data-stroke class="pick tap ${A.ruolo === r.k ? 'on' : ''}" data-r="20" data-act="ruolo" data-v="${r.k}" style="--c:${r.c}" aria-pressed="${A.ruolo === r.k}"><span class="pi">${ic(r.i, 22, 2)}</span><span class="grow"><b>${r.l}</b><small>${r.s}</small></span><span class="radio"></span></button>`).join('');
+  const R = RUOLI.find((r) => r.k === A.ruolo); const nt = $('#r-note'); nt.hidden = !R; if (R) nt.innerHTML = `${ic('shield', 16, 2.2)}<span>${R.n}</span>`;
   $('#go-ruolo').disabled = !A.ruolo; sqScan($('#p-ruolo'));
 }
 // ---- nome e Livtag -----------------------------------------------------------------------------
@@ -366,6 +392,14 @@ function drawTitolo() {
 }
 function titCheck() { A.num = $('#in-num').value.trim(); $('#go-titolo').disabled = !(A.titolo && A.num.length >= 3); }
 $('#in-num').addEventListener('input', titCheck);
+// ---- la partita IVA (il controllo è pivaWhy, in ds.js) ----------
+function pivaCheck() {
+  const v = pivaClean($('#in-piva').value); A.piva = v; A.sdi = $('#in-sdi').value.trim();
+  const st = $('#piva-st'); const why = v ? pivaWhy(v) : null; const ok = why === '';
+  st.innerHTML = !v ? 'Controlliamo subito che sia scritta bene.' : ok ? `<span class="ok">${ic('check', 15, 2.6)}Partita IVA valida: IT${esc(v)}</span>` : `<span class="no">${why}.</span>`;
+  $('#f-piva').classList.toggle('bad', Boolean(v.length >= 11 && !ok)); $('#go-piva').disabled = !ok;
+}
+$('#in-piva').addEventListener('input', pivaCheck); $('#in-sdi').addEventListener('input', pivaCheck);
 // ---- come lavori ---------------------------------------------------------------------------------------
 function drawLavoro() {
   $('#c-spec').innerHTML = [...SPEC, ...A.extra].map((t) => `<button type="button" class="chip tap ${A.spec.includes(t) ? 'on' : ''}" data-act="spec" data-v="${t}" aria-pressed="${A.spec.includes(t)}">${t}</button>`).join('') + `<button type="button" class="chip tap ${A.altro ? 'on' : ''}" data-act="specAltro" aria-expanded="${A.altro}">${ic('plus', 15, 2.4)}Altro</button>`;
@@ -382,9 +416,9 @@ function drawPiano() {
   const y = A.ciclo === 'anno';
   if (!$('#ciclo-w .seg')) { $('#ciclo-w').innerHTML = segHTML('ciclo', ['Al mese', "All'anno · 2 mesi gratis"], y ? "All'anno · 2 mesi gratis" : 'Al mese'); requestAnimationFrame(() => segsIn($('#ciclo-w'))); }
   $('#p-piano').innerHTML = PIANI.map((p) => { const pr = y ? p.y : p.m;
-    return `<button type="button" data-stroke class="pick tap ${A.piano === p.k ? 'on' : ''}" data-r="20" data-act="piano" data-v="${p.k}" aria-pressed="${A.piano === p.k}"><span class="radio"></span><span class="grow"><span class="pk-t"><b>${p.t}</b>${p.top ? '<span class="top-b">IL PIÙ SCELTO</span>' : ''}</span><small>${p.s}</small></span><span class="pr"><b class="num">${pr ? `${pr} €` : 'Gratis'}</b><small>${pr ? (y ? "all'anno" : 'al mese') : ''}</small></span></button>`; }).join('');
+    return `<button type="button" data-stroke class="pick pk-${p.k} tap ${A.piano === p.k ? 'on' : ''}" data-r="20" data-act="piano" data-v="${p.k}" aria-pressed="${A.piano === p.k}" style="--c:${p.c};--ink2:${p.ink}"><span class="pi pi-pl">${ic(p.i, 20, 2)}</span><span class="grow"><span class="pk-t"><b>${p.t}</b>${p.top ? `<span class="top-b">${p.top}</span>` : ''}</span><small>${p.s}</small></span><span class="pr"><b class="num">${pr ? fmtEur(pr) : 'Gratis'}</b><small>${pr ? (y ? "all'anno" : 'al mese') : ''}</small></span></button>`; }).join('');
   sqScan($('#p-piano'));
-  const P = PIANI.find((p) => p.k === A.piano); $('#go-piano').textContent = P.m ? `Prova ${P.t} gratis 14 giorni` : 'Inizia con Base';
+  const P = PIANI.find((p) => p.k === A.piano); $('#go-piano').textContent = P.m ? `Prova ${P.t} gratis 14 giorni` : 'Entra ed esplora';
 }
 // ---- pronto: lo studio nasce ---------------------------------------------------------------------------------
 function makeStudio() {
@@ -393,7 +427,7 @@ function makeStudio() {
   const s = {
     acc: { email: A.email, since: dk(0), piano: A.piano, ciclo: A.ciclo, rinnovo: paid ? dk(14) : null, prova: paid ? dk(14) : null, provata: paid, demo: false },
     pro: { nome: A.nome, cognome: A.cognome, tipo: A.ruolo, tag: A.tag, code: `LV-${Math.floor(1000 + Math.random() * 9000)}-${ini}`, photo: '', gallery: [],
-      albo: A.titolo || '', alboN: A.num, alboOk: false, bio: '', spec: A.spec, dove: A.dove, citta: A.dove.includes('Studio') ? A.citta : '',
+      albo: A.titolo || '', alboN: A.num, alboOk: false, piva: A.piva, sdi: A.sdi, bio: '', spec: A.spec, dove: A.dove, citta: A.dove.includes('Studio') ? A.citta : '',
       giorni: [1, 2, 3, 4, 5], dal: '09:00', al: '18:00', durata: A.ruolo === 'Personal trainer' ? 60 : 30, prima: 60, ntf: { req: true, msg: true, vis: true }, pk: [] },
     clients: [], visits: [], msgs: {}, bills: [], hw: null, pw: null, seen: [],
   };
@@ -401,8 +435,8 @@ function makeStudio() {
   const P = PIANI.find((p) => p.k === A.piano);
   $('#pr-h').innerHTML = `Ci siamo,<br><em>${esc(A.nome)}</em>.`;
   const r = (i, b, sm) => `<div class="done-r" data-r="20"><span class="pi">${ic(i, 20, 2)}</span><span><b>${b}</b><small>${sm}</small></span></div>`;
-  $('#pr-c').innerHTML = `${r('user', `${esc(A.nome)} ${esc(A.cognome)} · @${esc(A.tag)}`, esc(A.ruolo))}${r(A.titolo ? 'clock' : 'shield', A.titolo ? `${esc(A.titolo)} · in verifica` : 'Il titolo, quando vuoi', A.titolo ? 'Ti scriviamo entro 48 ore' : 'Dal Profilo: senza, non compari nella ricerca')}
-    ${r('card', `Piano ${P.t}`, P.m ? `Gratis fino al ${ymd(addD(t, 14)).split('-').reverse().slice(0, 2).join('/')}` : 'Gratis, fino a 3 clienti')}${r('copy', `Il tuo codice: ${s.pro.code}`, 'Mandalo ai clienti: lo scrivono nella loro app')}`;
+  $('#pr-c').innerHTML = `${r('user', `${esc(A.nome)} ${esc(A.cognome)} · @${esc(A.tag)}`, esc(RUOLI.find((x) => x.k === A.ruolo)?.l || A.ruolo))}${r('receipt', `Partita IVA IT${esc(A.piva)}`, 'Valida · al lancio la controlliamo anche nel VIES')}${r(A.titolo ? 'clock' : 'shield', A.titolo ? `${esc(A.titolo)} · in verifica` : 'Il titolo, quando vuoi', A.titolo ? 'Ti scriviamo entro 48 ore' : 'Dal Profilo: senza, non compari nella ricerca')}
+    ${r('card', `Piano ${P.t}`, P.m ? `Gratis fino al ${ymd(addD(t, 14)).split('-').reverse().slice(0, 2).join('/')}` : 'Gratis: per seguire clienti scegli Pro o Studio')}${r('copy', `Il tuo codice: ${s.pro.code}`, 'Mandalo ai clienti: lo scrivono nella loro app')}`;
   sqScan($('#pr-c'));
 }
 

@@ -40,7 +40,6 @@
 .dm.vv .cl-ic { display: grid; place-items: center; background: var(--mc); color: var(--ink); font: 400 24px/1 var(--f-title); font-variation-settings: var(--f-title-var); }
 .dm.vv .cl-ic img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .dm.vv.eaten .cl-ic { opacity: .55; }
-.dm.vv.on .cl-ic { box-shadow: 0 0 0 3px rgba(18, 19, 15, .16); }
 .dm.free .dm-plate { display: grid; place-items: center; border: 2px dashed var(--tx3); color: var(--tx2); }
 .dm.free.on .dm-plate { border-color: var(--g); color: var(--g); }
 .dm.free .dm-l { color: var(--tx2); }
@@ -166,19 +165,30 @@ button.pf-albo { width: 100%; text-align: left; font: inherit; font-size: 13.5px
 .meter i.full { background: var(--c-pomeriggio); }
 .plan .ml { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12.5px; color: var(--tx2); font-variant-numeric: tabular-nums; }
 /* la pagina dei piani */
-.pl { display: flex; flex-direction: column; gap: 12px; }
-.pl.cur { box-shadow: inset 0 0 0 2px var(--g); }
-.pl-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.pl-h .title { margin: 0 !important; font-size: 25px !important; }
-.pl-h small { display: block; margin-top: 4px; font-size: 14px; color: var(--tx2); }
+.pl { --pl-c: var(--tx2); --pl-ink: var(--bg); --sq-stroke: transparent; --sq-sw: 2px; display: flex; flex-direction: column; gap: 12px; }
+.pl-pro { --pl-c: var(--g); --pl-ink: var(--g-ink); background: color-mix(in srgb, var(--g) 9%, var(--s1)); }
+.pl-studio { --pl-c: var(--sc-2); --pl-ink: var(--ink); background: radial-gradient(130% 90% at 100% 0%, color-mix(in srgb, var(--sc-2) 30%, transparent), transparent 62%), var(--s1); }
+/* il piano che hai: il contorno del suo colore, che segue gli angoli smussati (data-stroke) */
+.pl.cur { --sq-stroke: var(--pl-c); }
+.pl-h { display: flex; align-items: center; gap: 12px; }
+.pl-h .grow { flex: 1; min-width: 0; }
+.pl-ic { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--pl-c); color: var(--pl-ink); }
+.pl-base .pl-ic { background: var(--s3); color: var(--tx); }
+.pl-ey { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tx2); }
+.pl-h .title { margin: 2px 0 0 !important; font-size: 26px !important; }
+.pl-s { margin: 0; font-size: 14.5px; color: var(--tx2); }
 .pl-p { text-align: right; flex: none; }
-.pl-p b { display: block; font: 400 30px/1 var(--f-title); font-variation-settings: var(--f-title-var); font-variant-numeric: tabular-nums; }
+.pl-p b { display: block; font: 400 34px/1 var(--f-title); font-variation-settings: var(--f-title-var); font-variant-numeric: tabular-nums; }
+.pl-p b i { font-style: normal; font-size: 17px; }
 .pl-p small { font-size: 12.5px; color: var(--tx2); }
 .pl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .pl li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
 .pl li svg { flex: none; margin-top: 2px; color: var(--g); }
-.pl-t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.pl .top-b { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--g); color: var(--g-ink); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.pl-studio li svg { color: var(--sc-2); }
+.pl li.no { color: var(--tx2); }
+.pl li.no svg { color: var(--tx3); }
+.pl .btn.gold { background: var(--sc-2); color: var(--ink); }
+.pl .btn svg { margin-right: 6px; }
 .pl-note { margin: 0 4px; font-size: 13px; line-height: 1.5; color: var(--tx3); text-align: center; }
 /* la scheda del cliente: la card colorata in alto, poi le sezioni apribili */
 .ch .meal-in { padding: 16px; text-align: center; }

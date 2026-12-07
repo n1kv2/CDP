@@ -920,7 +920,7 @@ function sheetOrari() {
 // gli avvisi della Dieta (il foglio è in ds.js)
 function notifRows() {
   const nx = nextMeal(); const left = SP.items.filter((x) => !x.done).length;
-  return [nx && { id: `pasto:${nx.label}`, cat: 'Pasti', v: new Date().toDateString(), i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${dish(nx).name} · alle ${nx.time}`, go: '' }, left && { id: 'spesa:lista', cat: 'Spesa', v: 'lista', i: 'cart', t: `${left} ${left === 1 ? 'cosa' : 'cose'} da comprare`, s: 'Lista della spesa', go: 'dieta.html#spesa' }];
+  return [nx && { id: `pasto:${nx.label}`, cat: 'Pasti', v: new Date().toDateString(), i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${dish(nx).name} · alle ${nx.time}`, go: 'dieta.html' }, left && { id: 'spesa:lista', cat: 'Spesa', v: 'lista', i: 'cart', t: `${left} ${left === 1 ? 'cosa' : 'cose'} da comprare`, s: 'Lista della spesa', go: 'dieta.html#spesa' }];
 }
 // LE FOTO DEI PIATTI — un calendario come quello dello slancio: ogni giorno in cui hai fotografato un pasto mostra la
 // foto (e quante sono); i mesi sono card che scorrono di lato. Toccando un giorno vedi tutte le foto di quel giorno.
