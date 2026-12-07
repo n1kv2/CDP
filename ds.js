@@ -1,4 +1,13 @@
 'use strict';
+// «?demo» su un account nuovo: l'app d'esempio salva in uno spazio suo («demo:»), così i dati veri restano vuoti
+(() => { try {
+  const a = JSON.parse(localStorage.getItem('livness-account') || 'null'); if (!a?.nuovo || !/[?&]demo/.test(location.search)) return;
+  const own = (k) => typeof k === 'string' && k.startsWith('livness-') && !['livness-account', 'livness-tema', 'livness-studio-4'].includes(k);
+  const P = Storage.prototype; const g = P.getItem; const st = P.setItem; const rm = P.removeItem;
+  P.getItem = function (k) { return g.call(this, this === localStorage && own(k) ? `demo:${k}` : k); };
+  P.setItem = function (k, v) { return st.call(this, this === localStorage && own(k) ? `demo:${k}` : k, v); };
+  P.removeItem = function (k) { return rm.call(this, this === localStorage && own(k) ? `demo:${k}` : k); };
+} catch {} })();
 // =============================================================================
 // LIVnESS · design system: le funzioni comuni.
 // Usate dalla Home e dal foglio del design system (e da ogni schermata futura).
@@ -48,6 +57,7 @@ const P = {
   cart: '<path d="M3 4h2.2l2.3 11h10.6l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>',
   today: '<rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/><circle cx="12" cy="15.2" r="1.7" fill="currentColor" stroke="none"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 10a5 5 0 0 1 7 0"/><path d="m12 10.5 1.2-1.6"/>',
   swap: '<path d="M7 4 4 7l3 3"/><path d="M4 7h12a4 4 0 0 1 4 4"/><path d="m17 20 3-3-3-3"/><path d="M20 17H8a4 4 0 0 1-4-4"/>',
   flame: '<path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4-3-6-4-9.5-1.5 2-2 3.5-2.2 5C11 8.5 9.5 7 9 5.5 7 8 5.5 11 5.5 14.5A6.5 6.5 0 0 0 12 21z"/>',
   drop: '<path d="M12 3.5c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.5-6.3 6-10.5z"/>',
@@ -90,6 +100,16 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = getComputedStyle(document.documentElement);
+// LA VERSIONE: la pagina, ds.js e ds.css devono venire dalla stessa pubblicazione. Se il browser ha tenuto in
+// memoria una pagina vecchia (o le arriva un file nuovo con una pagina vecchia), la pagina si ricarica da sola,
+// una volta sola, chiedendo la versione nuova. Il numero lo cambia chi pubblica, insieme ai ?v= dei file.
+const BUILD = '2612071251';
+(() => {
+  const pg = document.documentElement.dataset.build; const cs = css.getPropertyValue('--build').trim();
+  if (!pg || (pg === BUILD && cs === BUILD)) return;
+  const k = `livness-ricarica-${BUILD}`; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch { return; }
+  const u = new URL(location.href); u.searchParams.set('b', BUILD); location.replace(u.toString());
+})();
 const SPRING = css.getPropertyValue('--spring').trim() || 'ease-out';
 // il tempo delle pillole che scorrono: lo stesso della barra in basso (--sel-t in ds.css)
 const SEL_T = (parseFloat(css.getPropertyValue('--sel-t')) || 0.64) * 1000;
@@ -323,10 +343,20 @@ function openSheet({ title, sub = '', body, onOpen, back = '' }) {
   $$('.sheet-b > *', sh).forEach((el, i) => el.style.setProperty('--d', i));
   sh.style.transform = ''; sh.classList.add('on'); $('#scrim').classList.add('on'); document.documentElement.classList.add('sheet-on'); segsIn(sh);
   behind().forEach((el) => { el.inert = true; });
-  requestAnimationFrame(() => sqScan(sh)); onOpen?.(sh);
+  requestAnimationFrame(() => sqScan(sh)); onOpen?.(sh); sheetFill(true);
+}
+// sotto la tendina c'è sempre lo stesso colore (con la tastiera aperta la tendina si accorcia e la pagina non deve affacciarsi)
+let sheetFillRaf = 0;
+function sheetFill(on) {
+  const sh = $('#sheet'); if (!sh) return; let f = $('#sheet-fill');
+  if (!f) { f = document.createElement('div'); f.id = 'sheet-fill'; f.setAttribute('aria-hidden', 'true'); sh.before(f); }
+  cancelAnimationFrame(sheetFillRaf); f.classList.toggle('on', on); if (!on) return;
+  const tick = () => { const r = sh.getBoundingClientRect(); f.style.cssText = `left:${r.left}px;width:${r.width}px;top:${Math.round(r.bottom - 40)}px`; sheetFillRaf = requestAnimationFrame(tick); };
+  tick();
 }
 function closeSheet() {
   const sh = $('#sheet'); if (!sh || !sh.classList.contains('on')) return;
+  setTimeout(() => { if (!sh.classList.contains('on')) sheetFill(false); }, 600);
   sh.classList.remove('on'); sh.style.transform = ''; $('#scrim').classList.remove('on'); document.documentElement.classList.remove('sheet-on');
   behind().forEach((el) => { el.inert = false; });
   lastFocus?.focus?.({ preventScroll: true });
@@ -431,14 +461,13 @@ function peekAt(el, rows) {
 function closePeekAt() { const pk = $('#peek'); if (!pk || pk.classList.contains('drop')) return; pk.classList.remove('on'); $('#peek-scrim')?.classList.remove('on'); }
 document.addEventListener('click', (e) => { if (e.target.closest('#peek:not(.drop) [data-act]') || e.target.closest('#peek-scrim')) setTimeout(closePeekAt, 0); });
 setTimeout(() => {
-  holdMenu('#sheet .ntf-row', (el) => [{ i: 'trash', t: 'Elimina', s: 'Solo questo avviso', act: 'hNtfDel', data: { k: el.dataset.nk } }, { i: 'trash', t: 'Elimina tutti', act: 'hNtfAll', danger: true }]);
-  const c = $('#ntf-n'); if (c && typeof notifRows === 'function') { const n = ntfRows().length; c.textContent = n; if (!n) c.classList.add('off'); }
+  holdMenu('#sheet .ntf-row', (el) => [{ i: 'trash', t: 'Elimina', s: 'Solo questo avviso', act: 'hNtfDel', data: { k: el.dataset.nk } }, { i: 'trash', t: 'Elimina tutti', s: NTF_TAB === 'seen' ? 'Tutte le viste' : 'Tutte le nuove', act: 'hNtfAll', danger: true }]);
 }, 0);
 document.addEventListener('click', (e) => {
   const el = e.target.closest('#peek [data-act="hNtfDel"], #peek [data-act="hNtfAll"]'); if (!el) return;
-  if (el.dataset.act === 'hNtfAll') { ntfDrop($$('#sheet .ntf-row').map((r) => r.dataset.nk)); closeSheet(); toast('Avvisi eliminati'); return; }
+  if (el.dataset.act === 'hNtfAll') { ntfDrop($$('#sheet .ntf-row').map((r) => r.dataset.nk)); ntfRedraw(); toast('Avvisi eliminati'); return; }
   const row = $(`#sheet .ntf-row[data-nk="${CSS.escape(el.dataset.k)}"]`); ntfDrop([el.dataset.k]);
-  const done = () => { row?.remove(); if (!$('#sheet .ntf-row')) closeSheet(); };
+  const done = () => ntfRedraw();
   if (row && !reduce) row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-40px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = done; else done();
   toast('Avviso eliminato');
 });
@@ -648,7 +677,6 @@ document.addEventListener('click', (e) => {
 // Tasti rapidi in alto (uguali in ogni pagina principale): avvisi e calendario.
 // Gli avvisi li scrive ogni pagina con notifRows(); visti una volta, il numerino non torna.
 // =============================================================================
-const NTF_KEY = 'livness-avvisi-visti';
 // =============================================================================
 // LE MEDAGLIE (in tutta l'app): quando una sale di lega compare la promozione, in qualunque pagina
 // tu sia — non solo nei Punti. Le leghe già viste restano salvate («livness-leghe-viste»).
@@ -681,7 +709,7 @@ function promo(x) {
   const l = leagueOf(x); const box = document.createElement('div'); box.className = 'promo';
   box.innerHTML = `<div class="promo-in"><span class="eyebrow">Nuova lega</span><div class="promo-c" id="promo-c">${coinHTML(x, 170, Math.max(0, l - 1))}</div>
     <h2 class="display">${LEAGUES[l][1]}!</h2><p class="sub">${esc(x.t)}: ${medK(x.v)} ${x.u}. ${x.at[l + 1] ? `Prossima lega a ${medK(x.at[l + 1])}.` : 'Più in alto di così non si va.'}</p>
-    <button type="button" class="btn green block tap" data-r="20" data-act="promoOk">Evviva</button></div>`;
+    <button type="button" class="btn green block tap" data-r="20" data-act="promoOk">Grazie</button></div>`;
   document.body.appendChild(box); sqScan(box); requestAnimationFrame(() => box.classList.add('on'));
   const c = $('#promo-c'); const inn = $('.coin-in', c);
   if (reduce) { c.innerHTML = coinHTML(x, 170); return; }
@@ -704,43 +732,105 @@ function checkMedals() {
 }
 // all'apertura di ogni pagina, ma dopo il registro del mattino (se c'è, la promozione aspetta che si chiuda)
 addEventListener('load', () => setTimeout(function wait() { if ($('#rpop')) { setTimeout(wait, 800); return; } checkMedals(); }, 1600));
-// gli avvisi eliminati restano eliminati (per testo); tenendo premuto un avviso: elimina questo, o tutti
+// GLI AVVISI — un registro, come il centro notifiche dell'iPhone. Ogni pagina dice cosa c'è adesso (notifRows() della
+// pagina + ntfBase() comuni); ogni avviso ha un id stabile (la chat, la richiesta, la visita…) e una categoria.
+// · NUOVE: quello che non hai ancora guardato. · VISTE: quello che hai aperto toccandolo, oppure che si è risolto da
+//   solo (hai letto la chat, hai risposto alla richiesta, la visita è passata). Se un avviso visto cambia (arriva un
+//   altro messaggio nella stessa chat) torna tra le nuove. Le viste restano 7 giorni.
+// Il numerino sulla campanella conta solo le nuove. Tenendo premuto un avviso lo elimini.
 const NTF_DEL = 'livness-avvisi-tolti';
+const NTF_LOG = `livness-avvisi-${document.body.dataset.tab === 'studio' ? 'studio' : 'app'}`;
+const NTF_CATS = { Messaggi: 'chat', Richieste: 'users', Agenda: 'calendar', Allenamento: 'dumbbell', Pasti: 'plate', Spesa: 'cart', Task: 'list', Questionario: 'list' };
 const ntfGone = () => { try { return new Set(JSON.parse(localStorage.getItem(NTF_DEL) || '[]')); } catch { return new Set(); } };
-const ntfKey = (r) => `${r.t}|${r.s}`;
+const ntfKey = (r) => `${r.id}|${r.t}|${r.s}`;
+const ntfCat = (r) => r.cat || (r.i === 'chat' ? 'Messaggi' : r.i === 'users' ? 'Richieste' : ['video', 'pin', 'pill', 'calendar'].includes(r.i) ? 'Agenda' : r.i === 'cart' || /spesa/.test(r.go || '') ? 'Spesa' : r.i === 'plate' ? 'Pasti' : r.i === 'list' ? 'Task' : 'Allenamento');
+const ntfLoad = () => { try { return JSON.parse(localStorage.getItem(NTF_LOG) || '{}') || {}; } catch { return {}; } };
+const ntfSave = (log) => { try { localStorage.setItem(NTF_LOG, JSON.stringify(log)); } catch {} };
+const ntfLive = () => [...(typeof notifRows === 'function' ? notifRows() : []), ...ntfBase()].filter(Boolean)
+  .map((r) => { const cat = ntfCat(r); return { ...r, cat, id: r.id || `${cat}|${String(r.t).replace(/\d+/g, '#')}` }; });
+// (v: la «versione» dell'avviso, se la pagina la dà: torna tra le nuove solo se cambia quella, non se cambia un numero)
+// rimette in pari il registro con quello che c'è adesso; restituisce il registro
+function ntfSync() {
+  const log = ntfLoad(); const now = Date.now(); const gone = ntfGone(); const ids = new Set();
+  ntfLive().forEach((r) => { if (gone.has(ntfKey(r))) return; ids.add(r.id); const o = log[r.id]; const same = o && (r.v !== undefined ? o.v === r.v : o.t === r.t && o.s === r.s);
+    log[r.id] = { id: r.id, cat: r.cat, i: r.i, t: r.t, s: r.s, v: r.v, go: r.go || '', at: same ? o.at : now, seen: same ? o.seen || 0 : 0 }; });
+  Object.values(log).forEach((o) => { if (!ids.has(o.id) && !o.seen) o.seen = now; });
+  Object.values(log).filter((o) => o.seen).sort((a, b) => b.seen - a.seen).forEach((o, i) => { if (i >= 40 || now - o.seen > 7 * 864e5) delete log[o.id]; });
+  ntfSave(log); return log;
+}
+const ntfNew = (log = ntfSync()) => Object.values(log).filter((o) => !o.seen);
+// il numerino: solo le nuove (lo chiama anche la pagina quando qualcosa cambia, es. lo Studio dopo una chat letta)
+function ntfBadge() {
+  const c = $('#ntf-n'); if (!c) return; const n = ntfNew().length;
+  c.textContent = n; c.classList.toggle('off', !n); $('#b-ntf')?.setAttribute('aria-label', n ? `Avvisi, ${n} ${n === 1 ? 'nuovo' : 'nuovi'}` : 'Avvisi');
+}
 function ntfBase() {
   if (!TAB_PAGES[document.body.dataset.tab]) return [];
   const out = []; const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
   const now = new Date(); const nowM = now.getHours() * 60 + now.getMinutes(); const t2m = (t) => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
   // i messaggi non letti (chi ti segue e la community)
   const ch = ld('livness-chat', null) || (NUOVO ? {} : { 'Giulia Rossi': { role: 'Nutrizionista', unread: 1, msgs: [{ t: 'Ho visto le foto della cena: ottimo.' }] } });
-  Object.entries(ch).filter(([, c]) => c.unread).forEach(([n, c]) => out.push({ i: 'chat', t: `${c.unread > 1 ? `${c.unread} messaggi` : 'Un messaggio'} da ${n}`, s: c.msgs?.filter((m) => !m.me).at(-1)?.t?.slice(0, 60) || c.role || 'Tocca per leggerlo', go: `profilo.html#chat=${encodeURIComponent(n)}` }));
+  Object.entries(ch).filter(([, c]) => c.unread).forEach(([n, c]) => out.push({ id: `chat:${n}`, cat: 'Messaggi', i: 'chat', t: `${c.unread > 1 ? `${c.unread} messaggi` : 'Un messaggio'} da ${n}`, s: c.msgs?.filter((m) => !m.me).at(-1)?.t?.slice(0, 60) || c.role || 'Tocca per leggerlo', go: `profilo.html#chat=${encodeURIComponent(n)}` }));
   // l'allenamento di oggi (se non è già passato, fatto o saltato); se oggi riposi, quello di domani
   const k = calToday(); const day = ld('livness-giornata', {}); const sts = day.day === k ? day.wks || {} : {};
   const sch = calSchede(); const p = planDay(k);
   const wks = [p.tr && { id: p.tr, at: p.at, slot: 'wk' }, ...(dayO(k).wx || []).map((w) => ({ id: w.id, at: w.at, slot: w.slot }))].filter(Boolean)
     .filter((w) => !sts[w.slot] && t2m(w.at) > nowM - 60).sort((a, b) => t2m(a.at) - t2m(b.at));
   const w0 = wks.find((w) => sch.some((x) => x.id === w.id));
-  if (w0) { const x = sch.find((o) => o.id === w0.id); out.push({ i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Oggi alle ${w0.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
-  else if (!p.tr) { const k1 = ymd(addD(now, 1)); const p1 = planDay(k1); const x = p1.tr && sch.find((o) => o.id === p1.tr); if (x) out.push({ i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Domani alle ${p1.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
+  if (w0) { const x = sch.find((o) => o.id === w0.id); out.push({ id: `wk:${k}:${x.id}`, cat: 'Allenamento', i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Oggi alle ${w0.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
+  else if (!p.tr) { const k1 = ymd(addD(now, 1)); const p1 = planDay(k1); const x = p1.tr && sch.find((o) => o.id === p1.tr); if (x) out.push({ id: `wk:${k1}:${x.id}`, cat: 'Allenamento', i: x.ic || SPORT_IC[x.sport] || 'dumbbell', t: `Domani alle ${p1.at || '18:30'}: ${x.name}`, s: 'Il tuo allenamento', go: `allenamento.html#scheda=${x.id}` }); }
   // gli impegni e le visite di oggi (ancora da venire) e di domani
   const k1 = ymd(addD(now, 1));
   CALE.filter((e) => !e.hide && ((e.d === k && t2m(e.t) >= nowM) || e.d === k1)).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t))
-    .forEach((e) => out.push({ i: e.k === 'visita' ? 'pill' : 'pin', t: e.title, s: `${e.d === k ? 'Oggi' : 'Domani'} alle ${e.t}`, go: `cal:${e.d}` }));
+    .forEach((e) => out.push({ id: `cal:${e.d}:${e.t}:${e.title}`, cat: 'Agenda', i: e.k === 'visita' ? 'pill' : 'pin', t: e.title, s: `${e.d === k ? 'Oggi' : 'Domani'} alle ${e.t}`, go: `cal:${e.d}` }));
   // la spesa: cosa manca e cosa sta per finire
   const sp = ld('livness-spesa', null);
-  if (sp?.miss?.length) out.push({ i: 'cart', t: `${sp.miss.length === 1 ? 'Manca' : `Mancano ${sp.miss.length} cose:`} ${sp.miss.slice(0, 2).join(', ')}${sp.miss.length > 2 ? '…' : ''}`, s: 'Nella lista della spesa', go: 'dieta.html#spesa' });
-  if (sp?.low?.length) out.push({ i: 'clock', t: `${sp.low.length === 1 ? 'Sta per finire' : `${sp.low.length} stanno per finire:`} ${sp.low.slice(0, 2).join(', ')}${sp.low.length > 2 ? '…' : ''}`, s: 'Ricompralo con la spesa', go: 'dieta.html#spesa' });
+  if (sp?.miss?.length) out.push({ id: 'spesa:manca', cat: 'Spesa', i: 'cart', t: `${sp.miss.length === 1 ? 'Manca' : `Mancano ${sp.miss.length} cose:`} ${sp.miss.slice(0, 2).join(', ')}${sp.miss.length > 2 ? '…' : ''}`, s: 'Nella lista della spesa', go: 'dieta.html#spesa' });
+  if (sp?.low?.length) out.push({ id: 'spesa:finisce', cat: 'Spesa', i: 'clock', t: `${sp.low.length === 1 ? 'Sta per finire' : `${sp.low.length} stanno per finire:`} ${sp.low.slice(0, 2).join(', ')}${sp.low.length > 2 ? '…' : ''}`, s: 'Ricompralo con la spesa', go: 'dieta.html#spesa' });
   return out;
 }
-const ntfRows = () => [...(typeof notifRows === 'function' ? notifRows() : []), ...ntfBase()].filter(Boolean).filter((r) => !ntfGone().has(ntfKey(r)));
-function ntfDrop(keys) { const g = ntfGone(); keys.forEach((k) => g.add(k)); try { localStorage.setItem(NTF_DEL, JSON.stringify([...g])); } catch {} const n = ntfRows().length; const c = $('#ntf-n'); if (c) { c.textContent = n; c.classList.toggle('off', !n); } }
-function sheetNotifiche() {
-  const rows = ntfRows();
-  openSheet({ title: 'Avvisi', sub: rows.length ? 'Tieni premuto un avviso per eliminarlo' : '', body: rows.map((r) => `<button type="button" class="opt tap tap-soft ntf-row" data-r="20" data-act="ntfGo" data-go="${esc(r.go || '')}" data-nk="${esc(ntfKey(r))}"><span class="ico">${ic(r.i, 20)}</span><span class="grow"><b>${r.t}</b><small>${r.s}</small></span>${ic('chevR', 18, 2)}</button>`).join('') || '<p class="sub" style="margin:0 2px">Niente di nuovo.</p>' });
-  try { sessionStorage.setItem(NTF_KEY, '1'); } catch {}
-  $('#ntf-n')?.classList.add('off'); $('#b-ntf')?.setAttribute('aria-label', 'Avvisi');
+function ntfDrop(ids) {
+  const log = ntfLoad(); const g = ntfGone();
+  ids.forEach((id) => { const o = log[id]; if (o) g.add(ntfKey(o)); delete log[id]; });
+  try { localStorage.setItem(NTF_DEL, JSON.stringify([...g].slice(-300))); } catch {} ntfSave(log); ntfBadge();
 }
+const ntfAgo = (t) => { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'adesso'; if (m < 60) return `${m} min`; const h = Math.round(m / 60); if (h < 24) return `${h} h`; const d = Math.round(h / 24); return d === 1 ? 'ieri' : `${d} g`; };
+let NTF_TAB = 'new'; const NTF_OPEN = new Set();
+function ntfListHTML() {
+  const all = Object.values(ntfSync()); const seen = NTF_TAB === 'seen'; const when = (o) => (seen ? o.seen : o.at);
+  const list = all.filter((o) => Boolean(o.seen) === seen).sort((a, b) => when(b) - when(a));
+  if (!list.length) return emptyHTML(seen ? { t: 'Ancora niente di visto', p: 'Gli avvisi che apri, o che si risolvono da soli, restano qui per una settimana.' } : { t: 'Sei in pari', p: 'Quando arriva qualcosa di nuovo (un messaggio, una richiesta, una visita) lo trovi qui.' });
+  const groups = []; list.forEach((o) => { let g = groups.find((x) => x.cat === o.cat); if (!g) groups.push(g = { cat: o.cat, rows: [] }); g.rows.push(o); });
+  const row = (o, k) => `<button type="button" class="opt tap tap-soft ntf-row" data-r="20" data-act="ntfGo" data-go="${esc(o.go)}" data-nk="${esc(o.id)}" style="--k:${k}"><span class="ico">${ic(o.i, 20)}</span><span class="grow"><b>${esc(o.t)}</b><small>${esc(o.s)}</small></span><span class="ntf-t">${ntfAgo(when(o))}</span></button>`;
+  return groups.map((g) => { const open = NTF_OPEN.has(g.cat) || g.rows.length === 1; const more = g.rows.length - 1;
+    return `<section class="ntf-g ${open ? 'open' : ''}" data-cat="${esc(g.cat)}"><header class="ntf-gh"><span class="ntf-gi">${ic(NTF_CATS[g.cat] || 'bell', 15, 2)}</span><b>${esc(g.cat)}</b>${g.rows.length > 1 ? `<button type="button" class="ntf-tg tap" data-act="ntfStack" aria-expanded="${open}">${open ? 'Riduci' : `Tutti · ${g.rows.length}`}</button>` : ''}</header>
+      <div class="ntf-st">${g.rows.map(row).join('')}${!open && more ? `<button type="button" class="ntf-lay tap" data-act="ntfStack" aria-label="Mostra tutti i ${g.rows.length} avvisi: ${esc(g.cat)}"><i></i>${more > 1 ? '<i></i>' : ''}</button>` : ''}</div></section>`; }).join('')
+    + (seen ? '<button type="button" class="btn ghost center tap ntf-clr" data-r="20" data-act="ntfClear">Svuota le viste</button>' : '');
+}
+const ntfSegHTML = () => { const n = ntfNew().length; const o = [['new', `Nuove${n ? ` · ${n}` : ''}`], ['seen', 'Viste']];
+  return `<div class="seg-w full"><div class="seg" role="group" data-seg="ntf"><span class="seg-ind" aria-hidden="true"></span>${o.map(([k, l]) => `<button type="button" class="tap" data-act="ntfTab" data-v="${k}" aria-pressed="${NTF_TAB === k}">${l}</button>`).join('')}</div></div>`; };
+function sheetNotifiche() {
+  NTF_TAB = 'new'; NTF_OPEN.clear();
+  openSheet({ title: 'Avvisi', sub: 'Tieni premuto un avviso per eliminarlo', body: `${ntfSegHTML()}<div class="ntf-l" id="ntf-l">${ntfListHTML()}</div>`, onOpen: () => segsIn($('#sheet')) });
+  requestAnimationFrame(() => segsIn($('#sheet')));
+}
+// ridisegna solo l'elenco, con un'entrata morbida (il selettore resta dov'è e fa il suo molleggio)
+function ntfRedraw(dir = 0) {
+  const l = $('#ntf-l'); if (!l) return; l.innerHTML = ntfListHTML(); sqScan(l);
+  const nb = $('#sheet [data-act="ntfTab"][data-v="new"]'); if (nb) { const n = ntfNew().length; nb.textContent = `Nuove${n ? ` · ${n}` : ''}`; }
+  if (!reduce) $$('.ntf-g', l).forEach((g, k) => g.animate([{ opacity: 0, transform: `translate(${dir * 24}px, 10px)` }, { opacity: 1, transform: 'none' }], { duration: 480, delay: k * 45, easing: SPRING_SOFT, fill: 'backwards' }));
+}
+document.addEventListener('click', (e) => {
+  const tb = e.target.closest('#sheet [data-act="ntfTab"]');
+  if (tb) { e.stopPropagation(); if (NTF_TAB === tb.dataset.v) return; const segEl = tb.closest('.seg'); $$('button', segEl).forEach((b) => { const on = b === tb; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); liquid($('.seg-ind', segEl), tb);
+    NTF_TAB = tb.dataset.v; NTF_OPEN.clear(); ntfRedraw(NTF_TAB === 'seen' ? 1 : -1); return; }
+  const st = e.target.closest('#sheet [data-act="ntfStack"]');
+  if (st) { e.stopPropagation(); const g = st.closest('.ntf-g'); const cat = g.dataset.cat; const open = !NTF_OPEN.has(cat); if (open) NTF_OPEN.add(cat); else NTF_OPEN.delete(cat);
+    const tmp = document.createElement('div'); tmp.innerHTML = ntfListHTML(); const ng = $$('.ntf-g', tmp).find((x) => x.dataset.cat === cat); if (!ng) return; g.replaceWith(ng); sqScan(ng);
+    if (!reduce && open) $$('.ntf-row', ng).forEach((r, k) => { if (k) r.animate([{ opacity: 0, transform: `translateY(${-28 * k}px) scale(${1 - 0.04 * Math.min(k, 3)})` }, { opacity: 1, transform: 'none' }], { duration: 560, delay: k * 35, easing: SPRING, fill: 'backwards' }); });
+    return; }
+  if (e.target.closest('#sheet [data-act="ntfClear"]')) { e.stopPropagation(); ntfDrop(Object.values(ntfLoad()).filter((o) => o.seen).map((o) => o.id)); ntfRedraw(); toast('Viste svuotate'); }
+}, true);
 // Azioni rapide contestuali: la campanella resta sempre (prima); le altre cambiano con la
 // pagina o con la parte in cui sei. list = [{ ic, label, act, id?, dot?, text? }]; i tocchi li gestisce la pagina
 // (tranne il calendario, che è uguale ovunque: topCal).
@@ -775,26 +865,41 @@ function closeTopMenu() {
 }
 // una voce del menu, o il tocco fuori: il menu si chiude (la voce la esegue la pagina)
 document.addEventListener('click', (e) => { if (e.target.closest('#peek.drop [data-act]') || e.target.closest('#peek-scrim')) setTimeout(closeTopMenu, 0); });
-// toccando un avviso: vai dove serve (una pagina, una chat, il giorno nel calendario)
+// toccando un avviso: diventa visto, e vai dove serve (una pagina, una chat, il giorno nel calendario, o una cosa
+// della pagina: «fn:…» lo apre la pagina stessa con ntfOpen, es. lo Studio apre la chat o la scheda del cliente)
 document.addEventListener('click', (e) => {
   const el = e.target.closest('#sheet [data-act="ntfGo"]'); if (!el) return; e.stopPropagation();
+  const log = ntfLoad(); const o = log[el.dataset.nk]; if (o && !o.seen) { o.seen = Date.now(); ntfSave(log); } ntfBadge();
   const go = el.dataset.go; if (!go) { closeSheet(); return; }
+  if (go.startsWith('fn:')) { closeSheet(); setTimeout(() => { if (typeof ntfOpen === 'function') ntfOpen(go.slice(3)); ntfBadge(); }, 260); return; }
   if (go.startsWith('cal:')) { closeSheet(); setTimeout(() => openCal(go.slice(4)), 250); return; }
   const [f, h] = go.split('#'); const here = location.pathname.endsWith(f);
   if (here && h) { history.replaceState(null, '', `${f}${location.search}#${h}`); location.reload(); return; }
   location.href = `${f}${location.search}${h ? `#${h}` : ''}`;
 }, true);
-// il numerino sulla campanella: quanti avvisi ci sono davvero (contati quando la pagina è pronta)
-function syncNtfCount() {
-  const c = $('#ntf-n'); if (!c) return; const n = ntfRows().length; let seen = false; try { seen = sessionStorage.getItem(NTF_KEY) === '1'; } catch {}
-  c.textContent = n; c.classList.toggle('off', !n || seen); $('#b-ntf')?.setAttribute('aria-label', n && !seen ? `Avvisi, ${n} ${n === 1 ? 'nuovo' : 'nuovi'}` : 'Avvisi');
-}
-addEventListener('load', syncNtfCount);
-function initTopBar() {
-  $('#b-ntf')?.addEventListener('click', sheetNotifiche);
-  let seen = false; try { seen = sessionStorage.getItem(NTF_KEY) === '1'; } catch {}
-  if (seen) { $('#ntf-n')?.classList.add('off'); $('#b-ntf')?.setAttribute('aria-label', 'Avvisi'); }
-}
+// il numerino quando la pagina è pronta, e ogni volta che ci torni
+addEventListener('load', ntfBadge);
+addEventListener('pageshow', (e) => { if (e.persisted) ntfBadge(); });
+function initTopBar() { $('#b-ntf')?.addEventListener('click', sheetNotifiche); setTimeout(ntfBadge, 0); }
+// TORNA SU — in ogni schermata: scendendo molto (più di uno schermo e mezzo) compare a lato, sopra la barra, un tasto di
+// vetro che riporta in cima con la molla. Vale per la pagina e per quelle che le stanno sopra (la scheda, le
+// impostazioni, il profilo pubblico…). Non nelle chat (in cima ci sono i messaggi vecchi), nei fogli e nelle file
+// che scorrono di lato. Toccando o tornando su da soli, sparisce.
+(() => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'totop glassbox tap'; b.setAttribute('aria-label', 'Torna su'); b.innerHTML = ic('up', 22, 2.2);
+  document.body.appendChild(b); let cur = document; let raf = 0;
+  const yOf = (t) => (t === document ? scrollY : t.scrollTop);
+  const fits = (t) => t === document || (t instanceof Element && !t.closest('#sheet, .cv-m, .peek, .totop') && t.scrollHeight > t.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(t).overflowY));
+  const shown = (t) => t === document || (t.isConnected && t.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false);
+  const sync = () => { raf = 0; if (!shown(cur)) cur = document;
+    const on = yOf(cur) > innerHeight * 1.1 && !$('#sheet')?.classList.contains('on') && !document.documentElement.classList.contains('chat-on') && !$('.promo, .cdown.on');
+    b.classList.toggle('on', on); };
+  const later = () => { if (!raf) raf = requestAnimationFrame(sync); };
+  document.addEventListener('scroll', (e) => { const t = e.target; if (!fits(t)) return; cur = t; later(); }, { capture: true, passive: true });
+  // aprendo o chiudendo una pagina sopra l'altra il tasto si rifà i conti
+  document.addEventListener('click', () => setTimeout(later, 450), true);
+  b.addEventListener('click', () => { (cur === document ? window : cur).scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); b.classList.remove('on'); navigator.vibrate?.(6); });
+})();
 
 
 // =============================================================================
@@ -928,10 +1033,17 @@ function nbPub(on, act = 'publish', label = 'Pubblica') {
 }
 
 // I MIEI PUBBLICATI D'ESEMPIO (solo coi dati di prova, una volta sola): tre piatti nella community della Dieta e tre
-// spunti in quella dell'Allenamento, così nel Profilo si vede come funzionano i «Pubblicati»
+// spunti in quella dell'Allenamento, così nel Profilo si vede come funzionano i «Pubblicati».
+// Si scrivono SOLO nelle pagine dell'app e solo se i dati di prova sono accesi nell'account: un «?demo» nell'indirizzo
+// (lo Studio d'esempio, l'ingresso) mostra l'esempio ma non deve lasciare post veri. Con i dati di prova spenti,
+// quelli scritti per errore prima si tolgono.
 (() => {
-  if (NUOVO) return; try { if (localStorage.getItem('livness-seed-pub')) return; } catch { return; }
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } };
+  if (ACCOUNT?.nuovo) { try { if (!localStorage.getItem('livness-seed-pub')) return;
+    const pl0 = ld('livness-piatti', null); if (pl0) { pl0.mine = (pl0.mine || []).filter((x) => !/^myd\d$/.test(x.id)); pl0.posts = (pl0.posts || []).filter((x) => !/^mypost\d$/.test(x.id)); localStorage.setItem('livness-piatti', JSON.stringify(pl0)); }
+    const pa0 = ld('livness-all-community', null); if (pa0) { pa0.mine = (pa0.mine || []).filter((x) => !/^mytp\d$/.test(x.id)); localStorage.setItem('livness-all-community', JSON.stringify(pa0)); }
+    localStorage.removeItem('livness-seed-pub'); } catch {} return; }
+  if (!ACCOUNT || !TAB_PAGES[document.body.dataset.tab]) return; try { if (localStorage.getItem('livness-seed-pub')) return; } catch { return; }
   const pl = ld('livness-piatti', { mine: [], saved: [], posts: [], fav: [] }); pl.mine ||= []; pl.posts ||= [];
   const D = [
     ['myd1', 'pranzo', 'Farro, ceci e zucca al forno', 690, 32, ['80 g di farro', '1 barattolo di ceci', '250 g di zucca a cubetti', '1 cucchiaio di olio extravergine', 'Rosmarino']],
@@ -954,17 +1066,35 @@ function nbPub(on, act = 'publish', label = 'Pubblica') {
 // IL QUESTIONARIO — si compila una volta sola (nel Profilo e nelle Impostazioni) e vale per tutti: per i
 // professionisti che ti seguiranno (non lo rifai ogni volta) e per l'app, che dà consigli più mirati.
 // Otto parti; le risposte stanno in «livness-questionario» = { a: { id: valore }, done: { parte: true } }.
-const QPARTS = [{"id": "chi", "title": "Chi sei e che cosa vuoi ottenere", "sub": "Obiettivo e tempi", "minutes": 2, "questions": [{"id": "peso_stabile", "type": "single", "label": "Negli ultimi anni il tuo peso è stato…", "options": ["Stabile", "In salita", "In discesa", "Su e giù"]}, {"id": "obiettivo", "type": "single", "label": "Cosa vuoi ottenere?", "options": ["Mettere massa", "Definirmi", "Mantenere", "Stare meglio in generale", "Altro"], "other": true, "why": "Decide calorie e allenamento di partenza."}, {"id": "orizzonte", "type": "single", "label": "In quanto tempo ti piacerebbe vedere risultati?", "options": ["3 mesi", "6 mesi", "1 anno", "Senza fretta"]}]}, {"id": "salute", "title": "Salute e cose da tenere d'occhio", "sub": "Dati sensibili: li vede solo chi scegli tu", "minutes": 3, "sensitive": true, "questions": [{"id": "disturbi", "type": "multi", "label": "Hai qualcuno di questi disturbi?", "options": ["Acidità", "Reflusso", "Digestione lenta", "Intestino irregolare", "Mal di testa", "Altro", "Nessuno"], "none": "Nessuno", "other": true}, {"id": "dolori", "type": "multi", "label": "Dolori o limitazioni?", "options": ["Collo", "Schiena", "Spalle", "Ginocchia", "Polsi", "Altro", "Nessuno"], "none": "Nessuno", "other": true, "why": "L'allenatore evita gli esercizi che li peggiorano."}, {"id": "allergie", "type": "multi", "label": "Allergie e intolleranze", "options": ["Lattosio", "Glutine", "Frutta a guscio", "Uova", "Pesce", "Altro", "Nessuna"], "none": "Nessuna", "other": true, "why": "Sono sempre rispettate, senza eccezioni."}, {"id": "farmaci", "type": "single", "label": "Prendi farmaci o integratori?", "options": ["Sì", "No"], "detail": {"when": "Sì", "label": "Quali?", "placeholder": "Es. vitamina D, ferro, pillola…"}}, {"id": "giorni_no", "type": "scale", "label": "Ti capitano giorni \"no\", in cui tutto pesa?", "min": 1, "max": 5, "labels": ["Mai", "Spesso"]}, {"id": "dolori_dettagli", "type": "text", "label": "Vuoi dirci di più sui dolori?", "showIf": {"q": "dolori", "notIn": ["Nessuno"]}, "optional": true, "placeholder": "Da quanto, quando peggiorano, cosa dicono i medici"}]}, {"id": "cibo", "title": "Cosa mangi e cosa no", "sub": "Regime, gusti, limiti", "minutes": 3, "questions": [{"id": "regime", "type": "single", "label": "Come mangi?", "options": ["Onnivoro", "Vegetariano", "Vegano", "Sto passando al vegetariano", "Altro"], "other": true}, {"id": "uova", "type": "single", "label": "Uova?", "options": ["Sì", "No"], "showIf": {"q": "regime", "in": ["Vegetariano", "Sto passando al vegetariano"]}}, {"id": "pesce", "type": "single", "label": "Pesce?", "options": ["Sì", "No"], "showIf": {"q": "regime", "in": ["Vegetariano", "Sto passando al vegetariano"]}}, {"id": "frequenze", "type": "freq", "label": "Quanto spesso li mangeresti?", "sub": "1 = mai · 5 = spesso", "items": ["Latticini", "Carne rossa", "Dolci", "Fritti"], "labels": ["Mai", "Spesso"]}, {"id": "amati", "type": "multi", "label": "Cibi che ami", "options": ["Ceci", "Uova", "Yogurt greco", "Pasta", "Riso", "Banana", "Tofu", "Altro"], "other": true}, {"id": "da_imparare", "type": "multi", "label": "Non ti piacciono, ma vorresti imparare a mangiarli", "options": ["Pesce", "Verdure cotte", "Legumi", "Tofu", "Altro", "Nessuno"], "other": true, "why": "Il piano te li propone in preparazioni facili.", "none": "Nessuno"}, {"id": "mai", "type": "multi", "label": "Cosa non vuoi assolutamente?", "options": ["Carne rossa", "Maiale", "Pesce", "Frutti di mare", "Funghi", "Cipolla e aglio", "Piccante", "Latticini", "Altro", "Niente"], "none": "Niente", "other": true}, {"id": "pesare", "type": "scale", "label": "Ti va di pesare il cibo?", "sub": "1 = mi pesa, non lo faccio mai · 5 = lo faccio sempre, non mi pesa", "min": 1, "max": 5, "labels": ["Mai, mi pesa", "Sempre, senza fatica"]}]}, {"id": "giornata", "title": "Giornata, sonno ed energia", "sub": "Impegni, orari, come ti senti", "minutes": 2, "questions": [{"id": "impegni", "type": "week", "label": "Quando sei impegnato?", "sub": "Tocca mattina, pomeriggio o sera", "why": "Riempie il calendario e la settimana tipo.", "noneLabel": "Non ho impegni fissi"}, {"id": "sveglia", "type": "time", "label": "Sveglia nei giorni di impegno"}, {"id": "sveglia_libero", "type": "time", "label": "Sveglia nei giorni liberi"}, {"id": "sonno", "type": "single", "label": "Quante ore dormi?", "options": ["Meno di 6", "6–7", "7–8", "Più di 8"]}, {"id": "energia", "type": "scale", "label": "La tua energia di solito", "min": 1, "max": 5, "labels": ["Scarica", "Carica"]}, {"id": "energia_cala", "type": "single", "label": "Quando cala di più?", "options": ["Mattina", "Dopo pranzo", "Pomeriggio", "Sera"], "showIf": {"q": "energia", "in": [1, 2, 3]}}]}, {"id": "cucina", "title": "Cucina, spesa e budget", "sub": "Tempo, attrezzi, quanto spendi", "minutes": 2, "questions": [{"id": "attrezzi", "type": "multi", "label": "Cosa hai in cucina?", "options": ["Forno", "Microonde", "Frullatore", "Freezer grande", "Freezer piccolo", "Friggitrice ad aria", "Altro", "Nessuno di questi"], "other": true, "none": "Nessuno di questi"}, {"id": "tempo_cucina", "type": "single", "label": "Quanto tempo puoi cucinare al massimo?", "options": ["10 minuti", "20 minuti", "30 minuti", "Anche di più"]}, {"id": "batch", "type": "scale", "label": "Cucini in quantità per più giorni?", "min": 1, "max": 5, "labels": ["Mai", "Sempre"]}, {"id": "pranzo_fuori", "type": "single", "label": "Il pranzo lo porti da casa?", "options": ["Sì, freddo", "Sì, da scaldare", "No, mensa", "Dipende"]}, {"id": "budget", "type": "number", "label": "Budget per la spesa", "unit": "€ al mese", "min": 0, "max": 2000}]}, {"id": "allenamento", "title": "Allenamento", "sub": "Dove, quando, esperienza", "minutes": 2, "questions": [{"id": "dove", "type": "multi", "label": "Dove ti alleni, o dove ti piacerebbe allenarti?", "sub": "Puoi sceglierne più di uno", "options": ["Palestra", "Casa", "All'aperto", "Piscina", "Campo sportivo", "Studio (pilates, yoga)", "Altro", "Non ancora"], "none": "Non ancora", "other": true}, {"id": "sport", "type": "multi", "label": "Che sport fai, o ti piacerebbe fare?", "sub": "Puoi sceglierne più di uno", "options": ["Corsa", "Nuoto", "Bici", "Calcio", "Tennis o padel", "Pilates o yoga", "Arti marziali", "Altro", "Nessuno"], "none": "Nessuno", "other": true, "why": "Il trainer lo mette nella settimana insieme alla palestra."}, {"id": "giorni", "type": "number", "label": "Quanti giorni a settimana, realisticamente?", "unit": "giorni", "min": 1, "max": 7}, {"id": "orario", "type": "single", "label": "Orario preferito", "options": ["Mattina presto", "Pausa pranzo", "Pomeriggio", "Sera"]}, {"id": "esperienza", "type": "single", "label": "Esperienza", "options": ["Principiante", "Ho già fatto qualcosa", "Mi alleno da anni"]}, {"id": "odiati", "type": "multi", "label": "Esercizi che odi o che ti fanno male", "options": ["Burpees", "Squat", "Affondi", "Stacchi", "Trazioni", "Addominali", "Corsa", "Salti", "Altro", "Nessuno"], "none": "Nessuno", "other": true}, {"id": "cosa_non_andava", "type": "multi", "label": "Cosa non funzionava nelle schede di prima?", "options": ["Troppo pesanti", "Sempre a cedimento", "Troppo lunghe", "Noiose", "Altro", "Niente"], "none": "Niente", "other": true}]}, {"id": "piani", "title": "I piani che hai già provato", "sub": "Cosa ha funzionato e cosa no", "minutes": 1, "questions": [{"id": "professionisti", "type": "single", "label": "Sei già stato seguito?", "options": ["Sì, da un nutrizionista", "Sì, da un trainer", "Da entrambi", "No"]}, {"id": "cosa_funzionava", "type": "text", "label": "Cosa funzionava e perché hai smesso", "showIf": {"q": "professionisti", "notIn": ["No"]}, "optional": true}]}, {"id": "misure", "title": "Quando partire", "sub": "La data di inizio", "minutes": 1, "questions": [{"id": "inizio", "type": "date", "label": "Quando vuoi iniziare?"}]}];
+const QPARTS = [{"id": "chi", "title": "Chi sei e che cosa vuoi ottenere", "sub": "Obiettivi", "minutes": 2, "questions": [{"id": "peso_stabile", "type": "single", "label": "Negli ultimi anni il tuo peso è stato…", "options": ["Stabile", "In salita", "In discesa", "Su e giù"]}, {"id": "obiettivo", "type": "rank", "label": "Cosa vuoi ottenere?", "options": ["Mettere massa", "Definirmi", "Mantenere", "Stare meglio in generale", "Altro"], "other": true, "why": "Decide calorie e allenamento di partenza.", "max": 3, "sub": "Fino a 3, in ordine di importanza: tocca prima quello che conta di più"}]}, {"id": "salute", "title": "Salute e cose da tenere d'occhio", "sub": "Dati sensibili: li vede solo chi scegli tu", "minutes": 3, "sensitive": true, "questions": [{"id": "disturbi", "type": "multi", "label": "Hai qualcuno di questi disturbi?", "options": ["Acidità", "Reflusso", "Digestione lenta", "Intestino irregolare", "Mal di testa", "Altro", "Nessuno"], "none": "Nessuno", "other": true}, {"id": "dolori", "type": "multi", "label": "Dolori o limitazioni?", "options": ["Collo", "Schiena", "Spalle", "Ginocchia", "Polsi", "Altro", "Nessuno"], "none": "Nessuno", "other": true, "why": "L'allenatore evita gli esercizi che li peggiorano."}, {"id": "allergie", "type": "multi", "label": "Allergie e intolleranze", "options": ["Lattosio", "Glutine", "Frutta a guscio", "Uova", "Pesce", "Altro", "Nessuna"], "none": "Nessuna", "other": true, "why": "Sono sempre rispettate, senza eccezioni."}, {"id": "farmaci", "type": "single", "label": "Prendi farmaci o integratori?", "options": ["Sì", "No"], "detail": {"when": "Sì", "label": "Quali?", "placeholder": "Es. vitamina D, ferro, pillola…"}}, {"id": "giorni_no", "type": "scale", "label": "Ti capitano giorni \"no\", in cui tutto pesa?", "min": 1, "max": 5, "labels": ["Mai", "Spesso"]}, {"id": "dolori_dettagli", "type": "text", "label": "Vuoi dirci di più sui dolori?", "showIf": {"q": "dolori", "notIn": ["Nessuno"]}, "optional": true, "placeholder": "Da quanto, quando peggiorano, cosa dicono i medici"}]}, {"id": "cibo", "title": "Cosa mangi e cosa no", "sub": "Regime, gusti, limiti", "minutes": 3, "questions": [{"id": "regime", "type": "single", "label": "Come mangi?", "options": ["Onnivoro", "Vegetariano", "Vegano", "Sto passando al vegetariano", "Altro"], "other": true}, {"id": "uova", "type": "single", "label": "Uova?", "options": ["Sì", "No"], "showIf": {"q": "regime", "in": ["Vegetariano", "Sto passando al vegetariano"]}}, {"id": "pesce", "type": "single", "label": "Pesce?", "options": ["Sì", "No"], "showIf": {"q": "regime", "in": ["Vegetariano", "Sto passando al vegetariano"]}}, {"id": "frequenze", "type": "freq", "label": "Quanto spesso li mangeresti?", "sub": "1 = mai · 5 = spesso", "items": ["Latticini", "Carne rossa", "Dolci", "Fritti"], "labels": ["Mai", "Spesso"]}, {"id": "amati", "type": "multi", "label": "Cibi che ami", "options": ["Ceci", "Uova", "Yogurt greco", "Pasta", "Riso", "Banana", "Tofu", "Altro"], "other": true}, {"id": "da_imparare", "type": "multi", "label": "Non ti piacciono, ma vorresti imparare a mangiarli", "options": ["Pesce", "Verdure cotte", "Legumi", "Tofu", "Altro", "Nessuno"], "other": true, "why": "Il piano te li propone in preparazioni facili.", "none": "Nessuno"}, {"id": "mai", "type": "multi", "label": "Cosa non vuoi assolutamente?", "options": ["Carne rossa", "Maiale", "Pesce", "Frutti di mare", "Funghi", "Cipolla e aglio", "Piccante", "Latticini", "Altro", "Niente"], "none": "Niente", "other": true}, {"id": "pesare", "type": "scale", "label": "Ti va di pesare il cibo?", "sub": "1 = mi pesa, non lo faccio mai · 5 = lo faccio sempre, non mi pesa", "min": 1, "max": 5, "labels": ["Mai, mi pesa", "Sempre, senza fatica"]}]}, {"id": "giornata", "title": "Giornata, sonno ed energia", "sub": "Impegni, orari, come ti senti", "minutes": 2, "questions": [{"id": "impegni", "type": "week", "label": "Quando sei impegnato?", "sub": "Tocca mattina, pomeriggio o sera", "why": "Riempie il calendario e la settimana tipo.", "noneLabel": "Non ho impegni fissi"}, {"id": "sveglia", "type": "sky", "label": "Sveglia nei giorni di impegno", "min": 0, "max": 23.75, "step": 15, "def": "07:00"}, {"id": "sveglia_libero", "type": "sky", "label": "Sveglia nei giorni liberi", "min": 0, "max": 23.75, "step": 15, "def": "08:30"}, {"id": "sonno", "type": "single", "label": "Quante ore dormi?", "options": ["Meno di 6", "6–7", "7–8", "Più di 8"]}, {"id": "energia", "type": "scale", "label": "La tua energia di solito", "min": 1, "max": 5, "labels": ["Scarica", "Carica"]}, {"id": "energia_cala", "type": "single", "label": "Quando cala di più?", "options": ["Mattina", "Dopo pranzo", "Pomeriggio", "Sera"], "showIf": {"q": "energia", "in": [1, 2, 3]}}]}, {"id": "cucina", "title": "Cucina, spesa e budget", "sub": "Tempo, attrezzi, quanto spendi", "minutes": 2, "questions": [{"id": "attrezzi", "type": "multi", "label": "Cosa hai in cucina?", "options": ["Forno", "Microonde", "Frullatore", "Freezer grande", "Freezer piccolo", "Friggitrice ad aria", "Altro", "Nessuno di questi"], "other": true, "none": "Nessuno di questi"}, {"id": "tempo_cucina", "type": "single", "label": "Quanto tempo puoi cucinare al massimo?", "options": ["10 minuti", "20 minuti", "30 minuti", "Anche di più"]}, {"id": "batch", "type": "scale", "label": "Cucini in quantità per più giorni?", "min": 1, "max": 5, "labels": ["Mai", "Sempre"]}, {"id": "pranzo_fuori", "type": "single", "label": "Il pranzo lo porti da casa?", "options": ["Sì, freddo", "Sì, da scaldare", "No, mensa", "Dipende"]}, {"id": "budget", "type": "number", "label": "Budget per la spesa", "unit": "€ al mese", "min": 0, "max": 2000}]}, {"id": "allenamento", "title": "Allenamento", "sub": "Dove, quando, esperienza", "minutes": 2, "questions": [{"id": "dove", "type": "multi", "label": "Dove ti alleni, o dove ti piacerebbe allenarti?", "sub": "Puoi sceglierne più di uno", "options": ["Palestra", "Casa", "All'aperto", "Piscina", "Campo sportivo", "Studio (pilates, yoga)", "Altro", "Non ancora"], "none": "Non ancora", "other": true}, {"id": "sport", "type": "multi", "label": "Che sport fai, o ti piacerebbe fare?", "sub": "Puoi sceglierne più di uno", "options": ["Corsa", "Nuoto", "Bici", "Calcio", "Tennis o padel", "Pilates o yoga", "Arti marziali", "Altro", "Nessuno"], "none": "Nessuno", "other": true, "why": "Il trainer lo mette nella settimana insieme alla palestra."}, {"id": "giorni", "type": "days", "label": "Quanti giorni a settimana, realisticamente?", "min": 1, "max": 7}, {"id": "orario", "type": "sky", "label": "A che ora ti alleni più volentieri?", "min": 0, "max": 23.5, "step": 30, "def": "18:00"}, {"id": "esperienza", "type": "single", "label": "Che esperienza hai con l'allenamento?", "options": ["Principiante", "Ho già fatto qualcosa", "Mi alleno da anni"]}, {"id": "odiati", "type": "multi", "label": "Cosa non ti va di fare, o ti fa male?", "options": ["Altro", "Nessuno"], "none": "Nessuno", "other": true, "sub": "Gli esempi cambiano in base a dove e cosa ti alleni. Aggiungi i tuoi con il +.", "optionsFrom": {"q": ["dove", "sport"], "base": ["Salti", "Addominali", "Corsa", "Esercizi a terra", "Stare fermo in piedi"], "map": {"Palestra": ["Squat", "Affondi", "Stacchi", "Trazioni", "Burpees"], "Corsa": ["Salite", "Ripetute", "Corsa lunga"], "Nuoto": ["Vasche lunghe", "Acqua fredda", "Respirazione"], "Bici": ["Salite", "Uscite lunghe", "Rulli al chiuso"], "Calcio": ["Scatti", "Contrasti", "Esercizi tattici"], "Tennis o padel": ["Servizio", "Scambi lunghi", "Rovescio"], "Pilates o yoga": ["Equilibri", "Posizioni a terra", "Tenere la posizione"], "Arti marziali": ["Sparring", "Colpi al sacco", "Prese"], "Casa": ["Corpo libero", "Burpees", "Plank"], "All'aperto": ["Salite", "Scatti", "Stare al freddo"], "Piscina": ["Vasche lunghe", "Acqua fredda"]}}}]}, {"id": "piani", "title": "I piani che hai già provato", "sub": "Cosa ha funzionato e cosa no", "minutes": 1, "questions": [{"id": "professionisti", "type": "single", "label": "Sei già stato seguito?", "options": ["Sì, da un nutrizionista", "Sì, da un trainer", "Da entrambi", "No"]}, {"id": "cosa_funzionava", "type": "text", "label": "Cosa funzionava e perché hai smesso", "showIf": {"q": "professionisti", "notIn": ["No"]}, "optional": true}]}, {"id": "misure", "title": "Quando partire", "sub": "La data di inizio", "minutes": 1, "questions": [{"id": "inizio", "type": "date", "label": "Quando vuoi iniziare?"}]}];
 const qLoad = () => { try { return JSON.parse(localStorage.getItem('livness-questionario') || 'null') || { a: {}, done: {} }; } catch { return { a: {}, done: {} }; } };
 const qSave = (q) => { try { localStorage.setItem('livness-questionario', JSON.stringify(q)); } catch {} };
 const qShow = (qq, a) => { const c = qq.showIf; if (!c) return true; const v = a[c.q]; const arr = Array.isArray(v) ? v : v == null ? [] : [v]; if (c.in) return arr.some((x) => c.in.includes(x)); if (c.notIn) return arr.length && !arr.every((x) => c.notIn.includes(x)); return true; };
+// «Altro» si può aggiungere più volte: le voci stanno in una lista (le vecchie risposte erano un testo solo)
+const qAlt = (a, id) => { const x = a[`${id}_altro`]; return Array.isArray(x) ? x : x ? [String(x)] : []; };
+// le scelte di una domanda: fisse, oppure tratte da altre risposte (es. gli esercizi dipendono dallo sport)
+function qOpts(qq, a = {}) {
+  const f = qq.optionsFrom; if (!f) return qq.options;
+  const picked = f.q.flatMap((id) => (Array.isArray(a[id]) ? a[id] : []));
+  const ex = []; picked.forEach((p) => (f.map[p] || []).forEach((x) => { if (!ex.includes(x)) ex.push(x); }));
+  return [...(ex.length ? ex : f.base), ...qq.options];
+}
+// la fascia del giorno e il suo nome (per il cursore con il sole e la luna)
+const skyMin = (v) => { const m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const skyHM = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const skyName = (m) => { const h = m / 60; return h < 5 ? 'Notte' : h < 6.5 ? 'Alba' : h < 9 ? 'Mattina presto' : h < 12 ? 'Mattina' : h < 14.5 ? 'Pausa pranzo' : h < 17.5 ? 'Pomeriggio' : h < 19 ? 'Tardo pomeriggio' : h < 20.5 ? 'Tramonto' : h < 23 ? 'Sera' : 'Notte'; };
+// le parti si fanno in ordine: una si apre solo quando la precedente è completata
+const qLocked = (i, q = qLoad()) => i > 0 && !q.done[QPARTS[i - 1].id];
 const qDoneN = (q = qLoad()) => QPARTS.filter((p) => q.done[p.id]).length;
 const qComplete = (q = qLoad()) => qDoneN(q) === QPARTS.length;
 // le risposte in chiaro (per lo Studio e per il riassunto)
 const qVal = (qq, v, a = {}) => {
   if (qq.type === 'week' && a[`${qq.id}_none`]) return qq.noneLabel || 'Nessuno';
+  if (qq.other && qq.type === 'multi') { const it = [...(Array.isArray(v) ? v : []).filter((x) => x !== 'Altro'), ...qAlt(a, qq.id)]; return it.length ? it.join(', ') : null; }
   const x = qVal0(qq, v); if (x == null) return null; let t = x;
-  if (qq.other && a[`${qq.id}_altro`]) t = t.replace('Altro', `Altro: ${a[`${qq.id}_altro`]}`);
+  if (qq.other && qq.type === 'multi') { const it = [...(Array.isArray(v) ? v : []).filter((x) => x !== 'Altro'), ...qAlt(a, qq.id)]; return it.length ? it.join(', ') : null; }
+  if (qq.other && qAlt(a, qq.id).length) t = t.replace('Altro', `Altro: ${qAlt(a, qq.id).join(', ')}`);
+  if (qq.type === 'sky' && skyMin(v) != null) t = `${v} · ${skyName(skyMin(v))}`;
   if (qq.detail && v === qq.detail.when && a[`${qq.id}_det`]) t += ` (${a[`${qq.id}_det`]})`;
   return t;
 };
@@ -973,13 +1103,16 @@ function qAnswered(qq, a) {
   if (qq.optional) return true; const v = a[qq.id];
   if (qq.type === 'week') return Boolean(a[`${qq.id}_none`]) || Boolean(v && Object.keys(v).length);
   if (qq.type === 'freq') return Boolean(v) && qq.items.every((it) => v[it] != null);
+  if (qq.other && qq.type === 'multi') return (Array.isArray(v) ? v : []).some((x) => x !== 'Altro') || qAlt(a, qq.id).length > 0; // le voci di «Altro» contano, anche se il chip si è chiuso
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return false;
-  if (qq.type === 'single' && !qq.options.includes(v)) return false; // una risposta vecchia che non c'è più tra le scelte
-  if (qq.other && (Array.isArray(v) ? v.includes('Altro') : v === 'Altro') && !String(a[`${qq.id}_altro`] || '').trim()) return false;
+  if (qq.type === 'single' && !qq.options.includes(v)) return false;
+  if (qq.type === 'rank' && !(Array.isArray(v) ? v : [v]).some((x) => qq.options.includes(x))) return false;
+  if (qq.type === 'sky' && skyMin(v) == null) return false; // una risposta vecchia («Sera»…): si sceglie l'ora // una risposta vecchia che non c'è più tra le scelte
+  if (qq.other && (Array.isArray(v) ? v.includes('Altro') : v === 'Altro') && !qAlt(a, qq.id).length) return false;
   if (qq.detail && v === qq.detail.when && !String(a[`${qq.id}_det`] || '').trim()) return false;
   return true;
 }
-const qVal0 = (qq, v) => (v == null || v === '' || (Array.isArray(v) && !v.length) ? null : qq.type === 'week' ? `${Object.keys(v).length} momenti` : qq.type === 'freq' ? Object.entries(v).map(([k, x]) => `${k} ${x}/5`).join(' · ') : Array.isArray(v) ? v.join(', ') : qq.type === 'scale' ? `${v} di 5` : String(v));
+const qVal0 = (qq, v) => (v == null || v === '' || (Array.isArray(v) && !v.length) ? null : qq.type === 'rank' ? (Array.isArray(v) ? v : [v]).map((x, i) => `${i + 1}. ${x}`).join(' · ') : qq.type === 'week' ? `${Object.keys(v).length} momenti` : qq.type === 'freq' ? Object.entries(v).map(([k, x]) => `${k} ${x}/5`).join(' · ') : Array.isArray(v) ? v.join(', ') : qq.type === 'scale' ? `${v} di 5` : String(v));
 
 // L'ANTEPRIMA DEL TUO PROFILO — la pagina pubblica com'è, ma tua: l'occhio in alto resta acceso (lo ritocchi per
 // uscire), accanto l'omino apre la modifica del profilo; il nome si cambia toccandolo, le foto si spostano tenendole
@@ -1685,3 +1818,20 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act="tpill"]'); if (!el) return; e.stopPropagation();
   const on = !el.classList.contains('sel'); $$('.tp', el.parentElement).forEach((b) => b.classList.toggle('sel', on && b === el));
 }, true);
+
+
+// LA MASCOTTE delle pagine vuote: Livvy, un germoglio tondo che si guarda intorno con la lente.
+// emptyHTML({ t: 'titolo', p: 'frase', btn: '<button…>' }) — fluttua, sbatte le palpebre, la foglia ondeggia
+function emptyHTML({ t = '', p = '', btn = '' } = {}) {
+  return `<div class="mempty" data-r="30"><svg class="mascot" viewBox="0 0 140 120" aria-hidden="true">
+    <ellipse class="m-sh" cx="68" cy="110" rx="30" ry="5"/>
+    <g class="m-b">
+      <path class="m-stem" d="M66 34c0-8 2-13 7-18"/><g class="m-leaf"><path d="M73 16C77 5 91 0 104 3 100 15 87 21 73 16Z"/><path class="m-rib" d="M74 15Q88 10 101 4.5"/></g>
+      <path class="m-body" d="M68 32c23 0 38 17 38 38s-15 34-38 34-38-13-38-34 15-38 38-38z"/>
+      <ellipse class="m-shine" cx="53" cy="49" rx="7" ry="3.5" transform="rotate(-30 53 49)"/>
+      <g class="m-eyes"><ellipse cx="57" cy="66" rx="4.6" ry="6.4"/><ellipse cx="80" cy="66" rx="4.6" ry="6.4"/></g>
+      <circle class="m-ck" cx="48" cy="79" r="5"/><circle class="m-ck" cx="89" cy="79" r="5"/>
+      <path class="m-mouth" d="M64 82q4.5 4 9 0"/>
+      <g class="m-lens"><path class="m-arm" d="M100 80c6-2 10-7 12-13"/><circle class="m-glass" cx="117" cy="56" r="11"/><path class="m-handle" d="M110 64l-6 7"/></g>
+    </g></svg>${t ? `<b>${t}</b>` : ''}${p ? `<p>${p}</p>` : ''}${btn}</div>`;
+}

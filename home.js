@@ -642,7 +642,7 @@ function hcSearch(q) {
 // gli avvisi della Home (il foglio è in ds.js)
 function notifRows() {
   const nx = nextMeal(); const todo = counted().filter((x) => !x.done).length;
-  return [nx && DAYX.mode !== 'saltata' && { i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${nx.dish} · alle ${nx.time}`, go: 'dieta.html' }, todo && { i: 'list', t: `${todo} ${todo === 1 ? 'cosa' : 'cose'} da fare oggi`, s: 'I tuoi task', go: '' }];
+  return [nx && DAYX.mode !== 'saltata' && { id: `pasto:${nx.label}`, cat: 'Pasti', v: new Date().toDateString(), i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${nx.dish} · alle ${nx.time}`, go: 'dieta.html' }, todo && { id: 'task:oggi', cat: 'Task', v: new Date().toDateString(), i: 'list', t: `${todo} ${todo === 1 ? 'cosa' : 'cose'} da fare oggi`, s: 'I tuoi task', go: '' }];
 }
 // il + in alto: cosa aggiungi alla giornata
 function sheetAdd() {

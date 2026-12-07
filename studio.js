@@ -19,7 +19,6 @@ const SCHEDE = ['Total body A', 'Total body B', 'Gambe complete', 'Push', 'Pull'
 const MEAS = [['petto', 'Petto'], ['braccio', 'Braccio'], ['vita', 'Vita'], ['fianchi', 'Fianchi'], ['coscia', 'Coscia']];
 const TIPI = ['Nutrizionista', 'Personal trainer', 'Nutrizionista e trainer'];
 const SPEC = ['Dimagrimento', 'Massa muscolare', 'Sport', 'Intolleranze', 'Benessere', 'Corsa', 'Forza', 'Gravidanza'];
-const QUEST = [['Dati e obiettivo', 'Età, altezza, peso, cosa vuole ottenere'], ['Abitudini alimentari', 'Pasti, orari, cosa mangia di solito'], ['Allergie e intolleranze', 'Cosa non può o non vuole mangiare'], ['Salute e farmaci', 'Patologie, terapie, integratori'], ['Sonno e stress', 'Come dorme e come sta'], ['Attività fisica', 'Cosa fa e quante volte a settimana'], ['Misure e foto', 'Circonferenze e foto di partenza (facoltative)']];
 // GLI ABBONAMENTI dello Studio: Base gratis per iniziare, Pro e Studio a mese o ad anno (l'anno costa 10 mesi).
 // Pro e Studio partono con 14 giorni gratis. Nel prototipo non si paga davvero: al lancio Stripe (carta, Apple Pay, Google Pay).
 const PIANI = [
@@ -27,6 +26,8 @@ const PIANI = [
   { k: 'pro', t: 'Pro', m: 19, y: 190, max: 30, s: 'Per chi lavora da solo', f: ['Fino a 30 clienti', "Il tuo profilo nella ricerca dell'app", 'Questionari, diete e schede da mandare', 'Promemoria delle visite ai clienti'] },
   { k: 'studio', t: 'Studio', m: 39, y: 390, max: Infinity, s: 'Per gli studi con più persone', f: ['Clienti senza limiti', 'Tutto quello che c\'è in Pro', 'Diete e schede strutturate dal computer', 'Fino a 3 colleghi nello stesso studio'] },
 ];
+// le risposte d'esempio di Paolo (nel prototipo): tre parti su cinque già compilate
+const QA_DEMO = () => ({ a: { peso_stabile: 'In salita', obiettivo: ['Stare meglio in generale', 'Definirmi'], disturbi: ['Reflusso'], dolori: ['Schiena'], allergie: ['Nessuna'], farmaci: 'No', giorni_no: 3, regime: 'Onnivoro', amati: ['Pasta', 'Riso', 'Uova'], mai: ['Funghi'], pesare: 2 }, done: { chi: true, salute: true, cibo: true } });
 const piano = () => PIANI.find((p) => p.k === S.acc.piano) || PIANI[0];
 const dk = (n) => ymd(addD(new Date(), n));
 
@@ -45,7 +46,7 @@ const DEMO = () => ({
     { id: 'c4', n: 'Sara Lupi', tag: 'sara.lupi', age: 41, goal: 'Perdere peso', since: 'luglio', c: 6, st: 'seguito', pkg: 'Controllo', adh: [75, 100, 75, 75, 100, 75, 100], wk: [2, 3], w: [82.4, 81.9, 81.5, 81.6, 80.8, 80.4, 80.1, 79.7], cm: {}, unread: 0, why: 'Il percorso scade fra 6 giorni', meals: [['colazione', 'Latte, fette biscottate e frutta', 'ok'], ['pranzo', 'Insalata di farro, pomodorini e mozzarella', ''], ['cena', 'Pesce al forno, patate e insalata', '']], sess: [['Martedì 8', 'Corsa: fondo e allunghi', '48 min', 'up']], notes: [] },
     { id: 'c5', n: 'Andrea Galli', tag: 'andrea.runs', age: 33, goal: 'Mantenersi in forma', since: '', c: 1, st: 'richiesta', pkg: 'Prima visita', ask: 'Ciao, corro tre volte a settimana e vorrei una dieta che mi aiuti a recuperare meglio. Preferisco il martedì sera.', adh: [], wk: [0, 0], w: [], cm: {}, unread: 0, meals: [], sess: [], notes: [] },
     { id: 'c6', n: 'Elena Riva', tag: 'elena.pullup', age: 29, goal: 'Definirsi', since: '', c: 4, st: 'richiesta', pkg: 'Percorso di 3 mesi', ask: "Mi alleno in palestra e vorrei sistemare l'alimentazione. Disponibile la mattina.", adh: [], wk: [0, 0], w: [], cm: {}, unread: 0, meals: [], sess: [], notes: [] },
-    { id: 'c7', n: 'Paolo Marini', tag: 'paolo.shake', age: 45, goal: 'Perdere peso', since: '', c: 2, st: 'attesa', pkg: 'Prima visita', quest: { sent: dk(-1), n: 7 }, adh: [], wk: [0, 0], w: [92.4], cm: {}, unread: 0, meals: [], sess: [], notes: [] },
+    { id: 'c7', n: 'Paolo Marini', tag: 'paolo.shake', age: 45, goal: 'Perdere peso', since: '', c: 2, st: 'attesa', pkg: 'Prima visita', quest: { sent: dk(-1), parts: ['chi', 'salute', 'cibo', 'giornata', 'allenamento'] }, qa: QA_DEMO(), adh: [], wk: [0, 0], w: [92.4], cm: {}, unread: 0, meals: [], sess: [], notes: [] },
     { id: 'c8', n: 'Chiara Fontana', tag: 'chiara.swim', age: 38, goal: 'Stare meglio', since: 'marzo', c: 3, st: 'archiviato', adh: [], wk: [0, 0], w: [60.2, 59.8], cm: {}, unread: 0, meals: [], sess: [], notes: [] },
   ],
   visits: [
@@ -71,6 +72,7 @@ let S = (() => {
   if (!s || !s.acc) { s = DEMO(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }
   const d = DEMO(); s.pro = { ...d.pro, ...s.pro, ntf: { ...d.pro.ntf, ...(s.pro?.ntf || {}) } };
   ['clients', 'visits', 'bills', 'seen'].forEach((k) => { s[k] ||= []; }); s.msgs ||= {};
+  if (s.acc.demo || s.demoOn) s.clients.forEach((c) => { const o = d.clients.find((y) => y.id === c.id && y.n === c.n); if (o?.qa && !c.qa) { c.qa = o.qa; c.quest = o.quest; } });
   return s;
 })();
 const saveS = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Non c'è più spazio nel telefono: togli qualche foto"); } };
@@ -158,6 +160,7 @@ const STEPS = () => [
   ['bio', 'Scrivi due righe su di te', 'Cosa fai e come lavori', Boolean(S.pro.bio), 'ePro'],
   ['pk', 'Aggiungi i tuoi pacchetti', 'Cosa offri e a che prezzo', Boolean(S.pro.pk?.length), 'pkNew'],
   ['ore', 'Scegli giorni e orari', 'Le visite si fissano lì dentro', Boolean(S.pro.orariOk || S.acc.demo), 'eOrari'],
+  ['albo', 'Aggiungi il tuo titolo', "Senza, non compari nella ricerca dell'app", Boolean(S.pro.albo || S.acc.demo), 'ePro'],
   ['code', 'Manda il codice ai clienti', 'Lo scrivono nella loro app: siete collegati', Boolean(S.pro.codeSent || S.clients.length), 'code'],
 ];
 function visitRow(v) {
@@ -233,16 +236,16 @@ function homeCard() {
   const plan = dayPlan(); const today = plan.filter((i) => !i.free).map((i) => i.v);
   const f = plan.find((i) => i.free && i.id === ui.vsel);
   if (f) { const len = f.t1 - f.t0;
-    return `<article class="meal nv rise" style="--d:4;--mc:var(--s1);color:var(--tx)" data-r="32"><div class="meal-in"><div class="meal-top"><span class="eyebrow" style="color:var(--g);opacity:1">Libero · ${ht(fromM(f.t0))}–${ht(fromM(f.t1))}</span></div>
-    <span class="meal-name" style="color:var(--tx)">${len >= 120 ? `${Math.floor(len / 60)} ore libere` : len >= 90 ? "Un'ora e mezza libera" : "Un'ora libera"}</span><span class="nv-s" style="color:var(--tx2);opacity:1">C'è posto per ${plural(Math.floor(len / S.pro.durata), 'controllo', 'controlli')} da ${S.pro.durata} minuti</span>
-    <div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="newVisit" data-k="${calToday()}" data-h="${fromM(f.t0)}" style="flex:1">${ic('plus', 18, 2.4)}Fissa una visita alle ${ht(fromM(f.t0))}</button></div></div></article>`; }
+    return `<article class="meal nv plain rise" style="--d:4" data-r="32"><div class="meal-in"><div class="meal-top"><span class="eyebrow ey-g">Libero · ${ht(fromM(f.t0))}–${ht(fromM(f.t1))}</span></div>
+    <span class="meal-name">${len >= 120 ? `${Math.floor(len / 60)} ore libere` : len >= 90 ? "Un'ora e mezza libera" : "Un'ora libera"}</span><span class="nv-s">C'è posto per ${plural(Math.floor(len / S.pro.durata), 'controllo', 'controlli')} da ${S.pro.durata} minuti</span>
+    <div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="newVisit" data-k="${calToday()}" data-h="${fromM(f.t0)}">${ic('plus', 18, 2.4)}Fissa una visita alle ${ht(fromM(f.t0))}</button></div></div></article>`; }
   let v = today.find((y) => y.id === ui.vsel) || null;
   if (!v) v = today.find((y) => !y.done && vEnd(y) > new Date()) || nextVisit() || today.at(-1) || null;
-  if (!v) return `<article class="meal nv empty rise" style="--d:4" data-r="32"><div class="meal-in"><div class="meal-top"><span class="eyebrow">Prossima visita</span></div><span class="meal-name">Nessuna visita in programma</span><span class="nv-s">Fissane una: al cliente arriva un messaggio in chat.</span><div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="newVisit" style="flex:1">${ic('plus', 18, 2.4)}Fissa una visita</button></div></div></article>`;
+  if (!v) return `<article class="meal nv plain rise" style="--d:4" data-r="32"><div class="meal-in"><div class="meal-top"><span class="eyebrow">Prossima visita</span></div><span class="meal-name">Nessuna visita in programma</span><span class="nv-s">Fissane una: al cliente arriva un messaggio in chat.</span><div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="newVisit">${ic('plus', 18, 2.4)}Fissa una visita</button></div></div></article>`;
   ui.vsel = v.id; const x = v.cl && cl(v.cl);
   const stt = vState(v); const when = v.d === calToday() ? `${{ done: 'Fatta', past: 'Da segnare', now: 'In corso', next: 'Prossima' }[stt]} · ${ht(v.h)}` : `${cap(dRel(v.d))} · ${ht(v.h)}`;
-  if (!x) return `<article class="meal nv rise" style="--d:4;--mc:var(--s1);color:var(--tx)" data-r="32" data-vid="${v.id}"><div class="meal-in"><div class="meal-top"><span class="eyebrow" style="color:var(--tx2);opacity:1">Impegno · ${when}</span></div><span class="meal-name" style="color:var(--tx)">${esc(v.own)}</span><span class="nv-s" style="color:var(--tx2);opacity:1">Solo tuo: i clienti non lo vedono</span>
-    <div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="vDone" data-id="${v.id}" style="flex:1">${v.done ? `${ic('check', 18, 2.4)}Fatto` : 'Fatto'}</button><button type="button" class="ib on-c tap" data-r="20" data-act="visOpen" data-id="${v.id}" style="background:var(--s2);color:var(--tx)" aria-label="Altro">${ic('more', 22)}</button></div></div></article>`;
+  if (!x) return `<article class="meal nv plain rise" style="--d:4" data-r="32" data-vid="${v.id}"><div class="meal-in"><div class="meal-top"><span class="eyebrow">Impegno · ${when}</span></div><span class="meal-name">${esc(v.own)}</span><span class="nv-s">Solo tuo: i clienti non lo vedono</span>
+    <div class="meal-acts"><button type="button" class="btn green tap" data-r="20" data-act="vDone" data-id="${v.id}">${v.done ? `${ic('check', 18, 2.4)}Fatto` : 'Fatto'}</button><button type="button" class="ib on-c tap" data-r="20" data-act="visOpen" data-id="${v.id}" aria-label="Altro">${ic('more', 22)}</button></div></div></article>`;
   return `<article class="meal nv rise" style="--d:4;--mc:${C(x.c)}" data-r="32" data-vid="${v.id}"><div class="meal-in">
     <div class="meal-top"><span class="eyebrow">${v.ty} · ${when}</span><span class="chip-time">${ic(v.wh === 'Online' ? 'video' : 'pin', 14, 2)}${v.wh || 'Studio'}</span></div>
     <span class="meal-name">${esc(x.n)}</span><span class="nv-s">${esc(x.goal)}${x.pkg ? ` · ${esc(x.pkg)}` : ''}</span>
@@ -382,6 +385,13 @@ function sheetMove(id, focus) {
       ${pbox('Ora', `<label class="fld" data-r="16"><span>Alle</span><input type="time" id="mv-h" value="${hh(v.h)}" step="900"></label>`)}
       <button type="button" class="btn green block tap" data-r="20" data-act="mvSave">${focus === 'time' ? "Cambia l'orario" : 'Sposta'}</button>` });
 }
+// il primo orario libero dentro il tuo orario (da domani, per la prima visita): niente sopra un'altra visita
+function firstFree() {
+  for (let i = 1; i <= 21; i += 1) { const k = dk(i); if (!S.pro.giorni.includes(dOf(k).getDay())) continue;
+    const busy = vts(k).map((v) => [toM(v.h), toM(v.h) + vLen(v)]);
+    for (let m = toM(S.pro.dal); m + S.pro.prima <= toM(S.pro.al); m += 30) if (!busy.some(([a, b]) => m < b && m + S.pro.prima > a)) return { d: k, h: fromM(m) }; }
+  return { d: dk(1), h: '10:00' };
+}
 function afterVisit(msg) { closeSheet(); redrawAll(); toast(msg); }
 
 // =============================================================================
@@ -389,14 +399,14 @@ function afterVisit(msg) { closeSheet(); redrawAll(); toast(msg); }
 // =============================================================================
 const PH = [['seguito', 'Seguiti'], ['richiesta', 'Richieste'], ['attesa', 'In attesa'], ['archiviato', 'Archiviati']];
 function clRow(x) {
-  const a = avg(x.adh); const sub = x.st === 'seguito' ? `${x.goal} · ${x.wk[0]} di ${x.wk[1]} allenamenti` : x.st === 'richiesta' ? `Richiesta · ${x.pkg || x.goal}` : x.st === 'attesa' ? (x.quest ? 'Questionario inviato' : 'Aspetta la prima visita') : `Seguito fino a ${x.since || '—'}`;
+  const a = avg(x.adh); const sub = x.st === 'seguito' ? `${x.goal} · ${x.wk[0]} di ${x.wk[1]} allenamenti` : x.st === 'richiesta' ? `Richiesta · ${x.pkg || x.goal}` : x.st === 'attesa' ? (x.quest ? `Questionario: ${questSub(x)}` : 'Aspetta la prima visita') : `Seguito fino a ${x.since || '—'}`;
   return `<button type="button" class="prow tap tap-soft" data-act="openCl" data-id="${x.id}" data-hc="${x.id}">${avOf(x, 44)}<span class="grow"><b>${esc(x.n)}</b><small>${esc(sub)}</small>${x.st === 'seguito' ? `<span class="bar" aria-label="Dieta seguita al ${a}%"><i class="${a < 60 ? 'lo' : ''}" style="width:${a}%"></i></span>` : ''}</span>${x.st === 'seguito' ? (x.unread ? '<i class="udot" aria-label="Messaggi nuovi"></i>' : '<i class="udot ph"></i>') : ''}${ic('chevR', 16, 2.2)}</button>`;
 }
 function renderClienti() {
   const q = ui.q.trim().toLowerCase().replace(/^@/, ''); const list = S.clients.filter((x) => x.st === ui.cf && (!q || `${x.n} ${x.tag}`.toLowerCase().includes(q)));
   const P = piano(); const ns = seguiti().length;
   $('#v-clienti').innerHTML = `${BRAND}<header class="hd"><h1 class="display">Clienti</h1><p class="sub">${ns} seguiti${P.max === Infinity ? '' : ` su ${P.max} del piano ${P.t}`} · ${plural(richieste().length, 'richiesta', 'richieste')}</p></header>
-    <label class="srch" data-r="16">${ic('search', 18, 2)}<input id="cl-q" type="search" placeholder="Cerca per nome o @livtag" value="${esc(ui.q)}" autocomplete="off" aria-label="Cerca un cliente"></label>
+    <label class="fp-q" data-r="16">${ic('search', 18, 2)}<input id="cl-q" type="search" placeholder="Cerca per nome o @livtag" value="${esc(ui.q)}" autocomplete="off" aria-label="Cerca un cliente"></label>
     <div class="chips scroll">${PH.map(([k, l]) => `<button type="button" class="chip tap ${ui.cf === k ? 'on' : ''}" data-act="cf" data-v="${k}" aria-pressed="${ui.cf === k}">${l}<span class="n">${S.clients.filter((x) => x.st === k).length}</span></button>`).join('')}</div>
     ${list.length ? `<section class="mr-sec" data-r="32"><div class="plist">${list.map(clRow).join('')}</div></section>`
       : `<div class="pempty" data-r="32">${q ? `<b>Nessun risultato</b><p>Nessun cliente con «${esc(ui.q)}».</p>` : ui.cf === 'richiesta' ? '<b>Nessuna richiesta nuova</b><p>Chi ti trova nell\'app ti manda una richiesta: la vedi qui.</p>' : ui.cf === 'seguito' ? `<b>Ancora nessun cliente</b><p>Manda il tuo codice: chi lo scrive nella sua app è collegato a te.</p><button type="button" class="btn green tap" data-r="20" data-act="code">${ic('copy', 18, 2)}Il tuo codice</button>` : '<b>Nessuno qui</b><p>Per ora è vuoto.</p>'}</div>`}`;
@@ -490,12 +500,12 @@ function renderProfilo() {
     <section class="me-all" data-r="32">
       <div class="me">
         <label class="me-ph tap" aria-label="Cambia la foto">${p.photo ? `<img src="${p.photo}" alt="">` : `<span>${esc(p.nome.charAt(0))}</span>`}<i>${ic('camera', 14, 2.2)}</i><input type="file" accept="image/*" id="me-file" hidden></label>
-        <span class="grow"><b class="me-n">${esc(proName())}</b><small>${esc(p.tipo)} · <span style="color:var(--g);font-weight:600">@${esc(p.tag)}</span></small></span>
+        <span class="grow"><b class="me-n">${esc(proName())}</b><small>${esc(p.tipo)}</small><small class="me-tag">@${esc(p.tag)}</small></span>
         <button type="button" class="ib tap" data-r="16" data-act="ePro" aria-label="Modifica il tuo profilo">${ic('pencil', 18, 2)}</button></div>
       <div class="me-part"><div class="pgrid g3">${p.gallery.map((g, i) => `<button type="button" class="pph sq tap" data-r="16" data-act="gal" data-k="${i}" style="background-image:url(${g.src})" aria-label="Foto ${i + 1}"></button>`).join('')}
         ${p.gallery.length < 9 ? `<label class="pph sq add tap" data-r="16" aria-label="Aggiungi una foto">${ic('plus', 22, 2.2)}<input type="file" accept="image/*" id="gal-file" hidden></label>` : ''}</div></div>
       <div class="me-part"><div class="me-ph-h"><b>Su di te</b></div><div class="pf-bio"><p>${esc(p.bio || 'Due righe su di te: cosa fai e come lavori. Le leggono i clienti prima di sceglierti.')}</p>${p.spec.length ? `<div class="pf-tags">${p.spec.map((s) => `<span class="tagc">${esc(s)}</span>`).join('')}</div>` : ''}
-        ${p.albo ? `<p class="pf-albo ${p.alboOk ? '' : 'wait'}">${ic(p.alboOk ? 'shield' : 'clock', 16, 2)}${esc(p.albo)} · ${p.alboOk ? 'verificato' : 'in verifica'}</p>` : ''}</div></div>
+        ${p.albo ? `<p class="pf-albo ${p.alboOk ? '' : 'wait'}">${ic(p.alboOk ? 'shield' : 'clock', 16, 2)}${esc(p.albo)} · ${p.alboOk ? 'verificato' : 'in verifica'}</p>` : `<button type="button" class="pf-albo wait tap" data-act="ePro">${ic('shield', 16, 2)}Aggiungi il tuo titolo: senza, non compari nella ricerca</button>`}</div></div>
     </section>
     <div class="wbox" id="pw">${pwList().filter((w) => w.on).map((w) => pwBody(w.k)).join('')}</div>
     ${ui.wEdit === 'profilo' ? `<button type="button" class="btn green block tap w-done" data-r="20" data-act="wDone">Fine</button>` : `<button type="button" class="btn ghost edit-w tap" data-act="wEdit" data-v="profilo"><span class="ic">${ic('grid', 18, 1.9)}</span>Modifica widget</button>`}`;
@@ -521,7 +531,9 @@ function sheetPro() {
     body: `${pbox('Nome', `<div class="fields"><label class="fld" data-r="16"><span>Nome</span><input id="ep-n" value="${esc(p.nome)}" maxlength="24" autocomplete="off"></label><label class="fld" data-r="16"><span>Cognome</span><input id="ep-c" value="${esc(p.cognome)}" maxlength="24" autocomplete="off"></label></div>`)}
       ${pbox('Cosa fai', `<div class="chips">${TIPI.map((t) => chip('tipo', t, p.tipo === t, true)).join('')}</div>`)}
       ${pbox('Presentazione', `<textarea class="input" id="ep-b" maxlength="240" placeholder="Due righe su di te e su come lavori">${esc(p.bio)}</textarea>`)}
-      ${pbox('Di cosa ti occupi', `<div class="chips">${SPEC.map((t) => chip('spec', t, p.spec.includes(t))).join('')}</div>`)}
+      ${pbox('Di cosa ti occupi', `<div class="chips">${[...SPEC, ...p.spec.filter((t) => !SPEC.includes(t))].map((t) => chip('spec', t, p.spec.includes(t))).join('')}</div>`)}
+      ${pbox('Il tuo titolo', `<input class="input" id="ep-al" value="${esc(p.albo)}" maxlength="60" placeholder="Es. Biologa nutrizionista · Ordine dei Biologi" autocomplete="off" aria-label="Il tuo titolo">
+        <input class="input" id="ep-an" value="${esc(p.alboN || '')}" maxlength="40" placeholder="Numero di iscrizione o del certificato" autocomplete="off" aria-label="Numero di iscrizione">`, p.alboOk ? 'verificato' : p.albo ? 'in verifica' : 'senza, non compari nella ricerca')}
       <button type="button" class="btn green block tap" data-r="20" data-act="eProOk">Salva</button>` });
 }
 function sheetDove() {
@@ -634,7 +646,7 @@ function sheetAccount() {
 // sezioni apribili: in breve, dieta, allenamento, corpo, note. Una richiesta: accetta o rifiuta.
 // =============================================================================
 function spark(w) {
-  if (w.length < 2) return '<p class="sub" style="margin:0">Ancora poche misure.</p>';
+  if (w.length < 2) return '<p class="vempty">Ancora poche misure.</p>';
   const mn = Math.min(...w); const mx = Math.max(...w); const W = 300; const H = 80; const sx = (i) => 8 + (i * (W - 16)) / (w.length - 1); const sy = (v) => 10 + (H - 20) * (1 - (v - mn) / Math.max(0.1, mx - mn));
   const pts = w.map((v, i) => `${sx(i)},${sy(v)}`).join(' ');
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon class="a" points="${sx(0)},${H} ${pts} ${sx(w.length - 1)},${H}"/><polyline class="l" points="${pts}"/><circle cx="${sx(w.length - 1)}" cy="${sy(w.at(-1))}" r="4"/></svg>`;
@@ -689,6 +701,18 @@ function clSessions(x) {
   return out;
 }
 const pctCol = (p) => (p == null ? 'var(--s2)' : p >= 75 ? 'var(--g)' : p >= 50 ? 'color-mix(in srgb, var(--g) 50%, var(--c-pomeriggio))' : 'var(--c-pomeriggio)');
+// IL QUESTIONARIO DEL CLIENTE: è uno solo (QPARTS, ds.js) e lo compila nella sua app. Se il cliente è chi usa l'app
+// in questo telefono le risposte sono le sue vere; i clienti d'esempio hanno le loro (x.qa). Con Supabase: questionnaires.
+const qOf = (x) => (x.tag === userTag() ? qLoad() : x.qa || null);
+const qAsked = (x) => (x.quest?.parts?.length ? QPARTS.filter((pp) => x.quest.parts.includes(pp.id)) : QPARTS);
+function questHTML(x) {
+  const qq = qOf(x); const asked = qAsked(x); const done = qq ? asked.filter((pp) => qq.done[pp.id]) : [];
+  const parts = done.map((pp) => `<div class="qa-p" data-r="16"><b>${esc(pp.title)}</b>${pp.questions.map((q0) => { const v = qVal(q0, qq.a[q0.id], qq.a); return v ? `<p><small>${esc(q0.label)}</small>${esc(v)}</p>` : ''; }).join('')}</div>`).join('');
+  const left = asked.length - done.length;
+  return `${parts || '<p class="vempty">Non ha ancora compilato niente: le risposte compaiono qui appena le manda.</p>'}
+    ${left && x.quest ? `<button type="button" class="btn tonal block tap" data-r="16" data-act="questRem" data-id="${x.id}">${ic('bell', 18, 2)}Ricordaglielo · ${plural(left, 'parte', 'parti')} da fare</button>` : ''}`;
+}
+const questSub = (x) => { const qq = qOf(x); const asked = qAsked(x); const n = qq ? asked.filter((pp) => qq.done[pp.id]).length : 0; return `${n} di ${asked.length} parti compilate`; };
 const nextVisitOf = (x) => S.visits.filter((v) => v.cl === x.id && !v.done && vAt(v) > new Date()).sort((a, z) => vAt(a) - vAt(z))[0];
 // IN BREVE: quattro riquadri da guardare in un colpo d'occhio
 function brevHTML(x) {
@@ -721,7 +745,7 @@ function dietHTML(x) {
     ${files.length ? `<p class="f-h">Diete mandate</p><div class="files">${files.map(fileRow).join('')}</div>` : ''}
     <label class="btn tonal block tap" data-r="16">${ic('send', 18, 2)}Manda la dieta (un file)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" data-send="dieta" data-id="${x.id}" hidden></label>`;
 }
-const fileRow = (f) => `<div class="file" data-r="14"><span class="fi">${ic('receipt', 18, 2)}</span><span class="grow"><b>${esc(f.n)}</b><small>${dMon(f.d)} · ${f.kb} kB</small></span>${f.url ? `<a class="ib tap" data-r="12" href="${f.url}" download="${esc(f.n)}" aria-label="Scarica">${ic('chevD', 16, 2.2)}</a>` : ''}</div>`;
+const fileRow = (f) => `<div class="file" data-r="14"><span class="fi">${ic(f.lib ? 'dumbbell' : 'receipt', 18, 2)}</span><span class="grow"><b>${esc(f.n)}</b><small>${dMon(f.d)} · ${f.lib ? 'dalle tue schede' : `${f.kb} kB`}</small></span>${f.url ? `<a class="ib tap" data-r="12" href="${f.url}" download="${esc(f.n)}" aria-label="Scarica">${ic('chevD', 16, 2.2)}</a>` : ''}</div>`;
 // L'ALLENAMENTO: quanto ha fatto, tutte le sedute (per mese), ognuna con gli esercizi e le foto/video
 const sesPct = (q) => Math.round((q.ex.filter((e) => e.ok).length / q.ex.length) * 100);
 // una seduta in una riga: il giorno, la scheda, quanto ha fatto, la foto (se c'è)
@@ -738,7 +762,7 @@ function allHTML(x) {
   const stats = `<div class="al-st"><div><b class="num">${mo.length}</b><small>sedute</small></div><div><b class="num">${mo.length ? Math.round(mo.reduce((n, q) => n + sesPct(q), 0) / mo.length) : 0}<em>%</em></b><small>completate</small></div><div><b class="num">${mo.reduce((n, q) => n + q.min, 0)}<em>min</em></b><small>in tutto</small></div><div><b class="num">${all.reduce((n, q) => n + q.media.length, 0)}</b><small>foto e video</small></div></div>`;
   if (!st.all) {
     const withM = all.filter((q) => q.media.length).slice(0, 3);
-    return `${stats}<p class="f-h">Le ultime con foto e video</p>${withM.length ? `<div class="ses">${withM.map((q) => sesRow(x, q)).join('')}</div>` : '<p class="sub" style="margin:0 2px">Ancora nessuna foto o video.</p>'}
+    return `${stats}<p class="f-h">Le ultime con foto e video</p>${withM.length ? `<div class="ses">${withM.map((q) => sesRow(x, q)).join('')}</div>` : '<p class="vempty">Ancora nessuna foto o video.</p>'}
       <button type="button" class="btn ghost-t block tap" data-r="16" data-act="amAll" data-id="${x.id}">${ic('calendar', 18, 2)}Vedi tutti gli allenamenti</button>${tail}`;
   }
   // il calendario: ogni giorno con una seduta è colorato da quanto ha fatto; il pallino = foto o video
@@ -748,10 +772,10 @@ function allHTML(x) {
     if (!q) return `<span class="dc ${k < s0 || k > calToday() ? 'off' : 'none'}">${i + 1}</span>`;
     return `<button type="button" class="dc tap ${k === st.k ? 'on' : ''} ${k === calToday() ? 'tod' : ''}" data-act="amDay" data-id="${x.id}" data-k="${k}" style="--c:${pctCol(sesPct(q))}" aria-label="${dLongK(k)}: ${esc(q.name)}"><b class="num">${i + 1}</b>${q.media.length ? '<i></i>' : ''}</button>`; }).join('');
   const q = st.k && byK[st.k];
-  return `${stats}<div class="dm-nav" style="margin-top:16px"><button type="button" class="ib tap" data-r="14" data-act="amMonth" data-id="${x.id}" data-n="-1" ${st.m <= s0.slice(0, 7) ? 'disabled' : ''} aria-label="Il mese prima">${ic('back', 16, 2.2)}</button><b>${MESE_L(st.m)}</b><button type="button" class="ib tap" data-r="14" data-act="amMonth" data-id="${x.id}" data-n="1" ${st.m >= calToday().slice(0, 7) ? 'disabled' : ''} aria-label="Il mese dopo">${ic('chevR', 16, 2.2)}</button></div>
+  return `${stats}<div class="dm-nav"><button type="button" class="ib tap" data-r="14" data-act="amMonth" data-id="${x.id}" data-n="-1" ${st.m <= s0.slice(0, 7) ? 'disabled' : ''} aria-label="Il mese prima">${ic('back', 16, 2.2)}</button><b>${MESE_L(st.m)}</b><button type="button" class="ib tap" data-r="14" data-act="amMonth" data-id="${x.id}" data-n="1" ${st.m >= calToday().slice(0, 7) ? 'disabled' : ''} aria-label="Il mese dopo">${ic('chevR', 16, 2.2)}</button></div>
     <div class="dcal"><span class="wd">L</span><span class="wd">M</span><span class="wd">M</span><span class="wd">G</span><span class="wd">V</span><span class="wd">S</span><span class="wd">D</span>${'<span></span>'.repeat(lead)}${cells}</div>
     <p class="dcal-k"><span><i style="background:var(--g)"></i>Fatto tutto</span><span><i style="background:var(--c-pomeriggio)"></i>A metà</span><span><i class="ph"></i>Foto o video</span></p>
-    ${q ? `<div class="dday-h"><b>${cap(dLongK(q.k))}</b><span class="pct" style="--c:${pctCol(sesPct(q))}">${sesPct(q)}%</span></div><div class="ses">${sesRow(x, q)}</div>` : '<p class="sub" style="margin:4px 2px 0">Nessun allenamento in questo mese.</p>'}
+    ${q ? `<div class="dday-h"><b>${cap(dLongK(q.k))}</b><span class="pct" style="--c:${pctCol(sesPct(q))}">${sesPct(q)}%</span></div><div class="ses">${sesRow(x, q)}</div>` : '<p class="vempty">Nessun allenamento in questo mese.</p>'}
     <button type="button" class="btn ghost-t block tap" data-r="16" data-act="amAll" data-id="${x.id}">${ic('back', 18, 2.2)}Indietro</button>${tail}`;
 }
 function sheetSes(x, k) {
@@ -759,7 +783,7 @@ function sheetSes(x, k) {
   openSheet({ title: esc(q.name), sub: `${cap(dLongK(k))} · ${q.min} minuti`,
     body: `<div class="st-st"><div class="stat" data-r="16"><small>Esercizi</small><b class="num">${ok}<em>di ${q.ex.length}</em></b></div><div class="stat" data-r="16"><small>Com'è andata</small><b class="num">${q.feel}<em>di 5</em></b></div></div>
       ${pbox('Cosa ha fatto', `<div class="exl">${q.ex.map((e) => `<div class="exr ${e.ok ? 'ok' : ''}"><span class="check sm ${e.ok ? 'on' : ''}">${ic(e.ok ? 'check' : 'x', 12, 2.8)}</span><span>${esc(e.n)}</span></div>`).join('')}</div>`)}
-      ${pbox('Foto e video', q.media.length ? `<div class="mgr">${q.media.map((m) => `<button type="button" class="mgi tap" data-r="16" data-act="phView" data-id="${x.id}" data-v="${m.video ? '1' : ''}" data-src="${esc(m.src)}" data-t="${esc(`${m.ex} · ${dLongK(k)}`)}" style="background-image:url('${esc(m.src)}')">${m.video ? `<i>${ic('play', 12, 2.6)}Video</i>` : ''}<small>${esc(m.ex)}</small></button>`).join('')}</div>` : '<p class="sub" style="margin:0 2px">Nessuna foto in questa seduta.</p>')}` });
+      ${pbox('Foto e video', q.media.length ? `<div class="mgr">${q.media.map((m) => `<button type="button" class="mgi tap" data-r="16" data-act="phView" data-id="${x.id}" data-v="${m.video ? '1' : ''}" data-src="${esc(m.src)}" data-t="${esc(`${m.ex} · ${dLongK(k)}`)}" style="background-image:url('${esc(m.src)}')">${m.video ? `<i>${ic('play', 12, 2.6)}Video</i>` : ''}<small>${esc(m.ex)}</small></button>`).join('')}</div>` : '<p class="vempty">Nessuna foto in questa seduta.</p>')}` });
 }
 // IL CORPO: il peso grande, quanto è cambiato, il grafico con le date e (se c'è) la linea dell'obiettivo; le circonferenze
 function corpoHTML(x) {
@@ -773,33 +797,37 @@ function corpoHTML(x) {
     ${w.length > 1 ? `<svg class="bd-ch" viewBox="0 0 ${W} ${H}" aria-label="Il peso nelle ultime ${w.length} settimane">${grid}${ob ? `<line x1="${L}" x2="${W - 4}" y1="${sy(ob)}" y2="${sy(ob)}" class="ob"/><text x="${W - 6}" y="${sy(ob) - 5}" class="obl">obiettivo ${fmt(ob)} kg</text>` : ''}
       <polygon class="a" points="${sx(0)},${H - B} ${pts} ${sx(w.length - 1)},${H - B}"/><polyline class="l" points="${pts}"/>${w.map((v, i) => `<circle cx="${sx(i)}" cy="${sy(v)}" r="${i === w.length - 1 ? 4.5 : 3}" class="${i === w.length - 1 ? 'last' : ''}"/>`).join('')}
       <text x="${sx(0)}" y="${H - 5}" class="xl" text-anchor="start">${wkAgo(0)}</text><text x="${sx(w.length - 1)}" y="${H - 5}" class="xl" text-anchor="end">oggi</text></svg>` : ''}
-    <p class="f-h">Circonferenze</p>${has ? `<div class="cm-g">${MEAS.map(([k, l]) => `<div class="cm" data-r="16"><small>${l}</small><b class="num">${x.cm[k] != null ? fmt(x.cm[k]) : '–'}<em>cm</em></b></div>`).join('')}</div>` : '<p class="sub" style="margin:0 2px">Ancora nessuna: le scrivi tu, durante la visita.</p>'}
+    <p class="f-h">Circonferenze</p>${has ? `<div class="cm-g">${MEAS.map(([k, l]) => `<div class="cm" data-r="16"><small>${l}</small><b class="num">${x.cm[k] != null ? fmt(x.cm[k]) : '–'}<em>cm</em></b></div>`).join('')}</div>` : '<p class="vempty">Ancora nessuna: le scrivi tu, durante la visita.</p>'}
     <button type="button" class="btn tonal block tap" data-r="16" data-act="misura" data-id="${x.id}">${ic('plus', 18, 2.4)}Aggiungi le misure</button>`;
 }
 function clBody(x) {
   if (x.st === 'richiesta') return blk('cb-rich', 'chat', 'La richiesta', `${esc(x.pkg || x.goal)}${x.age && x.age !== '–' ? ` · ${x.age} anni` : ''}`, `<div class="req">${x.ask ? `<p><q>${esc(x.ask)}</q></p>` : ''}${x.pkg ? `<p>Ha scelto <b style="color:var(--tx)">${esc(x.pkg)}</b>${(() => { const k = S.pro.pk.find((y) => y.t === x.pkg); return k ? ` · ${fmtEur(k.p)}` : ''; })()}.</p>` : ''}
-      <div class="two"><button type="button" class="btn danger tap" data-r="16" data-act="refuseAsk" data-id="${x.id}">Rifiuta</button><button type="button" class="btn green tap" data-r="16" data-act="take" data-id="${x.id}">Accetta</button></div></div>`, true);
-  if (x.st === 'attesa') return blk('cb-att', 'clock', 'La prima visita', x.quest ? 'Questionario inviato' : 'Aspetta la prima visita', `<div class="req"><p>${x.quest ? `Gli hai mandato il questionario (${x.quest.n} parti) ${dRel(x.quest.sent)}: lo compila nella sua app prima della visita.` : 'Prima della visita mandagli il questionario: lo compila nella sua app e arrivi preparato.'}</p>
-      ${x.quest ? '' : `<button type="button" class="btn green block tap" data-r="16" data-act="quest" data-id="${x.id}">${ic('send', 18, 2)}Manda il questionario</button>`}
-      <button type="button" class="btn ${x.quest ? 'green' : 'tonal'} block tap" data-r="16" data-act="activate" data-id="${x.id}">Attiva il percorso</button>
-      <button type="button" class="btn tonal block tap" data-r="16" data-act="visit" data-id="${x.id}">${ic('calendar', 18, 2)}Fissa la visita</button></div>`, true);
+      <div class="two"><button type="button" class="btn danger tap" data-r="16" data-act="refuseAsk" data-id="${x.id}">Rifiuta</button><button type="button" class="btn green tap" data-r="16" data-act="take" data-id="${x.id}">Accetta</button></div></div>`, true) + notesBlk(x);
+  if (x.st === 'attesa') { const pv = S.visits.filter((v) => v.cl === x.id && !v.done && (vAt(v) > new Date() || v.d === calToday())).sort((a, z) => vAt(a) - vAt(z))[0];
+    return `${blk('cb-att', 'clock', 'La prima visita', pv ? `${cap(dRel(pv.d))} alle ${ht(pv.h)} · ${vState(pv) === 'past' ? 'da segnare' : pv.wh || 'Studio'}` : 'Ancora da fissare', `<div class="req">
+      ${pv ? `<button type="button" class="vis tap tap-soft" data-r="16" data-act="visOpen" data-id="${pv.id}" style="--c:${C(x.c)}"><span class="t"><b>${ht(pv.h)}</b><small>${S.pro.prima} min</small></span><span class="ln"></span><span class="grow"><b>${cap(dRel(pv.d))}</b><small>${pv.ty} · ${pv.wh || 'Studio'}</small></span>${ic('chevR', 16, 2.2)}</button>`
+        : `<p>Fissala tu: gli arriva un messaggio in chat con giorno e ora.</p><button type="button" class="btn green block tap" data-r="16" data-act="visit" data-id="${x.id}">${ic('calendar', 18, 2)}Fissa la prima visita</button>`}
+      ${x.quest ? '' : `<p>Prima della visita mandagli il questionario: lo compila nella sua app e arrivi preparato.</p><button type="button" class="btn ${pv ? 'green' : 'tonal'} block tap" data-r="16" data-act="quest" data-id="${x.id}">${ic('send', 18, 2)}Manda il questionario</button>`}
+      <button type="button" class="btn tonal block tap" data-r="16" data-act="activate" data-id="${x.id}">Attiva il percorso</button></div>`, true)}
+      ${x.quest ? blk('cb-quest', 'list', 'Il suo questionario', `${questSub(x)} · chiesto ${dRel(x.quest.sent)}`, questHTML(x), true) : ''}${notesBlk(x)}`; }
   const dw = x.w.length > 1 ? x.w.at(-1) - x.w[0] : 0;
   const ob = x.obi; const lastW = x.w.at(-1); const obF = ob && ['peso', 'massa'].includes(ob.k) && lastW ? Math.max(0, Math.min(1, (lastW - ob.start) / ((ob.target - ob.start) || 1))) : null;
   const obBlk = blk('cb-obi', 'target', "L'obiettivo", ob ? `${ob.t}${obF != null ? ` · ${Math.round(obF * 100)}% della strada` : ''}` : 'Ancora da impostare',
     ob ? `<div class="obp" data-r="16"><b>${esc(ob.t)}</b><small>${obF != null ? `Da ${fmt(ob.start)} kg · oggi ${fmt(lastW)} kg · ` : ''}entro il ${dMon(ob.by)}</small>${obF != null ? `<span class="meter"><i style="transform:scaleX(${obF})"></i></span>` : ''}${ob.nota ? `<p>${esc(ob.nota)}</p>` : ''}</div>
       <button type="button" class="btn tonal block tap" data-r="16" data-act="obiCl" data-id="${x.id}">${ic('pencil', 18, 2)}Cambia l'obiettivo</button>`
       : `<p class="vempty">Fissalo con ${esc(first(x))}: lo vede in cima al suo Percorso, con la strada e il ritmo.</p><button type="button" class="btn green block tap" data-r="16" data-act="obiCl" data-id="${x.id}">Imposta l'obiettivo</button>`);
-  const qq = x.tag === userTag() ? qLoad() : null; const qn = qq ? qDoneN(qq) : 0;
-  const qBlk = qn ? blk('cb-quest', 'list', 'Il suo questionario', `${qn} di ${QPARTS.length} parti compilate`, QPARTS.filter((pp) => qq.done[pp.id]).map((pp) => `<div class="qa-p" data-r="16"><b>${esc(pp.title)}</b>${pp.questions.map((q0) => { const v = qVal(q0, qq.a[q0.id], qq.a); return v ? `<p><small>${esc(q0.label)}</small>${esc(v)}</p>` : ''; }).join('')}</div>`).join('')) : '';
+  const qq = qOf(x); const qBlk = (qq && QPARTS.some((pp) => qq.done[pp.id])) || x.quest ? blk('cb-quest', 'list', 'Il suo questionario', questSub(x), questHTML(x)) : '';
   const nS = clSessions(x).filter((q) => q.k.startsWith(calToday().slice(0, 7))).length;
   return `${blk('cb-brev', 'pulse', 'In breve', `Programma ${avg(x.adh)}% · allenamenti ${x.wk[0]} di ${x.wk[1]}`, brevHTML(x))}${obBlk}${qBlk}
     ${blk('cb-dieta', 'leaf', 'Dieta', `Programma seguito al ${avg(x.adh)}% · dal ${dMon(clStart(x))}`, `<div id="dm-${x.id}">${dietHTML(x)}</div>`)}
     ${blk('cb-all', 'dumbbell', 'Allenamento', `${plural(nS, 'seduta', 'sedute')} questo mese`, `<div id="am-${x.id}">${allHTML(x)}</div>`)}
-    ${blk('cb-corpo', 'target', 'Corpo', x.w.length ? `${fmt(x.w.at(-1))} kg${dw ? ` · ${dw > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dw * 10) / 10))} kg dall'inizio` : ''}` : 'Ancora nessuna misura', corpoHTML(x))}
-    ${blk('cb-note', 'pencil', 'Note private', x.notes.length ? plural(x.notes.length, 'nota', 'note') : 'Le vedi solo tu', `<div class="nt-f"><textarea class="input" id="nt-t" maxlength="400" placeholder="Scrivi una nota su ${esc(first(x))}"></textarea>
-      <button type="button" class="btn green block tap nt-go" data-r="16" data-act="noteAdd" data-id="${x.id}" hidden>${ic('check', 18, 2.4)}Salva la nota</button></div>
-      ${x.notes.length ? `<div class="notes">${x.notes.map((n, i) => `<div class="note" data-r="16"><span>${esc(n.t)}<small>${esc(n.d)}</small></span><button type="button" class="rm-x tap" data-act="noteDel" data-i="${i}" data-id="${x.id}" aria-label="Elimina la nota">${ic('x', 14, 2.4)}</button></div>`).join('')}</div>` : ''}`)}`;
+    ${blk('cb-corpo', 'scale', 'Corpo', x.w.length ? `${fmt(x.w.at(-1))} kg${dw ? ` · ${dw > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(dw * 10) / 10))} kg dall'inizio` : ''}` : 'Ancora nessuna misura', corpoHTML(x))}
+    ${notesBlk(x)}`;
 }
+// le note private: per ogni cliente, anche prima della prima visita
+const notesBlk = (x) => blk('cb-note', 'pencil', 'Note private', x.notes.length ? plural(x.notes.length, 'nota', 'note') : 'Le vedi solo tu', `<div class="nt-f"><textarea class="input" id="nt-t" maxlength="400" placeholder="Scrivi una nota su ${esc(first(x))}"></textarea>
+      <button type="button" class="btn green block tap nt-go" data-r="16" data-act="noteAdd" data-id="${x.id}" hidden>${ic('check', 18, 2.4)}Salva la nota</button></div>
+      ${x.notes.length ? `<div class="notes">${x.notes.map((n, i) => `<div class="note" data-r="16"><span>${esc(n.t)}<small>${esc(n.d)}</small></span><button type="button" class="rm-x tap" data-act="noteDel" data-i="${i}" data-id="${x.id}" aria-label="Elimina la nota">${ic('x', 14, 2.4)}</button></div>`).join('')}</div>` : ''}`);
 function dmRe(x) { const b = $(`#dm-${x.id}`); if (!b) return; b.innerHTML = dietHTML(x); sqScan(b); }
 function amRe(x) { const b = $(`#am-${x.id}`); if (!b) return; b.innerHTML = allHTML(x); sqScan(b); }
 function clPage(x) {
@@ -822,10 +850,10 @@ function sheetObiCl(id, k0 = null) {
   const what = keep('#oc-w') ?? (o.k === 'altro' ? o.what : ''); const tv = keep('#oc-t') ?? (o.k === k && o.target ? fmt(o.target) : ''); const by = keep('#oc-by') || o.by || dk(84); const nota = keep('#oc-n') ?? (o.nota || '');
   openSheet({ title: `L'obiettivo di ${esc(first(x))}`, sub: lastW ? `Oggi pesa ${fmt(lastW)} kg` : 'Ancora nessun peso',
     body: `${pbox('Che cosa', `<div class="chips">${OBT.map(([kk, l]) => `<button type="button" class="chip tap ${kk === k ? 'on' : ''}" data-act="obiK" data-k="${kk}" data-id="${x.id}" aria-pressed="${kk === k}">${l}</button>`).join('')}</div>
-      ${free ? `<input class="input" id="oc-w" maxlength="60" value="${esc(what || '')}" placeholder="Es. Correre senza fermarsi, dormire 7 ore, 10 trazioni" style="margin-top:10px" autocomplete="off">` : ''}`)}
+      ${free ? `<input class="input" id="oc-w" maxlength="60" value="${esc(what || '')}" placeholder="Es. Correre senza fermarsi, dormire 7 ore, 10 trazioni" autocomplete="off">` : ''}`)}
       ${pbox('Il traguardo', `<div class="fields"><label class="fld" data-r="16"><span>${free ? 'Quanto' : cap(OBT.find((q) => q[0] === k)[2])}</span><input id="oc-t" inputmode="decimal" value="${esc(tv)}" placeholder="${free ? '8' : k === 'costanza' ? '8' : lastW ? fmt(Math.round(k === 'massa' ? lastW + 3 : lastW - 4)) : '–'}" autocomplete="off"></label><label class="fld" data-r="16"><span>Entro</span><input id="oc-by" type="date" value="${by}"></label></div>
-      ${free ? `<p class="f-h" style="margin:12px 2px 8px">Che cosa si conta</p><div class="chips sm">${OBU.map((u) => `<button type="button" class="chip tap ${ui.obu === u ? 'on' : ''}" data-act="obiU" data-u="${esc(u)}" data-id="${x.id}" aria-pressed="${ui.obu === u}">${u}</button>`).join('')}<button type="button" class="chip tap ${ui.obu && !OBU.includes(ui.obu) ? 'on' : ''}" data-act="obiU" data-u="" data-id="${x.id}">Scrivila tu</button></div>
-        ${ui.obu === '' || (ui.obu && !OBU.includes(ui.obu)) ? `<input class="input" id="oc-u" maxlength="24" value="${esc(OBU.includes(ui.obu) ? '' : ui.obu || '')}" placeholder="Es. trazioni, ore di sonno, passi" style="margin-top:10px" autocomplete="off">` : ''}` : ''}`)}
+      ${free ? `<p class="f-h">Che cosa si conta</p><div class="chips sm">${OBU.map((u) => `<button type="button" class="chip tap ${ui.obu === u ? 'on' : ''}" data-act="obiU" data-u="${esc(u)}" data-id="${x.id}" aria-pressed="${ui.obu === u}">${u}</button>`).join('')}<button type="button" class="chip tap ${ui.obu && !OBU.includes(ui.obu) ? 'on' : ''}" data-act="obiU" data-u="" data-id="${x.id}">Scrivila tu</button></div>
+        ${ui.obu === '' || (ui.obu && !OBU.includes(ui.obu)) ? `<input class="input" id="oc-u" maxlength="24" value="${esc(OBU.includes(ui.obu) ? '' : ui.obu || '')}" placeholder="Es. trazioni, ore di sonno, passi" autocomplete="off">` : ''}` : ''}`)}
       ${pbox('Una nota per lui', '<textarea class="input" id="oc-n" rows="2" maxlength="200" placeholder="Es. Prima la costanza, poi i chili">' + esc(nota) + '</textarea>', 'facoltativa')}
       <button type="button" class="btn green block tap" data-r="20" data-act="obiClSave" data-id="${x.id}">${x.obi ? 'Salva' : "Imposta l'obiettivo"}</button>
       ${x.obi ? `<button type="button" class="btn danger block tap" data-r="20" data-act="obiClDel" data-id="${x.id}">Togli l'obiettivo</button>` : ''}` });
@@ -838,7 +866,9 @@ function obiToApp(x) {
 function sheetQuest(id) {
   const x = cl(id); if (!x) return;
   openSheet({ title: 'Manda il questionario', sub: `${esc(first(x))} lo compila nella sua app prima della prima visita`,
-    body: `${pbox('Cosa gli chiedi', `<div class="qlist">${QUEST.map(([t, s]) => `<button type="button" class="opt tap tap-soft on" data-r="20" data-act="qTg" aria-pressed="true"><span class="grow"><b>${t}</b><small>${s}</small></span><span class="radio"></span></button>`).join('')}</div>`)}
+    body: `${pbox('Cosa gli chiedi', `<div class="qlist">${QPARTS.map((pp) => { const done = qOf(x)?.done?.[pp.id];
+      return done ? `<div class="opt row" data-r="20"><span class="grow"><b>${esc(pp.title)}</b><small>Già compilata: la trovi nella sua scheda</small></span><span class="check sm on" aria-hidden="true">${ic('check', 13, 2.6)}</span></div>`
+        : `<button type="button" class="opt tap tap-soft on" data-r="20" data-act="qTg" data-k="${pp.id}" aria-pressed="true"><span class="grow"><b>${esc(pp.title)}</b><small>${esc(pp.sub)} · ${pp.minutes} min</small></span><span class="check sm on" aria-hidden="true">${ic('check', 13, 2.6)}</span></button>`; }).join('')}</div>`)}
       <button type="button" class="btn green block tap" data-r="20" data-act="qSend" data-id="${x.id}">${ic('send', 18, 2)}Manda il questionario</button>
       <button type="button" data-r="20" class="btn ghost center tap" data-act="close">Più tardi</button>` });
 }
@@ -875,7 +905,7 @@ const TOP = {
   profilo: () => (ui.wEdit === 'profilo' ? [{ ic: 'plus', label: 'Aggiungi un widget', act: 'wAdd' }, { ic: 'check', label: 'Fine', act: 'wDone' }] : [{ ic: 'eye', label: 'Il tuo profilo pubblico', act: 'pub' }, { ic: 'gear', label: 'Impostazioni', act: 'settings' }]),
 };
 const topFor = () => setTopActions(TOP[ui.part](), false);
-const syncDot = () => { const d = $('#msg-dot'); if (d) d.hidden = !unreadN() || ui.part === 'messaggi'; const c = $('#ntf-n'); if (c) { const n = notifRows().length; c.textContent = n; c.classList.toggle('off', !n); } };
+const syncDot = () => { const d = $('#msg-dot'); if (d) d.hidden = !unreadN() || ui.part === 'messaggi'; ntfBadge(); };
 function redrawAll() {
   RENDER[ui.part]();
   if (ui.page === 'cl') reCl(); else if (ui.page === 'ag') agRe(); else if (ui.page === 'piani') piRe();
@@ -894,9 +924,12 @@ function showPart(v, anim = true) {
 }
 function notifRows() {
   const req = richieste(); const un = S.clients.filter((x) => x.unread); const t = vts(calToday()).filter((v) => v.cl && !v.done && vAt(v) > new Date());
-  return [...req.map((x) => ({ i: 'users', t: `Richiesta da ${x.n}`, s: x.pkg || 'Vuole essere seguito da te', go: '' })), ...un.map((x) => ({ i: 'chat', t: `${x.unread > 1 ? `${x.unread} messaggi` : 'Un messaggio'} da ${x.n}`, s: (S.msgs[x.id] || []).filter((m) => !m.me).at(-1)?.t?.slice(0, 60) || 'Tocca per leggerlo', go: '' })),
-    ...t.map((v) => ({ i: v.wh === 'Online' ? 'video' : 'pin', t: `Alle ${ht(v.h)}: ${cl(v.cl).n}`, s: `${v.ty} · ${v.wh}`, go: '' }))];
+  return [...req.map((x) => ({ id: `req:${x.id}`, cat: 'Richieste', i: 'users', t: `Richiesta da ${x.n}`, s: x.pkg || 'Vuole essere seguito da te', go: `fn:cl:${x.id}` })), ...un.map((x) => ({ id: `chat:${x.id}`, cat: 'Messaggi', i: 'chat', t: `${x.unread > 1 ? `${x.unread} messaggi` : 'Un messaggio'} da ${x.n}`, s: (S.msgs[x.id] || []).filter((m) => !m.me).at(-1)?.t?.slice(0, 60) || 'Tocca per leggerlo', go: `fn:chat:${x.id}` })),
+    ...t.map((v) => ({ id: `vis:${calToday()}:${v.h}:${v.cl}`, cat: 'Agenda', i: v.wh === 'Online' ? 'video' : 'pin', t: `Alle ${ht(v.h)}: ${cl(v.cl).n}`, s: `${v.ty} · ${v.wh}`, go: 'fn:ag:' }))];
 }
+// toccando un avviso dello Studio (ds.js lo segna come visto, poi chiama questa): apri la cosa giusta
+function ntfOpen(g) { const [k, id] = g.split(':'); leaveOverlays();
+  if (k === 'chat') openChat(id); else if (k === 'cl') openCl(id); else if (k === 'ag') openAgenda(); }
 // i contorni arrotondati si ricalcolano per ogni cosa che compare nella pagina (chat, sezioni, finestre)
 (() => { const q = new Set(); let on = false;
   new MutationObserver((ms) => { ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) q.add(n.parentElement || document); })); if (on) return; on = true;
@@ -954,7 +987,7 @@ document.addEventListener('click', (e) => {
       const row = (y, i) => `<button type="button" class="mn-p tap tap-soft" data-r="18" data-act="openCl" data-id="${y.id}">${i === 0 ? `<span class="mn-cup">${ic('trophy', 18, 2)}</span>` : avOf(y, 40)}<span class="grow"><b>${esc(y.n)}</b><span class="mn-pb"><i style="transform:scaleX(${avg(y.adh) / 100});background:${pctCol(avg(y.adh))}"></i></span></span><b class="num mn-pv">${avg(y.adh)}%</b></button>`;
       const hi = seg.filter((y) => avg(y.adh) >= 75); const lo = seg.filter((y) => avg(y.adh) < 75);
       openSheet({ title: 'Il programma seguito', sub: `In media ${ad}% negli ultimi 7 giorni`,
-        body: `<p class="ptxt" style="margin:0 2px 4px">È quanto i tuoi clienti seguono il piano che hai dato: i pasti segnati come mangiati sul totale dei pasti del piano, giorno per giorno. Sopra il 75% va bene; sotto conviene sentirli.</p>
+        body: `<p class="ptxt">È quanto i tuoi clienti seguono il piano che hai dato: i pasti segnati come mangiati sul totale dei pasti del piano, giorno per giorno. Sopra il 75% va bene; sotto conviene sentirli.</p>
           ${seg[0] ? `<div class="mn-best" data-r="20"><span class="mn-cup">${ic('trophy', 20, 2)}</span><span class="grow"><small>Il più costante del mese</small><b>${esc(seg[0].n)} · ${avg(seg[0].adh)}%</b></span></div>` : ''}
           ${hi.length ? pbox('Lo seguono bene', `<div class="mn-pl">${hi.map(row).join('')}</div>`, `${hi.length}`) : ''}
           ${lo.length ? pbox('Da sentire', `<div class="mn-pl">${lo.map((y) => row(y, 1)).join('')}</div>`, `${lo.length}`) : ''}` }); break; }
@@ -986,11 +1019,12 @@ document.addEventListener('click', (e) => {
     case 'chArch': ui.cha = !ui.cha; renderMessaggi(); topFor(); scrollTo({ top: 0 }); break;
     case 'chArchOne': { S.arch ||= []; const on = S.arch.includes(d.id); S.arch = on ? S.arch.filter((k) => k !== d.id) : [...S.arch, d.id]; saveS(); renderMessaggi(); topFor(); toast(on ? 'Chat riportata tra le altre' : 'Chat archiviata'); break; }
     case 'chRead': { const x = cl(d.id); x.unread = x.unread ? 0 : 1; saveS(); renderMessaggi(); syncDot(); break; }
-    case 'take': { const c = cl(d.id); if (!c) break; if (!roomFor()) break; c.st = 'attesa'; const v = { id: `v${Date.now()}`, d: dk(3), h: '10:00', cl: c.id, ty: 'Prima visita', wh: S.pro.dove[0] || 'Studio' }; S.visits.push(v);
-      say(c.id, `Ciao ${first(c)}, ti seguo volentieri! Ti ho fissato la prima visita: ${dRel(v.d)} alle ${ht(v.h)}. Se non ti va bene, la spostiamo.`); linkApp(c, true); saveS(); redrawAll(); toast(`${c.n}: richiesta accettata`); setTimeout(() => sheetQuest(c.id), 380); break; }
+    case 'take': { const c = cl(d.id); if (!c) break; if (!roomFor()) break; c.st = 'attesa';
+      say(c.id, `Ciao ${first(c)}, ti seguo volentieri! Ti scrivo a breve giorno e ora della prima visita.`); linkApp(c, true); saveS(); redrawAll(); toast(`${c.n}: richiesta accettata · ora fissa la prima visita`);
+      const f = firstFree(); later(() => { sheetVisit(c.id, f.d); ui.nv.h = f.h; drawVisit(); }); break; }
     case 'refuseAsk': { const c = cl(d.id); if (c) confirmSheet(`Rifiuti ${esc(first(c))}?`, 'Gli arriva un messaggio gentile: puoi suggerirgli un collega', 'Rifiuta la richiesta', 'refuse', c.id); break; }
     case 'refuse': { const c = cl(d.id); if (!c) break; linkApp(c, false); S.clients = S.clients.filter((y) => y !== c); S.visits = S.visits.filter((v) => v.cl !== c.id); delete S.msgs[c.id]; saveS(); closeSheet(); if (ui.page === 'cl') navBack(closePage); else redrawAll(); toast(`Richiesta di ${c.n} rifiutata`); break; }
-    case 'quest': { const c = cl(d.id); if (c?.tag === userTag() && qComplete()) { c.quest = { sent: calToday(), n: QPARTS.length }; saveS(); reCl(); toast(`${first(c)} l'ha già compilato: lo trovi nella sua scheda`); break; } sheetQuest(d.id); break; }
+    case 'quest': { const c = cl(d.id); if (c?.tag === userTag() && qComplete()) { c.quest = { sent: calToday(), parts: QPARTS.map((pp) => pp.id) }; saveS(); reCl(); toast(`${first(c)} l'ha già compilato: lo trovi nella sua scheda`); break; } sheetQuest(d.id); break; }
     case 'obiCl': later(() => sheetObiCl(d.id)); break;
     case 'obiK': { if (d.k !== ui.obk) { ui.obu = null; if ($('#oc-t')) $('#oc-t').value = ''; } sheetObiCl(d.id, d.k); break; }
     case 'obiU': ui.obu = d.u; sheetObiCl(d.id, ui.obk); if (!d.u) setTimeout(() => $('#oc-u')?.focus(), 80); break;
@@ -1003,8 +1037,10 @@ document.addEventListener('click', (e) => {
       c.obi = { k, target: t, start: k === 'costanza' || k === 'altro' ? 0 : (k === 'vita' ? c.cm?.vita : c.w.at(-1)) || t, d0: calToday(), by, nota: $('#oc-n').value.trim(), t: lab, ...(k === 'altro' ? { what, u } : {}) };
       say(c.id, `Ti ho impostato l'obiettivo: ${lab.toLowerCase()} entro il ${dMon(by)}.${c.obi.nota ? ` ${c.obi.nota}` : ''} Lo trovi in cima al tuo Percorso.`); obiToApp(c); saveS(); closeSheet(); reCl(); toast(`Obiettivo di ${first(c)} salvato`); break; }
     case 'obiClDel': { const c = cl(d.id); c.obi = null; obiToApp(c); saveS(); closeSheet(); reCl(); toast('Obiettivo tolto'); break; }
-    case 'qTg': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
-    case 'qSend': { const n = $$('#sheet .qlist .opt.on').length; if (!n) { toast('Scegli almeno una parte'); break; } x.quest = { sent: calToday(), n }; say(x.id, `Ti ho mandato il questionario (${n} parti): lo trovi nella tua app, compilalo prima della visita.`); saveS(); closeSheet(); redrawAll(); toast(`Questionario mandato a ${first(x)}`); break; }
+    case 'qTg': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); $('.check', el)?.classList.toggle('on', on); break; }
+    case 'qSend': { const parts = $$('#sheet .qlist [data-act="qTg"].on').map((b) => b.dataset.k); if (!parts.length) { toast('Scegli almeno una parte'); break; } const min = QPARTS.filter((pp) => parts.includes(pp.id)).reduce((n, pp) => n + pp.minutes, 0);
+      x.quest = { sent: calToday(), parts }; say(x.id, `Ti ho mandato il questionario (${plural(parts.length, 'parte', 'parti')}, circa ${min} minuti): lo trovi nella tua app, compilalo prima della visita.`); saveS(); closeSheet(); redrawAll(); toast(`Questionario mandato a ${first(x)}`); break; }
+    case 'questRem': { const qq = qOf(x); const left = qAsked(x).filter((pp) => !qq?.done?.[pp.id]); say(x.id, `Ti ricordo il questionario: mancano ${left.map((pp) => `«${pp.title}»`).join(', ')}. Ci metti pochi minuti e alla visita arriviamo preparati.`); saveS(); toast(`Promemoria mandato a ${first(x)}`); break; }
     case 'activate': { const c = cl(d.id); if (!roomFor()) break; c.st = 'seguito'; c.since = CAL_MESI[new Date().getMonth()]; c.adh = [100, 100, 100]; c.wk = [0, 3]; c.meals = [['colazione', DISHES.colazione[0], ''], ['pranzo', DISHES.pranzo[0], ''], ['cena', DISHES.cena[0], '']]; linkApp(c, true); saveS(); redrawAll(); toast(`Percorso di ${c.n} attivo`); break; }
     case 'archC': case 'archX': { const c = cl(d.id) || x; c.st = 'archiviato'; linkApp(c, false); saveS(); redrawAll(); toast(`${c.n}: archiviato`); break; }
     case 'riprX': if (!roomFor()) break; x.st = 'seguito'; linkApp(x, true); saveS(); redrawAll(); toast(`${x.n}: lo segui di nuovo`); break;
@@ -1043,7 +1079,7 @@ document.addEventListener('click', (e) => {
     case 'mealEdit': { const i = Number(d.i); const [s] = x.meals[i]; openSheet({ title: `Cambia ${SLOT[s][0].toLowerCase()}`, sub: `Per ${esc(first(x))}: lo vede subito nella sua dieta`, body: `<div class="opts">${DISHES[s].map((n) => `<button type="button" class="opt tap tap-soft ${x.meals[i][1] === n ? 'on' : ''}" data-r="20" data-act="mealPick" data-i="${i}" data-id="${x.id}" data-n="${esc(n)}"><span class="grow"><b>${esc(n)}</b></span><span class="radio"></span></button>`).join('')}</div>` }); break; }
     case 'mealPick': { const i = Number(d.i); x.meals[i][1] = d.n; say(x.id, `Ti ho cambiato ${SLOT[x.meals[i][0]][0].toLowerCase()}: ${d.n}.`); saveS(); closeSheet(); reCl(); toast('Piatto cambiato: gli è arrivato in chat'); break; }
     case 'schedaSend': openSheet({ title: 'Manda una scheda', sub: `A ${esc(x.n)}`, body: `<div class="opts">${SCHEDE.map((n) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="schedaPick" data-id="${x.id}" data-n="${esc(n)}"><span class="ico">${ic('dumbbell', 20)}</span><span class="grow"><b>${esc(n)}</b></span>${ic('send', 18, 2)}</button>`).join('')}</div>` }); break;
-    case 'schedaPick': say(x.id, `Ti ho mandato una scheda nuova: ${d.n}.`); saveS(); closeSheet(); toast(`${d.n}: mandata a ${first(x)}`); break;
+    case 'schedaPick': say(x.id, `Ti ho mandato una scheda nuova: ${d.n}.`); S.files ||= {}; (S.files[x.id] ||= []).unshift({ kind: 'scheda', n: d.n, d: calToday(), lib: true }); saveS(); closeSheet(); amRe(x); toast(`${d.n}: mandata a ${first(x)}`); break;
     case 'misura': openSheet({ title: 'Le misure di oggi', sub: `${esc(x.n)} · scrivi solo quelle che hai preso`,
       body: `${pbox('Peso', `<div class="fields one"><label class="fld" data-r="16"><span>Chili</span><input data-m="peso" inputmode="decimal" placeholder="${x.w.length ? fmt(x.w.at(-1)) : '–'}" autocomplete="off"></label></div>`)}
         ${pbox('Circonferenze', `<div class="fields">${MEAS.map(([k, l]) => `<label class="fld" data-r="16"><span>${l} (cm)</span><input data-m="${k}" inputmode="decimal" placeholder="${x.cm?.[k] != null ? fmt(x.cm[k]) : '–'}" autocomplete="off"></label>`).join('')}</div>`)}
@@ -1076,7 +1112,10 @@ document.addEventListener('click', (e) => {
     case 'stPhoto': { $('#st-file')?.remove(); document.body.insertAdjacentHTML('beforeend', '<input type="file" accept="image/*" id="st-file" hidden>'); $('#st-file').click(); break; }
     case 'ePro': later(sheetPro); break;
     case 'eProOk': { const n = $('#ep-n').value.trim(); const c = $('#ep-c').value.trim(); if (!n) { toast('Scrivi il tuo nome'); break; }
-      Object.assign(S.pro, { nome: n, cognome: c, tipo: $('#sheet [data-g="tipo"].on')?.dataset.v || S.pro.tipo, bio: $('#ep-b').value.trim(), spec: $$('#sheet [data-g="spec"].on').map((b) => b.dataset.v) }); saveS(); closeSheet(); redrawAll(); toast('Profilo salvato'); break; }
+      const al = $('#ep-al').value.trim(); const an = $('#ep-an').value.trim(); if (al && an.length < 3) { toast('Scrivi il numero di iscrizione: serve per verificarlo'); $('#ep-an').focus(); break; }
+      const nuovo = al !== (S.pro.albo || '') || an !== (S.pro.alboN || '');
+      Object.assign(S.pro, { nome: n, cognome: c, tipo: $('#sheet [data-g="tipo"].on')?.dataset.v || S.pro.tipo, bio: $('#ep-b').value.trim(), spec: $$('#sheet [data-g="spec"].on').map((b) => b.dataset.v), albo: al, alboN: an, ...(nuovo ? { alboOk: false } : {}) });
+      saveS(); closeSheet(); redrawAll(); toast(nuovo && al ? 'Salvato: il titolo lo verifichiamo entro 48 ore' : 'Profilo salvato'); break; }
     case 'gal': { const g = S.pro.gallery[Number(d.k)]; if (!g) break; openSheet({ title: 'La tua foto', body: `<div class="gal-big" style="background-image:url(${g.src})"></div><button type="button" class="btn danger block tap" data-r="20" data-act="galDel" data-k="${d.k}">Elimina la foto</button>` }); break; }
     case 'galDel': S.pro.gallery.splice(Number(d.k), 1); saveS(); closeSheet(); redrawAll(); toast('Foto eliminata'); break;
     case 'eDove': sheetDove(); break;

@@ -1419,7 +1419,12 @@ function renderCommunity() {
 
     ${q ? peopleResHTML(ui.q) : ''}
     ${ui.ccat === 'mine' && PLA.drafts?.length ? `<div class="dsec-h"><h2 class="title">Archiviati</h2><span class="n">${PLA.drafts.length}</span></div><div class="opts drafts">${PLA.drafts.map((x) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="draftOpen" data-id="${x.did}"><span class="ico" style="background:${scol(x.c || 4)};color:var(--ink)">${ic(TYPES[x.type][1], 18, 2)}</span><span class="grow"><b>${esc(x.title || 'Senza titolo')}</b><small>${TYPES[x.type][0]} · non pubblicato</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>` : ''}
-    <div class="tfeed">${list.map((p, k) => postCard(p, top ? k + 1 : 0)).join('') || `<p class="sub" style="margin:8px 4px">${q ? `Niente con «${esc(ui.q.trim())}».` : ui.ccat === 'fav' ? 'Tocca la stellina di uno spunto per ritrovarlo qui.' : 'Ancora niente qui.'}</p>`}</div>`;
+    <div class="tfeed">${list.map((p, k) => postCard(p, top ? k + 1 : 0)).join('') || emptyHTML(q ? { t: 'Nessuno spunto trovato', p: `Niente con «${esc(ui.q.trim())}». Prova con un'altra parola.` }
+      : ui.ccat === 'mine' ? { t: 'Non hai ancora condiviso niente', p: 'Allenamenti, esecuzioni e percorsi che pubblichi li ritrovi qui.', btn: `<button type="button" class="btn green tap" data-r="20" data-act="publish">${ic('plus', 18, 2.2)}Pubblica uno spunto</button>` }
+        : ui.ccat === 'fav' ? { t: 'Ancora nessun preferito', p: 'Tocca la stellina di uno spunto per ritrovarlo qui.' }
+          : top ? { t: 'La classifica è ancora vuota', p: 'Si riempie con gli spunti più apprezzati della settimana.' }
+            : ui.ccat ? { t: `Ancora nessun ${{ allenamento: 'allenamento', esecuzione: 'video di esecuzione', percorso: 'percorso' }[ui.ccat] || 'spunto'}`, p: 'Quando qualcuno ne condivide uno, lo trovi qui.' }
+              : { t: 'Qui è ancora tutto tranquillo', p: 'Quando la community condivide allenamenti e percorsi, li trovi qui. Intanto puoi pubblicare il primo tu.' })}</div>`;
   sqScan($('#v-community')); topBackSync();
 }
 // ---- la pagina di uno spunto ----------------------------------------------------------------

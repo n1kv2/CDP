@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" data-build="2612071251">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Quicksand:wght@400..700&family=Tenor+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css?v=2612051449">
+<link rel="stylesheet" href="ds.css?v=2612071251">
 <script>/* tema scelto, prima di disegnare: ?tema=chiaro|scuro, altrimenti quello salvato, altrimenti il sistema */
 (function () { var t = new URLSearchParams(location.search).get('tema'); try { t = t || localStorage.getItem('livness-tema'); } catch (e) {}
   if (t === 'chiaro') document.documentElement.dataset.theme = 'light'; else if (t === 'scuro') document.documentElement.dataset.theme = 'dark'; })();</script>
@@ -157,6 +157,11 @@ html, body { height: 100%; overflow: hidden; }
 /* SOLO NEL PROTOTIPO: «Entra subito» in alto a destra, per non rifare la registrazione ogni volta (nel progetto React va tolto) */
 .quick { margin-left: auto; height: 40px; padding: 0 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; background: var(--g-soft); color: var(--g); font-size: 13.5px; font-weight: 700; pointer-events: auto; }
 .acc-top .asteps { margin-right: 0; }
+.f .eye.on { color: var(--g); }
+.legal-l { margin-top: 2px; justify-content: flex-start; gap: 18px; }
+.lg-l { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.lg-l li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--tx2); }
+.lg-l li svg { flex: none; margin-top: 3px; color: var(--g); }
 </style>
 </head>
 <body>
@@ -173,6 +178,7 @@ html, body { height: 100%; overflow: hidden; }
       <label class="f" data-r="20"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@studio.it"></label>
       <label class="f" data-r="20"><span>Password</span><input name="pw" type="password" autocomplete="new-password" placeholder="Almeno 8 caratteri"><button type="button" class="eye tap" data-act="eye" aria-label="Mostra la password"></button></label>
       <button type="button" class="consent tap" data-act="consent" id="consent" aria-pressed="false"><span class="box" data-r="8"></span><span>Ho letto i Termini per i professionisti e l'Informativa privacy: i dati dei clienti li vedo solo se mi scelgono.</span></button>
+      <div class="twins legal-l"><button type="button" class="link tap" data-act="legal" data-v="termini">Leggi i Termini</button><button type="button" class="link tap" data-act="legal" data-v="privacy">Leggi l'Informativa</button></div>
       <p class="err" id="e-crea"></p>
       <button type="submit" class="btn green block tap" data-r="20">Continua</button>
     </form>
@@ -264,7 +270,7 @@ html, body { height: 100%; overflow: hidden; }
 <div class="sheet" data-r="32" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ds.js?v=2612051449"></script>
+<script src="ds.js?v=2612071251"></script>
 <script>
 'use strict';
 // =============================================================================
@@ -400,6 +406,13 @@ function makeStudio() {
   sqScan($('#pr-c'));
 }
 
+// ---- i Termini e l'Informativa (nel prototipo un riassunto: al lancio i testi veri, con l'avvocato) ----
+const lg = (t) => `<ul class="lg-l">${t.map((x) => `<li>${ic('check', 16, 2.4)}<span>${x}</span></li>`).join('')}</ul><button type="button" class="btn green block tap" data-r="20" data-act="close">Ho capito</button>`;
+const LEGAL = {
+  termini: { title: 'Termini per i professionisti', sub: 'In breve, prima del testo completo', body: lg(['Sei tu il responsabile dei consigli che dai ai tuoi clienti: LIVnESS ti dà gli strumenti.', 'Il titolo che scrivi deve essere vero: lo verifichiamo prima di mostrarti nella ricerca.', 'Base è gratis; Pro e Studio si pagano al mese o all\'anno e si disdicono quando vuoi.', 'Puoi chiudere lo studio quando vuoi: i dati dei clienti tornano solo a loro.']) },
+  privacy: { title: 'Informativa privacy', sub: 'Come trattiamo i dati, in breve', body: lg(['Vedi i dati di un cliente solo dopo che ti ha scelto, e solo finché ti segue.', 'Salute, peso e foto sono dati sensibili: non li usi fuori da LIVnESS e non li condividi.', 'Il cliente può smettere di condividerli in ogni momento, dalla sua app.', 'I tuoi dati (email, titolo, pagamenti) servono solo a far funzionare lo Studio.']) },
+};
+
 // ---- tocchi ----------------------------------------------------------------------------------------------------
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
@@ -408,7 +421,8 @@ document.addEventListener('click', (e) => {
     case 'quick': { const s0 = load(); if (s0?.acc) { s0.acc.out = false; localStorage.setItem(KEY, JSON.stringify(s0)); location.href = 'studio.html'; } else location.href = 'studio.html?demo'; break; }
     case 'next': if (!el.disabled) go(d.to); break;
     case 'login': location.href = 'accesso.html?passo=entra'; break;
-    case 'eye': { const i = el.parentElement.querySelector('input'); const on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.innerHTML = ic(on ? 'eye' : 'lock', 20, 2); el.setAttribute('aria-label', on ? 'Nascondi la password' : 'Mostra la password'); break; }
+    case 'eye': { const i = el.parentElement.querySelector('input'); const on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); el.setAttribute('aria-label', on ? 'Nascondi la password' : 'Mostra la password'); break; }
+    case 'legal': openSheet(LEGAL[d.v]); break;
     case 'consent': { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); break; }
     case 'resend': toast(`Codice rimandato a ${A.email}`); break;
     case 'ruolo': A.ruolo = d.v; drawRuolo(); break;
@@ -433,7 +447,7 @@ document.addEventListener('click', (e) => {
 // ---- avvio ---------------------------------------------------------------------------------------------------------
 $$('[data-i]').forEach((el) => { el.innerHTML = ic(el.dataset.i, 20, 2); });
 $('#b-back').innerHTML = ic('back', 22, 2);
-$$('.eye').forEach((b) => { b.innerHTML = ic('lock', 20, 2); });
+$$('.eye').forEach((b) => { b.innerHTML = ic('eye', 20, 1.9); });
 $('#consent .box').innerHTML = ic('check', 14, 3);
 sqScan();
 document.fonts?.ready.then(() => sqScan());

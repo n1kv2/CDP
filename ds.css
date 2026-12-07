@@ -9,6 +9,7 @@
    Angoli: arrotondamento continuo (corner smoothing 100%) sugli elementi con data-r.
    ============================================================================= */
 :root {
+  --build: 2612071251; /* la versione della pubblicazione (vedi BUILD in ds.js) */
   color-scheme: dark;
 
   /* superfici */
@@ -215,9 +216,6 @@ html.reel-on:not(.p2-near) .reel .p2 { opacity: 0; pointer-events: none; }
 @keyframes bob { 0%, 55%, 100% { transform: none; } 25% { transform: translateY(6px); } }
 html.on-p2 .to-p2 { opacity: 0; }
 .p2 { min-height: 100svh; padding: calc(env(safe-area-inset-top) + 14px + 50px + 22px) 0 calc(130px + env(safe-area-inset-bottom)); }
-.p2-h { padding: 0 4px 6px; }
-.p2-h .display { font-size: 34px; margin: 0; }
-.p2-h .sub { margin-top: 6px; }
 /* dove sei: il puntino acceso è lungo */
 .pager { position: fixed; z-index: 19; right: 4px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
 .pager button { position: relative; width: 5px; height: 5px; border-radius: 3px; background: var(--tx3); transition: height .55s var(--spring), background .3s; }
@@ -306,8 +304,6 @@ a.btn { text-decoration: none; }
 .btn.tonal { background: var(--g-soft); color: var(--g); }
 /* «Elimina», «Togli…»: grande come gli altri tasti, cambia solo il colore */
 .btn.danger { background: var(--red-soft); color: var(--red); }
-/* neutro (es. «Esci»): né verde né rosso */
-.btn.neutral { background: var(--s2); color: var(--tx); }
 .ib.on-c { width: 56px; height: 56px; background: rgba(18, 19, 15, .1); color: var(--ink); }
 .ib.on-c input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
@@ -544,7 +540,6 @@ a.btn { text-decoration: none; }
 /* i piatti di «Cambia piatto»: col colore del pasto (tenue), così si staccano dal riquadro bianco o scuro */
 .alt { background: color-mix(in srgb, var(--mc) 26%, var(--s1)); --sq-stroke: color-mix(in srgb, var(--mc) 45%, transparent); --sq-sw: 1px; }
 .alt img { box-shadow: 0 4px 12px rgba(0, 0, 0, .12); }
-.to-next { margin: 6px auto 0; }
 /* il piatto che vola dalla lista al reel (e ritorno) */
 .fly { position: fixed; z-index: 60; border-radius: 50%; pointer-events: none; }
 
@@ -607,11 +602,6 @@ a.btn { text-decoration: none; }
 .block.miss .sec-ic .in { background: var(--red-soft); }
 .block.miss .sec-ic .ring-p { stroke: var(--red); }
 .s-empty { font-size: 14px; color: var(--tx2); margin: 2px 6px 6px; }
-.s-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-/* «Manca?» accanto agli ingredienti */
-.miss-b { flex: none; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13px; font-weight: 600; background: var(--s3); color: var(--tx2); transition: background .3s, color .3s; }
-.miss-b.on { background: var(--red-soft); color: var(--red); }
-.sub-i .miss-b { margin-top: -3px; }
 /* campi in fila nei fogli */
 .f-lab { font-size: 14px; font-weight: 600; color: var(--tx2); margin: 10px 2px 2px; }
 .f-lab small { font-weight: 400; color: var(--tx3); }
@@ -744,7 +734,6 @@ textarea.input { height: auto; padding: 14px 16px; resize: none; line-height: 1.
 .ingt.on .ingt-t b { color: var(--tx3); }
 .ingt-t .input { height: 38px; padding: 0 10px; font-size: 15px; background: var(--s3); }
 .ingt-t .input.q { width: 120px; height: 34px; font-size: 13px; }
-.miss-b { display: inline-flex; align-items: center; gap: 4px; }
 /* la ricetta: due schede (ingredienti, preparazione); i passi numerati, uno per riquadro */
 .recipe .seg-w { margin-bottom: 12px; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -775,14 +764,10 @@ textarea.input { height: auto; padding: 14px 16px; resize: none; line-height: 1.
 .mc-open { position: absolute; z-index: 3; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .35); color: #fff; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 
 .mth-v { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
-.m-hint { flex: 1; align-self: center; font-size: 14px; font-weight: 500; opacity: .7; }
 .ib.on-c.on { background: var(--btn-ink, var(--ink)); color: var(--btn-ink-tx, var(--mc)); }
 .mr-card.has-media .ib.on-c.on { background: #fff; color: var(--ink); }
 /* in modifica: le foto e i video del piatto, con aggiungi, cambia, elimina */
 
-.m-acts { display: flex; gap: 8px; margin-top: 12px; }
-.m-acts .btn { flex: 1; height: 46px; font-size: 15px; position: relative; }
-.m-acts .btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 /* foto e video: la griglia (tocca = copertina, x = elimina, + = aggiungi) */
 .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mtile { position: relative; aspect-ratio: 1; background: var(--s2); overflow: hidden; }
@@ -1033,7 +1018,7 @@ html.nb-go[data-nb-from="home"] .nb-t[data-tab="home"], html.nb-go[data-nb-from=
 @keyframes nb-off { 0%, 8% { color: var(--g-ink); } 40%, 100% { color: var(--tx2); } }
 @media (prefers-reduced-motion: reduce) { html.nb-go .nb-pill, .nb-pill.go, html.nb-go .nb-t { animation: none; } }
 /* sparisce (scende) durante l'allenamento in corso, in chat e nel vettore a schermo intero */
-html.live-on .nb, html.chat-on .nb, html.sv-on .nb { transform: translate(-50%, 160%); }
+html.live-on .nb, html.chat-on .nb, html.sv-on .nb { transform: translate(-50%, calc(100% + 100px + env(safe-area-inset-bottom))); }
 html.live-on .nb { transition: transform .5s var(--ease-out); }
 /* durante un allenamento l'icona «Allenamento» batte */
 .nb-t.live svg path { stroke-dasharray: 26 8; animation: beat 1.4s linear infinite; }
@@ -1152,14 +1137,7 @@ html.sheet-on, html.sheet-on body { overflow: hidden; }
 .allena { padding: calc(env(safe-area-inset-top) + 14px) var(--gut) calc(130px + env(safe-area-inset-bottom)); }
 .apart[hidden] { display: none; }
 
-/* l'allenamento in corso, se l'hai ridotto: una riga verde che riporta dentro */
-.a-live { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 12px 12px 12px 16px; background: var(--g-soft); color: var(--tx); text-align: left; }
-.a-live .dotlive { width: 10px; height: 10px; border-radius: 50%; background: var(--g); flex: none; animation: livebeat 1.6s var(--ease-io) infinite; }
 @keyframes livebeat { 50% { transform: scale(.6); opacity: .5; } }
-.a-live .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.a-live b { font-size: 15px; font-weight: 600; }
-.a-live small { font-size: 13px; color: var(--tx2); font-variant-numeric: tabular-nums; }
-.a-live .go { height: 40px; padding: 0 16px; border-radius: 20px; display: grid; place-items: center; background: var(--g); color: var(--g-ink); font-size: 14px; font-weight: 600; }
 
 /* il prossimo allenamento, dal calendario: una riga sola sotto il selettore */
 .nx { --sc: var(--sc-1); display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 12px 12px 14px; background: var(--s1); }
@@ -1721,9 +1699,6 @@ button.tc-author { cursor: pointer; }
 /* Profilo: i widget uno sotto l'altro, le foto pubbliche, la chat */
 .wbox { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .wbox > .mr-sec { margin: 0; }
-.w-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-.w-head .title { margin: 0; }
-.w-head .ib { width: 36px; height: 36px; background: var(--s2); color: var(--tx2); }
 .lvl.in { margin: 4px 0 16px; padding: 0; background: none; }
 .pgrid.g3 .pph.sq { aspect-ratio: 1; }
 
@@ -1760,7 +1735,6 @@ html.chat-on .bar-pos { z-index: 37; }
 .cv-in .ib { width: 46px; height: 46px; border-radius: 50%; background: var(--g); color: var(--g-ink); clip-path: none !important; }
 /* Home, seconda pagina: il logo in cima e una frase sola; i widget (anche la Community) */
 .p2 { padding-top: calc(env(safe-area-inset-top) + 14px); }
-.p2-say { margin: 18px 4px 4px; font: 400 30px/1.12 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.015em; }
 #hw.wbox { gap: 0; margin-top: 0; }
 #hw > .block { margin-top: var(--gap); }
 .hc { display: flex; flex-direction: column; gap: 10px; }
@@ -2200,8 +2174,6 @@ html:has(#pp.on) .bar-pos .back { visibility: hidden; }
 .rules .rl-p b { color: var(--tx); font-weight: 600; }
 .rl-lv { margin-top: 8px; }
 
-/* il tasto grigio sul fondo della pagina (non dentro un riquadro): un tono più chiaro, sennò sparisce */
-.mr > .btn.neutral { background: var(--s1); }
 /* nelle pagine a colonna (.mr) lo spazio tra due riquadri è sempre il gap (--gap, 16px): nessun riquadro
    (sezione chiudibile, hero, tasto) aggiunge un margine suo */
 .mr > .block, .mr > .pts-hero, .mr > .btn, .mr > .mr-sec { margin-top: 0; }
@@ -2671,11 +2643,11 @@ body[data-tab="home"] .page > .top .brand { visibility: hidden; }
    Restano a pillola solo i selettori «cambia» (.seg: Giorni/Mese, Dieta/Allenamento…) e gli interruttori.
    ===================================================================================== */
 :root { --rad-m: 13px; --rad-s: 8px; }
-.chip, .btn.sm, .link, .btn.ghost.edit-w, .crave-chips button, .stile .s-as, .a-live .go, .mc-add, .lv-pill { border-radius: var(--rad-m); }
+.chip, .btn.sm, .link, .btn.ghost.edit-w, .crave-chips button, .stile .s-as, .mc-add, .lv-pill { border-radius: var(--rad-m); }
 .chip, .btn.sm, .link, .btn.ghost.edit-w { height: 40px; }
 .chips.sm .chip { height: 34px; border-radius: 11px; }
 .btn.sm[data-r].btn.sm, .btn.ghost.edit-w[data-r].btn.ghost { --r: 13; }
-.chip-time, .pt, .tag, .miss-b, .mt-badge, .pcard4 .pc-like, .like-tag, .sk .tag-n, .tc-info .rank, .pcard4 .pc-rank, .mdelta, .tc-info .fol, .cv-day span, .tr-badge, .dtile .dt-chg, .tagc, .pubc-im i, .fp-map-n, .prc-t i, .fc-th i, .ow-sum-r span, .top-b { border-radius: var(--rad-s); }
+.chip-time, .pt, .tag, .mt-badge, .pcard4 .pc-like, .like-tag, .sk .tag-n, .tc-info .rank, .pcard4 .pc-rank, .mdelta, .tc-info .fol, .cv-day span, .tr-badge, .dtile .dt-chg, .tagc, .pubc-im i, .fp-map-n, .prc-t i, .fc-th i, .ow-sum-r span, .top-b { border-radius: var(--rad-s); }
 
 /* ---- I PUBBLICATI: gli ultimi tre in fila, poi «Vedi tutti» ------------------------------------- */
 .pubr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -2760,7 +2732,7 @@ span.pq-s { background: var(--s2); color: var(--tx); }
 .btn { border-radius: 20px; }
 .mc-add2 { border-radius: 20px; }
 .cal-2 .btn { border-radius: 20px; }
-.chip, .chips.sm .chip, .btn.sm, .link, .btn.ghost.edit-w, .crave-chips button, .stile .s-as, .a-live .go, .mc-add, .lv-pill, .miss-b, .chip-time, .pt, .tag, .mt-badge, .pcard4 .pc-like, .like-tag, .sk .tag-n, .tc-info .rank, .pcard4 .pc-rank, .mdelta, .tc-info .fol, .cv-day span, .tr-badge, .dtile .dt-chg, .tagc, .pubc-im i, .pubc-fav, .fp-map-n, .prc-t i, .fc-th i, .ow-sum-r span, .top-b, .pq-d b i { border-radius: 999px; }
+.chip, .chips.sm .chip, .btn.sm, .link, .btn.ghost.edit-w, .crave-chips button, .stile .s-as, .mc-add, .lv-pill, .chip-time, .pt, .tag, .mt-badge, .pcard4 .pc-like, .like-tag, .sk .tag-n, .tc-info .rank, .pcard4 .pc-rank, .mdelta, .tc-info .fol, .cv-day span, .tr-badge, .dtile .dt-chg, .tagc, .pubc-im i, .pubc-fav, .fp-map-n, .prc-t i, .fc-th i, .ow-sum-r span, .top-b, .pq-d b i { border-radius: 999px; }
 .btn.sm[data-r].btn.sm, .btn.ghost.edit-w[data-r].btn.ghost { --r: 20; }
 
 /* ---- LA MAPPA DEI PROFESSIONISTI: segnaposti a pillola con l'iniziale e il voto ------------------- */
@@ -2828,3 +2800,118 @@ span.pq-s { background: var(--s2); color: var(--tx); }
 #pa-b { display: flex; flex-direction: column; gap: var(--gap); }
 #pa .pub-ch { margin: 0 !important; }
 #pa .pa-g { margin: 0; }
+
+/* ---- questionario: titoli a capo, «Altro» multiplo, cursore dell'ora, riempimento sotto le tendine ---- */
+.qq .title, .mr-sec .title { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+.q-add { display: flex; gap: 8px; align-items: center; }
+.q-add .input { flex: 1; min-width: 0; }
+.q-add .ib { width: 46px; height: 46px; border-radius: 14px; background: var(--g); color: var(--g-ink); }
+.chip.q-mine { display: inline-flex; align-items: center; gap: 6px; }
+.chip.q-mine svg { opacity: .7; }
+#sheet-fill { position: fixed; z-index: 41; height: 100vh; background: var(--s1); opacity: 0; pointer-events: none; }
+#sheet-fill.on { opacity: 1; }
+/* il cursore dell'ora: un cielo che cambia, colline a più strati, vetro e luce */
+.sky { display: flex; flex-direction: column; gap: 10px; align-self: stretch; width: 100%; min-width: 0; }
+.sky-sc { position: relative; width: 100%; height: 212px; border-radius: 26px; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, var(--c1), var(--c2) 85%); }
+.sky-sc::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 -50px 70px -30px rgba(0, 0, 0, .35); }
+.sky-st { position: absolute; inset: 0; opacity: var(--st, 0); transition: opacity .3s; background:
+  radial-gradient(1.6px 1.6px at 10% 20%, #fff, transparent), radial-gradient(1.1px 1.1px at 24% 48%, #fff, transparent), radial-gradient(1.8px 1.8px at 38% 14%, #fff, transparent),
+  radial-gradient(1.1px 1.1px at 52% 38%, #fff, transparent), radial-gradient(1.6px 1.6px at 66% 18%, #fff, transparent), radial-gradient(1.1px 1.1px at 78% 44%, #fff, transparent),
+  radial-gradient(1.8px 1.8px at 90% 22%, #fff, transparent), radial-gradient(1.1px 1.1px at 6% 56%, #fff, transparent), radial-gradient(1.4px 1.4px at 46% 10%, #fff, transparent), radial-gradient(1.1px 1.1px at 84% 12%, #fff, transparent);
+  animation: sky-tw 4s ease-in-out infinite alternate; }
+@keyframes sky-tw { from { filter: brightness(.7); } to { filter: brightness(1.25); } }
+.sky-glow { position: absolute; width: 280px; height: 280px; left: calc(var(--ox, 50) * 1% - 140px); top: calc(var(--oy, 50) * 1% - 140px); background: radial-gradient(closest-side, color-mix(in srgb, var(--oc, #ffd54a) 50%, transparent), transparent); }
+.sky-cl { position: absolute; height: 14px; border-radius: 10px; background: linear-gradient(#fff, rgba(255, 255, 255, .72)); filter: blur(.6px); opacity: calc(.8 - var(--st, 0) * .75); }
+.sky-cl::before { content: ""; position: absolute; left: 20%; bottom: 5px; width: 42%; height: 14px; border-radius: 50%; background: inherit; }
+.sky-cl.a { width: 64px; top: 22%; left: calc(80% - var(--ox, 50) * .5%); }
+.sky-cl.b { width: 46px; top: 44%; left: calc(24% - var(--ox, 50) * .25%); opacity: calc(.55 - var(--st, 0) * .5); }
+.sky-orb { position: absolute; width: 44px; height: 44px; border-radius: 50%; left: calc(var(--ox, 50) * 1% - 22px); top: calc(var(--oy, 50) * 1% - 22px); background: radial-gradient(circle at 34% 30%, #fffbe6, var(--oc, #ffd54a) 62%); box-shadow: 0 0 36px 12px color-mix(in srgb, var(--oc, #ffd54a) 55%, transparent); }
+.sky.moon .sky-orb { background: radial-gradient(circle at 34% 30%, #fff, #e4e1d2 70%); box-shadow: inset -10px -4px 0 0 rgba(20, 24, 60, .2), 0 0 28px 6px rgba(255, 255, 255, .25); }
+.sky-hl { position: absolute; left: -5%; bottom: -1px; width: 110%; height: 52%; transform: translateX(calc((var(--ox, 50) - 50) * -.12%)); }
+.sky-hl.h-back { fill: color-mix(in srgb, var(--c1) 55%, #0b1020); opacity: .6; }
+.sky-hl.h-front { fill: color-mix(in srgb, var(--c1) 22%, #05070a); transform: translateX(calc((var(--ox, 50) - 50) * .08%)); }
+.sky-t { position: absolute; z-index: 6; left: 18px; right: 16px; top: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, .28); }
+.sky-t b { font: 300 44px/1 var(--f-title); font-variation-settings: var(--f-title-var); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sky-t span { margin-top: 4px; padding: 6px 12px; border-radius: 14px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-shadow: none; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+.sky-dec { position: absolute; inset: 0; }
+.sky-hl { height: 62%; }
+.sky-hl.h-back { height: 74%; }
+.sky-sc[data-skyin] { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; outline: none; -webkit-tap-highlight-color: transparent; }
+.sky.drag .sky-sc { cursor: grabbing; }
+.sky-rl { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: 64px; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); }
+.sky-tk { display: flex; width: max-content; height: 100%; will-change: transform; }
+.sky-tk i { position: relative; flex: none; width: 14px; height: 100%; }
+.sky-tk i::before { content: ""; position: absolute; left: 6px; top: 17px; width: 2px; height: 7px; border-radius: 1px; background: rgba(255, 255, 255, .3); }
+.sky-tk i.h::before { top: 13px; height: 15px; background: rgba(255, 255, 255, .68); }
+.sky-tk i[data-l]::after { content: attr(data-l); position: absolute; left: 50%; top: 36px; transform: translateX(-50%); font: 600 11px/1 var(--f-body); letter-spacing: .04em; color: rgba(255, 255, 255, .62); font-variant-numeric: tabular-nums; }
+.sky-ind { position: absolute; z-index: 7; left: 50%; bottom: 34px; height: 26px; width: calc(5px + var(--v, 0) * 16px); transform: translateX(-50%); border-radius: 5px; background: var(--g);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 22%, transparent), 0 0 18px color-mix(in srgb, var(--g) 70%, transparent); transition: width .6s var(--spring), height .6s var(--spring), bottom .6s var(--spring); pointer-events: none; }
+.sky.drag .sky-ind { height: 34px; bottom: 30px; }
+.sky-sc[data-skyin]:focus-visible { box-shadow: 0 0 0 3px var(--g); }
+.sky:not(.set) .sky-ind { animation: sky-hint 2.4s var(--ease-out) infinite; }
+@keyframes sky-hint { 0%, 100% { transform: translateX(-50%); } 30% { transform: translateX(calc(-50% - 7px)); } 60% { transform: translateX(calc(-50% + 7px)); } }
+@media (prefers-reduced-motion: reduce) { .sky:not(.set) .sky-ind { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sky-st { animation: none; } }
+
+.chip.q-plus { width: 44px; padding: 0; display: inline-grid; place-items: center; }
+
+/* obiettivi in ordine: il numero della priorità al posto del pallino */
+.q-rank { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--tx3); font: 700 14px/1 var(--f-body); color: var(--g-ink); transition: background .3s, box-shadow .3s, transform .5s var(--spring); }
+.q-rank.on { background: var(--g); box-shadow: none; transform: scale(1.06); }
+
+/* la mascotte delle pagine vuote */
+.mempty { background: var(--s1); padding: 26px 22px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.mempty b { font: 400 21px/1.2 var(--f-title); font-variation-settings: var(--f-title-var); margin-top: 2px; }
+.mempty p { margin: 0 0 6px; max-width: 280px; font-size: 14px; line-height: 1.45; color: var(--tx2); }
+.mascot { width: 128px; height: auto; overflow: visible; margin-bottom: 4px; }
+.m-sh { fill: var(--s3); animation: m-sh 3.2s var(--ease-io, ease-in-out) infinite; transform-origin: 68px 110px; }
+.m-b { animation: m-float 3.2s ease-in-out infinite; }
+.mascot { --sage: color-mix(in srgb, var(--g) 52%, #93a58d); --sage-d: color-mix(in srgb, var(--sage) 62%, #1d2a1c); }
+.m-body { fill: var(--sage); }
+.m-shine { fill: rgba(255, 255, 255, .13); }
+.m-stem { fill: none; stroke: var(--sage-d); stroke-width: 3.2; stroke-linecap: round; }
+.m-leaf { fill: color-mix(in srgb, var(--sage) 78%, #2f4a2c); transform-origin: 73px 16px; animation: m-leaf 3.2s ease-in-out infinite; }
+.m-eyes { fill: var(--g-ink); animation: m-look 5.5s ease-in-out infinite; }
+.m-eyes ellipse { transform-box: fill-box; transform-origin: center; animation: m-blink 5.5s infinite; }
+.m-ck { fill: rgba(232, 128, 112, .3); }
+.m-rib { fill: none; stroke: var(--sage-d); stroke-width: 1.4; stroke-linecap: round; opacity: .55; }
+.m-mouth { fill: none; stroke: var(--g-ink); stroke-width: 2.6; stroke-linecap: round; }
+.m-lens { transform-origin: 100px 80px; animation: m-lens 5.5s ease-in-out infinite; }
+.m-arm, .m-handle { fill: none; stroke: var(--sage-d); stroke-width: 4; stroke-linecap: round; }
+.m-glass { fill: rgba(255, 255, 255, .14); stroke: var(--tx2); stroke-width: 3.2; }
+@keyframes m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes m-sh { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.82); opacity: .7; } }
+@keyframes m-leaf { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+@keyframes m-look { 0%, 18% { transform: translateX(0); } 28%, 48% { transform: translateX(4px); } 58%, 78% { transform: translateX(-4px); } 88%, 100% { transform: translateX(0); } }
+@keyframes m-blink { 0%, 40%, 44%, 100% { transform: scaleY(1); } 42% { transform: scaleY(.1); } }
+@keyframes m-lens { 0%, 18% { transform: rotate(0); } 28%, 48% { transform: rotate(-8deg); } 58%, 78% { transform: rotate(6deg); } 88%, 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .m-b, .m-sh, .m-leaf, .m-eyes, .m-eyes ellipse, .m-lens { animation: none; } }
+/* le parti bloccate del questionario */
+.qp-row.lock { opacity: .5; }
+.qp-row.lock .qp-n { background: transparent; box-shadow: inset 0 0 0 2px var(--s3); color: var(--tx3); }
+/* TORNA SU: il tasto di vetro a lato, sopra la barra; entra con la molla quando sei sceso molto */
+.totop { position: fixed; z-index: 46; right: max(var(--gut), calc(50% - 220px + var(--gut))); bottom: calc(98px + env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--tx); box-shadow: 0 8px 24px rgba(0, 0, 0, .28), inset 0 0 0 1px var(--hair); opacity: 0; transform: translateY(14px) scale(.6); pointer-events: none; transition: opacity .3s var(--ease-out), transform .6s var(--spring); }
+.totop.on { opacity: 1; transform: none; pointer-events: auto; }
+.totop:active { transform: scale(.92); }
+.totop.glassbox { border-radius: 50%; }
+
+/* AVVISI — come il centro notifiche: il selettore Nuove/Viste e una pila per categoria */
+#sheet .seg-w.full:has([data-act="ntfTab"]) { margin-bottom: 14px; }
+.ntf-l { display: flex; flex-direction: column; gap: 18px; }
+.ntf-g { display: flex; flex-direction: column; gap: 8px; }
+.ntf-gh { display: flex; align-items: center; gap: 8px; padding: 0 4px; min-height: 30px; }
+.ntf-gh b { flex: 1; font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--tx2); }
+.ntf-gi { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; background: var(--s2); color: var(--g); }
+.ntf-tg { font-size: 13px; font-weight: 600; color: var(--g); padding: 6px 10px; margin-right: -6px; border-radius: 999px; background: var(--s2); }
+.ntf-st { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.ntf-st .ntf-row { position: relative; z-index: 2; }
+.ntf-g:not(.open) .ntf-st .ntf-row ~ .ntf-row { display: none; }
+.ntf-row .grow small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ntf-t { flex: none; align-self: flex-start; margin-top: 2px; font-size: 12px; color: var(--tx3); font-variant-numeric: tabular-nums; }
+/* gli strati dietro il primo avviso: si vede che ce ne sono altri (toccandoli si apre la pila) */
+.ntf-g:not(.open) .ntf-st { padding-bottom: 16px; }
+.ntf-lay { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; background: none; }
+.ntf-lay i { display: block; height: 8px; margin: 0 10px; border-radius: 0 0 14px 14px; background: var(--s2); filter: brightness(.82); }
+.ntf-lay i + i { margin: 0 22px; filter: brightness(.66); }
+.ntf-clr { margin-top: 4px; align-self: center; }

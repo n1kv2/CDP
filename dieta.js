@@ -482,6 +482,7 @@ const SP = load('livness-spesa', null) || {
 };
 const saveSP = () => save('livness-spesa', SP);
 SP.low ||= [];
+if (NUOVO) SP.items = SP.items.filter((i) => !i.plan); // gli alimenti d'esempio non restano in un account nuovo
 // «Aggiunti»: la categoria (in cima) di quello che arriva dai piatti senza essere nella lista
 function ensureAggiunti() { if (!SP.areas.some((a) => a.k === 'aggiunti')) SP.areas.unshift({ k: 'aggiunti', l: 'Aggiunti', i: 'plus' }); }
 if (SP.items.some((i) => i.area === 'aggiunti')) ensureAggiunti();
@@ -504,7 +505,7 @@ function groupHTML(g) {
   const name = ed && g.manage ? `<button type="button" class="grow sg-name" ${g.manage}><h2 class="title">${esc(g.label)} ${ic('pencil', 14, 2)}</h2><p class="sub">Tocca per rinominare o eliminare</p></button>`
     : `<span class="grow"><h2 class="title">${esc(g.label)}</h2><p class="sub">${g.sub || (g.rows.length ? (left ? `${left} da prendere` : 'Tutto preso') : '')}</p></span>`;
   const btns = ui.sedit === g.key ? `<button type="button" data-r="20" class="btn green sm tap" data-act="sEdit" data-g="${g.key}">Fine</button>`
-    : ed || g.noBtns ? '' : `<button type="button" class="ib tap" data-r="14" data-act="sEdit" data-g="${g.key}" aria-label="Modifica ${esc(g.label)}">${ic('pencil', 17, 2)}</button>${g.add ? `<button type="button" class="ib add tap" data-r="14" ${g.add} aria-label="Aggiungi in ${esc(g.label)}">${ic('plus', 19, 2.4)}</button>` : ''}`;
+    : ed || g.noBtns ? '' : `${g.noEdit ? '' : `<button type="button" class="ib tap" data-r="14" data-act="sEdit" data-g="${g.key}" aria-label="Modifica ${esc(g.label)}">${ic('pencil', 17, 2)}</button>`}${g.add ? `<button type="button" class="ib add tap" data-r="14" ${g.add} aria-label="Aggiungi in ${esc(g.label)}">${ic('plus', 19, 2.4)}</button>` : ''}`;
   return `<section class="sgroup" data-r="30"><div class="sgroup-h">${kdot(g.k)}${name}${btns}</div>
     <div class="sgroup-b">${g.rows.length ? sortRows(g.rows).map((it) => (g.row ? g.row(it) : stileHTML(it, g.key, { assign: g.assign }))).join('') : `<p class="s-empty">${g.empty}</p>`}</div></section>`;
 }
@@ -513,6 +514,7 @@ function renderSpesa() {
   let groups = [];
   if (ui.sview === 'areas') groups = SP.areas.map((a) => ({ key: `a-${a.k}`, k: KCAT[a.k] ? a.k : 'altro', label: a.l, sub: a.k === 'aggiunti' ? 'Dai piatti · tieni premuto per spostarli' : '', rows: all.filter((i) => (i.area || 'altro') === a.k), add: `data-act="sAddIn" data-area="${a.k}"`, manage: `data-act="sName" data-kind="area" data-k="${a.k}"`, empty: 'Ancora niente qui.' }))
     .filter((g) => g.rows.length || g.key.startsWith('a-mio') || ui.sedit === '*');
+  if (ui.sview === 'areas' && !groups.length) groups = [{ key: 'vuoto', k: 'altro', label: 'Aggiungi alimenti', rows: [], add: 'data-act="sAddIn" data-area="altro"', noEdit: true, empty: 'La lista è vuota: tocca + per aggiungere il primo alimento. Poi li ritrovi qui, divisi per reparto.' }];
   else if (ui.sview === 'all') groups = [{ key: 'tutto', k: 'altro', label: 'Tutto insieme', rows: all.slice().sort((a, b) => a.name.localeCompare(b.name)), add: 'data-act="sAddIn" data-area="altro"', empty: 'La lista è vuota.' }];
   else groups = [...SP.shops.map((s2) => ({ key: `s-${s2.k}`, k: 'negozio', label: s2.l, rows: all.filter((i) => i.shop === s2.k), add: `data-act="sAddIn" data-shop="${s2.k}"`, manage: `data-act="sName" data-kind="shop" data-k="${s2.k}"`, empty: 'Ancora niente qui: dagli altri, tocca il carrello accanto a un alimento.' })),
     { key: 's-altri', k: 'altro', label: SP.shops.length ? 'Tutti gli altri' : 'Senza supermercato', rows: all.filter((i) => !i.shop), add: 'data-act="sAddIn" data-area="altro"', empty: 'Ogni cosa ha il suo supermercato.', assign: true }];
@@ -772,8 +774,8 @@ function renderPiatti() {
   const list = all.filter((r) => cat[3](r) && (!q || `${r.name} ${(r.ing || []).join(' ')}`.toLowerCase().includes(q)));
   const empty = ui.pcat === 'creati' && !q
     ? `<div class="pempty" data-r="26"><b>Ancora nessun piatto tuo</b><p>Lo componi dai gruppi del pasto, con le grammature giuste per te.</p><button type="button" class="btn green tap" data-r="20" data-act="create">${ic('plus', 18, 2.2)}Crea un piatto</button></div>`
-    : ui.pcat === 'preferiti' && !q ? '<div class="pempty" data-r="26"><b>Ancora nessun preferito</b><p>Apri un piatto e tocca la stellina in alto.</p></div>'
-      : `<div class="pempty" data-r="26"><p>Nessun piatto${q ? ` con «${esc(ui.q.piatti.trim())}»` : ''}.</p></div>`;
+    : ui.pcat === 'preferiti' && !q ? emptyHTML({ t: 'Ancora nessun preferito', p: 'Apri un piatto e tocca la stellina in alto: lo ritrovi qui.' })
+      : emptyHTML(q ? { t: 'Nessun piatto trovato', p: `Niente con «${esc(ui.q.piatti.trim())}». Prova con un'altra parola.` } : { t: 'Qui non c\'è ancora niente', p: 'I piatti di questa categoria compariranno qui.' });
   const slot = baseSlot(ui.crave || nextMeal()?.slot || slotNow());
   $('#v-piatti').innerHTML = `${catCards(PCATS2, all, ui.pcat, 'pCat')}
     ${q ? '' : `<article class="meal crave ${ui.craveOpen ? 'open' : ''}" data-r="32" id="crave" style="--mc:var(--m-${slot})">${ui.craveOpen ? craveHTML() : craveClosed()}</article>`}
@@ -850,8 +852,13 @@ function renderCommunity() {
     ${q ? peopleResHTML(ui.q.community) : ''}
     ${ui.ccat === 'pubblicati' && !q ? (() => { const free = PL.mine.filter((r) => !PL.posts.some((p) => p.from === r.id)); return free.length ? `<div class="dsec-h"><h2 class="title">Archiviati</h2><span class="n">${free.length}</span></div><div class="opts drafts">${free.map((r) => `<button type="button" class="opt tap tap-soft" data-r="20" data-act="pubPickOpen" data-id="${r.id}"><span class="ico" style="background:var(--m-${baseSlot(r.slot)});color:var(--ink)">${ic('leaf', 18, 2)}</span><span class="grow"><b>${esc(r.name)}</b><small>${SLOT_L[r.slot]} · non pubblicato</small></span>${ic('chevR', 16, 2.2)}</button>`).join('')}</div>` : ''; })() : ''}
     ${top ? '<div class="top-h"><h2 class="title">Le migliori della settimana</h2></div>' : ''}
-    <div class="dsec-h" ${top ? 'style="display:none"' : ''}><h2 class="title">${top ? 'Le migliori della settimana' : ui.ccat === 'pubblicati' ? 'Pubblicati' : ui.ccat ? cat[1] : q ? 'Risultati' : 'Consigliati per te'}</h2><span class="n">${others.length}</span></div>
-    <div class="feed">${others.map((p, i) => postCard(p, i, top ? i + 1 : 0)).join('') || `<div class="pempty" data-r="26"><p>${ui.ccat === 'salvati' && !q ? 'Ancora nessun preferito: tocca la stellina sui piatti che ti piacciono.' : 'Niente trovato.'}</p></div>`}</div>`;
+    <div class="dsec-h" ${top ? 'style="display:none"' : ''}><h2 class="title">${top ? 'Le migliori della settimana' : ui.ccat === 'pubblicati' ? 'Pubblicati' : ui.ccat ? cat[1] : q ? 'Risultati' : 'Consigliati per te'}</h2>${(others.length) ? `<span class="n">${others.length}</span>` : ''}</div>
+    <div class="feed">${others.map((p, i) => postCard(p, i, top ? i + 1 : 0)).join('') || emptyHTML(q ? { t: 'Nessun piatto trovato', p: `Niente con «${esc(String(q))}». Prova con un'altra parola.` }
+      : ui.ccat === 'pubblicati' ? { t: 'Non hai ancora pubblicato niente', p: 'I piatti che condividi con la community li ritrovi qui, con le stelline di chi li prova.', btn: `<button type="button" class="btn green tap" data-r="20" data-act="publish">${ic('plus', 18, 2.2)}Pubblica un piatto</button>` }
+        : ui.ccat === 'salvati' ? { t: 'Ancora nessun preferito', p: 'Tocca la stellina sui piatti che ti piacciono: li ritrovi qui.' }
+          : top ? { t: 'La classifica è ancora vuota', p: 'Si riempie con i piatti più apprezzati della settimana.' }
+            : ui.ccat ? { t: `Ancora niente per ${esc(cat[1].toLowerCase())}`, p: 'Quando qualcuno ne pubblica uno, lo trovi qui.' }
+              : { t: 'Qui è ancora tutto tranquillo', p: 'Quando la community pubblica piatti che fanno per te, li trovi qui. Intanto puoi pubblicare il primo tu.' })}</div>`;
   sqScan($('#v-community')); watchCards(); catsRestore('#v-community', keep); topBackSync();
 }
 function sheetPublish(fromId = null) {
@@ -913,7 +920,7 @@ function sheetOrari() {
 // gli avvisi della Dieta (il foglio è in ds.js)
 function notifRows() {
   const nx = nextMeal(); const left = SP.items.filter((x) => !x.done).length;
-  return [nx && { i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${dish(nx).name} · alle ${nx.time}`, go: '' }, left && { i: 'cart', t: `${left} ${left === 1 ? 'cosa' : 'cose'} da comprare`, s: 'Lista della spesa', go: 'dieta.html#spesa' }];
+  return [nx && { id: `pasto:${nx.label}`, cat: 'Pasti', v: new Date().toDateString(), i: 'plate', t: `Prossimo pasto: ${nx.label}`, s: `${dish(nx).name} · alle ${nx.time}`, go: '' }, left && { id: 'spesa:lista', cat: 'Spesa', v: 'lista', i: 'cart', t: `${left} ${left === 1 ? 'cosa' : 'cose'} da comprare`, s: 'Lista della spesa', go: 'dieta.html#spesa' }];
 }
 // LE FOTO DEI PIATTI — un calendario come quello dello slancio: ogni giorno in cui hai fotografato un pasto mostra la
 // foto (e quante sono); i mesi sono card che scorrono di lato. Toccando un giorno vedi tutte le foto di quel giorno.

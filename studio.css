@@ -49,22 +49,22 @@
 /* la card della visita: il nome grande come il piatto */
 .nv .meal-name { margin: 16px 0 4px; }
 .nv .nv-s { display: block; margin: 0 0 24px; font-size: 15px; font-weight: 500; opacity: .7; }
-.nv.empty { --mc: var(--s1); color: var(--tx); }
-.nv.empty .meal-name, .nv.empty .eyebrow { color: var(--tx); }
-.nv.empty .eyebrow { opacity: .55; }
-.nv.empty .nv-s { color: var(--tx2); opacity: 1; }
+.nv.plain { --mc: var(--s1); color: var(--tx); }
+.nv.plain .meal-name { color: var(--tx); }
+.nv.plain .eyebrow { color: var(--tx2); opacity: 1; }
+.nv.plain .eyebrow.ey-g { color: var(--g); }
+.nv.plain .nv-s { color: var(--tx2); opacity: 1; }
+.nv.plain .ib.on-c { background: var(--s2); color: var(--tx); }
+.nv .meal-acts > .btn:only-child, .nv.plain .meal-acts > .btn { flex: 1; }
 /* righe (clienti, richieste, chat): quelle del Profilo dell'app, con la barra della dieta */
 .prow .bar { height: 5px; border-radius: 3px; background: var(--s3); overflow: hidden; margin-top: 6px; }
 .prow .bar i { display: block; height: 100%; border-radius: 3px; background: var(--g); }
 .prow .bar i.lo { background: var(--c-pomeriggio); }
 .prow .udot { flex: none; }
 .prow .udot.ph { visibility: hidden; }
-.srch { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 16px; background: var(--s1); color: var(--tx3); transition: background .3s; }
-.srch:focus-within { background: var(--s2); }
-.srch input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--tx); font: 500 16px var(--f-body); caret-color: var(--g); }
-.srch input::placeholder { color: var(--tx3); }
-.srch input:focus { outline: none; }
-.srch input::-webkit-search-cancel-button { display: none; }
+/* la ricerca è quella del DS (.fp-q): sulla pagina sta un gradino sotto, come i riquadri */
+.stv > .fp-q { background: var(--s1); }
+.stv > .fp-q:focus-within { background: var(--s2); }
 .chip .n { margin-left: 6px; opacity: .6; font-variant-numeric: tabular-nums; }
 /* le richieste nel widget: chi è, cosa chiede, due tasti */
 .rq { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--s2); }
@@ -74,8 +74,8 @@
 .rq-h small { font-size: 13px; color: var(--tx2); }
 .rq q { display: block; font-size: 15px; line-height: 1.45; color: var(--tx2); font-style: italic; }
 .rq .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.two .btn { min-width: 0; padding: 0 12px; }
+#studio .two, #mreel .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#studio .two .btn, #mreel .two .btn { min-width: 0; padding: 0 12px; }
 /* l'agenda: i sette giorni e le visite del giorno scelto */
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .days button { position: relative; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--s2); color: var(--tx2); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; transition: background .35s, color .35s; }
@@ -152,6 +152,8 @@
 .pf-bio p { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--tx2); }
 .pf-bio .pf-albo, .pf-albo { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; padding-top: 14px; box-shadow: 0 -1px 0 var(--hair); font-size: 13.5px; color: var(--tx2); }
 .pf-albo svg { flex: none; color: var(--g); }
+button.pf-albo { width: 100%; text-align: left; font: inherit; font-size: 13.5px; }
+.me .grow .me-tag { color: var(--g); font-weight: 600; }
 .pf-albo.wait svg { color: var(--c-mattino); }
 /* l'abbonamento: il piano in un riquadro, quanti clienti hai rispetto al massimo */
 .plan { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--s2); }
@@ -193,10 +195,6 @@
 .spark .l { fill: none; stroke: var(--g); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .spark .a { fill: color-mix(in srgb, var(--g) 14%, transparent); }
 .spark circle { fill: var(--g); }
-.d7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 96px; }
-.d7 span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--tx3); }
-.d7 i { width: 100%; max-width: 26px; border-radius: 8px; background: var(--g); }
-.d7 i.lo { background: var(--c-pomeriggio); }
 .mrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .mrow + .mrow { box-shadow: 0 -1px 0 var(--hair); }
 .block-in > .mrow:first-child { padding-top: 0; }
@@ -223,6 +221,11 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 .nb-t .tdot { position: absolute; top: 9px; right: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 2px var(--glass); }
 .nb-t .tdot[hidden] { display: none; }
 .qlist { display: flex; flex-direction: column; gap: 8px; }
+.qlist .opt .check { pointer-events: none; }
+/* nei fogli: un campo sotto l'altro (o sotto i chip) sta a 10 */
+#sheet .pbox > .input + .input, #sheet .pbox > .chips + .input, #sheet .pbox > .chips + .f-h { margin-top: 10px; }
+#sheet .pbox > .chips + .f-h { margin-bottom: 8px; }
+#cb-all .dm-nav { margin-top: 4px; }
 
 .set-out { margin-top: 4px; }
 .qa-p { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--s2); }
@@ -288,7 +291,6 @@ textarea.input { width: 100%; min-height: 96px; padding: 14px 16px; resize: none
 .al-st div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border-radius: 16px; background: var(--s2); }
 .al-st b { font: 400 22px/1 var(--f-title); font-variation-settings: var(--f-title-var); } .al-st b em { font: 600 11px var(--f-body); font-style: normal; color: var(--tx2); margin-left: 1px; }
 .al-st small { font-size: 11px; color: var(--tx2); text-align: center; }
-.al-m { margin: 14px calc(-1 * 16px) 10px !important; padding: 0 16px 2px !important; }
 .ses { display: flex; flex-direction: column; gap: 6px; }
 .se { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; background: var(--s2); color: var(--tx); text-align: left; }
 .se-d { width: 40px; flex: none; display: flex; flex-direction: column; align-items: center; } .se-d small { font-size: 11px; font-weight: 700; color: var(--tx3); text-transform: uppercase; } .se-d b { font: 400 22px/1.1 var(--f-title); font-variation-settings: var(--f-title-var); }

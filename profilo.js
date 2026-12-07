@@ -411,27 +411,114 @@ function sheetWAdd() {
 // le pagine del questionario: l'elenco delle parti e una parte alla volta (le risposte si salvano mentre rispondi)
 let QP = null;
 function openQuest() {
-  const q = qLoad(); const n = qDoneN(q); QP = null;
+  mrSet({ k: 'quest' }); const q = qLoad(); const n = qDoneN(q); QP = null;
   $('#mreel').innerHTML = `<div class="mr"><header class="lst-h"><h1 class="display">Il tuo questionario</h1><p class="sub">${n === QPARTS.length ? 'Compilato: aggiorni le parti quando la tua vita cambia' : `${n} di ${QPARTS.length} parti · circa 15 minuti, anche a pezzi`}</p></header>
     <section class="mr-sec qw-sec" data-r="28"><p class="qw-why">Serve a due cose: chi ti segue (oggi o domani) lo legge senza farti rispondere di nuovo, e l'app usa le risposte per consigli più mirati su pasti, spesa e allenamenti. Le parti sulla salute le vedono solo i professionisti che scegli tu.</p></section>
     <div class="opts">${QPARTS.map((x, i) => { const tot = x.questions.length; const fat = x.questions.filter((qq) => q.a[qq.id] != null && q.a[qq.id] !== '').length;
-      return `<button type="button" class="opt tap tap-soft qp-row" data-r="20" data-act="qPart" data-p="${x.id}"><span class="qp-n ${q.done[x.id] ? 'on' : ''}">${q.done[x.id] ? ic('check', 16, 2.8) : i + 1}</span><span class="grow"><b>${esc(x.title)}</b><small>${esc(x.sub)} · ${x.minutes} min${fat && !q.done[x.id] ? ` · ${fat} di ${tot}` : ''}</small></span>${ic('chevR', 16, 2.2)}</button>`; }).join('')}</div></div>`;
+      const lk = qLocked(i, q); return `<button type="button" class="opt tap tap-soft qp-row ${lk ? 'lock' : ''}" data-r="20" data-act="qPart" data-p="${x.id}" ${lk ? `aria-disabled="true" aria-label="${esc(x.title)}, si apre dopo la parte ${i}"` : ''}><span class="qp-n ${q.done[x.id] ? 'on' : ''}">${q.done[x.id] ? ic('check', 16, 2.8) : lk ? ic('lock', 15, 2.2) : i + 1}</span><span class="grow"><b>${esc(x.title)}</b></span>${lk ? '' : ic('chevR', 16, 2.2)}</button>`; }).join('')}</div></div>`;
   showMreel([{ ic: 'list', label: 'Le parti', act: 'qOpen', on: true }, { ic: 'gear', label: 'Impostazioni', act: 'settings' }]);
 }
+// il cursore dell'ora: cielo, sole e luna che si muovono mentre scorri (alba, giorno, tramonto, notte)
+const SKY = [[0, '#0a0e2a', '#1c2255'], [5, '#1b2250', '#5a4a86'], [6.5, '#ff9a6b', '#ffd9a0'], [9, '#6fbfff', '#d3ecff'], [13, '#3d9cf5', '#a9dcff'], [17, '#6aaef0', '#ffe0ae'], [19.5, '#ff7a59', '#ffb86b'], [21, '#35295a', '#1b1f4a'], [23, '#0a0e2a', '#1c2255'], [24, '#0a0e2a', '#1c2255']];
+function skyCol(h) {
+  const hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  let i = SKY.findIndex((k) => k[0] > h); if (i < 1) i = SKY.length - 1; const a = SKY[i - 1]; const b = SKY[i]; const t = (h - a[0]) / (b[0] - a[0]);
+  const mix = (x, y) => { const u = hx(x); const w = hx(y); return `rgb(${u.map((n, j) => Math.round(n + (w[j] - n) * t)).join(',')})`; };
+  return [mix(a[1], b[1]), mix(a[2], b[2])];
+}
+function skyVars(m, lo, hi) {
+  const h = m / 60; const [c1, c2] = skyCol(h); const x = (m - lo) / (hi - lo); let alt; let moon = false;
+  if (h >= 6 && h <= 20) alt = Math.sin(Math.PI * (h - 6) / 14); else { moon = true; alt = Math.sin(Math.PI * (((h - 20 + 24) % 24) / 10)); }
+  const st = Math.max(0, Math.min(1, h < 5 || h >= 22 ? 1 : h < 6.5 ? (6.5 - h) / 1.5 : h > 20.5 ? (h - 20.5) / 1.5 : 0));
+  return { moon, css: `--c1:${c1};--c2:${c2};--ox:${(8 + x * 84).toFixed(1)};--oy:${(60 - Math.max(alt, 0) * 25).toFixed(1)};--p:${(x * 100).toFixed(1)};--n:${((hi - lo) / 60).toFixed(2)};--st:${st.toFixed(2)};--oc:${moon ? '#f4f1e4' : alt < 0.3 ? '#ff8a4c' : '#ffd54a'}` };
+}
+function skyPaint(sky, m, ms = m) {
+  const v = skyVars(m, Number(sky.dataset.lo), Number(sky.dataset.hi)); sky.style.cssText = v.css; sky.classList.toggle('moon', v.moon);
+  $('.sky-t b', sky).textContent = skyHM(ms); $('.sky-t span', sky).textContent = sky.classList.contains('set') ? skyName(ms) : 'Scorri per scegliere';
+}
+// l'ora: l'indicatore verde sta fermo al centro e il dito fa scorrere il righello sotto (anche col mouse), con
+// l'inerzia del lancio e la tacca che si aggancia; il cielo segue in continuo. Tutto il giorno, 0–24.
+const SKY_W = 14;
+function skyHTML(qq, v) {
+  const set = skyMin(v) != null; const lo = qq.min * 60; const hi = qq.max * 60; const m = set ? skyMin(v) : skyMin(qq.def); const vr = skyVars(m, lo, hi);
+  const n = Math.round((hi - lo) / qq.step); const every = (hi - lo) / 60 > 12 ? 3 : 1;
+  const ticks = Array.from({ length: n + 1 }, (_, i) => { const mm = lo + i * qq.step; const h = mm % 60 === 0; const lab = h && (mm / 60) % every === 0;
+    return `<i class="${h ? 'h' : ''}"${lab ? ` data-l="${String(mm / 60).padStart(2, '0')}"` : ''}></i>`; }).join('');
+  return `<div class="sky ${set ? 'set' : ''} ${vr.moon ? 'moon' : ''}" data-lo="${lo}" data-hi="${hi}" data-step="${qq.step}" data-m="${m}" style="${vr.css}">
+    <div class="sky-sc" role="slider" tabindex="0" data-skyin="${qq.id}" aria-label="${esc(qq.label)}" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${m}" aria-valuetext="${skyHM(m)}">
+    <div class="sky-dec" aria-hidden="true"><i class="sky-st"></i><i class="sky-glow"></i><i class="sky-cl a"></i><i class="sky-cl b"></i><i class="sky-orb"></i>
+      <svg class="sky-hl h-back" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 30C50 8 110 6 170 22S300 40 400 14V70H0Z"/></svg>
+      <svg class="sky-hl h-front" viewBox="0 0 400 70" preserveAspectRatio="none"><path d="M0 26C70 10 130 14 200 24S330 34 400 20V70H0Z"/></svg>
+      <div class="sky-t"><b>${skyHM(m)}</b><span>${set ? skyName(m) : 'Scorri per scegliere'}</span></div>
+      <div class="sky-rl"><div class="sky-tk">${ticks}</div></div><i class="sky-ind"></i></div></div></div>`;
+}
+function skyInit(root = document) {
+  $$('.sky-sc[data-skyin]:not([data-on])', root).forEach((sc) => {
+    sc.dataset.on = '1'; const sky = sc.closest('.sky'); const lo = Number(sky.dataset.lo); const hi = Number(sky.dataset.hi); const step = Number(sky.dataset.step);
+    const kMax = (hi - lo) / step; const rl = $('.sky-rl', sky); const tk = $('.sky-tk', sky); const ind = $('.sky-ind', sky);
+    let cur = Number(sky.dataset.m); let k = (cur - lo) / step; let st = null; let tw = 0;
+    const place = () => { tk.style.transform = `translate3d(${(rl.clientWidth / 2 - k * SKY_W - SKY_W / 2).toFixed(2)}px,0,0)`; };
+    const paint = (kk) => { k = kk; place(); const kc = Math.max(0, Math.min(kMax, kk)); const ms = lo + Math.round(kc) * step;
+      sky.classList.add('set'); skyPaint(sky, lo + kc * step, ms);
+      if (ms !== cur) { cur = ms; navigator.vibrate?.(2); sc.setAttribute('aria-valuenow', ms); sc.setAttribute('aria-valuetext', skyHM(ms)); } };
+    const save = () => { const q = qLoad(); q.a[sc.dataset.skyin] = skyHM(cur); qSave(q); sky.closest('.qq')?.classList.remove('miss'); };
+    place(); requestAnimationFrame(place); new ResizeObserver(place).observe(rl);
+    // verso una tacca: frena come un lancio vero (più lontano, più lungo) e si posa
+    const glide = (to, v0 = 0) => { cancelAnimationFrame(tw); const from = k; const dist = Math.abs(to - from); const dur = reduce ? 1 : Math.min(900, 260 + dist * 22); const t0 = performance.now();
+      const f = (now) => { const t = Math.min(1, (now - t0) / dur); const e = 1 - (1 - t) ** 3; ind.style.setProperty('--v', (Math.min(1, Math.abs(v0)) * (1 - e)).toFixed(2)); paint(from + (to - from) * e);
+        if (t < 1) tw = requestAnimationFrame(f); else { ind.style.setProperty('--v', 0); paint(to); save(); } };
+      tw = requestAnimationFrame(f); };
+    const rubber = (kk) => (kk < 0 ? kk / 3 : kk > kMax ? kMax + (kk - kMax) / 3 : kk);
+    sc.addEventListener('pointerdown', (e) => { if (e.button > 0) return; cancelAnimationFrame(tw); st = { x: e.clientX, y: e.clientY, k0: k, moved: false, id: e.pointerId, lx: e.clientX, lt: performance.now(), v: 0 }; });
+    sc.addEventListener('pointermove', (e) => {
+      if (!st || e.pointerId !== st.id) return;
+      if (!st.moved) { if (Math.abs(e.clientX - st.x) < 5) return; if (Math.abs(e.clientY - st.y) > Math.abs(e.clientX - st.x)) { st = null; return; } st.moved = true; st.x = e.clientX; sc.setPointerCapture(e.pointerId); sky.classList.add('drag'); }
+      const now = performance.now(); const dt = Math.max(1, now - st.lt); st.v = 0.7 * ((e.clientX - st.lx) / dt) + 0.3 * st.v; st.lx = e.clientX; st.lt = now;
+      ind.style.setProperty('--v', Math.min(1, Math.abs(st.v) / 1.4).toFixed(2)); paint(rubber(st.k0 - (e.clientX - st.x) / SKY_W));
+    });
+    const end = (e) => { if (!st || e.pointerId !== st.id) return; const s0 = st; st = null; sky.classList.remove('drag');
+      if (!s0.moved) { const r = rl.getBoundingClientRect(); glide(Math.max(0, Math.min(kMax, Math.round(k + (e.clientX - (r.left + r.width / 2)) / SKY_W)))); return; }
+      const fresh = performance.now() - s0.lt < 80 ? s0.v : 0; // un lancio: le tacche continuano un po' da sole
+      glide(Math.max(0, Math.min(kMax, Math.round(k - Math.max(-24, Math.min(24, (fresh * 240) / SKY_W))))), fresh / 1.4); };
+    sc.addEventListener('pointerup', end); sc.addEventListener('pointercancel', (e) => { if (st?.moved) end(e); else st = null; });
+    sc.addEventListener('keydown', (e) => { const dd = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; const to = e.key === 'Home' ? 0 : e.key === 'End' ? kMax : dd ? Math.max(0, Math.min(kMax, Math.round(k) + dd)) : null; if (to == null) return; e.preventDefault(); glide(to); });
+  });
+}
+// «Altro»: si aggiunge più di una voce, ognuna diventa un chip che si toglie toccandolo
+function qAddAlt(id, inp) {
+  const t = (inp?.value || '').trim().replace(/\s+/g, ' '); if (!t) return false;
+  const q = qLoad(); const list = qAlt(q.a, id); const qq = QPARTS.flatMap((x) => x.questions).find((x) => x.id === id);
+  if (!list.some((x) => x.toLowerCase() === t.toLowerCase()) && !qOpts(qq, q.a).some((x) => x.toLowerCase() === t.toLowerCase())) list.push(t);
+  q.a[`${id}_altro`] = list;
+  if (Array.isArray(q.a[id])) q.a[id] = q.a[id].filter((x) => x !== 'Altro' && x !== qq.none); else q.a[id] = []; // il chip «Altro» si chiude: restano le voci aggiunte
+  qSave(q); qUpdate(id); return true;
+}
+document.addEventListener('keydown', (e) => { const i = e.target.closest?.('[data-qadd]'); if (i && e.key === 'Enter') { e.preventDefault(); qAddAlt(i.dataset.qadd, i); } });
 function qCtrl(qq, v) {
   const on = (x) => (Array.isArray(v) ? v.includes(x) : v === x);
   const extra = (a) => { const sel = Array.isArray(v) ? v : [v];
-    if (qq.other && sel.includes('Altro')) return `<input class="input q-more" data-qo="${qq.id}_altro" maxlength="80" value="${esc(a[`${qq.id}_altro`] || '')}" placeholder="Scrivi cosa (obbligatorio)" autocomplete="off">`;
+    if (qq.other && sel.includes('Altro') && qq.type === 'multi') return `<div class="q-add"><input class="input q-more" data-qadd="${qq.id}" maxlength="40" enterkeyhint="done" placeholder="Scrivi e premi +" aria-label="Aggiungi" autocomplete="off"><button type="button" class="ib tap" data-r="16" data-act="qAdd" data-q="${qq.id}" aria-label="Aggiungi">${ic('plus', 20, 2.4)}</button></div>`;
+    if (qq.other && (Array.isArray(v) ? v : [v]).includes('Altro')) return `<input class="input q-more" data-qo="${qq.id}_altro" maxlength="80" value="${esc(qAlt(a, qq.id)[0] || '')}" placeholder="Scrivi cosa (obbligatorio)" autocomplete="off">`;
     if (qq.detail && v === qq.detail.when) return `<input class="input q-more" data-qo="${qq.id}_det" maxlength="120" value="${esc(a[`${qq.id}_det`] || '')}" placeholder="${esc(qq.detail.placeholder || 'Scrivi qui')}" aria-label="${esc(qq.detail.label)}" autocomplete="off">`;
     return ''; };
   const A = qLoad().a;
   if (qq.type === 'single') return `<div class="opts">${qq.options.map((o) => `<button type="button" class="opt tap tap-soft ${on(o) ? 'on' : ''}" data-r="20" data-act="qa" data-q="${qq.id}" data-v="${esc(o)}" aria-pressed="${on(o)}"><span class="grow"><b>${esc(o)}</b></span><span class="radio"></span></button>`).join('')}</div>${extra(A)}`;
-  if (qq.type === 'multi') return `<div class="chips">${qq.options.map((o) => `<button type="button" class="chip tap ${on(o) ? 'on' : ''}" data-act="qa" data-q="${qq.id}" data-v="${esc(o)}" aria-pressed="${on(o)}">${esc(o)}</button>`).join('')}</div>${extra(A)}`;
+  if (qq.type === 'multi') { const chip = (o) => `<button type="button" class="chip tap ${on(o) ? 'on' : ''}" data-act="qa" data-q="${qq.id}" data-v="${esc(o)}" aria-pressed="${on(o)}">${esc(o)}</button>`;
+    const mine = qAlt(A, qq.id).map((x, i) => `<button type="button" class="chip tap on q-mine" data-act="qAltDel" data-q="${qq.id}" data-i="${i}" aria-pressed="true" aria-label="Togli ${esc(x)}">${esc(x)}${ic('x', 14, 2.4)}</button>`).join('');
+    if (!qq.other) return `<div class="chips">${qOpts(qq, A).map(chip).join('')}</div>${extra(A)}`;
+    // «Altro» è un + in fondo a destra: apre il campo per aggiungere voci tue (che diventano chip)
+    const all = qOpts(qq, A).filter((o) => o !== 'Altro'); const none = all.filter((o) => o === qq.none); const rest = all.filter((o) => o !== qq.none);
+    const plus = `<button type="button" class="chip tap q-plus ${on('Altro') ? 'on' : ''}" data-act="qa" data-q="${qq.id}" data-v="Altro" aria-pressed="${on('Altro')}" aria-label="Aggiungi un'altra voce">${ic(on('Altro') ? 'x' : 'plus', 18, 2.4)}</button>`;
+    return `<div class="chips">${rest.map(chip).join('')}${mine}${none.map(chip).join('')}${plus}</div>${extra(A)}`; }
   if (qq.type === 'scale') return `<div class="seg-w full">${segHTML(`q-${qq.id}`, [1, 2, 3, 4, 5], v ?? null)}${qq.labels ? `<div class="seg-ends"><span>${esc(qq.labels[0])}</span><span>${esc(qq.labels[1])}</span></div>` : ''}</div>`;
   if (qq.type === 'freq') return `<div class="qf">${qq.items.map((it) => `<div class="qf-r"><b>${esc(it)}</b><div class="seg-w full">${segHTML(`qf-${qq.id}-${it}`, [1, 2, 3, 4, 5], v?.[it] ?? null)}</div></div>`).join('')}</div>`;
   if (qq.type === 'week') { const W = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']; const T = [['m', 'Mattina'], ['p', 'Pomeriggio'], ['s', 'Sera']];
     return `<div class="qwk"><span></span>${T.map(([, l]) => `<small>${l}</small>`).join('')}${W.map((d) => `<b>${d}</b>${T.map(([k]) => { const id = `${d}-${k}`; const o = Boolean(v?.[id]); return `<button type="button" class="qwk-c tap ${o ? 'on' : ''}" data-act="qwk" data-q="${qq.id}" data-v="${id}" aria-pressed="${o}" aria-label="${d} ${k}"></button>`; }).join('')}`).join('')}</div>
       <div class="chips"><button type="button" class="chip tap ${A[`${qq.id}_none`] ? 'on' : ''}" data-act="qwkNone" data-q="${qq.id}" aria-pressed="${Boolean(A[`${qq.id}_none`])}">${esc(qq.noneLabel || 'Nessuno')}</button></div>`; }
+  if (qq.type === 'sky') return skyHTML(qq, v);
+  if (qq.type === 'rank') { const arr = Array.isArray(v) ? v : v ? [v] : [];
+    return `<div class="opts">${qq.options.map((o) => { const n = arr.indexOf(o) + 1; return `<button type="button" class="opt tap tap-soft ${n ? 'on' : ''}" data-r="20" data-act="qRank" data-q="${qq.id}" data-v="${esc(o)}" aria-pressed="${Boolean(n)}"${n ? ` aria-label="${esc(o)}, priorità ${n}"` : ''}><span class="grow"><b>${esc(o)}</b></span><span class="q-rank ${n ? 'on' : ''}">${n || ''}</span></button>`; }).join('')}</div>${extra(A)}`; }
+  if (qq.type === 'days') return `<div class="seg-w full">${segHTML(`q-${qq.id}`, Array.from({ length: qq.max - qq.min + 1 }, (_, i) => qq.min + i), v ?? null)}<div class="seg-ends"><span>Pochi</span><span>Tutti i giorni</span></div></div>`;
   if (qq.type === 'number' || qq.type === 'time' || qq.type === 'date') return `<div class="fields one"><label class="fld" data-r="16"><span>${esc(qq.unit || (qq.type === 'time' ? 'Ora' : qq.type === 'date' ? 'Giorno' : 'Numero'))}</span><input data-qi="${qq.id}" type="${qq.type === 'number' ? 'text' : qq.type}" ${qq.type === 'number' ? 'inputmode="numeric"' : ''} value="${esc(v ?? '')}" autocomplete="off"></label></div>`;
   return `<textarea class="input" data-qi="${qq.id}" rows="3" maxlength="400" placeholder="${esc(qq.placeholder || 'Scrivi qui, se vuoi')}">${esc(v ?? '')}</textarea>`;
 }
@@ -443,25 +530,27 @@ const qList = (P, q) => P.questions.filter((qq) => qShow(qq, q.a)).map((qq) => q
 function qDeps() {
   const P = QPARTS.find((x) => x.id === QP); const q = qLoad(); const list = $('#qq-list'); if (!P || !list) return false;
   const shown = [...list.children].map((x) => x.dataset.qq).join(); const want = P.questions.filter((qq) => qShow(qq, q.a)).map((qq) => qq.id).join();
-  if (shown === want) return false; const y = $('#mreel').scrollTop; list.innerHTML = qList(P, q); sqScan(list); segsIn(list); $('#mreel').scrollTop = y; return true;
+  if (shown === want) return false; const y = $('#mreel').scrollTop; list.innerHTML = qList(P, q); sqScan(list); segsIn(list); skyInit(list); $('#mreel').scrollTop = y; return true;
 }
-function qUpdate(id) {
+function qUpdate(id, focus = false) {
   const P = QPARTS.find((x) => x.id === QP); const q = qLoad(); if (!P) return;
   if (qDeps()) return;
   const sec = $(`#qq-list [data-qq="${id}"]`); if (!sec) return; const qq = P.questions.find((x) => x.id === id);
   const miss = sec.classList.contains('miss'); const tmp = document.createElement('div'); tmp.innerHTML = qSec(qq, q); const ns = tmp.firstElementChild;
-  if (miss && !qAnswered(qq, q.a)) ns.classList.add('miss'); ns.style.animation = 'none'; sec.replaceWith(ns); sqScan(ns); segsIn(ns);
-  const mo = $('.q-more', ns); if (mo && !mo.value) mo.focus({ preventScroll: true });
+  if (miss && !qAnswered(qq, q.a)) ns.classList.add('miss'); ns.style.animation = 'none'; sec.replaceWith(ns); sqScan(ns); segsIn(ns); skyInit(ns);
+  const mo = $('.q-more', ns); if (focus && mo && !mo.value) mo.focus({ preventScroll: true });
 }
 function openQPart(id) {
+  mrSet({ k: 'part', id }, { quest: true });
   const q = qLoad(); const k = QPARTS.findIndex((x) => x.id === id); const P = QPARTS[k]; QP = id; const y = QP === id && $('#mreel').classList.contains('on') ? $('#mreel').scrollTop : 0;
   $('#mreel').innerHTML = `<div class="mr"><header class="lst-h"><span class="eyebrow">Parte ${k + 1} di ${QPARTS.length} · ${P.minutes} min</span><h1 class="display" style="margin-top:8px">${esc(P.title)}</h1><p class="sub">${esc(P.sub)}</p></header>
     <div class="qq-list" id="qq-list">${qList(P, q)}</div>
     <button type="button" class="btn green block tap" data-r="20" data-act="qNext" data-p="${P.id}">${k < QPARTS.length - 1 ? 'Salva e vai avanti' : 'Fatto'}</button></div>`;
-  const was = $('#mreel').classList.contains('on'); showMreel([{ ic: 'list', label: 'Le parti', act: 'qOpen' }, { ic: 'gear', label: 'Impostazioni', act: 'settings' }]); segsIn($('#mreel')); if (was) $('#mreel').scrollTop = y;
+  const was = $('#mreel').classList.contains('on'); showMreel([{ ic: 'list', label: 'Le parti', act: 'qOpen' }, { ic: 'gear', label: 'Impostazioni', act: 'settings' }]); segsIn($('#mreel')); skyInit($('#mreel')); if (was) $('#mreel').scrollTop = y;
 }
 document.addEventListener('input', (e) => { const i = e.target.closest?.('[data-qi], [data-qo]'); if (!i) return; const q = qLoad(); q.a[i.dataset.qi || i.dataset.qo] = i.value.trim(); qSave(q); if (i.value.trim()) i.closest('.qq')?.classList.remove('miss'); });
 function openSettings() {
+  mrSet({ k: 'settings' });
   const el = $('#mreel');
   el.innerHTML = `<div class="mr"><header class="lst-h"><h1 class="display">Impostazioni</h1></header>
     <section class="mr-sec" data-r="28"><div class="plist">
@@ -489,14 +578,26 @@ function sheetAccount() {
       <div class="acc-btns"><button type="button" class="btn danger block tap" data-r="20" data-act="logout">${ic('back', 18, 2.2)}Esci</button>
       <button type="button" class="btn danger block tap" data-r="20" data-act="accDel">${ic('trash', 18, 2)}Elimina l'account</button></div>` });
 }
+// le pagine che si aprono una dentro l'altra (impostazioni → questionario → una parte): «indietro» fa un passo alla volta
+let MRS = []; let MRV = null; let mrBacking = false; let mrRep = false;
+function mrSet(v, { quest = false } = {}) {
+  const on = $('#mreel').classList.contains('on');
+  if (!on) { MRS = quest ? [{ k: 'quest' }] : []; } else if (!mrBacking && !mrRep && MRV && !(MRV.k === v.k && MRV.id === v.id)) MRS.push(MRV);
+  mrRep = false; MRV = v;
+}
+function mrPop() {
+  if (!MRS.length) return closeSettingsV();
+  const v = MRS.pop(); mrBacking = true; try { if (v.k === 'settings') openSettings(); else if (v.k === 'quest') openQuest(); else openQPart(v.id); } finally { mrBacking = false; }
+  navPush(mrPop); return true;
+}
 function showMreel(acts) {
   const el = $('#mreel'); sqScan(el); el.scrollTop = 0;
-  if (!el.classList.contains('on')) navPush(closeSettingsV);
+  if (!el.classList.contains('on')) navPush(mrPop);
   el.classList.add('on'); document.documentElement.style.overflow = 'hidden'; document.documentElement.classList.add('det-on'); $('#b-back').classList.add('on');
   setTopActions(acts, false);
   if (!reduce) [...$('.mr', el).children].forEach((c, k) => c.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 60 + k * 50, easing: SPRING_SOFT, fill: 'backwards' }));
 }
-function closeSettingsV() { const el = $('#mreel'); if (!el.classList.contains('on')) return false; el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); setTopActions(TOP[part](), false); renderProfilo(); return true; }
+function closeSettingsV() { MRS = []; MRV = null; const el = $('#mreel'); if (!el.classList.contains('on')) return false; el.classList.remove('on'); document.documentElement.style.overflow = ''; document.documentElement.classList.remove('det-on'); $('#b-back').classList.remove('on'); setTopActions(TOP[part](), false); renderProfilo(); return true; }
 // il tuo profilo come lo vedono gli altri (senza codice)
 function openPublic() {
   PPSELF = { acts: [{ ic: 'eye', label: "Esci dall'anteprima", act: 'pubClose', on: true }, { ic: 'user', label: 'Il tuo account: nome, Livtag, foto', act: 'account' }],
@@ -944,7 +1045,7 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return; const d = el.dataset;
   switch (d.act) {
     case 'part': showPart(d.v); break;
-    case 'back': navBack(() => { if (!closeChatV()) closeSettingsV(); }); break;
+    case 'back': navBack(() => { if (!closeChatV()) mrPop(); }); break;
     case 'points': openPoints(); break;
     case 'rules': openRules(); break;
     case 'wbSel': { const k = Number(d.k); WBSEL = WBSEL === k ? null : k; const r = $('#wb-rose'); if (r) r.innerHTML = wbRose(WB30.at(-1)); $$('.wbl').forEach((b) => b.classList.toggle('on', Number(b.dataset.k) === WBSEL)); break; }
@@ -955,19 +1056,27 @@ document.addEventListener('click', (e) => {
       if (d.h.startsWith('dieta')) { const pl = load('livness-piatti', { mine: [], saved: [], posts: [], fav: [] }); pl.posts = (pl.posts || []).filter((p) => p.id !== id); save('livness-piatti', pl); }
       else { const pa = load('livness-all-community', { fav: [], mine: [], hide: [] }); const p = (pa.mine || []).find((x) => x.id === id); pa.mine = (pa.mine || []).filter((x) => x.id !== id); if (p) { pa.drafts ||= []; pa.drafts.unshift({ type: p.type, title: p.title, text: p.text, c: p.c, photo: p.photo, steps: p.tips || [], did: `bz${Date.now()}` }); } save('livness-all-community', pa); }
       renderProfilo(); toast('Tolto dalla community: resta tra i tuoi creati'); break; }
-    case 'qPart': openQPart(d.p); break;
+    case 'qPart': { const i = QPARTS.findIndex((x) => x.id === d.p); if (qLocked(i)) { { const q0 = qLoad(); const nx = QPARTS.find((x) => !q0.done[x.id]); toast(`Prima completa «${nx.title}»`); }; navigator.vibrate?.([8, 40, 8]); el.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 320 }); break; } openQPart(d.p); break; }
     case 'qa': { const q = qLoad(); const P = QPARTS.find((x) => x.questions.some((qq) => qq.id === d.q)); const qq = P.questions.find((x) => x.id === d.q);
-      if (qq.type === 'multi') { let v = Array.isArray(q.a[d.q]) ? q.a[d.q] : []; if (v.includes(d.v)) v = v.filter((x) => x !== d.v); else v = d.v === qq.none ? [d.v] : [...v.filter((x) => x !== qq.none), d.v]; q.a[d.q] = v; }
+      if (qq.type === 'multi') { let v = Array.isArray(q.a[d.q]) ? q.a[d.q] : []; if (v.includes(d.v)) v = v.filter((x) => x !== d.v); else v = d.v === qq.none ? [d.v] : [...v.filter((x) => x !== qq.none), d.v]; q.a[d.q] = v;
+        if (qq.none && v.includes(qq.none)) q.a[`${d.q}_altro`] = []; }
       else q.a[d.q] = q.a[d.q] === d.v ? null : d.v;
-      qSave(q); qUpdate(d.q); break; }
+      // le domande che prendono le scelte da questa (esercizi ← sport): si aggiornano e perdono le voci che non ci sono più
+      QPARTS.forEach((x) => x.questions.forEach((o) => { if (o.optionsFrom?.q.includes(d.q) && Array.isArray(q.a[o.id])) { const ok = qOpts(o, q.a); q.a[o.id] = q.a[o.id].filter((z) => ok.includes(z)); } }));
+      qSave(q); qUpdate(d.q, d.v === 'Altro'); QPARTS.forEach((x) => x.questions.forEach((o) => { if (o.optionsFrom?.q.includes(d.q) && $(`#qq-list [data-qq="${o.id}"]`)) qUpdate(o.id); })); break; }
+    case 'qRank': { const q = qLoad(); const qq = QPARTS.flatMap((x) => x.questions).find((x) => x.id === d.q); let arr = Array.isArray(q.a[d.q]) ? q.a[d.q] : q.a[d.q] ? [q.a[d.q]] : [];
+      if (arr.includes(d.v)) arr = arr.filter((x) => x !== d.v); else if (arr.length >= (qq.max || 3)) { toast(`Al massimo ${qq.max || 3}: togline uno prima`); navigator.vibrate?.([8, 40, 8]); break; } else arr = [...arr, d.v];
+      q.a[d.q] = arr; if (!arr.includes('Altro')) q.a[`${d.q}_altro`] = ''; qSave(q); qUpdate(d.q, d.v === 'Altro' && arr.includes('Altro')); break; }
+    case 'qAdd': qAddAlt(d.q, $(`[data-qadd="${d.q}"]`)); break;
+    case 'qAltDel': { const q = qLoad(); const l = qAlt(q.a, d.q); l.splice(Number(d.i), 1); q.a[`${d.q}_altro`] = l; qSave(q); qUpdate(d.q); break; }
     case 'qwkNone': { const q = qLoad(); const on = !q.a[`${d.q}_none`]; q.a[`${d.q}_none`] = on; if (on) q.a[d.q] = {}; qSave(q); qUpdate(d.q); break; }
     case 'qwk': { const q = qLoad(); const v = { ...(q.a[d.q] || {}) }; if (v[d.v]) delete v[d.v]; else v[d.v] = 1; q.a[d.q] = v; const had = q.a[`${d.q}_none`]; q.a[`${d.q}_none`] = false; qSave(q); if (had) { qUpdate(d.q); break; } el.classList.toggle('on', Boolean(v[d.v])); el.setAttribute('aria-pressed', String(Boolean(v[d.v]))); el.closest('.qq')?.classList.remove('miss'); break; }
-    case 'qNext': { const q = qLoad(); const P = QPARTS.find((x) => x.id === d.p);
+    case 'qNext': { $$('#qq-list [data-qadd]').forEach((i) => { if (i.value.trim()) qAddAlt(i.dataset.qadd, i); }); const q = qLoad(); const P = QPARTS.find((x) => x.id === d.p);
       const miss = P.questions.filter((qq) => qShow(qq, q.a) && !qAnswered(qq, q.a));
       $$('#qq-list .qq').forEach((sec) => sec.classList.toggle('miss', miss.some((qq) => qq.id === sec.dataset.qq)));
       if (miss.length) { const f = $(`#qq-list [data-qq="${miss[0].id}"]`); const r = $('#mreel'); r.scrollTo({ top: r.scrollTop + f.getBoundingClientRect().top - 90, behavior: reduce ? 'auto' : 'smooth' }); toast(miss.length === 1 ? 'Manca una risposta' : `Mancano ${miss.length} risposte`); navigator.vibrate?.([8, 40, 8]); break; }
       q.done[d.p] = true; qSave(q); const k = QPARTS.findIndex((x) => x.id === d.p);
-      if (k < QPARTS.length - 1) { openQPart(QPARTS[k + 1].id); $('#mreel').scrollTop = 0; toast(`Parte ${k + 1} salvata`); } else { openQuest(); toast('Questionario completo: grazie'); } if (part === 'profilo') renderProfilo(); break; }
+      mrRep = true; if (k < QPARTS.length - 1) { openQPart(QPARTS[k + 1].id); $('#mreel').scrollTop = 0; toast(`Parte ${k + 1} salvata`); } else { openQuest(); toast('Questionario completo: grazie'); } if (part === 'profilo') renderProfilo(); break; }
     case 'toStudio': location.href = 'studio.html'; break;
     case 'demoData': { const on = Boolean(ACC?.nuovo); accSave({ nuovo: !on }); appReset(); el.classList.toggle('on', on); el.setAttribute('aria-checked', String(on)); toast(on ? 'Dati di prova accesi' : 'Dati di prova spenti: l\'app torna vuota'); setTimeout(() => location.reload(), 900); break; }
     case 'pub': openPublic(); break;
